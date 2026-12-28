@@ -13,7 +13,7 @@ namespace Yam
         public static Obj Wear, Furniture, Rooms, Games, Emotes, ColorKeys, Reasons;
         public static List<string> Slots, OptionalSlots, FashionSlots, NewLookKeys, Quick;
         public static List<object> Floors, Walls, Events;
-        public static int HomeSize, StartCoins, GamesCap, EventCap, DailyBonus, EventLength;
+        public static int HomeSize, StartCoins, StartIams, GamesCap, EventCap, DailyBonus, EventLength;
         public static Vector2Int HomeDoor;
 
         public static string Root => Appareil.Donnees;
@@ -47,6 +47,7 @@ namespace Yam
             HomeSize = Data.I("HOME_SIZE");
             HomeDoor = V2(Data.L("HOME_DOOR"));
             StartCoins = Data.I("START_COINS");
+            StartIams = Data.I("START_IAMS");
             GamesCap = Data.I("GAMES_DAILY_CAP");
             EventCap = Data.I("EVENT_DAILY_CAP");
             DailyBonus = Data.I("DAILY_BONUS");

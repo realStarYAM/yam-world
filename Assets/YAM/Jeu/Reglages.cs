@@ -41,7 +41,7 @@ namespace Yam
 
         static Obj Defaults() => new Obj
         {
-            ["opaque"] = false, ["muted"] = false, ["jingle"] = 0.8, ["music"] = true, ["music_volume"] = 0.5, ["voices"] = true, ["voice_volume"] = 0.7, ["voice"] = "auto", ["mode3d"] = true, ["theme"] = "clair", ["scale"] = 1.0, ["calm"] = false, ["quality"] = "auto", ["fps"] = Appareil.Mobile ? 60 : 120, ["battery"] = true, ["vsync"] = true,
+            ["opaque"] = false, ["muted"] = false, ["jingle"] = 0.8, ["music"] = true, ["music_volume"] = 0.5, ["voices"] = true, ["voice_volume"] = 0.7, ["voice"] = "auto", ["mode3d"] = true, ["theme"] = "clair", ["skin"] = "classic", ["track"] = "", ["shuffle"] = false, ["repeat"] = "liste", ["music_mobile"] = false, ["scale"] = 1.0, ["calm"] = false, ["quality"] = "auto", ["fps"] = Appareil.Mobile ? 60 : 120, ["battery"] = true, ["vsync"] = true,
             ["show_fps"] = false, ["daytime"] = "cycle", ["camera"] = "iso", ["run"] = false, ["model"] = "", ["car_model"] = "", ["drive_pointer"] = true, ["drive_latch"] = false,
         };
 

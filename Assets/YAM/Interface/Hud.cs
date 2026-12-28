@@ -27,7 +27,7 @@ namespace Yam
         PanelSettings _settings;
         readonly VisualElement _names = Layer(), _hud = Layer(), _windows = Layer(), _top = Layer();
         readonly VisualElement _toasts = new VisualElement().Ghost();
-        readonly Label _name = Ui.Label("", 16, 700), _coins = Ui.Label("", 16, 700), _place = Ui.Label("", 18, 700, "centre"), _event = Ui.Label("", 13, 500, "doux"), _fps = Ui.Label("", 13, 600);
+        readonly Label _name = Ui.Label("", 16, 700), _coins = Ui.Label("", 16, 700), _iams = Ui.Label("", 16, 700), _place = Ui.Label("", 18, 700, "centre"), _event = Ui.Label("", 13, 500, "doux"), _fps = Ui.Label("", 13, 600);
         readonly VisualElement _face = new VisualElement().Ghost();
         readonly Pile _log = Ui.Col(3), _dockGrid = Ui.Flow(6), _editList = Ui.Row(8);
         readonly List<Button> _dockButtons = new List<Button>();
@@ -96,17 +96,22 @@ namespace Yam
 
         void OnPref(string key)
         {
-            if (key == "theme" || key == "opaque" || key == "calm" || key == "scale") Theme();
+            if (key == "theme" || key == "skin" || key == "opaque" || key == "calm" || key == "scale") Theme();
             if (key == "model" || key == "mode3d") ShowPortrait();
         }
 
         void Theme()
         {
             Ui.Opaque = Reglages.B("opaque");
-            Ui.Dark = Reglages.S("theme") == "sombre" || Reglages.S("theme") == "auto" && Systeme.Dark;
+            var look = global::Yam.Theme.Get(Reglages.S("skin"));
+            if (look.Id == "classic" && (Reglages.S("theme") == "sombre" || Reglages.S("theme") == "auto" && Systeme.Dark)) look = global::Yam.Theme.Sombre;
+            Ui.T = look;
+            Ui.Dark = look.Dark;
+            foreach (var t in global::Yam.Theme.All) Root.EnableInClassList("theme-" + t.Id.Replace('_', '-'), t.Id == look.Id && t.Id != "classic");
             Root.EnableInClassList("sombre", Ui.Dark);
             Root.EnableInClassList("calme", Reglages.Calm);
             Verre.Refresh();
+            Root.Query<VisualElement>().ForEach(e => { if (e is Icone || e is Bascule || e is Volant || e is Compteur) e.MarkDirtyRepaint(); });
             Measure();
         }
 
@@ -203,7 +208,7 @@ namespace Yam
         void BuildTop()
         {
             var wallet = Ui.Button("", WalletWindow).Hint("Porte-monnaie");
-            wallet.Add(Ui.Row(6, new Icone("coin", 22), _coins).Ghost());
+            wallet.Add(Ui.Row(6, new Icone("coin", 22), _coins, new Icone("iams", 22), _iams).Ghost());
             wallet.style.minWidth = 92;
             wallet.style.minHeight = Appareil.Mobile ? 46 : 40;
             wallet.style.alignItems = Align.Center;
@@ -245,7 +250,7 @@ namespace Yam
             foreach (var (id, hint, what, text) in new[] {
                 ("map", "Voyager vers un autre lieu", "map", "Carte"), ("shirt", "Changer de tenue", "wardrobe", "Tenue"),
                 ("person", "YAM Avatar Studio : avatars VRM, GLB et glTF", "studio", "Studio"), ("home", "Aller chez moi et aménager", "home", "Maison"),
-                ("shop", "Acheter des meubles", "shop", "Boutique"), ("game", "Mini-jeux", "games", "Jeux"), ("star", "Événements", "events", "Agenda"), ("shield", "Sécurité et réglages", "safety", "Réglages") })
+                ("shop", "Acheter des meubles", "shop", "Boutique"), ("game", "Mini-jeux", "games", "Jeux"), ("star", "Événements", "events", "Agenda"), ("note", "Lecteur musical", "music", "Musique"), ("shield", "Sécurité et réglages", "safety", "Réglages") })
             {
                 var b = Ui.Button("", () => Open(what)).Class("icone", "icone-texte");
                 b.Add(new Icone(id));
@@ -406,7 +411,8 @@ namespace Yam
         {
             var p = Partie.Profile;
             _name.text = p.S("name");
-            _coins.text = p.I("coins") + "";
+            _coins.text = Ui.Count(p.I("coins"));
+            _iams.text = Ui.Count(p.I("iams"));
             bool guided = p.B("guided");
             _input.SetEnabled(!guided);
             _input.textEdition.placeholder = guided ? "Chat guidé actif" : "Écrire un message";

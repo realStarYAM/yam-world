@@ -1,0 +1,324 @@
+/* Écrit par Projet.Themes à partir de Themes.cs : ne pas modifier ici. */
+.theme-verre {
+    --encre: rgb(20, 32, 43);
+    --doux: rgb(59, 75, 89);
+    --prune: rgb(26, 95, 184);
+    --choisi: rgb(207, 230, 255);
+    --plein: rgb(242, 247, 252);
+    --accent: rgb(31, 111, 214);
+    --accent-vif: rgb(71, 137, 221);
+    --accent-bas: rgb(27, 98, 188);
+    --sur-accent: rgb(255, 255, 255);
+    --bord: rgba(255, 255, 255, 0.675);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(20, 32, 43);
+    --sur-bulle: rgb(242, 247, 252);
+    --rayon: 18px;
+    --rayon-grand: 25px;
+}
+.theme-verre-sombre {
+    --encre: rgb(244, 248, 252);
+    --doux: rgb(185, 200, 214);
+    --prune: rgb(156, 202, 255);
+    --choisi: rgb(43, 90, 140);
+    --plein: rgb(27, 37, 48);
+    --accent: rgb(125, 184, 255);
+    --accent-vif: rgb(148, 197, 255);
+    --accent-bas: rgb(110, 162, 224);
+    --sur-accent: rgb(11, 24, 38);
+    --bord: rgba(207, 230, 255, 0.135);
+    --bord-vif: rgba(207, 230, 255, 0.297);
+    --bulle: rgb(27, 37, 48);
+    --sur-bulle: rgb(244, 248, 252);
+    --rayon: 18px;
+    --rayon-grand: 25px;
+}
+.theme-rgb {
+    --encre: rgb(245, 247, 255);
+    --doux: rgb(170, 178, 200);
+    --prune: rgb(183, 166, 255);
+    --choisi: rgb(74, 53, 168);
+    --plein: rgb(18, 19, 26);
+    --accent: rgb(111, 76, 245);
+    --accent-vif: rgb(137, 108, 247);
+    --accent-bas: rgb(98, 67, 216);
+    --sur-accent: rgb(255, 255, 255);
+    --bord: rgba(255, 255, 255, 0.18);
+    --bord-vif: rgba(255, 255, 255, 0.396);
+    --bulle: rgb(18, 19, 26);
+    --sur-bulle: rgb(245, 247, 255);
+    --rayon: 7px;
+    --rayon-grand: 10px;
+}
+.theme-cyberpunk {
+    --encre: rgb(247, 243, 255);
+    --doux: rgb(159, 232, 240);
+    --prune: rgb(95, 240, 255);
+    --choisi: rgb(138, 31, 106);
+    --plein: rgb(27, 11, 42);
+    --accent: rgb(252, 238, 10);
+    --accent-vif: rgb(253, 241, 54);
+    --accent-bas: rgb(222, 209, 9);
+    --sur-accent: rgb(20, 6, 31);
+    --bord: rgba(0, 229, 255, 0.17);
+    --bord-vif: rgba(0, 229, 255, 0.374);
+    --bulle: rgb(27, 11, 42);
+    --sur-bulle: rgb(247, 243, 255);
+    --rayon: 4px;
+    --rayon-grand: 5px;
+}
+.theme-sakura {
+    --encre: rgb(74, 26, 51);
+    --doux: rgb(122, 68, 96);
+    --prune: rgb(160, 58, 108);
+    --choisi: rgb(255, 208, 224);
+    --plein: rgb(255, 243, 247);
+    --accent: rgb(247, 143, 179);
+    --accent-vif: rgb(248, 163, 193);
+    --accent-bas: rgb(217, 126, 158);
+    --sur-accent: rgb(58, 16, 38);
+    --bord: rgba(255, 255, 255, 0.5);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(74, 26, 51);
+    --sur-bulle: rgb(255, 243, 247);
+    --rayon: 16px;
+    --rayon-grand: 23px;
+}
+.theme-kabylie {
+    --encre: rgb(28, 42, 94);
+    --doux: rgb(70, 80, 130);
+    --prune: rgb(36, 86, 184);
+    --choisi: rgb(255, 224, 138);
+    --plein: rgb(255, 249, 234);
+    --accent: rgb(242, 185, 12);
+    --accent-vif: rgb(244, 198, 56);
+    --accent-bas: rgb(213, 163, 11);
+    --sur-accent: rgb(28, 34, 48);
+    --bord: rgba(36, 86, 184, 0.6);
+    --bord-vif: rgba(36, 86, 184, 0.95);
+    --bulle: rgb(28, 42, 94);
+    --sur-bulle: rgb(255, 249, 234);
+    --rayon: 10px;
+    --rayon-grand: 14px;
+}
+.theme-ocean {
+    --encre: rgb(6, 48, 74);
+    --doux: rgb(42, 90, 115);
+    --prune: rgb(10, 102, 136);
+    --choisi: rgb(174, 230, 242);
+    --plein: rgb(236, 250, 255);
+    --accent: rgb(11, 115, 153);
+    --accent-vif: rgb(55, 140, 171);
+    --accent-bas: rgb(10, 101, 135);
+    --sur-accent: rgb(255, 255, 255);
+    --bord: rgba(255, 255, 255, 0.5);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(6, 48, 74);
+    --sur-bulle: rgb(236, 250, 255);
+    --rayon: 15px;
+    --rayon-grand: 22px;
+}
+.theme-or {
+    --encre: rgb(251, 241, 216);
+    --doux: rgb(216, 198, 152);
+    --prune: rgb(240, 207, 122);
+    --choisi: rgb(107, 81, 24);
+    --plein: rgb(30, 25, 16);
+    --accent: rgb(224, 180, 76);
+    --accent-vif: rgb(230, 194, 108);
+    --accent-bas: rgb(197, 158, 67);
+    --sur-accent: rgb(36, 26, 5);
+    --bord: rgba(240, 207, 122, 0.16);
+    --bord-vif: rgba(240, 207, 122, 0.352);
+    --bulle: rgb(30, 25, 16);
+    --sur-bulle: rgb(251, 241, 216);
+    --rayon: 8px;
+    --rayon-grand: 12px;
+}
+.theme-minuit {
+    --encre: rgb(238, 242, 255);
+    --doux: rgb(179, 191, 224);
+    --prune: rgb(169, 188, 255);
+    --choisi: rgb(52, 69, 140);
+    --plein: rgb(19, 26, 53);
+    --accent: rgb(143, 168, 255);
+    --accent-vif: rgb(163, 184, 255);
+    --accent-bas: rgb(126, 148, 224);
+    --sur-accent: rgb(11, 16, 48);
+    --bord: rgba(143, 168, 255, 0.1);
+    --bord-vif: rgba(143, 168, 255, 0.22);
+    --bulle: rgb(19, 26, 53);
+    --sur-bulle: rgb(238, 242, 255);
+    --rayon: 14px;
+    --rayon-grand: 20px;
+}
+.theme-galaxie {
+    --encre: rgb(248, 239, 255);
+    --doux: rgb(210, 184, 236);
+    --prune: rgb(230, 184, 255);
+    --choisi: rgb(106, 47, 156);
+    --plein: rgb(34, 16, 58);
+    --accent: rgb(255, 138, 216);
+    --accent-vif: rgb(255, 159, 223);
+    --accent-bas: rgb(224, 121, 190);
+    --sur-accent: rgb(43, 11, 51);
+    --bord: rgba(217, 160, 255, 0.13);
+    --bord-vif: rgba(217, 160, 255, 0.286);
+    --bulle: rgb(34, 16, 58);
+    --sur-bulle: rgb(248, 239, 255);
+    --rayon: 15px;
+    --rayon-grand: 22px;
+}
+.theme-candy {
+    --encre: rgb(90, 21, 72);
+    --doux: rgb(124, 60, 102);
+    --prune: rgb(168, 50, 126);
+    --choisi: rgb(194, 243, 226);
+    --plein: rgb(255, 243, 250);
+    --accent: rgb(255, 122, 182);
+    --accent-vif: rgb(255, 146, 195);
+    --accent-bas: rgb(224, 107, 160);
+    --sur-accent: rgb(61, 10, 44);
+    --bord: rgba(255, 255, 255, 0.5);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(90, 21, 72);
+    --sur-bulle: rgb(255, 243, 250);
+    --rayon: 18px;
+    --rayon-grand: 26px;
+}
+.theme-retro {
+    --encre: rgb(26, 26, 64);
+    --doux: rgb(69, 69, 110);
+    --prune: rgb(90, 47, 156);
+    --choisi: rgb(127, 224, 216);
+    --plein: rgb(220, 220, 230);
+    --accent: rgb(255, 210, 63);
+    --accent-vif: rgb(255, 218, 98);
+    --accent-bas: rgb(224, 185, 55);
+    --sur-accent: rgb(26, 26, 64);
+    --bord: rgba(255, 255, 255, 0.65);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(26, 26, 64);
+    --sur-bulle: rgb(220, 220, 230);
+    --rayon: 1px;
+    --rayon-grand: 2px;
+}
+.theme-y2k {
+    --encre: rgb(27, 42, 85);
+    --doux: rgb(70, 84, 126);
+    --prune: rgb(74, 63, 176);
+    --choisi: rgb(207, 217, 255);
+    --plein: rgb(238, 242, 255);
+    --accent: rgb(255, 122, 200);
+    --accent-vif: rgb(255, 146, 210);
+    --accent-bas: rgb(224, 107, 176);
+    --sur-accent: rgb(42, 12, 46);
+    --bord: rgba(255, 255, 255, 0.75);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(27, 42, 85);
+    --sur-bulle: rgb(238, 242, 255);
+    --rayon: 20px;
+    --rayon-grand: 28px;
+}
+.theme-foret {
+    --encre: rgb(240, 247, 232);
+    --doux: rgb(188, 211, 171);
+    --prune: rgb(185, 224, 138);
+    --choisi: rgb(63, 107, 47);
+    --plein: rgb(28, 46, 26);
+    --accent: rgb(166, 214, 92);
+    --accent-vif: rgb(182, 221, 121);
+    --accent-bas: rgb(146, 188, 81);
+    --sur-accent: rgb(22, 38, 12);
+    --bord: rgba(166, 214, 140, 0.1);
+    --bord-vif: rgba(166, 214, 140, 0.22);
+    --bulle: rgb(28, 46, 26);
+    --sur-bulle: rgb(240, 247, 232);
+    --rayon: 15px;
+    --rayon-grand: 21px;
+}
+.theme-desert {
+    --encre: rgb(74, 36, 16);
+    --doux: rgb(112, 71, 46);
+    --prune: rgb(147, 64, 18);
+    --choisi: rgb(255, 213, 154);
+    --plein: rgb(255, 243, 224);
+    --accent: rgb(232, 137, 74);
+    --accent-vif: rgb(236, 158, 107);
+    --accent-bas: rgb(204, 121, 65);
+    --sur-accent: rgb(42, 18, 6);
+    --bord: rgba(255, 246, 230, 0.5);
+    --bord-vif: rgba(255, 246, 230, 0.95);
+    --bulle: rgb(74, 36, 16);
+    --sur-bulle: rgb(255, 243, 224);
+    --rayon: 14px;
+    --rayon-grand: 20px;
+}
+.theme-glace {
+    --encre: rgb(16, 52, 92);
+    --doux: rgb(61, 92, 130);
+    --prune: rgb(31, 95, 174);
+    --choisi: rgb(198, 228, 255);
+    --plein: rgb(243, 250, 255);
+    --accent: rgb(42, 108, 189);
+    --accent-vif: rgb(80, 134, 201);
+    --accent-bas: rgb(37, 95, 166);
+    --sur-accent: rgb(255, 255, 255);
+    --bord: rgba(255, 255, 255, 0.75);
+    --bord-vif: rgba(255, 255, 255, 0.95);
+    --bulle: rgb(16, 52, 92);
+    --sur-bulle: rgb(243, 250, 255);
+    --rayon: 11px;
+    --rayon-grand: 16px;
+}
+.theme-neon {
+    --encre: rgb(255, 255, 255);
+    --doux: rgb(205, 189, 234);
+    --prune: rgb(255, 154, 216);
+    --choisi: rgb(10, 111, 128);
+    --plein: rgb(17, 10, 28);
+    --accent: rgb(255, 92, 192);
+    --accent-vif: rgb(255, 121, 203);
+    --accent-bas: rgb(224, 81, 169);
+    --sur-accent: rgb(28, 0, 24);
+    --bord: rgba(255, 63, 180, 0.2);
+    --bord-vif: rgba(255, 63, 180, 0.44);
+    --bulle: rgb(17, 10, 28);
+    --sur-bulle: rgb(255, 255, 255);
+    --rayon: 13px;
+    --rayon-grand: 18px;
+}
+.theme-minimal-clair {
+    --encre: rgb(29, 29, 31);
+    --doux: rgb(85, 85, 92);
+    --prune: rgb(58, 58, 66);
+    --choisi: rgb(217, 217, 222);
+    --plein: rgb(255, 255, 255);
+    --accent: rgb(29, 29, 31);
+    --accent-vif: rgb(70, 70, 71);
+    --accent-bas: rgb(26, 26, 27);
+    --sur-accent: rgb(255, 255, 255);
+    --bord: rgba(200, 200, 206, 0.35);
+    --bord-vif: rgba(200, 200, 206, 0.77);
+    --bulle: rgb(29, 29, 31);
+    --sur-bulle: rgb(255, 255, 255);
+    --rayon: 8px;
+    --rayon-grand: 12px;
+}
+.theme-minimal-sombre {
+    --encre: rgb(242, 242, 242);
+    --doux: rgb(181, 181, 186);
+    --prune: rgb(208, 208, 214);
+    --choisi: rgb(74, 74, 80);
+    --plein: rgb(28, 28, 30);
+    --accent: rgb(242, 242, 242);
+    --accent-vif: rgb(244, 244, 244);
+    --accent-bas: rgb(213, 213, 213);
+    --sur-accent: rgb(22, 22, 22);
+    --bord: rgba(138, 138, 144, 0.06);
+    --bord-vif: rgba(138, 138, 144, 0.132);
+    --bulle: rgb(28, 28, 30);
+    --sur-bulle: rgb(242, 242, 242);
+    --rayon: 8px;
+    --rayon-grand: 12px;
+}

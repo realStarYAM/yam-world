@@ -39,6 +39,7 @@ namespace Yam
                 case "dealer": DealerWindow(); break;
                 case "garage": GarageWindow(); break;
                 case "safety": SettingsWindow(); break;
+                case "music": MusicWindow(); break;
             }
         }
 
@@ -50,21 +51,42 @@ namespace Yam
             w.Body.Put(form);
             form.Done += async (look, name) =>
             {
-                if (!(await Partie.Act("create_profile", new Obj { ["name"] = name, ["look"] = look })).B("ok")) return;
+                var res = await Partie.Act("create_profile", new Obj { ["name"] = name, ["look"] = look });
+                if (!res.B("ok")) return;
                 CloseWindow();
                 Sons.Play("win");
-                WelcomeWindow();
+                WelcomeWindow(res.O("data").O("gift"));
             };
         }
 
-        void WelcomeWindow()
+        /// Une monnaie offerte : la pièce en relief, le montant et le nom.
+        static VisualElement Offered(string id, int amount, string title)
+        {
+            var text = Ui.Col(2, Ui.Label("+" + Ui.Count(amount), 26, 700, "centre"), Ui.Label(title, 16, 700, "centre"));
+            text.style.justifyContent = Justify.Center;
+            var coin = new Piece3D(id, Fenetre.Low ? 76 : 124);
+            var card = Fenetre.Low ? Ui.Row(12, coin, text) : Ui.Col(2, coin, text);
+            card.style.justifyContent = Justify.Center;
+            card.name = "cadeau-" + id;
+            card.AddToClassList("fond");
+            card.style.flexGrow = 1;
+            card.style.flexBasis = 0;
+            return card;
+        }
+
+        /// `gift` n'existe que si l'autorité vient de créditer le cadeau.
+        void WelcomeWindow(Obj gift)
         {
             var w = ShowWindow("Bienvenue, " + Partie.Profile.S("name"), 520);
+            if (gift != null)
+                w.Body.Put(Ui.Label("Votre cadeau de bienvenue", 18, 700, "centre"), Ui.Row(12, Offered("yams", gift.I("coins"), "YAMS"), Offered("iams", gift.I("iams"), "IAMS")));
+            var go = Ui.Button("C'est parti", CloseWindow, true);
+            if (Fenetre.Low) w.Body.Put(go); // petit écran : le bouton d'abord, l'aide défile dessous
             w.Body.Put(Ui.Para("Cliquez au sol pour marcher, deux fois pour courir, " + (Appareil.Mobile ? "un banc pour vous asseoir et une personne" : "sur un banc pour vous asseoir et sur une personne") + " pour interagir.", 16, ""),
                 Ui.Para(Appareil.Mobile ? "Glissez un doigt pour déplacer la vue, écartez ou tournez deux doigts pour zoomer et la faire tourner. Les mêmes commandes sont en bas à droite." : "Glissez avec le bouton gauche pour déplacer la vue, avec le bouton droit pour la faire tourner. Les mêmes commandes sont en bas à droite."),
-                Ui.Para("Vos premiers yams : cliquez sur la fontaine pour faire un vœu chaque jour. Tout se gagne en jouant, il n'y a aucun achat en argent réel."),
+                Ui.Para("Pour gagner des yams : cliquez sur la fontaine pour faire un vœu chaque jour. Tout se gagne en jouant, il n'y a aucun achat en argent réel."),
                 Partie.Offline ? Ui.Para("Vous jouez hors ligne : les habitants sont des personnages automatiques.") : null,
-                Ui.Button("C'est parti", CloseWindow, true));
+                Fenetre.Low ? null : go);
         }
 
         public void WardrobeWindow()
@@ -191,9 +213,9 @@ namespace Yam
             var w = ShowWindow("Porte-monnaie", 460);
             var list = Ui.Col(4);
             foreach (Obj e in Enumerable.Reverse(Partie.Profile.L("ledger") ?? new List<object>()).Take(20))
-                list.Put(Ui.Row(8, Ui.Label(e.S("why"), 15), Ui.Spacer(), Ui.Label(e.I("delta").ToString("+0;-0"), 15, 700, e.I("delta") > 0 ? "bon" : "mal"), new VisualElement().Size(6)));
-            w.Body.Put(Ui.Row(10, new Icone("coin", 38), Ui.Label($"{Partie.Profile.I("coins")} yams", 28, 700)),
-                Ui.Para("Les yams se gagnent en jouant. Ils ne s'achètent pas et ne s'échangent pas contre de l'argent."), Ui.Scroll(list, 240));
+                list.Put(Ui.Row(8, Ui.Label(e.S("why"), 15), Ui.Spacer(), Ui.Label((e.I("delta") > 0 ? "+" : "-") + Ui.Count(Mathf.Abs(e.I("delta"))), 15, 700, e.I("delta") > 0 ? "bon" : "mal"), new Icone(e.S("cur") == "iams" ? "iams" : "coin", 18), new VisualElement().Size(6)));
+            w.Body.Put(Ui.Row(10, new Icone("coin", 38), Ui.Label($"{Ui.Count(Partie.Profile.I("coins"))} YAMS", 26, 700), Ui.Spacer(), new Icone("iams", 38), Ui.Label($"{Ui.Count(Partie.Profile.I("iams"))} IAMS", 26, 700)),
+                Ui.Para("Les YAMS se gagnent en jouant. Aucune des deux monnaies ne s'achète ni ne s'échange contre de l'argent."), Ui.Scroll(list, 240));
         }
 
         void EventsWindow()
@@ -308,10 +330,11 @@ namespace Yam
         public void SettingsWindow(int tab = 0)
         {
             var w = ShowWindow("Sécurité et réglages", 640);
-            w.Body.Put(Ui.Segments(new[] { (0, "Sécurité"), (1, "Affichage"), (2, "Accessibilité"), (3, "À propos") }, tab, i => SettingsWindow(i)));
+            w.Body.Put(Ui.Segments(new[] { (0, "Sécurité"), (1, "Affichage"), (4, "Thèmes"), (2, "Accessibilité"), (3, "À propos") }, tab, i => SettingsWindow(i)));
             if (tab == 0) SafetyTab(w.Body);
             else if (tab == 1) DisplayTab(w.Body);
             else if (tab == 2) AccessTab(w.Body);
+            else if (tab == 4) ThemeTab(w.Body);
             else AboutTab(w.Body);
         }
 
@@ -333,7 +356,7 @@ namespace Yam
         void DisplayTab(Pile body)
         {
             string S(string k) => Reglages.S(k);
-            body.Put(Choice("Thème", "theme", S("theme"), ("clair", "Clair"), ("sombre", "Sombre"), ("auto", "Comme l'appareil")),
+            body.Put(Ui.Row(10, Ui.Col(0, Ui.Label("Thème", 16, 700), Ui.Para(Ui.T.Name, 14)).Grow(), Ui.Button("Choisir un thème", () => SettingsWindow(4))),
                 Choice("Caméra", "camera", S("camera"), ("iso", "Isométrique"), ("third", "Troisième personne")),
                 Choice("Moment du jour", "daytime", S("daytime"), ("cycle", "Cycle lent"), ("jour", "Jour"), ("soir", "Soir"), ("nuit", "Nuit")),
                 Choice("Qualité graphique", "quality", S("quality"), new[] { ("auto", $"Auto ({Qualite.Label(Qualite.Detected)})") }.Concat(Qualite.Levels.Select((l, i) => (l, Qualite.Label(i)))).ToArray()),
@@ -346,12 +369,13 @@ namespace Yam
         void AccessTab(Pile body)
         {
             body.Put(Choice("Taille des boutons et des textes", "scale", Reglages.F("scale"), (1.0, "Normale"), (1.15, "Grande"), (1.3, "Très grande")),
-                Pref("Réduire les animations", "Coupe les mouvements du décor, les transitions et l'animation d'ouverture.", "calm"),
+                Pref("Sans animations ni clignotements", "Coupe les mouvements du décor et des thèmes, les transitions et l'animation d'ouverture.", "calm"),
                 Pref("Interface opaque", "Remplace les effets de verre par un fond uni.", "opaque"),
                 Pref("Conduire sans maintenir", "Un clic accélère, un clic freine, et le volant reste où vous le laissez.", "drive_latch"),
                 Pref("Toujours courir", "Un double-clic au sol fait aussi courir.", "run"),
                 Switch("Sons", "Petits effets sonores, contacts cartoon compris.", !Reglages.B("muted"), on => Reglages.Put("muted", !on)),
-                Pref("Musique", "Island Discovery le jour, Cozy Night Loop la nuit.", "music"),
+                Pref("Musique", "Island Discovery le jour, Cozy Night Loop la nuit, et les titres du lecteur musical.", "music"),
+                Ui.Button("Ouvrir le lecteur musical", MusicWindow),
                 Ui.Slider("Volume musique", 0, 1, (float)Reglages.F("music_volume"), v => Reglages.Put("music_volume", System.Math.Round(v, 2))),
                 Pref("Réactions vocales", "Les avatars préviennent devant un obstacle et sursautent quand un fauteuil roulant les frôle, avec sous-titres.", "voices"),
                 Ui.Slider("Volume des voix", 0, 1, (float)Reglages.F("voice_volume"), v => Reglages.Put("voice_volume", System.Math.Round(v, 2))),

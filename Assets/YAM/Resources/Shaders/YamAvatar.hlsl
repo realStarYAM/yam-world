@@ -7,7 +7,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _BaseColor, _ShadeColor, _MatcapColor, _RimColor, _EmissionColor, _OutlineColor, _Dye, _Dye2, _LayerColor;
     float4 _UvSt, _UvMove, _Tone;
     float _Shift, _Toony, _ShiftScale, _NormalScale, _Bumped, _RimPower, _RimLift, _RimMix, _EmissionStrength, _Cutoff, _Mask, _OutlineWidth, _OutlineMix, _OutlineScreen;
-    float _Dressed, _DyeOn, _DyeRef, _MotifSize, _PrintSize, _LayerDye, _LayerRef, _Finish, _Metal, _Rough, _Unlit, _Alpha;
+    float _Dressed, _DyeOn, _DyeRef, _MotifSize, _PrintSize, _LayerDye, _LayerRef, _Finish, _Metal, _Rough, _Unlit, _Alpha, _Recul;
 CBUFFER_END
 float _YamTime, _YamCalm;
 
@@ -47,6 +47,12 @@ Varyings Vert(Attributes v)
     Varyings o;
     o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
     o.positionCS = TransformWorldToHClip(o.positionWS);
+    if (_Recul > 0)
+    {
+        // Peau sous un vêtement : dessinée un peu plus loin, elle ne perce plus le tissu quand on bouge.
+        float4 far = TransformWorldToHClip(o.positionWS - GetWorldSpaceNormalizeViewDir(o.positionWS) * _Recul);
+        o.positionCS.z = far.z / far.w * o.positionCS.w;
+    }
     o.normalWS = TransformObjectToWorldNormal(v.normalOS);
     o.uv = v.uv;
     o.fall = v.fall;

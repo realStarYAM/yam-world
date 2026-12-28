@@ -32,6 +32,7 @@ namespace Yam.EditorTools
             try
             {
                 Json_();
+                Skins();
                 Filter();
                 Fashion();
                 Grid();
@@ -63,6 +64,15 @@ namespace Yam.EditorTools
 
         static void Is(Obj res, string error, string label) => Check(error == "" ? res.B("ok") : res.S("error") == error, $"{label} ({res.S("error")})");
         static bool Got(string pid, string ev) => Sent.Any(e => e.pid == pid && e.ev == ev);
+
+        /// Chaque texte de chaque thème se lit sans effort : contraste d'au moins 4,5 (règle WCAG AA).
+        static void Skins()
+        {
+            Check(Theme.All.Length == 20 && Theme.All.Select(t => t.Id).Distinct().Count() == 20, "vingt thèmes différents");
+            foreach (var t in Theme.All.Append(Theme.Sombre))
+                foreach (var (what, a, b) in t.Pairs())
+                    Check(Theme.Contrast(a, b) >= 4.5f, $"contraste {t.Name}, {what} : {Theme.Contrast(a, b):0.0}");
+        }
 
         static void Json_()
         {
@@ -126,6 +136,43 @@ namespace Yam.EditorTools
             s.Tile = new Vector2Int(it.I("x") + 6, it.I("y") + 6);
         }
 
+        /// Cadeau de bienvenue : une seule fois, écrit tout de suite, jamais rendu par une relance, un double clic ou une ancienne sauvegarde.
+        static void Welcome(string dir, Seance a)
+        {
+            string For(Obj p) => $"{p.I("coins")} YAMS, {p.I("iams")} IAMS";
+            Check(For(a.Profile) == "150 YAMS, 2500 IAMS", "cadeau crédité : " + For(a.Profile));
+            var root = Path.Combine(dir, "cadeaux");
+            Obj Disk(string id) => (Obj)Json.Parse(File.ReadAllText(Path.Combine(root, "players", id + ".json")));
+            var m = new Monde(new Reserve(root)) { Clock = () => _t };
+            var s = m.Connect("nouveau");
+            Check(For(s.Profile) == "0 YAMS, 0 IAMS" && s.Profile.O("gifts").Count == 0, "rien avant la création");
+            Is(Act(m, "nouveau", "create_profile", "name", "x", "look", Catalogue.DefaultLook()), "name_length", "pseudo refusé");
+            Check(For(s.Profile) == "0 YAMS, 0 IAMS", "aucun cadeau si la création échoue");
+            var res = Act(m, "nouveau", "create_profile", "name", "Nouveau", "look", Catalogue.DefaultLook());
+            Check(res.O("data").O("gift")?.I("coins") == 150 && res.O("data").O("gift").I("iams") == 2500, "cadeau annoncé à la fenêtre");
+            Check(For(Disk("nouveau")) == "150 YAMS, 2500 IAMS" && Disk("nouveau").O("gifts").ContainsKey(Profil.Welcome), "montants et marque écrits ensemble, tout de suite");
+            for (int i = 0; i < 3; i++) Act(m, "nouveau", "create_profile", "name", "Nouveau", "look", Catalogue.DefaultLook());
+            Check(!Profil.Gift(s.Profile, _t) && For(s.Profile) == "150 YAMS, 2500 IAMS", "double envoi : aucun second cadeau");
+            m.Disconnect("nouveau");
+            // Relance complète, puis fichier sans pseudo : la marque suffit à refuser.
+            m = new Monde(new Reserve(root)) { Clock = () => _t };
+            s = m.Connect("nouveau");
+            Check(For(s.Profile) == "150 YAMS, 2500 IAMS" && !Profil.Gift(s.Profile, _t), "relance : aucun second cadeau");
+            s.Profile["name"] = "";
+            res = Act(m, "nouveau", "create_profile", "name", "Encore", "look", Catalogue.DefaultLook());
+            Check(res.B("ok") && !res.O("data").ContainsKey("gift") && For(s.Profile) == "150 YAMS, 2500 IAMS", "personnage recréé : aucun second cadeau");
+            // Sauvegardes d'avant la v0.6.
+            void Old(string id, string name) => File.WriteAllText(Path.Combine(root, "players", id + ".json"), Json.Write(new Obj { ["version"] = 3, ["name"] = name, ["coins"] = 150, ["ledger"] = new List<object> { new Obj { ["t"] = 0, ["delta"] = 150, ["why"] = "Bienvenue" } } }));
+            Old("habitue", "Habitue");
+            s = m.Connect("habitue");
+            Check(For(s.Profile) == "150 YAMS, 0 IAMS" && !Profil.Gift(s.Profile, _t), "ancien compte : solde gardé, pas de cadeau de nouveau compte");
+            Old("commence", "");
+            s = m.Connect("commence");
+            Is(Act(m, "commence", "create_profile", "name", "Commence", "look", Catalogue.DefaultLook()), "", "personnage enfin terminé");
+            Check(For(s.Profile) == "150 YAMS, 2500 IAMS", "ancien personnage non terminé : cadeau compté une fois : " + For(s.Profile));
+            Check(!m.PublicView(s).ContainsKey("iams"), "IAMS privés");
+        }
+
         static double Hurt(Obj o, int zone) => Obj.Num(o.L("hurt")[zone]);
 
         static void Core(string dir)
@@ -138,6 +185,7 @@ namespace Yam.EditorTools
             Is(Act(m, "alice", "move", "x", 1, "y", 1), "no_profile", "profil requis");
             Is(Act(m, "alice", "create_profile", "name", "Alice", "look", Catalogue.DefaultLook()), "", "création");
             Is(Act(m, "bruno", "create_profile", "name", "Bruno", "look", Catalogue.DefaultLook()), "", "création 2");
+            Welcome(dir, a);
 
             // Entrées hostiles
             Is(Act(m, "alice", "_enter"), "bad_request", "action inconnue");
@@ -170,7 +218,7 @@ namespace Yam.EditorTools
             Is(Act(m, "alice", "buy", "item", "back_ailes"), "too_poor", "solde insuffisant");
             Is(Act(m, "alice", "buy", "item", "head_bonnet"), "", "achat");
             Is(Act(m, "alice", "buy", "item", "head_bonnet"), "already_owned", "double achat");
-            Check(a.Profile.L("ledger").Cast<Obj>().Sum(l => l.I("delta")) == a.Profile.I("coins"), "le journal égale le solde");
+            Check(a.Profile.L("ledger").Cast<Obj>().Where(l => l.S("cur") == "").Sum(l => l.I("delta")) == a.Profile.I("coins"), "le journal égale le solde");
 
             // Mini-jeux
             var token = Act(m, "alice", "game_start", "game", "harvest").O("data").S("token");
@@ -251,7 +299,7 @@ namespace Yam.EditorTools
             var before = a.Profile.Copy();
             m.Disconnect("alice");
             var after = m.Connect("alice").Profile;
-            foreach (var k in new[] { "coins", "look", "wear", "home", "furniture", "garage", "ledger" }) Check(Obj.Same(after[k], before[k]), "sauvegarde relue : " + k);
+            foreach (var k in new[] { "coins", "iams", "gifts", "look", "wear", "home", "furniture", "garage", "ledger" }) Check(Obj.Same(after[k], before[k]), "sauvegarde relue : " + k);
 
             // Sauvegarde de la toute première version
             var fixture = Path.Combine(Application.dataPath, "../Outils/fixtures/profile_v1.json");

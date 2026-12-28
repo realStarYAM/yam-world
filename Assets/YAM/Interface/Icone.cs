@@ -8,7 +8,8 @@ namespace Yam
     public class Icone : VisualElement
     {
         const float Pi = Mathf.PI, Tau = 2 * Mathf.PI;
-        readonly string _kind;
+        string _kind;
+        public string Kind { get => _kind; set { if (_kind == value) return; _kind = value; MarkDirtyRepaint(); } }
         Painter2D _p;
         float _s;
         Vector2 _o;
@@ -121,6 +122,13 @@ namespace Yam
                 case "home": L(3, 11.5f, 12, 3.5f, 21, 11.5f); L(5.5f, 10, 5.5f, 20, 18.5f, 20, 18.5f, 10); L(10, 20, 10, 14, 14, 14, 14, 20); break;
                 case "shop": O(5, 8, 19, 8, 20, 20.5f, 4, 20.5f); Arc(12, 8, 4, Pi, Tau); break;
                 case "game": O(7, 7, 17, 7, 21, 12, 20.5f, 18, 17.5f, 18, 15, 15, 9, 15, 6.5f, 18, 3.5f, 18, 3, 12); L(8.5f, 9.5f, 8.5f, 12.5f); L(7, 11, 10, 11); Dot(15.8f, 11, 1.4f); break;
+                case "note": L(9, 18, 9, 5.5f, 19, 3.5f, 19, 16); Dot(6.6f, 18, 2.6f); Dot(16.6f, 16, 2.6f); break;
+                case "play": Poly(_ink, 7.5f, 4.5f, 19.5f, 12, 7.5f, 19.5f); break;
+                case "pause": Line(8.5f, 6, 8.5f, 18, _ink, 3.4f); Line(15.5f, 6, 15.5f, 18, _ink, 3.4f); break;
+                case "next": Poly(_ink, 5, 5.5f, 15, 12, 5, 18.5f); Line(18.5f, 6, 18.5f, 18, _ink, 2.6f); break;
+                case "prev": Poly(_ink, 19, 5.5f, 9, 12, 19, 18.5f); Line(5.5f, 6, 5.5f, 18, _ink, 2.6f); break;
+                case "shuffle": L(3, 7, 7, 7, 15, 17, 20.5f, 17); L(3, 17, 7, 17, 9.3f, 14.2f); L(12.7f, 9.8f, 15, 7, 20.5f, 7); L(18, 4.5f, 20.5f, 7, 18, 9.5f); L(18, 14.5f, 20.5f, 17, 18, 19.5f); break;
+                case "repeat": L(4, 11.5f, 4, 9, 6, 7, 19.5f, 7); L(17, 4.5f, 19.5f, 7, 17, 9.5f); L(20, 12.5f, 20, 15, 18, 17, 4.5f, 17); L(7, 14.5f, 4.5f, 17, 7, 19.5f); break;
                 case "star": O(12, 3, 14.7f, 9, 21, 9.7f, 16.3f, 14, 17.6f, 20.5f, 12, 17.2f, 6.4f, 20.5f, 7.7f, 14, 3, 9.7f, 9.3f, 9); break;
                 case "shield": O(12, 3, 20, 6, 19.4f, 13, 16.5f, 18, 12, 21, 7.5f, 18, 4.6f, 13, 4, 6); L(8.5f, 12, 11, 14.5f, 15.5f, 9.5f); break;
                 case "smile": C(12, 12, 9); Dot(9, 10, 1.4f); Dot(15, 10, 1.4f); Arc(12, 12.5f, 4.4f, 0.35f, Pi - 0.35f); break;
@@ -163,6 +171,17 @@ namespace Yam
                 case "blink_right": O(20, 12, 12.5f, 5, 12.5f, 9, 4, 9, 4, 15, 12.5f, 15, 12.5f, 19); break;
                 case "hazard": O(12, 4, 21, 19.5f, 3, 19.5f); O(12, 10, 16, 16.8f, 8, 16.8f); break;
                 case "beam": Arc(13, 12, 6.5f, -Pi * 0.5f, Pi * 0.5f); L(13, 5.5f, 13, 18.5f); foreach (float y in new[] { 7.5f, 12, 16.5f }) L(10, y, 3.5f, y + 1.5f); break;
+                case "iams":
+                    Dot(12, 12, 10, Catalogue.Col("5d6472"));
+                    Dot(12, 11.4f, 9.6f, Catalogue.Col("c9ced8"));
+                    Arc(12, 11.4f, 7, 0, Tau, 1.4f, Catalogue.Col("8a92a1"));
+                    var ink = _ink;
+                    _ink = Catalogue.Col("4a5160");
+                    L(false, 1.8f, 9.4f, 7.8f, 14.6f, 7.8f);
+                    L(false, 1.8f, 12, 7.8f, 12, 15);
+                    L(false, 1.8f, 9.4f, 15, 14.6f, 15);
+                    _ink = ink;
+                    break;
                 case "check": L(5, 12.5f, 10, 17.5f, 19, 7); break;
                 case "dice": O(5, 5, 19, 5, 19, 19, 5, 19); Dot(9, 9, 1.5f); Dot(15, 15, 1.5f); Dot(12, 12, 1.5f); break;
                 case "coin":

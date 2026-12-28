@@ -44,6 +44,10 @@ namespace Yam
         static FontAsset _font;
         static bool _fontRead;
         public static bool Dark, Opaque;
+        /// Thème affiché.
+        public static Theme T = Theme.Clair;
+        /// Voile derrière une fenêtre.
+        public static Color Veil(float a) => new Color(T.Shadow.r, T.Shadow.g, T.Shadow.b, a);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() => (_font, _fontRead) = (null, false);
@@ -73,8 +77,8 @@ namespace Yam
         /// Une transparence sombre, corrigée pour le mélange linéaire d'Unity.
         public static float DarkAlpha(float a) => 1 - Mathf.Pow(1 - a, 2.2f);
 
-        /// Voile du verre.
-        public static Color GlassTint(float strength) => Dark ? new Color(0.13f, 0.075f, 0.17f, Opaque ? 0.97f : Mathf.Min(strength + 0.16f, 0.9f)) : new Color(1, 0.965f, 0.91f, Opaque ? 0.97f : strength * 0.82f);
+        /// Opacité du verre.
+        public static float GlassAlpha(float strength) => Opaque ? 0.97f : Mathf.Min((Dark ? Mathf.Min(strength + 0.16f, 0.9f) : strength * 0.82f) * T.Alpha, 0.97f);
 
         public static T Class<T>(this T e, params string[] names) where T : VisualElement
         {
@@ -185,6 +189,9 @@ namespace Yam
             return s;
         }
 
+        /// Un montant avec ses milliers séparés : 2 500.
+        public static string Count(int n) => n.ToString("N0", new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "\u00a0" });
+
         public static Pile Price(int amount)
         {
             var h = Row(4, new Icone("coin", 18), Label(amount + "", 15, 700));
@@ -264,6 +271,8 @@ namespace Yam
     {
         float _k;
         public bool On { get; private set; }
+        /// Suit un réglage changé ailleurs, sans le rappeler.
+        public void Follow(bool on) => On = on;
 
         public Bascule(bool on, Action<bool> changed)
         {
@@ -304,8 +313,8 @@ namespace Yam
                 p.Stroke();
             }
             Track(new Color(1, 1, 1, Ui.Dark ? 0.12f : 0.7f), 30);
-            Track(Color.Lerp(Ui.Dark ? Catalogue.Col("6b5a74") : Catalogue.Col("b3a5b8"), Catalogue.Col("3d8f88"), _k), 28);
-            p.fillColor = Ui.Cream;
+            Track(Color.Lerp(Color.Lerp(Ui.T.Soft, Ui.T.Full, 0.45f), Ui.T.Id == "classic" ? Catalogue.Col("3d8f88") : Ui.T.Accent, _k), 28);
+            p.fillColor = Ui.T.Id == "classic" ? Ui.Cream : Color.Lerp(Ui.T.Full, Ui.T.OnAccent, _k);
             p.BeginPath();
             p.Arc(new Vector2(19 + 26 * _k, 20), 12, 0, 360);
             p.Fill();

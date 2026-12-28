@@ -158,7 +158,7 @@ namespace Yam
                         else if (push) Arm(p, s, 52, 12 + breath * 34, 52 - Mathf.Cos(a) * 22);
                         else Arm(p, s, 60, 26 + breath, 46);
                     }
-                    p.Q[Chest] = Rot(4 + breath * (push ? 9 : 1.2f), 0, dance ? Mathf.Sin(a * 2) * 10 : 0);
+                    p.Q[Chest] = Rot((push ? 4 : 0) + breath * (push ? 9 : 1.2f), 0, dance ? Mathf.Sin(a * 2) * 10 : 0);
                     p.Q[Head] = Rot(-4, push || dance ? 0 : breath * 6, dance ? -Mathf.Sin(a * 2) * 8 : 0);
                     break;
                 case "wave":

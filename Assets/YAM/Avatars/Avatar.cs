@@ -224,7 +224,7 @@ namespace Yam
         public float FullHeight => Body?.Height ?? 1.62f;
 
         /// Hauteur du sommet de la tête au-dessus du sol, dans la pose actuelle.
-        public float BodyHeight => Rolling ? FullHeight * 0.62f + 0.36f : Pose == "sit" || Pose == "drive" ? FullHeight * 0.55f + 0.38f - (Seat?.Floor ?? 0) : FullHeight;
+        public float BodyHeight => Rolling ? FullHeight * 0.62f + Chair.Seat.Top - 0.055f : Pose == "sit" || Pose == "drive" ? FullHeight * 0.55f + 0.38f - (Seat?.Floor ?? 0) : FullHeight;
 
         Assise SeatNow()
         {

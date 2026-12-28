@@ -56,6 +56,10 @@ namespace Yam
             else if (what == "mobile_voiture") yield return PhoneDrive();
             else if (what == "conduite_tailles") yield return DriveSizes();
             else if (what == "essais") yield return Tries();
+            else if (what == "fauteuils") yield return Chairs();
+            else if (what == "hauts") yield return Tops();
+            else if (what == "radio") yield return Player();
+            else if (what == "themes") yield return Skins();
             else _check(false, "essai inconnu : " + what);
         }
 
@@ -202,8 +206,16 @@ namespace Yam
             yield return Click("Entrer dans YAM World");
             yield return Until(() => P.S("name") == "Zouk", "personnage créé avec le clavier du système : " + P.S("name"));
             _check(P.O("look").S("chair") == "chair_ville", "fauteuil gardé");
+            _check(P.I("coins") == 150 && P.I("iams") == 2500, $"cadeau de bienvenue : {P.I("coins")} YAMS et {P.I("iams")} IAMS");
+            _check(H.Window.Q("piece-yams") != null && H.Window.Q("piece-iams") != null, "les deux monnaies sont dans la fenêtre");
+            yield return new Pause(0.5f);
+            Fits("bienvenue", H.Window.Query<Button>().ToList().Cast<VisualElement>().Append(H.Window.Q("cadeau-yams")).Append(H.Window.Q("cadeau-iams")).ToList());
             yield return _shot("bienvenue");
             yield return Click("C'est parti");
+            yield return Click("Porte-monnaie");
+            yield return new Pause(0.3f);
+            yield return _shot("cadeau_portemonnaie");
+            yield return Click("Fermer");
             _check(H.Window == null, "bienvenue fermée");
             // Chat guidé, puis libre.
             yield return Click("Expressions");
@@ -948,7 +960,7 @@ namespace Yam
             Fits("bandeau", H.Bars);
             Apart("bandeau", H.Bars);
             var dock = H.Bars[2].worldBound;
-            _check(H.Bars[2].Query<Button>().ToList().All(b => b.worldBound.yMax <= dock.yMax && b.worldBound.xMax <= dock.xMax), "les huit boutons de la barre latérale sont visibles");
+            _check(H.Bars[2].Query<Button>().ToList().All(b => b.worldBound.yMax <= dock.yMax && b.worldBound.xMax <= dock.xMax), "les neuf boutons de la barre latérale sont visibles");
             yield return _shot("m_monde");
             var cam = W.Rig.Cam;
             var mid = new Vector2(Screen.width, Screen.height) * 0.5f;
@@ -1088,7 +1100,7 @@ namespace Yam
                 Fits(size + " bandeau", H.Bars);
                 Apart(size, H.Bars);
                 yield return _shot(name);
-                foreach (var what in new[] { "wardrobe", "studio", "shop", "safety" })
+                foreach (var what in new[] { "wardrobe", "studio", "shop", "safety", "music" })
                 {
                     H.Open(what);
                     if (what == "safety") H.SettingsWindow(1);

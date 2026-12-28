@@ -1,6 +1,6 @@
-# YAM World v0.5.1 — Unity Edition
+# YAM World v0.6 — Unity Edition
 
-Monde social en 3D, en français, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie, aucun compte en ligne.
+Monde social en 3D, en français, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie, aucun compte en ligne. Le jeu fonctionne sans Internet ; seul le lecteur musical s'y connecte, quand vous lancez un titre.
 
 - Unity 6.7 LTS (6000.7.1f1), URP, C#
 - Windows (DirectX 12), Linux (Vulkan), macOS (Metal), Android (Vulkan), iPhone et iPad (Metal)
@@ -84,12 +84,30 @@ Pour serrer la main de quelqu'un, cliquez sur cette personne puis sur « Serrer 
 - Économie de batterie : 30 images par seconde à 20 % ou moins, si l'appareil n'est pas branché.
 - Android 10 au minimum, processeur ARM 64 bits et Vulkan.
 
+## Lecteur musical
+
+Le bouton « Musique » de la barre latérale ouvre le lecteur : dix titres instrumentaux, lecture et pause, suivant et précédent, aléatoire, boucle (liste, ce titre ou une fois) et volume.
+
+- Les musiques ne sont pas dans les applications. Elles sont dans la Release [`musiques-v1`](https://github.com/realStarYAM/yam-world/releases/tag/musiques-v1), en MP3 à 128 kb/s, et lues au fil de l'eau.
+- Rien n'est téléchargé tant que vous n'avez pas lancé un titre. Un seul titre arrive à la fois (1,5 à 3,9 Mo).
+- Le cache temporaire garde les derniers titres, 10 Mo au plus. « Vider le cache » l'efface.
+- Le lecteur ne joue pas en données mobiles, sauf si vous activez « Musique en données mobiles ». Couper « Musique » arrête tout téléchargement.
+- Sans Internet, la musique d'ambiance continue et les titres gardés restent lisibles.
+
+Pour changer les musiques, modifiez la branche `musiques` : elle met à jour la Release. La liste des titres et leur taille exacte sont dans `Assets/YAM/Interface/Radio.cs`.
+
+## Thèmes
+
+Réglages > Thèmes : YAM Classic, Liquid Glass, Liquid Glass Dark, RGB Gaming, Cyberpunk, Sakura, Kabylie, Ocean, Luxury Gold, Midnight, Galaxy, Candy, Retro 90s, Y2K, Forest, Desert, Ice Crystal, Neon, Minimal Light et Minimal Dark.
+
+Le choix change toute l'interface et s'enregistre aussitôt. Aucun thème ne clignote : les décors dérivent lentement. « Sans animations ni clignotements » les fige. Couleurs et formes sont dans `Assets/YAM/Interface/Themes.cs`.
+
 ## Son
 
 Réglages > Accessibilité :
 
 - **Sons** : effets sonores et jingle d'ouverture.
-- **Musique** : activée ou non, avec son propre volume. Island Discovery le jour, Cozy Night Loop la nuit, fondu croisé de 5 secondes.
+- **Musique** : activée ou non, avec son propre volume. Island Discovery le jour, Cozy Night Loop la nuit, fondu croisé de 5 secondes. Le même réglage vaut pour le lecteur musical.
 - **Jingle d'ouverture** : volume séparé.
 - **Réactions vocales** : activées ou non, avec leur propre volume. « Voix de mon avatar » suit l'avatar porté, ou se choisit : féminine ou masculine. Ce choix est aussi dans Tenue > Avatar.
 

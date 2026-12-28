@@ -41,7 +41,7 @@ namespace Yam
             this.Stretch();
             style.alignItems = Align.Center;
             style.justifyContent = Justify.Center;
-            style.backgroundColor = new Color(0.17f, 0.08f, 0.2f, 0.35f);
+            style.backgroundColor = Ui.Veil(0.35f);
             RegisterCallback<PointerDownEvent>(e => { if (e.target == this) RemoveFromHierarchy(); });
             var places = Ui.Flow(6);
             foreach (var (name, path) in Places()) places.Put(Ui.Button(name, () => Go(path)));

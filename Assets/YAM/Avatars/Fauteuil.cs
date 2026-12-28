@@ -43,7 +43,7 @@ namespace Yam
     /// Fauteuil roulant personnalisable : couleur du cadre et de l'assise, roues et liseré lumineux.
     public class Fauteuil
     {
-        const float Height = 0.4f;
+        const float Height = 0.47f; // assise à la hauteur des genoux : les cuisses reposent à plat
         public readonly GameObject Root;
         public readonly bool Powered;
         readonly List<(Transform t, float r)> _wheels = new List<(Transform, float)>();
@@ -95,15 +95,15 @@ namespace Yam
                 if (_look?.M.Seat == null) return Drawn;
                 // Les bords de l'assise partent de la place du bassin, le reste du centre du fauteuil.
                 var c = _look.M.Seat;
-                var s = new Assise { Top = c.Cushion + 0.015f, Front = c.At.y + c.Front - 0.04f, Back = c.At.y + c.Back, Wheel = new Vector3(0.285f, 0.31f, -0.08f) };
-                if (c.Foot is Vector3 f) s.Rest = new Vector2(f.y, f.z);
+                var s = new Assise { Top = c.Cushion + 0.015f, Front = c.At.y + c.Front - 0.04f, Back = c.At.y + c.Back, Lean = c.Lean, Wheel = new Vector3(0.285f, 0.31f, -0.08f) };
+                s.Foot = c.Foot;
                 if (c.Stick != null) s.Stick = c.Stick;
                 else if (c.Helm != null) (s.Hold, s.HoldR, s.Bar) = (c.Helm, c.HelmR, true);
                 return s;
             }
         }
 
-        Assise Drawn => new Assise { Top = Height + 0.015f, Front = 0.2f, Back = -0.17f, Rest = new Vector2(0.13f, 0.37f), Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
+        Assise Drawn => new Assise { Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Stick = Powered ? new Vector3(-0.225f, Height + 0.28f, 0.14f) : (Vector3?)null, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
 
         public void Roll(float distance)
         {
@@ -138,7 +138,7 @@ namespace Yam
             g.Box("sofa", new Vector3(0, Height + 0.05f + back * 0.5f, -0.2f), new Vector3(0.38f, back, 0.055f), seat, 0.026f, Rot(-8));
             for (int s = -1; s < 2; s += 2)
             {
-                g.Tube("metal", new[] { new Vector3(0.2f * s, Height + 0.06f + back, -0.25f), new Vector3(0.2f * s, Height - 0.03f, -0.19f), new Vector3(0.2f * s, Height - 0.04f, 0.2f), new Vector3(0.16f * s, 0.14f, 0.33f) }, new[] { 0.016f, 0.018f, 0.018f, 0.015f }, frame, 8);
+                g.Tube("metal", new[] { new Vector3(0.2f * s, Height + 0.06f + back, -0.25f), new Vector3(0.2f * s, Height - 0.03f, -0.19f), new Vector3(0.2f * s, Height - 0.04f, 0.2f), new Vector3(0.16f * s, 0.11f, 0.38f) }, new[] { 0.016f, 0.018f, 0.018f, 0.015f }, frame, 8);
                 if (sport) g.Box("plastic", new Vector3(0.212f * s, Height + 0.05f, -0.03f), new Vector3(0.02f, 0.15f, 0.3f), frame, 0.009f);
                 else
                 {
@@ -148,10 +148,10 @@ namespace Yam
                 }
                 g.Tube("metal", new[] { new Vector3(0.17f * s, Height - 0.05f, 0.16f), new Vector3(0.17f * s, 0.13f, 0.2f) }, new[] { 0.014f, 0.014f }, frame, 6);
             }
-            g.Box("metal", new Vector3(0, 0.12f, 0.36f), new Vector3(0.34f, 0.02f, 0.15f), Dark(frame, 0.2f), 0.009f, Rot(8));
+            g.Box("metal", new Vector3(0, 0.09f, 0.445f), new Vector3(0.34f, 0.02f, 0.21f), Dark(frame, 0.2f), 0.009f, Rot(8));
             if (Powered)
             {
-                g.Box("plastic", new Vector3(0, 0.2f, -0.03f), new Vector3(0.32f, 0.17f, 0.36f), dark, 0.04f);
+                g.Box("plastic", new Vector3(0, 0.25f, -0.03f), new Vector3(0.32f, 0.2f, 0.36f), dark, 0.04f);
                 g.Drum("metal", new Vector3(-0.225f, Height + 0.18f, 0.14f), 0.02f, 0.06f, Catalogue.Col("5a4a58"));
                 g.Ball("gloss", new Vector3(-0.225f, Height + 0.265f, 0.14f), Vector3.one * 0.026f, Catalogue.Col("d6452f"), null, 10);
                 g.Ball("glow_7ee08a", new Vector3(-0.225f, Height + 0.195f, 0.06f), new Vector3(0.01f, 0.006f, 0.01f), Color.white, null, 6);

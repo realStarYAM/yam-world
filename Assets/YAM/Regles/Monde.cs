@@ -184,8 +184,12 @@ namespace Yam
             if (look == null) return Err("bad_look");
             s.Profile["name"] = FiltreChat.Clean(p.S("name"));
             s.Profile["look"] = look;
+            bool gift = Profil.Gift(s.Profile, Now());
             Touch(s);
-            return Hello(s, null);
+            Save(s); // le cadeau et sa marque sont écrits tout de suite
+            var res = Hello(s, null);
+            if (gift) res.O("data")["gift"] = new Obj { ["coins"] = Catalogue.StartCoins, ["iams"] = Catalogue.StartIams };
+            return res;
         }
 
         Obj SetLook(Seance s, Obj p)

@@ -1,4 +1,12 @@
-# Crédits des modèles 3D
+# Crédits
+
+## Musiques
+
+Les dix titres du lecteur musical, Island Discovery et Cozy Night Loop sont fournis par YAMWORLD.
+
+## Monnaies
+
+Les pièces YAMS et IAMS sont fournies par YAMWORLD.
 
 ## Avatars et vêtements
 

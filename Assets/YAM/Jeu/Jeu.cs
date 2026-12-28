@@ -38,6 +38,7 @@ namespace Yam
             Voix = new GameObject("Voix").AddComponent<Reactions>();
             Voix.Spoken += Ecran.Subtitle;
             Ambiance = new GameObject("Musique").AddComponent<Musique>();
+            new GameObject("Lecteur").AddComponent<Radio>();
             if (intro) await Awaitable.NextFrameAsync();
             await Partie.Act("hello");
             if (Partie.Profile.S("name") == "" && (!Options.Has("essai") || intro)) Ecran.CreatorWindow();

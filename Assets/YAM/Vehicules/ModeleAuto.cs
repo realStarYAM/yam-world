@@ -18,7 +18,7 @@ namespace Yam
         public class Siege
         {
             public Vector2 At;
-            public float Floor, Cushion, Roof, Front = 0.2f, Back = -0.2f, HelmR;
+            public float Floor, Cushion, Roof, Front = 0.2f, Back = -0.2f, HelmR, Lean;
             public bool Chair, Ride;
             public Vector3? Helm, Foot, Stick;
         }
@@ -131,7 +131,7 @@ namespace Yam
                 m.Seat = new Siege
                 {
                     At = new Vector2(at[0], at[1]), Floor = (float)s.F("floor"), Cushion = (float)s.F("cushion"), Roof = (float)s.F("roof"),
-                    Front = (float)s.F("front", 0.2), Back = (float)s.F("back", -0.2), HelmR = (float)s.F("helm_r"), Chair = s.B("chair"), Ride = s.B("ride"),
+                    Front = (float)s.F("front", 0.2), Back = (float)s.F("back", -0.2), HelmR = (float)s.F("helm_r"), Lean = (float)s.F("lean"), Chair = s.B("chair"), Ride = s.B("ride"),
                     Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"),
                 };
             }

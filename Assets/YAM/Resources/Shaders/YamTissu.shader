@@ -53,6 +53,7 @@ Shader "YAM/Tissu"
         _MetalTex ("Texture métal et rugosité", 2D) = "white" {}
         _Unlit ("Sans éclairage", Float) = 0
         _Alpha ("Opacité", Float) = 1
+        _Recul ("Recul sous le tissu", Float) = 0
         _Src ("Source", Float) = 1
         _Dst ("Destination", Float) = 0
         _ZW ("Profondeur", Float) = 1

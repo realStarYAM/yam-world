@@ -98,7 +98,7 @@ namespace Yam
             else if (was != _night) Debug.Log("YAM musique : " + (_night ? "nuit" : "jour"));
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.5f);
             Blend = Mathf.MoveTowards(Blend, _night ? 1 : 0, dt / Cross);
-            bool on = Reglages.B("music") && !_silent;
+            bool on = Reglages.B("music") && !_silent && !Radio.Holds; // le lecteur prend la place de l'ambiance
             float want = on ? Mathf.Clamp01((float)Reglages.F("music_volume")) : 0;
             Level = Mathf.MoveTowards(Level, want, dt / Quick);
             // Puissance constante : pas de creux au milieu du fondu.

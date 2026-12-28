@@ -112,7 +112,11 @@ namespace Yam
         {
             var now = m.Keep(Matiere.Dress(p.Base, how));
             // Le contour d'une peau découpée se verrait dans les manches.
-            if (p.Part?.Slot == "skin") now.SetShaderPassEnabled("SRPDefaultUnlit", false);
+            if (p.Part?.Slot == "skin")
+            {
+                now.SetShaderPassEnabled("SRPDefaultUnlit", false);
+                now.SetFloat("_Recul", 0.014f);
+            }
             p.R.sharedMaterial = now;
         }
 

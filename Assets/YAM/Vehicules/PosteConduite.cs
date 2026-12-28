@@ -10,7 +10,10 @@ namespace Yam
     public class Compteur : VisualElement
     {
         const float From = 135, Span = 270;
-        static readonly Color Hot = Catalogue.Col("ff6a2f"), Warm = Catalogue.Col("ffb45e"), Plum = Catalogue.Col("7d4a9c");
+        static bool Own => Ui.T.Id == "classic";
+        static Color Hot => Own ? Catalogue.Col("ff6a2f") : Ui.T.Accent;
+        static Color Warm => Own ? Catalogue.Col("ffb45e") : Color.Lerp(Ui.T.Accent, Ui.T.Rim2, 0.5f);
+        static Color Plum => Ui.T.Link;
         public float Kmh, Top = 100, Auto = -1; // allure automatique en km/h, ou -1
         public string Gear = "N";
         public int Blink; // 1 gauche, 2 droite, 3 les deux
@@ -201,7 +204,7 @@ namespace Yam
             Vector2 mid = contentRect.size * 0.5f;
             float r = contentRect.width * 0.43f, turn = Turn * Lock;
             var ink = resolvedStyle.color;
-            Color hot = Catalogue.Col("ff6a2f");
+            Color hot = Ui.T.Id == "classic" ? Catalogue.Col("ff6a2f") : Ui.T.Accent;
             void Arc(float a, float b, Color col)
             {
                 p.strokeColor = col;
@@ -225,7 +228,7 @@ namespace Yam
             }
             void Dot(float q, Color col) { p.fillColor = col; p.BeginPath(); p.Arc(mid, q, 0, 360); p.Fill(); }
             Dot(r * 0.33f, ink);
-            Dot(r * 0.2f, Catalogue.Col("ff8f4f"));
+            Dot(r * 0.2f, Ui.T.Id == "classic" ? Catalogue.Col("ff8f4f") : Ui.T.Accent);
         }
     }
 

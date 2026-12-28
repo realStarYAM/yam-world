@@ -1003,6 +1003,7 @@
   4
  ],
  "START_COINS": 150,
+ "START_IAMS": 2500,
  "START_FURNITURE": {
   "chaise": 2,
   "table": 1,

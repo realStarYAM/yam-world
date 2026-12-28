@@ -32,7 +32,7 @@ namespace Yam
             (style.paddingTop, style.paddingBottom) = (m.z, m.w);
             style.alignItems = Align.Center;
             style.justifyContent = Justify.Center;
-            style.backgroundColor = new Color(0.17f, 0.08f, 0.2f, 0.3f);
+            style.backgroundColor = Ui.Veil(0.3f);
             RegisterCallback<PointerDownEvent>(e => { if (e.target == this && CanClose) Close(); });
             var head = Ui.Row(10, Ui.Label(title, 24, 700), Ui.Spacer());
             if (closable) head.Put(Ui.IconButton("close", "Fermer", Close, "", 20));

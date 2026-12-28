@@ -26,8 +26,11 @@ namespace Yam.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "YAM World";
             PlayerSettings.companyName = "YAMWORLD";
-            PlayerSettings.bundleVersion = "0.5.1";
+            PlayerSettings.bundleVersion = "0.6.0";
             Police();
+            Themes();
+            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 60);
+            PlayerSettings.Android.forceInternetPermission = true; // musiques lues sur Internet, à la demande
             // L'introduction du jeu montre déjà le logo Unity : l'écran automatique ferait doublon.
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.backgroundColor = new Color32(11, 11, 20, 255);
@@ -58,7 +61,7 @@ namespace Yam.EditorTools
             // Relevé à la première compilation sur Mac : équipe, signature automatique et numéro de construction.
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             PlayerSettings.iOS.appleDeveloperTeamID = "5R6NU5XNFU";
-            if (PlayerSettings.iOS.buildNumber == "0") PlayerSettings.iOS.buildNumber = "1";
+            if (PlayerSettings.iOS.buildNumber == "0" || PlayerSettings.iOS.buildNumber == "1") PlayerSettings.iOS.buildNumber = "60";
             // Le sélecteur de fichiers utilise UTTypeItem : son framework doit être lié.
             if (AssetImporter.GetAtPath("Assets/Plugins/iOS/YamFichiers.mm") is PluginImporter native && native.GetPlatformData(BuildTarget.iOS, "FrameworkDependencies") != "UniformTypeIdentifiers;")
             {
@@ -105,6 +108,17 @@ namespace Yam.EditorTools
                 AssetDatabase.CreateAsset(p, panel);
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// Feuille de style des thèmes, écrite à partir de Themes.cs.
+        static void Themes()
+        {
+            const string path = "Assets/YAM/Resources/Interface/Themes.uss";
+            var text = Theme.Sheet();
+            if (File.Exists(path) && File.ReadAllText(path) == text) return;
+            File.WriteAllText(path, text);
+            AssetDatabase.ImportAsset(path);
+            AssetDatabase.ImportAsset("Assets/YAM/Resources/Interface/Theme.tss", ImportAssetOptions.ForceUpdate);
         }
 
         /// Noto Sans (licence libre OFL), livrée avec le jeu : même texte sur les trois systèmes.

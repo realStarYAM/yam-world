@@ -355,16 +355,17 @@ namespace Yam
             }
 
             /// Un tissu passe-t-il devant ce point de peau ? Un peu dessous compte aussi : c'est là qu'elle percerait.
-            public bool Covers(Vector3 p, Vector3 n)
+            public bool Covers(Vector3 p, Vector3 n, float reach = 0.034f)
             {
                 var c = Key(p);
-                for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++)
+                int s = reach > Cell ? 2 : 1;
+                for (int x = -s; x <= s; x++) for (int y = -s; y <= s; y++) for (int z = -s; z <= s; z++)
                     if (TryGetValue(c + new Vector3Int(x, y, z), out var l))
                         foreach (var q in l)
                         {
                             var d = q.p - p;
                             float up = Vector3.Dot(d, n);
-                            if (up > -0.045f && up < 0.034f && (d - n * up).sqrMagnitude < 0.0006f && Vector3.Dot(n, q.n) > 0.25f) return true;
+                            if (up > -0.045f && up < reach && (d - n * up).sqrMagnitude < 0.0006f && Vector3.Dot(n, q.n) > 0.25f) return true;
                         }
                 return false;
             }
@@ -390,6 +391,7 @@ namespace Yam
                 skins.Add((s, a));
                 under.Put(a.V, a.N);
             }
+            var trunk = Trunks(skins.Select(k => k.a), t);
             var over = new Dictionary<(string, int, int), float>(); // vêtements déjà posés, sans la peau
             var stack = new List<Couche3>();
             var grafts = new List<Action>();
@@ -408,9 +410,10 @@ namespace Yam
                 {
                     if (!w.Parts.Any(k => w.Exact ? s.Material == k : s.Material.Contains(k))) continue;
                     var a = src.Points(s);
-                    Place(a, f, moves);
+                    Place(a, f, moves, In(w.Slot, "top", "jacket"));
                     if (!hairy)
                     {
+                        if (In(w.Slot, "top", "jacket")) Lift(a, f, t, trunk, true);
                         for (int i = 0; i < a.V.Length; i++)
                         {
                             if (!under.Nearest(a.V[i], out var q)) continue;
@@ -474,7 +477,7 @@ namespace Yam
                 foreach (var (s, a) in skins)
                 {
                     var all = a.I;
-                    var kept = Uncovered(a, cover);
+                    var kept = Uncovered(a, cover, t);
                     CountBare(a, t, all, veil, tally);
                     if (kept.Length == all.Length) continue;
                     a.I = kept;
@@ -592,18 +595,33 @@ namespace Yam
             }
         }
 
-        static void Place(Points a, Mesure f, Dictionary<string, Matrix4x4> moves)
+        /// `even` : le long du tronc, l'ajustement ne dépend que de la hauteur. Corsage et jupe restent ainsi joints à la taille.
+        static void Place(Points a, Mesure f, Dictionary<string, Matrix4x4> moves, bool even = false)
         {
+            var trunk = Array.ConvertAll(f.Near, b => even && In(b, Trunk));
+            var steps = Trunk.Where(b => moves.ContainsKey(b) && f.At.ContainsKey(b)).Select(b => (f.At[b].y, m: moves[b])).OrderBy(k => k.y).ToList();
+            Matrix4x4 Level(float y)
+            {
+                int k = steps.FindIndex(q => q.y > y);
+                if (k == 0) return steps[0].m;
+                if (k < 0) return steps[steps.Count - 1].m;
+                float t = Mathf.InverseLerp(steps[k - 1].y, steps[k].y, y);
+                var o = new Matrix4x4();
+                for (int i = 0; i < 16; i++) o[i] = Mathf.Lerp(steps[k - 1].m[i], steps[k].m[i], t);
+                return o;
+            }
             var by = f.Near.Select(b => moves.TryGetValue(b, out var m) ? m : moves["Hips"]).ToArray();
             for (int i = 0; i < a.V.Length; i++)
             {
                 Vector3 p = Vector3.zero, n = Vector3.zero;
+                var level = even ? Level(a.V[i].y) : Matrix4x4.identity;
                 for (int q = i * 4; q < i * 4 + 4; q++)
                 {
                     float w = a.W[q];
                     if (w <= 0) continue;
-                    p += by[a.B[q]].MultiplyPoint3x4(a.V[i]) * w;
-                    n += by[a.B[q]].MultiplyVector(a.N[i]) * w;
+                    var m = trunk[a.B[q]] ? level : by[a.B[q]];
+                    p += m.MultiplyPoint3x4(a.V[i]) * w;
+                    n += m.MultiplyVector(a.N[i]) * w;
                 }
                 a.V[i] = p;
                 a.N[i] = n.normalized;
@@ -664,6 +682,26 @@ namespace Yam
             }
         }
 
+        /// Rayon moyen du buste dans chaque direction, bras et épaules non compris.
+        static Dictionary<(string, int, int), float> Trunks(IEnumerable<Points> skins, Mesure t)
+        {
+            var sum = new Dictionary<(string, int, int), (float r, int n)>();
+            foreach (var a in skins)
+                for (int i = 0; i < a.I.Length; i += 3)
+                {
+                    int A = a.I[i], B = a.I[i + 1], C = a.I[i + 2];
+                    if (!In(Main(a, t, A), Trunk) || !In(Main(a, t, B), Trunk) || !In(Main(a, t, C), Trunk)) continue;
+                    for (int x = 0; x < 4; x++) for (int y = 0; y < 4 - x; y++)
+                    {
+                        if (!Around(t, "Spine", a.V[A] + (a.V[B] - a.V[A]) * (x / 3f) + (a.V[C] - a.V[A]) * (y / 3f), out var q)) continue;
+                        var k = (q.Group, q.Row, Mod(q.Turn));
+                        sum.TryGetValue(k, out var v);
+                        sum[k] = (v.r + q.Far, v.n + 1);
+                    }
+                }
+            return sum.ToDictionary(k => k.Key, k => k.Value.r / k.Value.n);
+        }
+
         static string Main(Points a, Mesure f, int i) => f.Near[a.B[Best(a.W, i)]];
 
         /// Sommets confondus : un même numéro pour tous ceux qui sont au même endroit.
@@ -680,7 +718,8 @@ namespace Yam
         }
 
         /// Écarte un vêtement de ceux qu'il recouvre, même épais. L'écart est lissé pour ne pas froisser le tissu.
-        static void Lift(Points a, Mesure f, Mesure t, Dictionary<(string, int, int), float> env)
+        /// `body` : l'obstacle est le corps lui-même, et seul le tissu nettement enfoncé est écarté.
+        static void Lift(Points a, Mesure f, Mesure t, Dictionary<(string, int, int), float> env, bool body = false)
         {
             int n = a.V.Length;
             var push = new float[n];
@@ -693,7 +732,11 @@ namespace Yam
                 if (!Around(t, Main(a, f, i), a.V[i], out var q)) { dir[i] = a.N[i]; continue; }
                 dir[i] = q.Dir;
                 float top = 0;
-                for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++)
+                if (body)
+                {
+                    if (q.Group != "Tronc" || !env.TryGetValue((q.Group, q.Row, Mod(q.Turn)), out top) || top - q.Far < 0.012f) continue;
+                }
+                else for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++)
                     if (env.TryGetValue((q.Group, q.Row + y, Mod(q.Turn + x)), out float r)) top = Mathf.Max(top, r - (x == 0 && y == 0 ? 0 : 0.002f));
                 if (top + Skin * 1.6f <= q.Far) continue;
                 push[i] = Mathf.Min(top + Skin * 1.6f - q.Far, 0.14f);
@@ -809,11 +852,14 @@ namespace Yam
         }
 
         /// Triangles à garder : ceux qui touchent une zone découverte, avec une marge.
-        static int[] Uncovered(Points a, Grille3 cover)
+        /// `t` : corps mesuré. Son buste reste caché même sous un tissu ample.
+        static int[] Uncovered(Points a, Grille3 cover, Mesure t = null)
         {
+            float low = t == null ? 0 : t.At["Spine"].y, high = t == null ? -1 : t.At["LeftUpperArm"].y - 0.04f, side = t == null ? 0 : Mathf.Abs(t.At["LeftUpperArm"].x);
+            float Reach(Vector3 p) => p.y > low && p.y < high && Mathf.Abs(p.x) < side ? 0.065f : 0.034f;
             var id = Weld(a);
             var bare = new bool[id.Length];
-            for (int i = 0; i < id.Length; i++) if (id[i] == i) bare[i] = !cover.Covers(a.V[i], a.N[i]);
+            for (int i = 0; i < id.Length; i++) if (id[i] == i) bare[i] = !cover.Covers(a.V[i], a.N[i], Reach(a.V[i]));
             for (int ring = 0; ring < 3; ring++)
             {
                 var more = (bool[])bare.Clone();

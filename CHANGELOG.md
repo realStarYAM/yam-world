@@ -1,6 +1,33 @@
 # Journal des versions
 
-## v0.5.1 — Unity Edition (en cours, 27 décembre 2026)
+## v0.6.0 — Musique et thèmes (28 décembre 2026)
+
+Développeur : YAMWORLD.
+
+### Ajouté
+
+- **Lecteur musical** : dix titres instrumentaux (Raï, Kabyle, Electro Disco, Afrohouse, Hip-hop, Techno, Oriental, K-pop, French Touch, Brazilian Funk). Lecture, pause, suivant, précédent, aléatoire, boucle sur la liste ou sur un titre, volume.
+- **Musiques hors des applications** : MP3 à 128 kb/s dans la Release `musiques-v1`, lus au fil de l'eau. Rien n'est téléchargé avant d'avoir lancé un titre.
+- **Cache temporaire de 10 Mo au plus**, que l'on peut vider. Les titres gardés se lisent sans Internet.
+- **Économie de données** : le lecteur refuse les données mobiles sauf accord, et couper la musique arrête tout téléchargement.
+- **Cadeau de bienvenue** : 150 YAMS et 2 500 IAMS à la création d'un personnage, une seule fois, avec une fenêtre qui montre les deux pièces en relief. Les anciens profils gardent leur solde. Le jeu est hors ligne : ce contrôle se fait sur l'appareil, pas sur un serveur.
+- **IAMS** : deuxième monnaie, visible en haut à gauche et dans le porte-monnaie. Rien ne s'achète encore avec.
+- **Vingt thèmes d'interface**, enregistrés automatiquement, avec un contraste d'au moins 4,5 pour tous les textes.
+- **Sans animations ni clignotements** : fige aussi les décors des thèmes.
+
+### Corrigé
+
+- Posture en fauteuil roulant : cuisses posées sur l'assise, dos contre le dossier, pieds sur le repose-pieds, mains au-dessus des genoux pendant les danses, genoux de chaque côté de la colonne de l'e-Pilot.
+- Des taches de sous-vêtement traversaient les hauts pendant les mouvements.
+- Robes et manteau portés par un corps masculin : une plaque sombre apparaissait sur la poitrine et une fente à la taille.
+- Un manteau épais traversait le dossier du fauteuil iChair.
+
+### Changé
+
+- Dans Réglages, « Réduire les animations » s'appelle maintenant « Sans animations ni clignotements ».
+- Le choix clair, sombre ou automatique est dans l'onglet Thèmes, pour YAM Classic.
+
+## v0.5.1 — Unity Edition (27 décembre 2026)
 
 Développeur : YAMWORLD.
 
