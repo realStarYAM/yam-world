@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1428 1428">
+  <defs>
+    <linearGradient id="lettres" gradientUnits="userSpaceOnUse" x1="0" y1="480" x2="0" y2="765"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#f1edf8"/><stop offset="1" stop-color="#a99bd2"/></linearGradient>
+    <linearGradient id="relief" gradientUnits="userSpaceOnUse" x1="313" y1="0" x2="1170" y2="0"><stop offset="0" stop-color="#3f4fe0"/><stop offset="0.3" stop-color="#5a22c8"/><stop offset="1" stop-color="#7a2be0"/></linearGradient>
+    <linearGradient id="couronne" gradientUnits="userSpaceOnUse" x1="0" y1="168" x2="0" y2="420"><stop offset="0" stop-color="#ffd6ff"/><stop offset="0.35" stop-color="#e06cff"/><stop offset="1" stop-color="#8f2be8"/></linearGradient>
+    <linearGradient id="ruban1" gradientUnits="userSpaceOnUse" x1="870" y1="350" x2="1230" y2="720"><stop offset="0" stop-color="#a63fe6"/><stop offset="0.28" stop-color="#f58cff"/><stop offset="0.58" stop-color="#86f2ff"/><stop offset="0.8" stop-color="#3b63f6"/><stop offset="1" stop-color="#6a2be0"/></linearGradient>
+    <linearGradient id="ruban2" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="950"><stop offset="0" stop-color="#5a22c8"/><stop offset="0.5" stop-color="#a52bf0"/><stop offset="1" stop-color="#ff93ff"/></linearGradient>
+    <linearGradient id="bord" gradientUnits="userSpaceOnUse" x1="345" y1="0" x2="1095" y2="0"><stop offset="0" stop-color="#c04cf5"/><stop offset="0.35" stop-color="#ee86ff"/><stop offset="0.7" stop-color="#8cc8ff"/><stop offset="1" stop-color="#7a4bf5"/></linearGradient>
+    <linearGradient id="fond" gradientUnits="userSpaceOnUse" x1="360" y1="0" x2="1080" y2="0"><stop offset="0" stop-color="#4d1180"/><stop offset="0.6" stop-color="#4a12a8"/><stop offset="1" stop-color="#3a18c0"/></linearGradient>
+    <linearGradient id="world" gradientUnits="userSpaceOnUse" x1="0" y1="888" x2="0" y2="1012"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ddd3f2"/></linearGradient>
+  </defs>
+  <path fill="url(#ruban1)" fill-rule="evenodd" d="M868,400 C950,356 1010,340 1062,337 C1225,328 1300,395 1309,490 C1314,590 1255,680 1166,748 C1236,668 1268,600 1267,528 C1264,420 1180,372 1060,378 C990,381 930,390 868,402 Z"/>
+  <path fill="url(#ruban2)" fill-rule="evenodd" d="M332,562 C190,640 114,740 114,826 C122,915 200,962 345,951 L360,897 C225,908 163,860 163,778 C168,700 230,625 332,562 Z"/>
+  <path fill="url(#couronne)" fill-rule="evenodd" d="M716,168 L765,254 L752,276 L795,328 L868,268 L849,266 C873,256 890,243 903,231 C914,224 922,232 919,245 C915,262 906,270 893,274 L851,414 C765,421 670,424 583,422 L534,274 C518,268 509,256 507,243 C506,231 515,228 525,234 C545,247 557,255 568,265 L553,268 L636,326 L678,276 L666,254 Z"/>
+  <path fill="#6a2bd8" fill-rule="evenodd" fill-opacity="0.65" d="M716,282 L766,362 C735,368 700,370 668,369 Z"/>
+  <path fill="#4a148f" fill-rule="evenodd" d="M577,376 C675,391 770,385 863,366 L859,376 C770,397 675,402 581,387 Z"/>
+  <path fill="url(#relief)" d="M313,472 L403,478 L419,495 L462.3,575.2 L544,484 L628,488 L644,505 L495,667 L478,770 L413,774 L397,757 L411,648 Z"/>
+  <path fill="url(#relief)" d="M655,499 L734,501 L750,518 L826,767 L757,770 L741,753 L732.9,729.2 L628,731 L594,787 L518,791 L502,774 Z M721,664 L700.6,588.1 L661.9,666.8 Z"/>
+  <path fill="url(#relief)" d="M872,503 L922,505 L938,522 L1002.3,646.4 L1106,510 L1163,512 L1179,529 L1148,770 L1088,774 L1072,757 L1086.8,640.6 L1011,725 L981,725 L965,708 L928.6,625.1 L905,766 L846,770 L830,753 Z"/>
+  <path fill="url(#lettres)" fill-rule="evenodd" d="M313,472 L403,478 L458,580 L544,484 L628,488 L479,650 L462,753 L397,757 L411,648 Z"/>
+  <path fill="url(#lettres)" fill-rule="evenodd" d="M655,499 L734,501 L810,750 L741,753 L727,712 L612,714 L578,770 L502,774 Z M692,556 L637,668 L721,664 Z"/>
+  <path fill="url(#lettres)" fill-rule="evenodd" d="M872,503 L922,505 L998,652 L1106,510 L1163,512 L1132,753 L1072,757 L1092,600 L995,708 L965,708 L915,594 L889,749 L830,753 Z"/>
+  <path fill="url(#bord)" fill-rule="evenodd" d="M460,832 L1005,823 C1124,830 1124,1057 985,1066 L440,1080 C306,1076 316,840 460,832 Z"/>
+  <path fill="url(#fond)" fill-rule="evenodd" d="M463,847 L1003,838 C1102,846 1102,1042 983,1051 L443,1065 C331,1061 341,855 463,847 Z"/>
+  <path fill="url(#world)" fill-rule="evenodd" d="M484,897 L514,896 L531,966 L559,896 L592,895 L604,965 L628,895 L658,895 L617,1010 L583,1011 L570,940 L541,1011 L507,1012 Z"/>
+  <path fill="url(#world)" fill-rule="evenodd" d="M744.0,964.0 C741.5,988.9 718.5,1009.0 692.5,1009.0 C666.5,1009.0 647.5,988.9 650.0,964.0 C652.5,939.1 675.5,919.0 701.5,919.0 C727.5,919.0 746.5,939.1 744.0,964.0 Z M719.0,964.0 C720.3,950.7 711.6,940.0 699.4,940.0 C687.2,940.0 676.3,950.7 675.0,964.0 C673.7,977.3 682.4,988.0 694.6,988.0 C706.8,988.0 717.7,977.3 719.0,964.0 Z"/>
+  <path fill="url(#world)" fill-rule="evenodd" d="M767,925 L793,924 L790,939 C799,925 811,920 828,921 L824,948 C800,945 789,954 785,975 L779,1006 L752,1007 Z"/>
+  <path fill="url(#world)" fill-rule="evenodd" d="M836,889 L863,888 L847,1005 L819,1006 Z"/>
+  <path fill="url(#world)" fill-rule="evenodd" d="M952.0,964.0 C949.5,988.9 927.8,1009.0 903.5,1009.0 C879.2,1009.0 861.5,988.9 864.0,964.0 C866.5,939.1 888.2,919.0 912.5,919.0 C936.8,919.0 954.5,939.1 952.0,964.0 Z M930.0,964.0 C931.3,950.7 923.4,940.0 912.4,940.0 C901.4,940.0 891.3,950.7 890.0,964.0 C888.7,977.3 896.6,988.0 907.6,988.0 C918.6,988.0 928.7,977.3 930.0,964.0 Z"/>
+  <path fill="url(#world)" fill-rule="evenodd" d="M940,887 L968,886 L953,1004 L926,1005 Z"/>
+</svg>

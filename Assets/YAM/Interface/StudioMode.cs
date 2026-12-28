@@ -1,0 +1,591 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Yam
+{
+    /// YAM Fashion Studio : avatar, coiffures, vêtements, matières, accessoires, tenues enregistrées et importation.
+    /// Sert aussi à créer son personnage.
+    public class StudioMode : VisualElement
+    {
+        public event Action<Obj, string> Done;
+
+        const float Wide = 540;
+        static readonly string[] Nick = { "Mangue", "Colibri", "Papaye", "Lagon", "Tamarin", "Gingembre", "Luciole", "Pirogue", "Cannelle", "Corail", "Baobab", "Mousson" };
+        static readonly (string name, string[] slots)[] Sections = {
+            ("Avatar", new[] { "base" }), ("Matériaux", new string[0]), ("Cheveux", new[] { "hair" }), ("Vêtements", new[] { "top", "jacket", "bottom", "legs", "shoes" }),
+            ("Accessoires", new[] { "head", "face", "neck", "back" }), ("Fauteuil", new[] { "chair" }), ("Mes tenues", new string[0]), ("Importer", new string[0]) };
+        static readonly Dictionary<string, string> SlotNames = new Dictionary<string, string> { ["top"] = "Haut", ["jacket"] = "Veste", ["bottom"] = "Bas", ["legs"] = "Jambes", ["shoes"] = "Chaussures", ["head"] = "Tête", ["face"] = "Visage", ["neck"] = "Cou", ["back"] = "Dos" };
+        static readonly (string key, string name)[] ChairParts = { ("chair_color", "Cadre"), ("chair_seat", "Assise"), ("chair_wheels", "Roues"), ("chair_light", "Lumières"), ("chair_glow", "Animation des lumières") };
+        static readonly (string key, string name, float low, float high)[] Gear = { ("s", "Taille", 0.1f, 5), ("x", "Gauche, droite", -0.6f, 0.6f), ("y", "Hauteur", -0.6f, 0.6f), ("z", "Avant, arrière", -0.6f, 0.6f), ("ry", "Rotation", -180, 180), ("rx", "Inclinaison", -180, 180) };
+        static readonly string[] Images = { ".png", ".jpg", ".jpeg", ".webp" }, Models = { ".vrm", ".glb" };
+
+        public Obj Look;
+        public Obj Style = Penderie.Empty();
+        public string Target = ""; // avatar importé retouché, "" pour l'avatar YAM
+        public string Section { get; private set; } = "Avatar";
+        public readonly Scene Stage;
+
+        public bool Busy => _busy;
+        public string Status => _status.text;
+
+        readonly bool _creating;
+        readonly Pile _who = Ui.Flow(6), _tabs = Ui.Flow(6), _body = Ui.Col(10);
+        readonly ScrollView _scroll;
+        readonly Label _status = Ui.Para("", 14);
+        readonly Button _confirm;
+        readonly TextField _name;
+        string _slot = "base", _filter = "all", _material = "", _asked = "";
+        Penderie.Examen _survey;
+        Obj _before; // retouches avant le dernier choix, si l'avatar le refuse
+        int _gear;
+        bool _busy, _gone;
+
+        public StudioMode(bool creating)
+        {
+            _creating = creating;
+            RegisterCallback<DetachFromPanelEvent>(_ => _gone = true);
+            Look = (Partie.Profile.O("look") ?? Catalogue.DefaultLook()).Copy();
+            style.flexDirection = FlexDirection.Row;
+            Stage = new Scene(Fenetre.Low ? 340 : 360, Fenetre.Low ? Hud.View.y - (creating ? 216 : 210) : Mathf.Clamp(Hud.View.y - (creating ? 400 : 330), 200, 440));
+            var frame = new VisualElement().Class("fond");
+            frame.style.paddingLeft = frame.style.paddingRight = frame.style.paddingTop = frame.style.paddingBottom = 6;
+            frame.Add(Stage);
+            var left = Ui.Col(8, _who, frame, Tools(Stage, true, Shuffle));
+            left.style.marginRight = 20;
+            if (creating)
+            {
+                _who.Show(false);
+                _name = Ui.Field("Votre pseudo", 16, Appareil.Mobile ? null : Finish).Grow();
+                left.Put(Ui.Row(6, _name, Ui.IconButton("dice", "Pseudo au hasard", () => _name.value = Nick[UnityEngine.Random.Range(0, Nick.Length)] + UnityEngine.Random.Range(10, 100))));
+                Say("N'utilisez pas votre vrai nom.");
+            }
+            Add(left);
+            _scroll = Ui.Scroll(_body, 330);
+            _confirm = Ui.Button("", Finish, true);
+            _confirm.style.minHeight = 48;
+            var right = Ui.Col(10, _tabs, _scroll, _status, _confirm).Grow();
+            right.style.maxWidth = Wide + 20;
+            Add(right);
+            Stage.Avatar.Refused += Refused;
+            Stage.Avatar.Dressed += () => _before = Style.Copy();
+            var worn = Reglages.S("model");
+            Choose(creating || worn == "" || !File.Exists(worn) ? "" : worn);
+        }
+
+        /// Commandes d'une scène d'aperçu, communes aux deux studios.
+        public static Pile Tools(Scene s, bool full, Action dice = null)
+        {
+            Button spin = null, sit = null;
+            bool sitting = false;
+            spin = Ui.IconButton("spin", "Rotation automatique", () => { s.Spin = !s.Spin; spin.Pressed(s.Spin); }, "", 20);
+            var bar = Ui.Row(full ? 5 : 8, Ui.IconButton("left", "Tourner à gauche", () => s.Turn(-1), "", 20), Ui.IconButton("right", "Tourner à droite", () => s.Turn(1), "", 20),
+                Ui.IconButton("plus", "Zoom avant", () => s.Zoom(-1), "", 20), Ui.IconButton("minus", "Zoom arrière", () => s.Zoom(1), "", 20), Ui.IconButton("center", "Recentrer", s.Center, "", 20), spin);
+            if (full)
+            {
+                sit = Ui.IconButton("seat", "Voir assis", () => { sitting = !sitting; sit.Pressed(sitting); s.Act(sitting ? "sit" : ""); }, "", 20);
+                bar.Put(sit, Ui.IconButton("dice", "Tenue au hasard", dice, "", 22));
+            }
+            bar.style.justifyContent = Justify.Center;
+            return bar;
+        }
+
+        void Say(string text, bool bad = false)
+        {
+            _status.text = text;
+            _status.EnableInClassList("mal", bad);
+            _status.EnableInClassList("doux", !bad);
+        }
+
+        /// Choisit qui l'on habille : l'avatar YAM, vu par tous, ou l'avatar importé, vu sur cet appareil.
+        async void Choose(string path)
+        {
+            Target = path;
+            Style = _creating ? Penderie.Empty() : Penderie.LoadStyle(path);
+            _before = Style.Copy();
+            _material = _asked = "";
+            _gear = 0;
+            if (path == "")
+            {
+                _survey = null;
+                _busy = false;
+                Stage.Avatar.SetLook(Look);
+                _ = Stage.Avatar.Use("");
+                Stage.Avatar.SetStyle(Style);
+                ShowSection("Avatar");
+                return;
+            }
+            _busy = true;
+            Refresh();
+            Stage.Avatar.SetLook(Look);
+            Stage.Avatar.SetStyle(Style);
+            var bad = await Stage.Avatar.Use(path);
+            if (_gone || Target != path) return;
+            _busy = false;
+            if (bad != "")
+            {
+                Say(bad, true);
+                Choose("");
+                return;
+            }
+            _survey = Penderie.Survey(Stage.Avatar.Body.M, Style);
+            ShowSection("Matériaux");
+        }
+
+        void Refused(string text)
+        {
+            Say(text, true);
+            Style = _before.Copy();
+            Stage.Avatar.SetStyle(Style);
+            Refresh();
+        }
+
+        // --- Rubriques --------------------------------------------------------------------------------
+
+        /// Emplacements proposés dans une rubrique, selon l'avatar habillé.
+        string[] Slots(string name)
+        {
+            var all = Sections.First(s => s.name == name).slots;
+            return Target == "" ? all : all.Where(s => _survey?.Slots.Contains(s) == true).ToArray();
+        }
+
+        bool Offered(string n) => n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Fauteuil" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
+
+        public void ShowSection(string name, string slot = "")
+        {
+            Section = name;
+            var list = Slots(name);
+            if (list.Contains(slot)) _slot = slot;
+            else if (!list.Contains(_slot)) _slot = list.FirstOrDefault() ?? "";
+            _asked = "";
+            Refresh();
+            _scroll.scrollOffset = Vector2.zero;
+        }
+
+        /// Tenue affichée : partagée pour l'avatar YAM, retouches locales pour un avatar importé.
+        Obj Now => Penderie.Mix(Look, Style, Target != "");
+        Obj Own => Style.O("look");
+        Obj Paint => Style.O("paint");
+
+        public void Put(string key, object value)
+        {
+            Say("");
+            bool piece = value is string v && v.StartsWith("p:");
+            if (Target == "")
+            {
+                if (Catalogue.Slots.Contains(key))
+                {
+                    Own.Remove(key);
+                    Paint.Remove(key);
+                    if (piece)
+                    {
+                        Own[key] = value;
+                        Look[key + "_mat"] = 0;
+                    }
+                    else Catalogue.PutOn(Look, key, (string)value);
+                }
+                else Look[key] = value;
+            }
+            else if (Catalogue.Slots.Contains(key))
+            {
+                if ((string)value == "") Own.Remove(key);
+                else
+                {
+                    var full = Now;
+                    Catalogue.PutOn(full, key, (string)value);
+                    Own[key] = value;
+                    if (full.ContainsKey(key + "_mat")) Own[key + "_mat"] = piece ? 0 : full[key + "_mat"];
+                    Penderie.Complete(Own, Stage.Avatar.Body.M);
+                }
+            }
+            else Own[key] = value;
+            Show();
+        }
+
+        void Show()
+        {
+            Stage.Avatar.SetLook(Look);
+            Stage.Avatar.SetStyle(Style);
+            Refresh();
+        }
+
+        void Shuffle()
+        {
+            if (Target != "") { Say("Le hasard s'applique à l'avatar YAM."); return; }
+            var fresh = Catalogue.RandomLook(new System.Random());
+            foreach (var k in Look.Keys) if (k.StartsWith("chair")) fresh[k] = Look[k];
+            Look = fresh;
+            Style = Penderie.Empty();
+            Show();
+        }
+
+        static bool Mine(string id) => Partie.Profile.L("wear")?.Contains(id) == true;
+
+        List<string> Missing()
+        {
+            var worn = Now;
+            return Catalogue.Slots.SelectMany(s => new[] { Look.S(s), worn.S(s) }).Where(id => Catalogue.Wear.O(id)?.I("price") > 0 && !Mine(id)).Distinct().ToList();
+        }
+
+        // --- Affichage ------------------------------------------------------------------------------------
+
+        void Refresh()
+        {
+            _who.Clear();
+            var worn = Reglages.S("model");
+            if (!_creating && worn != "")
+                foreach (var (path, name) in new[] { ("", "Avatar YAM"), (worn, Dossier.Left(Bibliotheque.Find(worn)?.Name ?? Path.GetFileName(worn), 22)) })
+                    _who.Put(Choice(name, Target == path, () => Choose(path)));
+            _tabs.Clear();
+            foreach (var (n, _) in Sections)
+                if (Offered(n)) _tabs.Put(Choice(n, n == Section, () => ShowSection(n), 40));
+            _body.Clear();
+            if (_busy) _body.Put(Ui.Para("Préparation…", 16, ""));
+            else if (Section == "Matériaux") Materials();
+            else if (Section == "Mes tenues") Outfits();
+            else if (Section == "Importer") Import();
+            else Wardrobe();
+            Confirm();
+        }
+
+        static Button Choice(string text, bool on, Action action, float height = 36)
+        {
+            var b = Ui.Button(text, action).Pressed(on);
+            b.style.minHeight = height;
+            return b;
+        }
+
+        void Confirm()
+        {
+            var miss = Missing();
+            _confirm.SetEnabled(!_busy);
+            if (miss.Count == 0) { _confirm.text = _creating ? "Entrer dans YAM World" : "Porter cette tenue"; return; }
+            int total = miss.Sum(id => Catalogue.Wear.O(id).I("price")), coins = Partie.Profile.I("coins");
+            _confirm.text = total > coins ? $"Il manque {total - coins} yams" : $"Acheter et porter : {total} yams";
+            if (total > coins) _confirm.SetEnabled(false);
+        }
+
+        void Title(string text) => _body.Put(Ui.Label(text, 14, 700, "doux"));
+        static IEnumerable<Color> Colors(string table) => Catalogue.Data.L(table).Select(Catalogue.Col);
+        static IEnumerable<(int, string)> Numbered(IEnumerable<object> names) => names.Select((n, i) => (i, (string)n));
+
+        void Wardrobe()
+        {
+            var list = Slots(Section);
+            if (list.Length > 1) _body.Put(Ui.Segments(list.Select(s => (s, SlotNames[s])), _slot, s => { _slot = s; Refresh(); }, 36));
+            if (_slot == "base") _body.Put(Ui.Para("Onze avatars 3D gratuits. Vêtements et coiffures s'adaptent à chacun.", 14));
+            else if (_slot == "chair") _body.Put(Ui.Para("Gratuit et modifiable à tout moment. Toutes les activités restent accessibles, danse comprise.", 14));
+            else if (!_creating) _body.Put(Ui.Segments(new[] { ("all", "Tout"), ("mine", "Inventaire"), ("shop", "Boutique") }, _filter, f => { _filter = f; Refresh(); }, 36));
+            _body.Put(Grid());
+            var worn = Now;
+            var id = worn.S(_slot);
+            if (_slot == "base")
+            {
+                Title("Peau");
+                _body.Put(Ui.Swatches(Colors("SKINS"), Look.I("skin"), i => Put("skin", i)));
+                Title("Yeux");
+                _body.Put(Ui.Swatches(Colors("EYE_COLORS"), Look.I("eye_color"), i => Put("eye_color", i)));
+                Title("Voix");
+                _body.Put(Hud.VoiceChoice(Look));
+                if (!_creating) _body.Put(Ui.Button("Avatars importés : YAM Avatar Studio", Hud.Me.StudioWindow));
+                return;
+            }
+            if (id == "" || id == "face_rousseur" || id == "legs_combinaison") return;
+            if (_slot == "chair") { Chair(); return; }
+            var mat = _slot + "_mat";
+            bool mats = worn.ContainsKey(mat);
+            if (mats)
+            {
+                Title("Matière");
+                bool own = Catalogue.Wear.O(id)?.B("own") == true || id.StartsWith("p:");
+                _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("FINISHES")).Where(f => f.Item1 > 0 || own || _slot != "hair"), worn.I(mat), i => Put(mat, i), 36));
+            }
+            if (mats && worn.I(mat) == 0) _body.Put(Ui.Para("Couleurs d'origine. Choisissez une matière pour teindre la pièce.", 14));
+            else
+            {
+                Title("Couleur");
+                _body.Put(Ui.Swatches(Colors(_slot == "hair" ? "HAIR_COLORS" : "CLOTH_COLORS"), worn.I(_slot + "_color"), i => Put(_slot + "_color", i)));
+                if (worn.ContainsKey(_slot + "_tex"))
+                {
+                    Title("Motif");
+                    _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("MOTIFS")), worn.I(_slot + "_tex"), i => Put(_slot + "_tex", i), 36));
+                    if (worn.I(_slot + "_tex") > 0 || id == "top_rayures")
+                    {
+                        Title("Couleur du motif");
+                        _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), worn.I(_slot + "_color2"), i => Put(_slot + "_color2", i)));
+                    }
+                }
+            }
+            if ((_slot == "top" || _slot == "bottom" || _slot == "jacket") && !_creating) Picture(_slot);
+        }
+
+        VisualElement Grid()
+        {
+            var grid = Ui.Flow(7);
+            var worn = Now;
+            bool optional = Catalogue.OptionalSlots.Contains(_slot);
+            if ((optional || Target != "") && _filter != "shop") grid.Put(Card("", optional ? "Aucun" : "D'origine", worn.S(_slot) == "", 0));
+            foreach (var e in Catalogue.Wear)
+            {
+                var w = (Obj)e.Value;
+                int price = w.I("price");
+                bool mine = price == 0 || Mine(e.Key);
+                if (w.S("slot") != _slot || _creating && price > 0 || _filter == "mine" && !mine || _filter == "shop" && mine) continue;
+                // Ces volumes demandent la base rasée des avatars YAM.
+                if (Target != "" && Accessoires.Volumes.Contains(e.Key)) continue;
+                grid.Put(Card(e.Key, w.S("name"), worn.S(_slot) == e.Key, mine ? 0 : price));
+            }
+            if (!_creating && _filter != "shop")
+                foreach (var p in Penderie.Pieces())
+                    if (p.S("slot") == _slot) grid.Put(Card(p.S("id"), p.S("name"), worn.S(_slot) == p.S("id"), 0));
+            return grid.childCount == 0 ? (VisualElement)Ui.Para("Vous avez déjà tout ce rayon.", 15) : grid;
+        }
+
+        Button Card(string id, string title, bool on, int price)
+        {
+            var b = Choice("", on, () => Put(_slot, id)).Class("carte").Size(98, 118).Hint(title);
+            b.userData = id;
+            var pic = id == "" ? null : Apercu.Saved(Path.Combine(Catalogue.Root, "fashion", "vignettes", id + ".png"));
+            VisualElement lead = pic != null ? Ui.Picture(pic, 80, 72) : new Icone(id == "" ? "close" : "shirt", 34, "doux");
+            if (pic == null) { lead.style.height = 72; lead.style.alignSelf = Align.Center; }
+            b.Add(Ui.Col(1, lead, Ui.Label(title, 12, 600, "centre").Class("une-ligne"), price > 0 ? Ui.Price(price) : on && id != "" ? Ui.Label("Porté", 11, 700, "bon").Class("centre") : null).Ghost());
+            return b;
+        }
+
+        void Chair()
+        {
+            foreach (var (key, name) in ChairParts)
+            {
+                if (key == "chair_glow" && Look.I("chair_light") == 0 || key == "chair_wheels" && Fauteuil.Imported(Look.S("chair"))) continue;
+                Title(name);
+                if (key == "chair_wheels") _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("CHAIR_WHEELS")), Look.I(key), i => Put(key, i), 36));
+                else if (key == "chair_glow") _body.Put(Ui.Segments(Numbered(Catalogue.Cars.L("GLOWS")), Look.I(key), i => Put(key, i), 36));
+                else if (key == "chair_light") _body.Put(Ui.Swatches(Catalogue.Cars.L("LIGHTS").Select(l => Catalogue.Col(((Obj)l)["c"])), Look.I(key), i => Put(key, i), i => ((Obj)Catalogue.Cars.L("LIGHTS")[i]).S("name", "Couleur " + (i + 1))));
+                else _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), Look.I(key), i => Put(key, i)));
+            }
+        }
+
+        // --- Images personnelles ------------------------------------------------------------------------------
+
+        void Picture(string key)
+        {
+            Title("Mon image");
+            var p = Paint.O(key);
+            var row = Ui.Row(8, Ui.Button("Choisir une image", () => Choix.Ask("Choisir une image", Images, f => SetPicture(key, f))));
+            bool has = p != null && p.ContainsKey("picture");
+            if (has) row.Put(Ui.Button("Retirer", () =>
+            {
+                p.Remove("picture");
+                p.Remove("size");
+                if (p.Count == 0) Paint.Remove(key);
+                Show();
+            }));
+            _body.Put(row);
+            if (has) _body.Put(Ui.Slider("Répétition", 1, 12, (float)p.F("size", 4), v => { p["size"] = (double)v; Stage.Avatar.SetStyle(Style); }));
+            _body.Put(Ui.Para("Visible seulement sur cet appareil : les autres joueurs voient la couleur choisie.", 13));
+        }
+
+        public void SetPicture(string key, string file)
+        {
+            var name = Penderie.AddImage(file);
+            if (name == "") { Say("Cette image ne peut pas être lue.", true); return; }
+            var p = Paint.O(key);
+            if (p == null) Paint[key] = p = new Obj();
+            p["picture"] = name;
+            p["size"] = 4.0;
+            Show();
+        }
+
+        // --- Avatar importé --------------------------------------------------------------------------------------
+
+        void Materials()
+        {
+            if (_survey.Locked)
+            {
+                _body.Put(Ui.Para("L'auteur de cet avatar interdit les modifications. Vous pouvez le porter tel quel ou choisir un autre avatar.", 15, ""),
+                    Ui.Row(10, Ui.Label("Je suis l'auteur ou j'ai son accord", 15, 600), Ui.Spacer(), new Bascule(Style.B("author"), on =>
+                    {
+                        Style["author"] = on;
+                        _survey = Penderie.Survey(Stage.Avatar.Body.M, Style);
+                        Refresh();
+                    })), Ui.Button("Remplacer l'avatar", Hud.Me.StudioWindow, true));
+                return;
+            }
+            if (_survey.Merged) _body.Put(Ui.Para("Les vêtements de cet avatar sont fusionnés avec le corps : ils ne peuvent pas être échangés sans déformer le modèle. Couleurs, matières et accessoires restent possibles.", 14, ""), Ui.Button("Remplacer l'avatar", Hud.Me.StudioWindow));
+            else _body.Put(Ui.Para("Vêtements séparés trouvés : ils peuvent être échangés dans les autres onglets. Les retouches ne sont visibles que sur cet appareil.", 14));
+            Title("Matériaux détectés");
+            var flow = Ui.Flow(6);
+            var order = new List<string> { "top", "dress", "jacket", "bottom", "shoes", "hair", "accessory", "other", "eye" };
+            var count = new Dictionary<string, int>();
+            foreach (var s in Stage.Avatar.Body.M.Surfs.Where(s => order.Contains(s.Role) && s.Material != "").GroupBy(s => s.Material).Select(g => g.First()).OrderBy(s => order.IndexOf(s.Role)))
+            {
+                count[s.Role] = count.TryGetValue(s.Role, out int n) ? n + 1 : 1;
+                if (_material == "") _material = s.Material;
+                flow.Put(Choice(Penderie.RoleNames[s.Role] + (count[s.Role] > 1 ? " " + count[s.Role] : ""), s.Material == _material, () => { _material = s.Material; Refresh(); }).Hint(s.Material));
+            }
+            _body.Put(flow);
+            if (_material == "")
+            {
+                _body.Put(Ui.Para("Ce modèle n'a qu'une matière, mêlée à la peau : la teindre changerait aussi le visage. Vous pouvez ajouter des accessoires ou remplacer l'avatar.", 14));
+                return;
+            }
+            var p = Paint.O(_material) ?? new Obj();
+            Title("Matière");
+            _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("FINISHES")), p.I("finish"), i => Touch("finish", i), 36));
+            Title("Couleur");
+            _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), p.I("color", -1), i => Touch("color", i)));
+            if (p.ContainsKey("color"))
+            {
+                Title("Motif");
+                _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("MOTIFS")), p.I("motif"), i => Touch("motif", i), 36));
+                if (p.I("motif") > 0)
+                {
+                    Title("Couleur du motif");
+                    _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), p.I("color2"), i => Touch("color2", i)));
+                }
+            }
+            Picture(_material);
+            if (Paint.ContainsKey(_material)) _body.Put(Ui.Button("Rendre l'aspect d'origine", () => { Paint.Remove(_material); Show(); }));
+        }
+
+        void Touch(string key, int value)
+        {
+            var p = Paint.O(_material);
+            if (p == null) Paint[_material] = p = new Obj();
+            p[key] = value;
+            if (key == "finish" && value == 0) p.Remove("finish");
+            if (p.Count == 0) Paint.Remove(_material);
+            Show();
+        }
+
+        // --- Tenues enregistrées ------------------------------------------------------------------------------------
+
+        Pile Removable(Pile row, string id, string use, Action action, Action remove)
+        {
+            void Ask(string v) { _asked = v; Refresh(); }
+            if (_asked == id) return row.Put(Ui.Button("Oui, supprimer", () => { _asked = ""; remove(); }), Ui.Button("Garder", () => Ask("")));
+            return row.Put(Ui.Button(use, action), Ui.Button("Supprimer", () => Ask(id)));
+        }
+
+        void Outfits()
+        {
+            _body.Put(Ui.Button("Enregistrer la tenue affichée", () =>
+            {
+                var e = Bibliotheque.AddLook(Look, "Tenue " + (Bibliotheque.Entries().Count(x => x.Look != null) + 1));
+                if (e == null) { Say("Enregistrement impossible.", true); return; }
+                File.WriteAllBytes(Bibliotheque.ThumbPath(e), Stage.Photo());
+                Say(e.Name + " enregistrée.");
+                Refresh();
+            }, true));
+            var saved = Bibliotheque.Entries().Where(e => e.Look != null).ToList();
+            if (saved.Count == 0) _body.Put(Ui.Para("Aucune tenue enregistrée pour l'instant.", 15));
+            foreach (var e in saved)
+                _body.Put(Removable(Ui.Row(8, Ui.Picture(Apercu.Saved(Bibliotheque.ThumbPath(e)), 56, 64), Ui.Label(e.Name, 15, 700).Class("une-ligne").Grow()), e.Id, "Essayer", () =>
+                {
+                    Look = e.Look.Copy();
+                    Style = Penderie.Empty();
+                    Show();
+                }, () => { Bibliotheque.Remove(e); Refresh(); }));
+        }
+
+        // --- Importation -----------------------------------------------------------------------------------------------
+
+        public async void ImportFile(string path, bool clothes, bool byAuthor = false)
+        {
+            if (_busy) return;
+            _busy = true;
+            Say($"Lecture de {Path.GetFileName(path)}…");
+            Refresh();
+            Penderie.Ajout res;
+            try { res = clothes ? await Penderie.ImportClothes(path, byAuthor) : Penderie.ImportGear(path); }
+            catch (Exception e)
+            {
+                // Quoi qu'il arrive, le studio reste utilisable.
+                Debug.LogWarning("Import impossible : " + e);
+                res = new Penderie.Ajout { Error = "Ce fichier ne peut pas être importé." };
+            }
+            _busy = false;
+            if (_gone) return;
+            if (res.Error != "") { Say(res.Error, true); Refresh(); return; }
+            Say($"Ajouté : {string.Join(", ", res.Pieces.Select(p => p.S("name")))}.");
+            Wear(Penderie.Piece(res.Pieces[0].S("id")));
+        }
+
+        void Wear(Obj p)
+        {
+            if (p.S("slot") == "gear")
+            {
+                Style.L("gear").Add(Penderie.CleanGear(new Obj { ["id"] = p.S("id") }));
+                _gear = Style.L("gear").Count - 1;
+                Show();
+            }
+            else if (Target != "" && !_survey.Slots.Contains(p.S("slot"))) { Say("Cet avatar n'a pas de vêtement séparé à cet endroit.", true); Refresh(); }
+            else
+            {
+                var said = _status.text;
+                Put(p.S("slot"), p.S("id"));
+                Say(said);
+            }
+        }
+
+        void Import()
+        {
+            _body.Put(Ui.Para("Vêtements portés par un personnage VRM ou GLB à squelette humanoïde, ou accessoires GLB simples. Importez seulement des modèles que vous avez le droit d'utiliser. Tout reste sur cet appareil.", 14),
+                Ui.Flow(8, Ui.Button("Importer des vêtements", () => Choix.Ask("Importer des vêtements", Models, f => ImportFile(f, true)), true), Ui.Button("Importer un accessoire", () => Choix.Ask("Importer un accessoire", Models, f => ImportFile(f, false)))));
+            var worn = Now;
+            var gear = Style.L("gear");
+            foreach (var p in Penderie.Pieces())
+            {
+                bool on = p.S("slot") == "gear" ? gear.Any(g => ((Obj)g).S("id") == p.S("id")) : worn.S(p.S("slot")) == p.S("id");
+                _body.Put(Removable(Ui.Row(6, Ui.Label(p.S("name"), 15, 700).Class("une-ligne").Grow()), p.S("id"), on ? "Retirer" : "Porter", () => { if (on) { TakeOff(p); Show(); } else Wear(p); }, () => Delete(p)));
+            }
+            if (gear.Count == 0 || Target != "" && _survey?.Locked == true) return;
+            _gear = Mathf.Clamp(_gear, 0, gear.Count - 1);
+            Title("Réglage de l'accessoire");
+            if (gear.Count > 1) _body.Put(Ui.Segments(gear.Select((g, i) => (i, Penderie.Piece(((Obj)g).S("id"))?.S("name") ?? "?")), _gear, i => { _gear = i; Refresh(); }, 36));
+            var one = (Obj)gear[_gear];
+            _body.Put(Ui.Segments(Penderie.Bones.Select(b => (b.Value, b.Key)), one.S("bone"), b => { one["bone"] = b; Show(); }, 36));
+            foreach (var (key, name, low, high) in Gear) _body.Put(Ui.Slider(name, low, high, (float)one.F(key), v => { one[key] = (double)v; Stage.Avatar.SetStyle(Style); }));
+        }
+
+        void TakeOff(Obj p)
+        {
+            var slot = p.S("slot");
+            if (slot == "gear") { Style.L("gear").RemoveAll(g => ((Obj)g).S("id") == p.S("id")); return; }
+            Own.Remove(slot);
+            if (Target == "" && Look.I(slot + "_mat") == 0 && Catalogue.Wear.O(Look.S(slot))?.B("own") != true) Look[slot + "_mat"] = 1;
+        }
+
+        void Delete(Obj p)
+        {
+            TakeOff(p);
+            Penderie.Remove(p.S("id"));
+            // Les autres pièces du même fichier disparaissent aussi.
+            Style.L("gear").RemoveAll(g => Penderie.Piece(((Obj)g).S("id")) == null);
+            foreach (var k in Own.Keys.ToList()) if (Own.S(k).StartsWith("p:") && Penderie.Piece(Own.S(k)) == null) Own.Remove(k);
+            Penderie.SaveStyle(Target, Style);
+            Show();
+        }
+
+        // --- Validation ---------------------------------------------------------------------------------------------------
+
+        async void Finish()
+        {
+            if (_creating)
+            {
+                var bad = FiltreChat.CheckName(_name.value);
+                if (bad != "") { Say(Catalogue.Texts.O("errors").S(bad), true); Sons.Play("error"); return; }
+                Done?.Invoke(Look, _name.value);
+                return;
+            }
+            _confirm.SetEnabled(false);
+            foreach (var id in Missing())
+                if (!(await Partie.Act("buy", new Obj { ["item"] = id })).B("ok")) { Refresh(); return; }
+            if (!Penderie.SaveStyle(Target, Style)) Say("Enregistrement impossible.", true);
+            Done?.Invoke(Look, "");
+        }
+    }
+}

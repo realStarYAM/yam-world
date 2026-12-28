@@ -1,0 +1,2044 @@
+{
+ "SKINS": [
+  "ffe0cc",
+  "f6c9a4",
+  "e6ad7f",
+  "cc8d5f",
+  "a96b43",
+  "834e30",
+  "5f3623",
+  "452619"
+ ],
+ "HAIR_COLORS": [
+  "2a1c22",
+  "4b2e24",
+  "7a4526",
+  "b8743a",
+  "e8bd68",
+  "d9552f",
+  "8e4bb0",
+  "3f8fb0",
+  "e87fa6",
+  "d8d4dc"
+ ],
+ "EYE_COLORS": [
+  "3a2320",
+  "7a4b22",
+  "3f7a4c",
+  "35699c",
+  "6c4a99",
+  "5d6470"
+ ],
+ "CLOTH_COLORS": [
+  "fff4e4",
+  "ff8f4f",
+  "d6452f",
+  "f3c13f",
+  "6fb35c",
+  "2f7f79",
+  "4c8fd0",
+  "33406f",
+  "7d4a9c",
+  "e985a9",
+  "8a6248",
+  "35263d"
+ ],
+ "EYE_STYLES": [
+  "Ronds",
+  "En amande",
+  "Rêveurs",
+  "Malicieux"
+ ],
+ "MOUTHS": [
+  "Sourire",
+  "Grand sourire",
+  "Neutre",
+  "Petite moue"
+ ],
+ "SLOTS": [
+  "hair",
+  "top",
+  "bottom",
+  "shoes",
+  "head",
+  "face",
+  "back",
+  "chair",
+  "base",
+  "jacket",
+  "legs",
+  "neck"
+ ],
+ "OPTIONAL_SLOTS": [
+  "head",
+  "face",
+  "back",
+  "chair",
+  "jacket",
+  "legs",
+  "neck"
+ ],
+ "FASHION_SLOTS": [
+  "base",
+  "jacket",
+  "legs",
+  "neck"
+ ],
+ "NEW_LOOK_KEYS": [
+  "face_shape",
+  "nose",
+  "brows",
+  "chair",
+  "chair_color",
+  "chair_seat",
+  "chair_wheels",
+  "chair_light",
+  "chair_glow",
+  "base",
+  "jacket",
+  "legs",
+  "neck",
+  "hair_mat",
+  "top_mat",
+  "bottom_mat",
+  "shoes_mat",
+  "jacket_mat",
+  "top_tex",
+  "bottom_tex",
+  "jacket_tex",
+  "top_color2",
+  "bottom_color2",
+  "jacket_color",
+  "jacket_color2",
+  "legs_color",
+  "neck_color"
+ ],
+ "FINISHES": [
+  "D'origine",
+  "Tissu",
+  "Satin",
+  "Cuir",
+  "Métal",
+  "Miroir",
+  "Holographique",
+  "RGB"
+ ],
+ "MOTIFS": [
+  "Uni",
+  "Marinière",
+  "Rayures",
+  "Carreaux",
+  "Pois",
+  "Cœurs",
+  "Étoiles",
+  "Camouflage",
+  "Dégradé",
+  "Fleurs",
+  "Ignames"
+ ],
+ "FACE_SHAPES": [
+  "Rond",
+  "Ovale",
+  "Carré",
+  "Cœur"
+ ],
+ "NOSES": [
+  "Petit",
+  "Rond",
+  "Fin",
+  "Large"
+ ],
+ "BROWS": [
+  "Doux",
+  "Épais",
+  "Droits",
+  "Fins"
+ ],
+ "CHAIR_WHEELS": [
+  "Classiques",
+  "Rayons colorés",
+  "Pleines",
+  "Étoiles"
+ ],
+ "COLOR_KEYS": {
+  "skin": 8,
+  "eyes": 4,
+  "eye_color": 6,
+  "mouth": 4,
+  "hair_color": 10,
+  "top_color": 12,
+  "bottom_color": 12,
+  "shoes_color": 12,
+  "head_color": 12,
+  "face_color": 12,
+  "back_color": 12,
+  "face_shape": 4,
+  "nose": 4,
+  "brows": 4,
+  "chair_color": 12,
+  "chair_seat": 12,
+  "chair_wheels": 4,
+  "chair_light": 10,
+  "chair_glow": 3,
+  "hair_mat": 8,
+  "top_mat": 8,
+  "bottom_mat": 8,
+  "shoes_mat": 8,
+  "jacket_mat": 8,
+  "top_tex": 11,
+  "bottom_tex": 11,
+  "jacket_tex": 11,
+  "top_color2": 12,
+  "bottom_color2": 12,
+  "jacket_color": 12,
+  "jacket_color2": 12,
+  "legs_color": 12,
+  "neck_color": 12
+ },
+ "WEAR": {
+  "hair_court": {
+   "slot": "hair",
+   "name": "Court",
+   "price": 0
+  },
+  "hair_carre": {
+   "slot": "hair",
+   "name": "Carré",
+   "price": 0
+  },
+  "hair_long": {
+   "slot": "hair",
+   "name": "Long",
+   "price": 0
+  },
+  "hair_boucles": {
+   "slot": "hair",
+   "name": "Boucles",
+   "price": 0
+  },
+  "hair_afro": {
+   "slot": "hair",
+   "name": "Afro",
+   "price": 0
+  },
+  "hair_tresses": {
+   "slot": "hair",
+   "name": "Tresses",
+   "price": 0
+  },
+  "hair_rase": {
+   "slot": "hair",
+   "name": "Rasé",
+   "price": 0
+  },
+  "hair_queue": {
+   "slot": "hair",
+   "name": "Queue haute",
+   "price": 80
+  },
+  "hair_crete": {
+   "slot": "hair",
+   "name": "Crête",
+   "price": 120
+  },
+  "top_tee": {
+   "slot": "top",
+   "name": "T-shirt",
+   "price": 0
+  },
+  "top_rayures": {
+   "slot": "top",
+   "name": "Marinière",
+   "price": 0
+  },
+  "top_hoodie": {
+   "slot": "top",
+   "name": "Sweat",
+   "price": 0
+  },
+  "top_chemise": {
+   "slot": "top",
+   "name": "Chemise",
+   "price": 60
+  },
+  "top_veste": {
+   "slot": "top",
+   "name": "Blouson",
+   "price": 140
+  },
+  "top_robe": {
+   "slot": "top",
+   "name": "Robe",
+   "price": 90
+  },
+  "bottom_jean": {
+   "slot": "bottom",
+   "name": "Pantalon",
+   "price": 0
+  },
+  "bottom_short": {
+   "slot": "bottom",
+   "name": "Short",
+   "price": 0
+  },
+  "bottom_jupe": {
+   "slot": "bottom",
+   "name": "Jupe",
+   "price": 0
+  },
+  "bottom_large": {
+   "slot": "bottom",
+   "name": "Pantalon large",
+   "price": 70
+  },
+  "shoes_baskets": {
+   "slot": "shoes",
+   "name": "Baskets",
+   "price": 0
+  },
+  "shoes_sandales": {
+   "slot": "shoes",
+   "name": "Sandales",
+   "price": 0
+  },
+  "shoes_bottes": {
+   "slot": "shoes",
+   "name": "Bottes",
+   "price": 60
+  },
+  "head_foulard": {
+   "slot": "head",
+   "name": "Foulard",
+   "price": 0
+  },
+  "head_bonnet": {
+   "slot": "head",
+   "name": "Bonnet",
+   "price": 50
+  },
+  "head_paille": {
+   "slot": "head",
+   "name": "Chapeau de paille",
+   "price": 80
+  },
+  "head_casque": {
+   "slot": "head",
+   "name": "Casque audio",
+   "price": 110
+  },
+  "head_feuilles": {
+   "slot": "head",
+   "name": "Couronne de feuilles",
+   "price": 160
+  },
+  "face_rondes": {
+   "slot": "face",
+   "name": "Lunettes rondes",
+   "price": 0
+  },
+  "face_soleil": {
+   "slot": "face",
+   "name": "Lunettes de soleil",
+   "price": 60
+  },
+  "face_rousseur": {
+   "slot": "face",
+   "name": "Taches de rousseur",
+   "price": 0
+  },
+  "back_sac": {
+   "slot": "back",
+   "name": "Sac à dos",
+   "price": 70
+  },
+  "back_cape": {
+   "slot": "back",
+   "name": "Cape",
+   "price": 150
+  },
+  "back_ailes": {
+   "slot": "back",
+   "name": "Ailes de feuilles",
+   "price": 260
+  },
+  "base_mina": {
+   "slot": "base",
+   "name": "Mina",
+   "price": 0
+  },
+  "base_ren": {
+   "slot": "base",
+   "name": "Ren",
+   "price": 0
+  },
+  "base_alma": {
+   "slot": "base",
+   "name": "Alma",
+   "price": 0
+  },
+  "base_nils": {
+   "slot": "base",
+   "name": "Nils",
+   "price": 0
+  },
+  "base_shino": {
+   "slot": "base",
+   "name": "Shino",
+   "price": 0
+  },
+  "base_fumiriya": {
+   "slot": "base",
+   "name": "Fumiriya",
+   "price": 0
+  },
+  "base_shibu": {
+   "slot": "base",
+   "name": "Shibu",
+   "price": 0
+  },
+  "base_vivi": {
+   "slot": "base",
+   "name": "Vivi",
+   "price": 0
+  },
+  "base_vita": {
+   "slot": "base",
+   "name": "Vita",
+   "price": 0
+  },
+  "base_victoria": {
+   "slot": "base",
+   "name": "Victoria",
+   "price": 0
+  },
+  "base_ombre": {
+   "slot": "base",
+   "name": "Ombre",
+   "price": 0
+  },
+  "hair_lisse": {
+   "slot": "hair",
+   "name": "Long et lisse",
+   "price": 0,
+   "as": "hair_long"
+  },
+  "hair_macarons": {
+   "slot": "hair",
+   "name": "Macarons",
+   "price": 60,
+   "as": "hair_carre"
+  },
+  "hair_couettes": {
+   "slot": "hair",
+   "name": "Couettes",
+   "price": 60,
+   "as": "hair_tresses"
+  },
+  "hair_neige": {
+   "slot": "hair",
+   "name": "Neige",
+   "price": 90,
+   "as": "hair_court"
+  },
+  "hair_perle": {
+   "slot": "hair",
+   "name": "Carré perle",
+   "price": 90,
+   "as": "hair_carre"
+  },
+  "hair_meche": {
+   "slot": "hair",
+   "name": "Court bicolore",
+   "price": 90,
+   "as": "hair_court",
+   "own": true
+  },
+  "top_gilet": {
+   "slot": "top",
+   "name": "Gilet et chemise",
+   "price": 0,
+   "as": "top_chemise",
+   "own": true
+  },
+  "top_robe_blanche": {
+   "slot": "top",
+   "name": "Robe à manches",
+   "price": 120,
+   "as": "top_robe",
+   "own": true
+  },
+  "top_champetre": {
+   "slot": "top",
+   "name": "Robe champêtre",
+   "price": 180,
+   "as": "top_robe",
+   "own": true
+  },
+  "top_bonbon": {
+   "slot": "top",
+   "name": "Robe bonbon",
+   "price": 200,
+   "as": "top_robe",
+   "own": true
+  },
+  "top_manteau": {
+   "slot": "top",
+   "name": "Manteau d'ombre",
+   "price": 240,
+   "as": "top_veste",
+   "own": true
+  },
+  "top_neon": {
+   "slot": "top",
+   "name": "Tunique néon",
+   "price": 260,
+   "as": "top_tee",
+   "own": true
+  },
+  "bottom_legging": {
+   "slot": "bottom",
+   "name": "Legging",
+   "price": 0,
+   "as": "bottom_jean"
+  },
+  "shoes_mocassins": {
+   "slot": "shoes",
+   "name": "Mocassins",
+   "price": 0,
+   "as": "shoes_baskets",
+   "own": true
+  },
+  "shoes_lacets": {
+   "slot": "shoes",
+   "name": "Bottines à lacets",
+   "price": 70,
+   "as": "shoes_bottes",
+   "own": true
+  },
+  "shoes_ombre": {
+   "slot": "shoes",
+   "name": "Compensées d'ombre",
+   "price": 110,
+   "as": "shoes_bottes",
+   "own": true
+  },
+  "shoes_neon": {
+   "slot": "shoes",
+   "name": "Bottines néon",
+   "price": 130,
+   "as": "shoes_bottes",
+   "own": true
+  },
+  "jacket_veste": {
+   "slot": "jacket",
+   "name": "Veste ouverte",
+   "price": 0
+  },
+  "jacket_gilet": {
+   "slot": "jacket",
+   "name": "Gilet sans manches",
+   "price": 60
+  },
+  "legs_chaussettes": {
+   "slot": "legs",
+   "name": "Chaussettes hautes",
+   "price": 0
+  },
+  "legs_bas": {
+   "slot": "legs",
+   "name": "Chaussettes à dentelle",
+   "price": 40
+  },
+  "legs_collant": {
+   "slot": "legs",
+   "name": "Collant",
+   "price": 0
+  },
+  "legs_combinaison": {
+   "slot": "legs",
+   "name": "Combinaison néon",
+   "price": 150
+  },
+  "neck_noeud": {
+   "slot": "neck",
+   "name": "Nœud",
+   "price": 0
+  },
+  "neck_cravate": {
+   "slot": "neck",
+   "name": "Cravate",
+   "price": 0
+  },
+  "head_chat": {
+   "slot": "head",
+   "name": "Oreilles de chat",
+   "price": 90,
+   "as": ""
+  },
+  "chair_ville": {
+   "slot": "chair",
+   "name": "Fauteuil de ville",
+   "price": 0
+  },
+  "chair_sport": {
+   "slot": "chair",
+   "name": "Fauteuil sport",
+   "price": 0
+  },
+  "chair_electrique": {
+   "slot": "chair",
+   "name": "Fauteuil électrique",
+   "price": 0
+  },
+  "chair_rouge": {
+   "slot": "chair",
+   "name": "Électrique six roues",
+   "price": 0
+  },
+  "chair_epilot": {
+   "slot": "chair",
+   "name": "Manuel et e-pilot",
+   "price": 0
+  },
+  "chair_royal": {
+   "slot": "chair",
+   "name": "YAM Royal Comfort",
+   "price": 0
+  },
+  "chair_cloud": {
+   "slot": "chair",
+   "name": "YAM Cloud Comfort",
+   "price": 0
+  },
+  "chair_ichair": {
+   "slot": "chair",
+   "name": "YAM iChair Pro Max",
+   "price": 0
+  },
+  "chair_q4": {
+   "slot": "chair",
+   "name": "YAM Q4 e-tron RS",
+   "price": 0
+  }
+ },
+ "FURNITURE": {
+  "chaise": {
+   "name": "Chaise",
+   "price": 25,
+   "size": [
+    1,
+    1
+   ],
+   "seat": true
+  },
+  "fauteuil": {
+   "name": "Fauteuil",
+   "price": 60,
+   "size": [
+    1,
+    1
+   ],
+   "seat": true
+  },
+  "canape": {
+   "name": "Canapé",
+   "price": 110,
+   "size": [
+    2,
+    1
+   ],
+   "seat": true
+  },
+  "table": {
+   "name": "Table basse",
+   "price": 40,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "bureau": {
+   "name": "Bureau",
+   "price": 90,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "mac_pro": {
+   "name": "Bureau et Mac Pro",
+   "price": 280,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "lit": {
+   "name": "Lit",
+   "price": 120,
+   "size": [
+    1,
+    2
+   ]
+  },
+  "tapis": {
+   "name": "Tapis",
+   "price": 45,
+   "size": [
+    2,
+    2
+   ],
+   "flat": true
+  },
+  "plante": {
+   "name": "Plante",
+   "price": 30,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "lampe": {
+   "name": "Lampadaire",
+   "price": 40,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "etagere": {
+   "name": "Bibliothèque",
+   "price": 95,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "tele": {
+   "name": "Télévision",
+   "price": 130,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "aquarium": {
+   "name": "Aquarium",
+   "price": 170,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "jukebox": {
+   "name": "Juke-box",
+   "price": 220,
+   "size": [
+    1,
+    1
+   ],
+   "use": "dance"
+  },
+  "borne": {
+   "name": "Borne d'arcade",
+   "price": 250,
+   "size": [
+    1,
+    1
+   ],
+   "use": "games"
+  },
+  "fontaine": {
+   "name": "Fontaine aux vœux",
+   "price": -1,
+   "size": [
+    2,
+    2
+   ],
+   "use": "daily"
+  },
+  "banc": {
+   "name": "Banc",
+   "price": -1,
+   "size": [
+    2,
+    1
+   ],
+   "seat": true
+  },
+  "arbre": {
+   "name": "Arbre",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "buisson": {
+   "name": "Buisson",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "reverbere": {
+   "name": "Réverbère",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "etal": {
+   "name": "Étal de la boutique",
+   "price": -1,
+   "size": [
+    2,
+    1
+   ],
+   "use": "shop"
+  },
+  "panneau": {
+   "name": "Panneau des événements",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "use": "events"
+  },
+  "comptoir": {
+   "name": "Comptoir",
+   "price": -1,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "culture": {
+   "name": "Rang d'ignames",
+   "price": -1,
+   "size": [
+    2,
+    1
+   ],
+   "use": "games"
+  },
+  "mare": {
+   "name": "Mare",
+   "price": -1,
+   "size": [
+    2,
+    2
+   ]
+  },
+  "concession": {
+   "name": "Concession YAM Motors",
+   "price": -1,
+   "size": [
+    12,
+    6
+   ],
+   "use": "dealer"
+  },
+  "socle_m8": {
+   "name": "BMW M8 exposée",
+   "price": -1,
+   "size": [
+    3,
+    5
+   ],
+   "use": "dealer",
+   "car": "bmw_m8"
+  },
+  "socle_yamini": {
+   "name": "Yamini exposée",
+   "price": -1,
+   "size": [
+    3,
+    5
+   ],
+   "use": "dealer",
+   "car": "yamini"
+  },
+  "garage_fond": {
+   "name": "Garage personnel",
+   "price": -1,
+   "size": [
+    8,
+    1
+   ],
+   "use": "garage"
+  },
+  "garage_cote": {
+   "name": "Garage personnel",
+   "price": -1,
+   "size": [
+    1,
+    6
+   ],
+   "use": "garage"
+  },
+  "immeuble_a": {
+   "name": "Immeuble",
+   "price": -1,
+   "size": [
+    5,
+    5
+   ]
+  },
+  "immeuble_b": {
+   "name": "Immeuble",
+   "price": -1,
+   "size": [
+    4,
+    5
+   ]
+  },
+  "boutique": {
+   "name": "Magasin de meubles",
+   "price": -1,
+   "size": [
+    3,
+    4
+   ],
+   "use": "shop"
+  },
+  "arche": {
+   "name": "Arche de voyage",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "use": "map"
+  }
+ },
+ "UNKNOWN_THING": {
+  "name": "Objet surprise",
+  "price": -1,
+  "size": [
+   1,
+   1
+  ]
+ },
+ "UNKNOWN_PLACE": {
+  "name": "Lieu surprise",
+  "about": "Ce lieu n'a pas encore de description.",
+  "size": [
+   11,
+   11
+  ],
+  "floor": "",
+  "outdoor": true,
+  "wall": "bfa2d2",
+  "spawn": [
+   9,
+   5
+  ],
+  "sky": [
+   "8fd0d6",
+   "f7d9b0"
+  ],
+  "objects": []
+ },
+ "FLOORS": [
+  {
+   "name": "Parquet miel",
+   "a": "d9a066",
+   "b": "cf9458",
+   "style": "wood"
+  },
+  {
+   "name": "Parquet sombre",
+   "a": "7d5240",
+   "b": "734a39",
+   "style": "wood"
+  },
+  {
+   "name": "Damier crème",
+   "a": "f4e6d0",
+   "b": "d8b48f",
+   "style": "check"
+  },
+  {
+   "name": "Moquette prune",
+   "a": "7b5189",
+   "b": "764c84",
+   "style": "plain"
+  },
+  {
+   "name": "Carreaux verts",
+   "a": "a9cfa0",
+   "b": "e9efd6",
+   "style": "check"
+  }
+ ],
+ "WALLS": [
+  {
+   "name": "Pêche",
+   "a": "f6c3a0"
+  },
+  {
+   "name": "Crème",
+   "a": "f3e3c8"
+  },
+  {
+   "name": "Lilas",
+   "a": "bfa2d2"
+  },
+  {
+   "name": "Sauge",
+   "a": "a8c3a0"
+  },
+  {
+   "name": "Bleu nuit",
+   "a": "4d5c8c"
+  }
+ ],
+ "HOME_SIZE": 9,
+ "HOME_DOOR": [
+  8,
+  4
+ ],
+ "START_COINS": 150,
+ "START_FURNITURE": {
+  "chaise": 2,
+  "table": 1,
+  "lit": 1,
+  "plante": 2,
+  "lampe": 1,
+  "tapis": 1
+ },
+ "ROOMS": {
+  "plaza": {
+   "name": "Place de l'Igname",
+   "about": "Le cœur de la ville : fontaine, boutique et rencontres.",
+   "size": [
+    13,
+    13
+   ],
+   "floor": "plaza",
+   "outdoor": true,
+   "spawn": [
+    10,
+    6
+   ],
+   "sky": [
+    "8fd0d6",
+    "f7d9b0"
+   ],
+   "objects": [
+    [
+     "fontaine",
+     5,
+     5,
+     0
+    ],
+    [
+     "banc",
+     5,
+     2,
+     0
+    ],
+    [
+     "banc",
+     2,
+     5,
+     3
+    ],
+    [
+     "banc",
+     5,
+     9,
+     2
+    ],
+    [
+     "etal",
+     9,
+     1,
+     0
+    ],
+    [
+     "panneau",
+     1,
+     9,
+     3
+    ],
+    [
+     "arche",
+     11,
+     11,
+     0
+    ],
+    [
+     "borne",
+     0,
+     4,
+     3
+    ],
+    [
+     "reverbere",
+     3,
+     3,
+     0
+    ],
+    [
+     "reverbere",
+     9,
+     9,
+     0
+    ],
+    [
+     "arbre",
+     0,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     2,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     0,
+     2,
+     0
+    ],
+    [
+     "arbre",
+     12,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     0,
+     12,
+     0
+    ],
+    [
+     "buisson",
+     4,
+     0,
+     0
+    ],
+    [
+     "buisson",
+     5,
+     0,
+     0
+    ],
+    [
+     "buisson",
+     7,
+     0,
+     0
+    ],
+    [
+     "buisson",
+     0,
+     6,
+     0
+    ],
+    [
+     "buisson",
+     0,
+     7,
+     0
+    ],
+    [
+     "buisson",
+     12,
+     3,
+     0
+    ],
+    [
+     "buisson",
+     3,
+     12,
+     0
+    ]
+   ]
+  },
+  "city": {
+   "name": "Yam City",
+   "about": "Routes, parkings, garage personnel et concession automobile.",
+   "size": [
+    64,
+    64
+   ],
+   "floor": "city",
+   "outdoor": true,
+   "spawn": [
+    37,
+    23
+   ],
+   "sky": [
+    "8cc4e0",
+    "f3d9bd"
+   ],
+   "objects": [
+    [
+     "concession",
+     14,
+     13,
+     0
+    ],
+    [
+     "socle_m8",
+     14,
+     21,
+     0
+    ],
+    [
+     "socle_yamini",
+     23,
+     21,
+     0
+    ],
+    [
+     "garage_fond",
+     38,
+     13,
+     0
+    ],
+    [
+     "garage_cote",
+     38,
+     14,
+     0
+    ],
+    [
+     "garage_cote",
+     45,
+     14,
+     0
+    ],
+    [
+     "immeuble_b",
+     47,
+     13,
+     0
+    ],
+    [
+     "arche",
+     37,
+     26,
+     0
+    ],
+    [
+     "panneau",
+     37,
+     19,
+     0
+    ],
+    [
+     "banc",
+     36,
+     21,
+     3
+    ],
+    [
+     "immeuble_a",
+     13,
+     37,
+     0
+    ],
+    [
+     "boutique",
+     19,
+     37,
+     0
+    ],
+    [
+     "immeuble_b",
+     23,
+     37,
+     0
+    ],
+    [
+     "fontaine",
+     43,
+     43,
+     0
+    ],
+    [
+     "mare",
+     39,
+     48,
+     0
+    ],
+    [
+     "etal",
+     48,
+     38,
+     0
+    ],
+    [
+     "borne",
+     50,
+     41,
+     1
+    ],
+    [
+     "banc",
+     43,
+     40,
+     0
+    ],
+    [
+     "banc",
+     43,
+     47,
+     2
+    ],
+    [
+     "banc",
+     40,
+     43,
+     3
+    ],
+    [
+     "banc",
+     47,
+     43,
+     1
+    ],
+    [
+     "arbre",
+     37,
+     37,
+     0
+    ],
+    [
+     "arbre",
+     40,
+     38,
+     0
+    ],
+    [
+     "arbre",
+     50,
+     46,
+     0
+    ],
+    [
+     "arbre",
+     47,
+     49,
+     0
+    ],
+    [
+     "arbre",
+     37,
+     46,
+     0
+    ],
+    [
+     "arbre",
+     50,
+     50,
+     0
+    ],
+    [
+     "buisson",
+     38,
+     40,
+     0
+    ],
+    [
+     "buisson",
+     49,
+     48,
+     0
+    ],
+    [
+     "buisson",
+     42,
+     50,
+     0
+    ],
+    [
+     "buisson",
+     38,
+     37,
+     0
+    ],
+    [
+     "arbre",
+     12,
+     12,
+     0
+    ],
+    [
+     "arbre",
+     27,
+     12,
+     0
+    ],
+    [
+     "arbre",
+     36,
+     12,
+     0
+    ],
+    [
+     "arbre",
+     12,
+     51,
+     0
+    ],
+    [
+     "arbre",
+     27,
+     51,
+     0
+    ],
+    [
+     "reverbere",
+     11,
+     20,
+     0
+    ],
+    [
+     "reverbere",
+     28,
+     20,
+     0
+    ],
+    [
+     "reverbere",
+     35,
+     17,
+     0
+    ],
+    [
+     "reverbere",
+     52,
+     20,
+     0
+    ],
+    [
+     "reverbere",
+     11,
+     44,
+     0
+    ],
+    [
+     "reverbere",
+     28,
+     44,
+     0
+    ],
+    [
+     "reverbere",
+     35,
+     44,
+     0
+    ],
+    [
+     "reverbere",
+     52,
+     44,
+     0
+    ],
+    [
+     "reverbere",
+     25,
+     28,
+     0
+    ],
+    [
+     "reverbere",
+     37,
+     28,
+     0
+    ],
+    [
+     "reverbere",
+     25,
+     52,
+     0
+    ],
+    [
+     "reverbere",
+     44,
+     52,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     4,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     11,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     18,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     26,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     35,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     42,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     50,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     58,
+     0
+    ],
+    [
+     "arbre",
+     8,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     15,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     23,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     31,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     39,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     47,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     55,
+     1,
+     0
+    ],
+    [
+     "arbre",
+     62,
+     1,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     9,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     10,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     20,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     32,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     33,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     45,
+     0
+    ],
+    [
+     "buisson",
+     62,
+     56,
+     0
+    ],
+    [
+     "buisson",
+     9,
+     62,
+     0
+    ],
+    [
+     "buisson",
+     10,
+     62,
+     0
+    ],
+    [
+     "buisson",
+     21,
+     62,
+     0
+    ],
+    [
+     "buisson",
+     33,
+     62,
+     0
+    ],
+    [
+     "buisson",
+     34,
+     62,
+     0
+    ],
+    [
+     "buisson",
+     46,
+     62,
+     0
+    ],
+    [
+     "buisson",
+     57,
+     62,
+     0
+    ]
+   ]
+  },
+  "cafe": {
+   "name": "Café du Tubercule",
+   "about": "Canapés, juke-box et piste de danse.",
+   "size": [
+    11,
+    11
+   ],
+   "floor": "cafe",
+   "outdoor": false,
+   "wall": "6d3f73",
+   "spawn": [
+    9,
+    5
+   ],
+   "sky": [
+    "3b1f4a",
+    "7a3f63"
+   ],
+   "dance": [
+    3,
+    5,
+    4,
+    4
+   ],
+   "objects": [
+    [
+     "comptoir",
+     1,
+     1,
+     0
+    ],
+    [
+     "comptoir",
+     3,
+     1,
+     0
+    ],
+    [
+     "jukebox",
+     0,
+     6,
+     3
+    ],
+    [
+     "canape",
+     7,
+     0,
+     0
+    ],
+    [
+     "table",
+     7,
+     2,
+     0
+    ],
+    [
+     "fauteuil",
+     9,
+     2,
+     1
+    ],
+    [
+     "borne",
+     0,
+     3,
+     3
+    ],
+    [
+     "plante",
+     0,
+     0,
+     0
+    ],
+    [
+     "plante",
+     10,
+     0,
+     0
+    ],
+    [
+     "lampe",
+     6,
+     0,
+     0
+    ],
+    [
+     "arche",
+     10,
+     9,
+     0
+    ],
+    [
+     "chaise",
+     9,
+     8,
+     1
+    ],
+    [
+     "table",
+     8,
+     8,
+     0
+    ],
+    [
+     "chaise",
+     7,
+     8,
+     3
+    ],
+    [
+     "plante",
+     0,
+     10,
+     0
+    ]
+   ]
+  },
+  "garden": {
+   "name": "Jardin des Récoltes",
+   "about": "Une mare, des cultures et le mini-jeu de récolte.",
+   "size": [
+    13,
+    13
+   ],
+   "floor": "garden",
+   "outdoor": true,
+   "spawn": [
+    11,
+    6
+   ],
+   "sky": [
+    "9fd6b8",
+    "f6e4b4"
+   ],
+   "objects": [
+    [
+     "mare",
+     8,
+     2,
+     0
+    ],
+    [
+     "culture",
+     2,
+     3,
+     0
+    ],
+    [
+     "culture",
+     2,
+     5,
+     0
+    ],
+    [
+     "culture",
+     2,
+     7,
+     0
+    ],
+    [
+     "culture",
+     5,
+     3,
+     0
+    ],
+    [
+     "culture",
+     5,
+     7,
+     0
+    ],
+    [
+     "banc",
+     8,
+     5,
+     0
+    ],
+    [
+     "arche",
+     11,
+     11,
+     0
+    ],
+    [
+     "arbre",
+     0,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     3,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     6,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     11,
+     0,
+     0
+    ],
+    [
+     "arbre",
+     0,
+     4,
+     0
+    ],
+    [
+     "arbre",
+     0,
+     9,
+     0
+    ],
+    [
+     "arbre",
+     1,
+     12,
+     0
+    ],
+    [
+     "buisson",
+     9,
+     0,
+     0
+    ],
+    [
+     "buisson",
+     12,
+     2,
+     0
+    ],
+    [
+     "buisson",
+     0,
+     6,
+     0
+    ],
+    [
+     "buisson",
+     12,
+     4,
+     0
+    ],
+    [
+     "buisson",
+     4,
+     12,
+     0
+    ],
+    [
+     "buisson",
+     5,
+     12,
+     0
+    ],
+    [
+     "panneau",
+     9,
+     9,
+     0
+    ]
+   ]
+  }
+ },
+ "EMOTES": {
+  "wave": "Salut",
+  "dance": "Danser",
+  "laugh": "Rire",
+  "love": "Cœur",
+  "clap": "Bravo",
+  "jump": "Sauter",
+  "sad": "Triste",
+  "sleep": "Dodo"
+ },
+ "QUICK": [
+  "Salut tout le monde !",
+  "Comment ça va ?",
+  "Très bien, merci !",
+  "J'adore ta tenue !",
+  "On danse ?",
+  "On fait un mini-jeu ?",
+  "Tu veux visiter ma maison ?",
+  "Bien joué !",
+  "Merci beaucoup !",
+  "Oui !",
+  "Non merci.",
+  "Rendez-vous à la fontaine !",
+  "Je reviens vite.",
+  "À bientôt !"
+ ],
+ "REPORT_REASONS": {
+  "insultes": "Insultes ou harcèlement",
+  "infos": "Demande d'infos personnelles",
+  "contenu": "Propos inappropriés",
+  "pseudo": "Pseudo inapproprié",
+  "triche": "Triche ou arnaque"
+ },
+ "GAMES": {
+  "harvest": {
+   "name": "Récolte express",
+   "about": "Attrapez les ignames, évitez les cailloux. 30 secondes.",
+   "rate": 2.2,
+   "min_time": 5.0,
+   "max_score": 66,
+   "coin": 1.0
+  },
+  "memory": {
+   "name": "Mémo des ignames",
+   "about": "Retrouvez les huit paires avec le moins d'essais possible.",
+   "rate": 4.0,
+   "min_time": 8.0,
+   "max_score": 50,
+   "coin": 1.0
+  }
+ },
+ "GAMES_DAILY_CAP": 200,
+ "EVENT_DAILY_CAP": 100,
+ "DAILY_BONUS": 60,
+ "EVENT_LENGTH": 7200,
+ "EVENTS": [
+  {
+   "id": "gold",
+   "name": "Chasse aux ignames dorées",
+   "about": "Ramassez les ignames dorées dans les lieux extérieurs : 5 yams chacune."
+  },
+  {
+   "id": "dance",
+   "name": "Soirée dansante",
+   "about": "Dansez sur la piste du café : 3 yams toutes les 10 secondes."
+  },
+  {
+   "id": "double",
+   "name": "Récolte double",
+   "about": "Les gains des mini-jeux sont doublés."
+  }
+ ],
+ "DEFAULT_LOOK": {
+  "skin": 2,
+  "eyes": 0,
+  "eye_color": 1,
+  "mouth": 0,
+  "hair": "hair_boucles",
+  "hair_color": 1,
+  "top": "top_hoodie",
+  "top_color": 1,
+  "bottom": "bottom_jean",
+  "bottom_color": 7,
+  "shoes": "shoes_baskets",
+  "shoes_color": 0,
+  "head": "",
+  "head_color": 5,
+  "face": "",
+  "face_color": 11,
+  "back": "",
+  "back_color": 4,
+  "face_shape": 0,
+  "nose": 0,
+  "brows": 0,
+  "chair": "",
+  "chair_color": 5,
+  "chair_seat": 11,
+  "chair_wheels": 0,
+  "chair_light": 0,
+  "chair_glow": 0,
+  "base": "base_mina",
+  "jacket": "",
+  "legs": "",
+  "neck": "",
+  "hair_mat": 1,
+  "top_mat": 1,
+  "bottom_mat": 1,
+  "shoes_mat": 1,
+  "jacket_mat": 1,
+  "top_tex": 0,
+  "bottom_tex": 0,
+  "jacket_tex": 0,
+  "top_color2": 0,
+  "bottom_color2": 0,
+  "jacket_color": 7,
+  "jacket_color2": 0,
+  "legs_color": 11,
+  "neck_color": 2
+ }
+}

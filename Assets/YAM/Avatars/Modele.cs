@@ -1,0 +1,428 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Yam
+{
+    /// Partie d'un modèle portant un seul matériau.
+    public class Nappe
+    {
+        public int Id, Node, MeshId, Mat, Skin;
+        public string Material = "", MeshName = "", Role = "";
+        public Vector3[] V, N;
+        public Vector2[] UV;
+        public int[] I, B; // B : os, quatre par sommet
+        public float[] W;
+        public List<(int index, Vector3[] dp, Vector3[] dn)> Morphs = new List<(int, Vector3[], Vector3[])>();
+        public Mesh Mesh; // créé à la première utilisation
+        public int[] MeshBones;
+        public int Local(int morph) => Morphs.FindIndex(m => m.index == morph);
+    }
+
+    /// Sommets d'une nappe au repos, dans nos axes. Le tailleur travaille sur une copie.
+    public class Points
+    {
+        public Vector3[] V, N;
+        public Vector2[] UV;
+        public int[] I, B;
+        public float[] W;
+        public Image2D Alpha;
+        public Points Copy() => new Points { V = (Vector3[])V.Clone(), N = (Vector3[])N.Clone(), UV = UV, I = I, B = B, W = W, Alpha = Alpha };
+    }
+
+    /// Modèle humanoïde GLB, glTF ou VRM lu en mémoire. La lecture se fait hors du fil principal.
+    public class Modele
+    {
+        const long MaxBytes = 150L * 1024 * 1024;
+        static int Keep => Appareil.Mobile ? 2 : 6; // modèles importés ; ceux du jeu restent en mémoire
+
+        public string Error = "", Path_;
+        public Glb File_;
+        public Vrm Data;
+        public string[] Names;
+        public int[] Up;
+        public Pos[] Rest, RestG;
+        public Vector3[] Scale;
+        public int[][] Kids;
+        public List<Nappe> Surfs = new List<Nappe>();
+        public Dictionary<string, int> Bones; // nom humanoïde -> os
+        public Pos To = Pos.Id; // du modèle vers nos axes
+        public Mesure Frame;
+        public Boite Box; // encombrement au repos, dans nos axes
+        public float Thigh;
+        public readonly object Lock = new object();
+        List<(int[] joints, Matrix4x4[] bind)> _skins = new List<(int[], Matrix4x4[])>();
+        Image2D[] _images;
+        int[] _texImage;
+        readonly Dictionary<(int, bool), Texture2D> _tex = new Dictionary<(int, bool), Texture2D>();
+        readonly Dictionary<int, Material> _mats = new Dictionary<int, Material>();
+        readonly Dictionary<Nappe, Points> _points = new Dictionary<Nappe, Points>();
+
+        public static readonly string[] Required = { "Hips", "Head", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg" };
+
+        // --- Mémoire ---------------------------------------------------------------------------
+
+        static readonly Dictionary<string, Task<Modele>> Cache = new Dictionary<string, Task<Modele>>();
+        static readonly List<string> Own = new List<string>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() { Cache.Clear(); Own.Clear(); }
+
+        public static string Key(string path) => path.StartsWith(Catalogue.Root) ? path : path + "|" + (File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : 0);
+
+        public static Task<Modele> Load(string path)
+        {
+            var key = Key(path);
+            if (Cache.TryGetValue(key, out var t)) return t;
+            Cache[key] = t = Task.Run(() => Read(path));
+            if (!path.StartsWith(Catalogue.Root))
+            {
+                Own.Add(key);
+                if (Own.Count > Keep) { Cache.Remove(Own[0]); Own.RemoveAt(0); }
+            }
+            return t;
+        }
+
+        /// Mémoire presque pleine sur un téléphone : oublie les modèles importés, relus au besoin.
+        public static void Forget()
+        {
+            foreach (var k in Own) Cache.Remove(k);
+            Own.Clear();
+            Resources.UnloadUnusedAssets();
+        }
+
+        // --- Lecture ---------------------------------------------------------------------------
+
+        public static Modele Read(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return Bad("Fichier introuvable.");
+                if (!new[] { ".glb", ".gltf", ".vrm" }.Contains(Path.GetExtension(path).ToLowerInvariant())) return Bad("Format non pris en charge. Choisissez un fichier VRM, GLB ou glTF.");
+                if (new FileInfo(path).Length > MaxBytes) return Bad("Fichier illisible ou trop lourd (150 Mo maximum).");
+                var m = new Modele { Path_ = path, File_ = Glb.Open(path) };
+                m.Parse();
+                return m;
+            }
+            catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException) { return Bad("Ce modèle ne peut pas être lu. " + e.Message); }
+            catch (Exception e) when (e is IndexOutOfRangeException || e is ArgumentException || e is NullReferenceException || e is OverflowException || e is OutOfMemoryException) { return Bad("Ce modèle ne peut pas être lu."); }
+        }
+
+        /// Objet sans squelette : seulement ses surfaces et son encombrement.
+        public static Modele ReadProp(string path)
+        {
+            var m = new Modele { Path_ = path, File_ = Glb.Open(path), Prop = true };
+            m.Parse();
+            foreach (var s in m.Surfs) foreach (var p in m.Points(s).V) m.Box.Add(p);
+            return m;
+        }
+
+        public bool Prop;
+
+        static Modele Bad(string text) => new Modele { Error = text };
+
+        void Parse()
+        {
+            Data = Vrm.Parse(File_.Root);
+            var nodes = File_.List("nodes");
+            int n = nodes.Count;
+            Names = nodes.Select((o, i) => o.S("name", "noeud" + i)).ToArray();
+            Up = Enumerable.Repeat(-1, n).ToArray();
+            Kids = new int[n][];
+            for (int i = 0; i < n; i++)
+            {
+                Kids[i] = (nodes[i].L("children") ?? new List<object>()).Select(v => Obj.Int(v, -1)).Where(c => c >= 0 && c < n && c != i).ToArray();
+                foreach (int c in Kids[i]) if (Up[c] < 0) Up[c] = i; else throw new FormatException("Un os a deux parents.");
+            }
+            Rest = new Pos[n];
+            RestG = new Pos[n];
+            Scale = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                var (p, q, s) = Glb.Local(nodes[i]);
+                // Glb rend le repère d'Unity : on revient dans celui du fichier.
+                Rest[i] = new Pos(Rep.V(p), Rep.Q(q), (Mathf.Abs(s.x) + Mathf.Abs(s.y) + Mathf.Abs(s.z)) / 3);
+                Scale[i] = s;
+            }
+            var done = new bool[n];
+            for (int i = 0; i < n; i++) Global(i, done, 0);
+            foreach (var s in File_.List("skins"))
+            {
+                var joints = (s.L("joints") ?? new List<object>()).Select(v => Obj.Int(v, -1)).ToArray();
+                if (joints.Any(j => j < 0 || j >= n)) throw new FormatException("Peau invalide.");
+                var bind = Enumerable.Repeat(Matrix4x4.identity, joints.Length).ToArray();
+                if (s.ContainsKey("inverseBindMatrices"))
+                {
+                    var (d, w) = File_.Floats(s.I("inverseBindMatrices"));
+                    if (w != 16 || d.Length < joints.Length * 16) throw new FormatException("Peau incomplète.");
+                    for (int j = 0; j < joints.Length; j++) for (int k = 0; k < 16; k++) bind[j][k] = d[j * 16 + k];
+                }
+                _skins.Add((joints, bind));
+            }
+            Humans();
+            var mats = File_.List("materials");
+            var shapes = new List<(string, int, int)>();
+            for (int i = 0; i < n; i++)
+            {
+                if (!nodes[i].ContainsKey("mesh")) continue;
+                int id = nodes[i].I("mesh"), skin = nodes[i].I("skin", -1);
+                var mesh = File_.Item("meshes", id);
+                if (skin >= _skins.Count) skin = -1;
+                foreach (var p in (mesh.L("primitives") ?? new List<object>()).OfType<Obj>())
+                    if (p.I("mode", 4) == 4) Surfs.Add(Surface(p, i, id, skin, mesh, mats));
+                var names = mesh.O("extras")?.L("targetNames") ?? (mesh.L("primitives")?.FirstOrDefault() as Obj)?.O("extras")?.L("targetNames");
+                for (int k = 0; names != null && k < names.Count; k++) shapes.Add((names[k] + "", id, k));
+            }
+            if (Surfs.Count == 0) throw new FormatException("Ce modèle est vide.");
+            if (!Prop && _skins.Count == 0 && Data.Kind == "") throw new FormatException("Ce modèle n'a pas de squelette.");
+            if (Data.Expressions.Count == 0) Data.Guess(shapes);
+            var images = File_.List("images");
+            _texImage = File_.List("textures").Select(t => t.I("source", -1)).ToArray();
+            _images = new Image2D[images.Count];
+            foreach (int k in Data.Materials.Values.SelectMany(t => t.Textures.Values).Where(t => t >= 0 && t < _texImage.Length).Select(t => _texImage[t]).Where(k => k >= 0 && k < images.Count).Distinct())
+                _images[k] = Image2D.Read(File_.Image(k));
+            if (Prop || !Required.All(Bones.ContainsKey)) return;
+            var left = RestG[Bones["LeftUpperArm"]].p;
+            // Le modèle regarde-t-il vers -Z (VRM 0.x) ? Sa main gauche est alors du côté -X.
+            if (left.x < RestG[Bones["RightUpperArm"]].p.x) To = new Pos(Vector3.zero, Quaternion.Euler(0, 180, 0));
+            Measure();
+        }
+
+        /// Encombrement, et épaisseur de la cuisse vers l'arrière : c'est elle qui repose sur l'assise.
+        void Measure()
+        {
+            var hip = To.At(RestG[Bones["LeftUpperLeg"]].p);
+            var axis = Bones.TryGetValue("LeftLowerLeg", out int knee) ? To.At(RestG[knee].p) - hip : Vector3.down * 0.4f;
+            var found = new List<float>();
+            foreach (var s in Surfs)
+            {
+                var a = Points(s);
+                foreach (var p in a.V) Box.Add(p);
+                for (int i = 0; s.Skin >= 0 && i < a.V.Length; i += 2)
+                    for (int q = i * 4; q < i * 4 + 4; q++)
+                    {
+                        if (a.B[q] != Bones["LeftUpperLeg"] || a.W[q] <= 0.6f) continue;
+                        var p = a.V[i] - hip;
+                        float t = Vector3.Dot(p, axis) / axis.sqrMagnitude, back = -(p - axis * t).z;
+                        if (t > 0.25f && t < 0.6f && back > 0) found.Add(back);
+                    }
+            }
+            found.Sort();
+            Thigh = found.Count > 20 ? found[(int)(found.Count * 0.8f)] : 0.08f * axis.magnitude / 0.4f;
+        }
+
+        void Global(int i, bool[] done, int depth)
+        {
+            if (done[i]) return;
+            if (depth > 500) throw new FormatException("Squelette en boucle.");
+            if (Up[i] >= 0) { Global(Up[i], done, depth + 1); RestG[i] = RestG[Up[i]] * Rest[i]; }
+            else RestG[i] = Rest[i];
+            done[i] = true;
+        }
+
+        static readonly (string, string[])[] Aliases =
+        {
+            ("Hips", new[] { "hips", "pelvis", "jbipchips" }), ("Spine", new[] { "spine", "jbipcspine" }), ("Chest", new[] { "chest", "spine1", "upperchest", "jbipcchest" }), ("Neck", new[] { "neck", "jbipcneck" }), ("Head", new[] { "head", "jbipchead" }),
+            ("LeftUpperArm", new[] { "leftupperarm", "leftarm", "upperarml", "jbiplupperarm" }), ("LeftLowerArm", new[] { "leftlowerarm", "leftforearm", "lowerarml", "forearml", "jbipllowerarm" }), ("LeftHand", new[] { "lefthand", "handl", "jbiplhand" }),
+            ("RightUpperArm", new[] { "rightupperarm", "rightarm", "upperarmr", "jbiprupperarm" }), ("RightLowerArm", new[] { "rightlowerarm", "rightforearm", "lowerarmr", "forearmr", "jbiprlowerarm" }), ("RightHand", new[] { "righthand", "handr", "jbiprhand" }),
+            ("LeftUpperLeg", new[] { "leftupperleg", "leftupleg", "upperlegl", "thighl", "jbiplupperleg" }), ("LeftLowerLeg", new[] { "leftlowerleg", "leftleg", "lowerlegl", "shinl", "calfl", "jbipllowerleg" }), ("LeftFoot", new[] { "leftfoot", "footl", "jbiplfoot" }),
+            ("RightUpperLeg", new[] { "rightupperleg", "rightupleg", "upperlegr", "thighr", "jbiprupperleg" }), ("RightLowerLeg", new[] { "rightlowerleg", "rightleg", "lowerlegr", "shinr", "calfr", "jbiprlowerleg" }), ("RightFoot", new[] { "rightfoot", "footr", "jbiprfoot" }),
+        };
+
+        /// Os portant un rôle humanoïde : fiche VRM si elle existe, sinon noms courants (Mixamo, Blender, VRoid).
+        void Humans()
+        {
+            if (Data.Kind != "") { Bones = Data.Human.Where(b => b.Value >= 0 && b.Value < Names.Length).ToDictionary(b => b.Key, b => b.Value); return; }
+            Bones = new Dictionary<string, int>();
+            for (int i = 0; i < Names.Length; i++)
+            {
+                var raw = new string(Names[i].ToLowerInvariant().Replace("mixamorig", "").Where(c => !"_.:- ".Contains(c)).ToArray());
+                foreach (var (b, words) in Aliases) if (!Bones.ContainsKey(b) && words.Contains(raw)) Bones[b] = i;
+            }
+        }
+
+        Nappe Surface(Obj p, int node, int meshId, int skin, Obj mesh, List<Obj> mats)
+        {
+            var at = p.O("attributes") ?? throw new FormatException("Maillage incomplet.");
+            float[] Get(string k, int w)
+            {
+                if (!at.ContainsKey(k)) return null;
+                var (d, width) = File_.Floats(at.I(k));
+                return width == w ? d : null;
+            }
+            var pos = Get("POSITION", 3) ?? throw new FormatException("Maillage sans sommets.");
+            float[] nor = Get("NORMAL", 3), uv = Get("TEXCOORD_0", 2), jo = Get("JOINTS_0", 4), we = Get("WEIGHTS_0", 4);
+            int count = pos.Length / 3;
+            var tri = p.ContainsKey("indices") ? File_.Ints(p.I("indices")) : Enumerable.Range(0, count).ToArray();
+            Array.Resize(ref tri, tri.Length / 3 * 3);
+            // Seuls les sommets utilisés sont gardés : plusieurs matériaux partagent souvent le même tableau.
+            var slot = Enumerable.Repeat(-1, count).ToArray();
+            var used = new List<int>();
+            for (int i = 0; i < tri.Length; i++)
+            {
+                if ((uint)tri[i] >= count) throw new FormatException("Triangle hors limites.");
+                if (slot[tri[i]] < 0) { slot[tri[i]] = used.Count; used.Add(tri[i]); }
+                tri[i] = slot[tri[i]];
+            }
+            int n = used.Count, mat = p.I("material", -1);
+            var s = new Nappe { Id = Surfs.Count, Node = node, MeshId = meshId, Skin = skin, Mat = mat, Material = mat >= 0 && mat < mats.Count ? mats[mat].S("name") : "", MeshName = mesh.S("name"), I = tri, V = new Vector3[n], N = new Vector3[n], UV = new Vector2[n], B = new int[n * 4], W = new float[n * 4] };
+            s.Role = Tailleur.Role(s.Material, s.MeshName);
+            var joints = skin >= 0 && jo != null && we != null && jo.Length >= count * 4 && we.Length >= count * 4 ? _skins[skin].joints : null;
+            if (joints == null) s.Skin = -1;
+            for (int i = 0; i < n; i++)
+            {
+                int k = used[i];
+                s.V[i] = new Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
+                if (nor != null && nor.Length >= count * 3) s.N[i] = new Vector3(nor[k * 3], nor[k * 3 + 1], nor[k * 3 + 2]);
+                if (uv != null && uv.Length >= count * 2) s.UV[i] = new Vector2(uv[k * 2], uv[k * 2 + 1]);
+                float sum = 0;
+                for (int q = 0; joints != null && q < 4; q++)
+                {
+                    int j = (int)jo[k * 4 + q];
+                    if ((uint)j >= joints.Length) throw new FormatException("Os hors limites.");
+                    s.B[i * 4 + q] = j;
+                    sum += s.W[i * 4 + q] = Mathf.Max(0, we[k * 4 + q]);
+                }
+                if (sum > 0.0001f) for (int q = 0; q < 4; q++) s.W[i * 4 + q] /= sum;
+                else s.W[i * 4] = 1;
+            }
+            if (nor == null) Normals(s);
+            var targets = p.L("targets") ?? new List<object>();
+            for (int k = 0; k < targets.Count; k++)
+            {
+                var o = targets[k] as Obj ?? new Obj();
+                Vector3[] Delta(string key)
+                {
+                    if (!o.ContainsKey(key)) return null;
+                    var (d, w) = File_.Floats(o.I(key));
+                    if (w != 3 || d.Length < count * 3) return null;
+                    var r = new Vector3[n];
+                    bool any = false;
+                    for (int i = 0; i < n; i++)
+                    {
+                        int q = used[i] * 3;
+                        r[i] = new Vector3(d[q], d[q + 1], d[q + 2]);
+                        any |= r[i].sqrMagnitude > 1e-12f;
+                    }
+                    return any ? r : null;
+                }
+                var dp = Delta("POSITION");
+                if (dp != null) s.Morphs.Add((k, dp, Delta("NORMAL")));
+            }
+            return s;
+        }
+
+        static void Normals(Nappe s)
+        {
+            for (int i = 0; i < s.I.Length; i += 3)
+            {
+                var n = Vector3.Cross(s.V[s.I[i + 1]] - s.V[s.I[i]], s.V[s.I[i + 2]] - s.V[s.I[i]]);
+                for (int k = 0; k < 3; k++) s.N[s.I[i + k]] += n;
+            }
+            for (int i = 0; i < s.N.Length; i++) s.N[i] = s.N[i].normalized;
+        }
+
+        /// Sommets au repos dans nos axes, indices d'os du squelette.
+        public Points Points(Nappe s)
+        {
+            lock (_points)
+            {
+                if (_points.TryGetValue(s, out var got)) return got.Copy();
+                int n = s.V.Length;
+                var o = new Points { V = new Vector3[n], N = new Vector3[n], UV = s.UV, I = s.I, W = s.W, B = new int[n * 4], Alpha = Alpha(s) };
+                var rest = To.M;
+                if (s.Skin < 0)
+                {
+                    var m = rest * RestG[s.Node].M;
+                    for (int i = 0; i < n; i++)
+                    {
+                        o.V[i] = m.MultiplyPoint3x4(s.V[i]);
+                        o.N[i] = m.MultiplyVector(s.N[i]).normalized;
+                        for (int q = 0; q < 4; q++) o.B[i * 4 + q] = s.Node;
+                    }
+                }
+                else
+                {
+                    var (joints, bind) = _skins[s.Skin];
+                    var ms = joints.Select((j, k) => rest * RestG[j].M * bind[k]).ToArray();
+                    for (int i = 0; i < n; i++)
+                    {
+                        Vector3 p = Vector3.zero, r = Vector3.zero;
+                        for (int q = 0; q < 4; q++)
+                        {
+                            int j = s.B[i * 4 + q];
+                            float w = s.W[i * 4 + q];
+                            o.B[i * 4 + q] = joints[j];
+                            if (w <= 0) continue;
+                            p += ms[j].MultiplyPoint3x4(s.V[i]) * w;
+                            r += ms[j].MultiplyVector(s.N[i]) * w;
+                        }
+                        o.V[i] = p;
+                        o.N[i] = r.normalized;
+                    }
+                }
+                _points[s] = o;
+                return o.Copy();
+            }
+        }
+
+        /// Découpe de la texture : le tailleur sait ainsi qu'une dentelle ne cache pas la peau.
+        Image2D Alpha(Nappe s)
+        {
+            if (!Data.Materials.TryGetValue(s.Mat, out var t) || t.Mode == "OPAQUE") return null;
+            var img = Picture(t.Textures.TryGetValue("_BaseTex", out int k) ? k : -1);
+            return img != null && img.Px != null && img.Alpha ? img : null;
+        }
+
+        public Image2D Picture(int tex) => tex >= 0 && tex < _texImage.Length && _texImage[tex] >= 0 && _texImage[tex] < _images.Length ? _images[_texImage[tex]] : null;
+
+        // --- Carte graphique (fil principal) -----------------------------------------------------
+
+        public Texture2D Texture(int i, bool linear, bool clamp = false)
+        {
+            if (_tex.TryGetValue((i, linear), out var t)) return t;
+            return _tex[(i, linear)] = Picture(i)?.Upload(linear, clamp);
+        }
+
+        public Material Material(int i)
+        {
+            if (_mats.TryGetValue(i, out var m) && m != null) return m;
+            return _mats[i] = Matiere.Make(Data.Materials.TryGetValue(i, out var t) ? t : new Vrm.Toon { Plain = true }, this);
+        }
+
+        public Mesh Mesh(Nappe s)
+        {
+            if (s.Mesh != null) return s.Mesh;
+            var used = s.Skin < 0 ? new[] { 0 } : s.B.Distinct().OrderBy(b => b).ToArray();
+            var slot = used.Select((b, k) => (b, k)).ToDictionary(e => e.b, e => e.k);
+            s.MeshBones = s.Skin < 0 ? new[] { s.Node } : used.Select(b => _skins[s.Skin].joints[b]).ToArray();
+            var m = Construire(s.MeshName, s.V, s.N, s.UV, null, s.I, s.B.Select(b => slot[b]).ToArray(), s.W);
+            m.bindposes = s.Skin < 0 ? new[] { Matrix4x4.identity } : used.Select(b => Calc.Mirror(_skins[s.Skin].bind[b])).ToArray();
+            foreach (var f in s.Morphs) m.AddBlendShapeFrame("f" + f.index, 100, Array.ConvertAll(f.dp, Rep.V), f.dn == null ? null : Array.ConvertAll(f.dn, Rep.V), null);
+            m.UploadMeshData(true);
+            return s.Mesh = m;
+        }
+
+        /// Maillage articulé, du repère du fichier vers celui d'Unity.
+        public static Mesh Construire(string name, Vector3[] v, Vector3[] n, Vector2[] uv, Vector2[] uv2, int[] tri, int[] b, float[] w)
+        {
+            var m = new Mesh { name = name, indexFormat = v.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            m.SetVertices(Array.ConvertAll(v, Rep.V));
+            m.SetNormals(Array.ConvertAll(n, Rep.V));
+            m.SetUVs(0, uv);
+            if (uv2 != null) m.SetUVs(1, uv2);
+            var t = (int[])tri.Clone();
+            for (int i = 0; i < t.Length; i += 3) (t[i + 1], t[i + 2]) = (t[i + 2], t[i + 1]);
+            m.SetTriangles(t, 0);
+            var bw = new BoneWeight[v.Length];
+            for (int i = 0; i < v.Length; i++)
+                bw[i] = new BoneWeight { boneIndex0 = b[i * 4], boneIndex1 = b[i * 4 + 1], boneIndex2 = b[i * 4 + 2], boneIndex3 = b[i * 4 + 3], weight0 = w[i * 4], weight1 = w[i * 4 + 1], weight2 = w[i * 4 + 2], weight3 = w[i * 4 + 3] };
+            m.boneWeights = bw;
+            return m;
+        }
+    }
+}

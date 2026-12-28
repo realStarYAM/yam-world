@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using static Yam.Calc;
+
+namespace Yam
+{
+    /// Chapeaux, lunettes, sacs, cape, ailes et coiffures en volume, façonnés pour la tête et le dos mesurés de chaque avatar.
+    public static class Accessoires
+    {
+        public static readonly Vector3 Head = new Vector3(0, 1.25f, 0);
+        public static readonly string[] Volumes = { "hair_boucles", "hair_afro", "hair_tresses", "hair_crete" };
+        static readonly Vector3[] Radii = { new Vector3(0.315f, 0.3f, 0.3f), new Vector3(0.295f, 0.325f, 0.295f), new Vector3(0.325f, 0.295f, 0.305f), new Vector3(0.315f, 0.31f, 0.295f) };
+
+        static Color Cloth(Obj look, string k) => Catalogue.Col("CLOTH_COLORS", look.I(k));
+
+        public static void PutOn(Corps m, Obj look)
+        {
+            var o = m.Worn;
+            if (o == null || !m.Bones.ContainsKey("Head") || !o.M.Head.Any) return;
+            string hair = look.S("hair"), head = look.S("head"), face = look.S("face"), back = look.S("back");
+            if (Volumes.Contains(hair) && head != "head_foulard")
+            {
+                var g = Hair(hair, Catalogue.Col("HAIR_COLORS", look.I("hair_color")), head == "head_bonnet" || head == "head_paille");
+                Material[] own = null;
+                if (look.I("hair_mat") >= 2) own = new[] { m.Keep(Matiere.Dress(null, new Facon { Finish = look.I("hair_mat"), Color = Catalogue.Col("HAIR_COLORS", look.I("hair_color")), Ref = 1 })) };
+                Hang(m, "Head", g, Cranium(o), own);
+            }
+            if (head != "" && !Tenues.Piece(head).ContainsKey("parts")) Hang(m, "Head", Headwear(head, Cloth(look, "head_color"), Radii[Mathf.Clamp(look.I("face_shape"), 0, 3)]), Hat(o, head, hair));
+            if (face == "face_rondes" || face == "face_soleil") Hang(m, "Head", Glasses(o, face == "face_soleil", Cloth(look, "face_color")), Matrix4x4.identity);
+            if (back == "back_cape") Hang(m, Chest(m), Cape(o, Cloth(look, "back_color")), Matrix4x4.identity);
+            else if (back != "") Hang(m, Chest(m), Back(back, Cloth(look, "back_color")), Spine(o));
+        }
+
+        static string Chest(Corps m) => m.Bones.ContainsKey("UpperChest") ? "UpperChest" : m.Bones.ContainsKey("Chest") ? "Chest" : "Spine";
+
+        /// Accroche des formes exprimées dans nos axes à un os, en gardant leur place au repos.
+        static void Hang(Corps m, string bone, Forme g, Matrix4x4 at, Material[] own = null)
+        {
+            if (g.Empty) return;
+            var (mesh, mats) = g.Build((m.To * m.RestG(m.Bones[bone])).Inverse.M * at);
+            if (own != null) mats = Enumerable.Repeat(own[0], mats.Length).ToArray();
+            m.Attach(m.Bones[bone], mesh, mats);
+        }
+
+        /// Accessoires importés, accrochés à un os et réglés par le joueur.
+        public static void Gear(Corps m, List<object> list)
+        {
+            var o = m.Worn;
+            if (o == null || list == null) return;
+            foreach (var g in list.OfType<Obj>())
+            {
+                var place = g.S("bone", "Head");
+                var bone = place == "Chest" ? Chest(m) : place;
+                if (!m.Bones.ContainsKey(bone) || !(Penderie.Rigid(g.S("id")) is Penderie.Objet n)) continue;
+                float wide = o.M.Head.Any ? o.M.Head.Size.x : 0.2f;
+                var at = o.M.At[bone];
+                switch (place)
+                {
+                    case "Head": at = new Vector3(o.M.Head.Center.x, o.Crown + wide * 0.2f, o.M.Head.Center.z); break;
+                    case "Chest": at = new Vector3(0, o.M.At["LeftUpperArm"].y - wide * 0.6f, o.Back - wide * 0.4f); break;
+                    case "Hips": at += new Vector3(-at.x, 0, wide * 0.7f); break;
+                    case "LeftHand": case "RightHand": at += (at - (o.M.At.TryGetValue(place.Replace("Hand", "LowerArm"), out var e) ? e : at)).normalized * wide * 0.35f; break;
+                }
+                at += new Vector3((float)g.F("x"), (float)g.F("y"), (float)g.F("z"));
+                var t = (m.To * m.RestG(m.Bones[bone])).Inverse * new Pos(at, Rot((float)g.F("rx"), (float)g.F("ry")), wide * 1.3f * (float)g.F("s", 1));
+                foreach (var part in n.Parts) m.Attach(m.Bones[bone], part.mesh, part.mats, t * n.Center, false);
+            }
+        }
+
+        /// La tête des anciens dessins est une boule de rayon 0,3 : on la ramène au crâne mesuré, coiffure comprise.
+        public static Matrix4x4 Hat(Tenue o, string hat, string hair)
+        {
+            var head = o.M.Head;
+            float wide = head.Size.x, crown = head.max.y;
+            Boite box = new Boite(new Vector3(head.min.x, 0, head.min.z), new Vector3(head.max.x, 1, head.max.z)).Grow(0.006f);
+            if (hat != "head_foulard")
+            {
+                if (Volumes.Contains(hair))
+                {
+                    box = box.Grow(wide * (hair == "hair_afro" ? 0.13f : 0.07f));
+                    crown += wide * (hat == "head_bonnet" || hat == "head_paille" ? 0.06f : 0.14f);
+                }
+                else if (o.Hair.Any)
+                {
+                    box.Add(o.Hair.min);
+                    box.Add(o.Hair.max);
+                    crown = Mathf.Max(o.Crown, crown);
+                }
+            }
+            float inner = hat switch { "head_bonnet" => 0.345f, "head_paille" => 0.31f, "head_casque" => 0.33f, "head_feuilles" => 0.32f, _ => 0.33f };
+            float kx = box.Size.x * 0.5f / inner * 1.03f, kz = box.Size.z * 0.5f / inner * 1.03f;
+            if (hat == "head_casque") kz = kx;
+            else if (hat == "head_bonnet") { kx *= 1.1f; kz *= 1.12f; } // une coiffure en épis est plus carrée qu'un bonnet
+            float k = (kx + kz) * 0.5f;
+            var at = new Vector3(box.Center.x, o.M.Eye.y + wide * 0.12f, box.Center.z);
+            float top = hat switch { "head_bonnet" => 0.385f, "head_paille" => 0.37f, "head_casque" => 0.35f, "head_foulard" => 0.325f, _ => 0 };
+            if (top > 0) at.y = crown + 0.012f - top * k; // le dessus du chapeau touche celui de la coiffure
+            var s = new Vector3(kx, k, kz);
+            return Matrix4x4.TRS(at - Vector3.Scale(Head, s), Quaternion.identity, s);
+        }
+
+        /// Repère du crâne : sphère de rayon 1 ramenée à la tête mesurée.
+        static Matrix4x4 Cranium(Tenue o)
+        {
+            var box = o.M.Head;
+            var r = new Vector3(box.Size.x * 0.5f, box.Size.x * 0.55f, box.Size.z * 0.5f);
+            return Matrix4x4.TRS(new Vector3(box.Center.x, box.max.y - r.y, box.Center.z), Quaternion.identity, r);
+        }
+
+        static Matrix4x4 Spine(Tenue o)
+        {
+            float k = Vector3.Distance(o.M.At["LeftUpperArm"], o.M.At["RightUpperArm"]) / 0.3f;
+            // Haut du dos au niveau des épaules, contre le vêtement mesuré.
+            float deep = Mathf.Clamp((o.Front - o.Back) / 0.25f, k, 1.6f);
+            return Matrix4x4.TRS(new Vector3(0, o.M.At["LeftUpperArm"].y - 0.9f * k, o.Back + 0.112f * deep), Quaternion.identity, new Vector3(k, k, deep));
+        }
+
+        /// Coiffures en volume, faites de boucles, de tresses ou de mèches, sur un crâne de rayon 1.
+        static Forme Hair(string id, Color col, bool hat)
+        {
+            var g = new Forme();
+            var lite = Light(col, 0.09f);
+            if (id == "hair_boucles" || id == "hair_afro")
+            {
+                bool afro = id == "hair_afro";
+                int many = afro ? 230 : 120;
+                for (int i = 0; i < many; i++)
+                {
+                    // Répartition régulière sur la sphère, le visage et la nuque restent dégagés.
+                    float y = 1 - 1.45f * (i + 0.5f) / many, a = i * 2.39996f, r = Mathf.Sqrt(1 - y * y);
+                    var d = new Vector3(r * Mathf.Cos(a), y, r * Mathf.Sin(a));
+                    if (d.z > 0.28f && d.y < 0.62f || d.z > -0.05f && d.y < 0 || hat && d.y > 0.35f) continue;
+                    g.Ball("hair", d * (afro ? 1.24f : 1.05f), Vector3.one * ((afro ? 0.25f : 0.2f) + i * 7 % 5 * 0.012f), i % 3 != 0 ? col : lite, null, 9);
+                    if (afro) g.Ball("hair", d, Vector3.one * 0.24f, col, null, 7);
+                }
+                return g;
+            }
+            if (id == "hair_crete")
+            {
+                for (int i = 0; i < 11 && !hat; i++)
+                {
+                    float deg = -34 + i * 15, a = deg * Mathf.Deg2Rad;
+                    g.Ball("hair", new Vector3(0, Mathf.Cos(a), -Mathf.Sin(a)) * 1.12f, new Vector3(0.13f, 0.42f - Mathf.Abs(i - 3.5f) * 0.028f, 0.19f), i % 2 != 0 ? col : lite, Rot(-deg - 14), 10);
+                }
+                return g;
+            }
+            // Nattes plaquées d'avant en arrière, puis deux tresses devant les épaules.
+            for (int row = -3; row < 4 && !hat; row++)
+                for (int i = 0; i < 15; i++)
+                {
+                    float x = row * 0.27f, a = (-38 + i * 10.5f) * Mathf.Deg2Rad, w = Mathf.Sqrt(Mathf.Max(1 - x * x, 0.05f));
+                    g.Ball("hair", new Vector3(x, Mathf.Cos(a) * w, -Mathf.Sin(a) * w) * 1.02f, new Vector3(0.115f, 0.1f, 0.13f), (i + row) % 2 != 0 ? col : lite, Rot(0, i % 2 != 0 ? 20 : -20), 7);
+                }
+            for (int s = -1; s < 2; s += 2)
+            {
+                for (int i = 0; i < 13; i++)
+                    g.Ball("hair", new Vector3(s * (1.02f + 0.02f * i - 0.004f * i * i), -0.05f - i * 0.2f, -0.25f + 0.035f * i), new Vector3(0.17f - i * 0.005f, 0.15f, 0.17f - i * 0.005f), i % 2 != 0 ? col : lite, Rot(0, 0, i % 2 != 0 ? 18 : -18), 9);
+                g.Ball("cloth", new Vector3(s * 0.62f, -2.6f, 0.2f), Vector3.one * 0.1f, Catalogue.Col("ff8f4f"), null, 8);
+            }
+            return g;
+        }
+
+        static Forme Headwear(string id, Color col, Vector3 r)
+        {
+            var g = new Forme();
+            var dark = Dark(col, 0.16f);
+            switch (id)
+            {
+                case "head_foulard":
+                    g.Shell("cloth", Head + new Vector3(0, 0, -0.02f), r * 1.12f, col, 50, 122, 150, 0.05f);
+                    g.Ring("cloth", Head + new Vector3(0, -0.015f, 0.13f), 0.262f, 0.032f, dark, Rot(8), 0, 2 * Mathf.PI, 32, 1.03f);
+                    g.Ball("cloth", new Vector3(0, 0.97f, 0.03f), new Vector3(0.2f, 0.12f, 0.17f), col, null, 20);
+                    g.Ball("cloth", new Vector3(0.05f, 0.86f, 0.11f), new Vector3(0.12f, 0.12f, 0.05f), dark, Rot(0, 0, 18));
+                    break;
+                case "head_bonnet":
+                    g.Shell("cloth", Head + new Vector3(0, 0.05f, -0.01f), r * 1.15f, col, 62, 76, 88);
+                    g.Ring("cloth", Head + new Vector3(0, 0.125f, -0.01f), 0.325f, 0.045f, dark, Rot(82), 0, 2 * Mathf.PI, 32, 0.95f);
+                    g.Ball("cloth", Head + new Vector3(0, 0.42f, -0.02f), Vector3.one * 0.075f, Catalogue.Col("fffaf0"));
+                    break;
+                case "head_paille":
+                    g.At = Matrix4x4.TRS(Head + new Vector3(0, 0.15f, -0.02f), Rot(-9), Vector3.one);
+                    g.Drum("cloth", Vector3.zero, 0.53f, 0.03f, Catalogue.Col("efc878"), null, 36);
+                    g.Shell("cloth", Vector3.zero, new Vector3(0.31f, 0.235f, 0.31f), Catalogue.Col("e7ba64"), 88, 88, 88);
+                    g.Ring("cloth", new Vector3(0, 0.055f, 0), 0.303f, 0.03f, col, Rot(90));
+                    break;
+                case "head_casque":
+                    g.Ring("plastic", Head, 0.365f, 0.03f, col, null, 0.02f, Mathf.PI - 0.02f, 28, 1.02f);
+                    for (int s = -1; s < 2; s += 2)
+                    {
+                        g.Drum("cloth", Head + new Vector3(0.3f * s, -0.03f, 0), 0.105f, 0.05f, dark, Rot(0, 0, -90 * s));
+                        g.Drum("gloss", Head + new Vector3(0.345f * s, -0.03f, 0), 0.085f, 0.035f, col, Rot(0, 0, -90 * s));
+                    }
+                    break;
+                case "head_feuilles":
+                    for (int i = 0; i < 18; i++)
+                    {
+                        float a = i * Mathf.PI / 9;
+                        g.Ball("leaf", Head + new Vector3(Mathf.Cos(a) * 0.33f, 0.16f + 0.02f * Mathf.Sin(a * 3), Mathf.Sin(a) * 0.32f), new Vector3(0.05f, 0.085f, 0.02f), Catalogue.Col(i % 2 != 0 ? "6fae5a" : "4f8f45"), Rot(0, 90 - a * Mathf.Rad2Deg) * Rot(24, 0, i % 2 != 0 ? 26 : -26), 9);
+                    }
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = Mathf.PI * 0.5f + (i - 2) * 0.5f;
+                        g.Ball("gloss", Head + new Vector3(Mathf.Cos(a) * 0.36f, 0.165f, Mathf.Sin(a) * 0.35f), Vector3.one * 0.028f, Catalogue.Col("ff8f4f"), null, 8);
+                    }
+                    break;
+            }
+            return g;
+        }
+
+        static Forme Back(string id, Color col)
+        {
+            var g = new Forme();
+            var dark = Dark(col, 0.18f);
+            if (id == "back_sac")
+            {
+                g.Box("cloth", new Vector3(0, 0.74f, -0.19f), new Vector3(0.29f, 0.32f, 0.15f), col, 0.06f);
+                g.Box("cloth", new Vector3(0, 0.68f, -0.275f), new Vector3(0.2f, 0.14f, 0.05f), dark, 0.024f);
+                g.Ring("cloth", new Vector3(0, 0.91f, -0.17f), 0.04f, 0.012f, dark, null, 0, Mathf.PI);
+            }
+            for (int s = -1; s < 2; s += 2)
+                if (id == "back_sac")
+                    g.Tube("cloth", new[] { new Vector3(0.1f * s, 0.9f, -0.12f), new Vector3(0.115f * s, 0.935f, 0), new Vector3(0.11f * s, 0.86f, 0.125f), new Vector3(0.12f * s, 0.68f, 0.12f), new Vector3(0.14f * s, 0.6f, -0.08f) }, new[] { 0.02f, 0.02f, 0.02f, 0.018f, 0.016f }, dark, 8);
+                else if (id == "back_ailes")
+                {
+                    g.Ball("leaf", new Vector3(0.3f * s, 0.98f, -0.2f), new Vector3(0.27f, 0.12f, 0.022f), col, Rot(0, 18 * s, 32 * s), 16);
+                    g.Ball("leaf", new Vector3(0.23f * s, 0.7f, -0.19f), new Vector3(0.2f, 0.095f, 0.02f), dark, Rot(0, 18 * s, -28 * s), 16);
+                    g.Tube("leaf", new[] { new Vector3(0.05f * s, 0.84f, -0.15f), new Vector3(0.46f * s, 1.09f, -0.26f) }, new[] { 0.014f, 0.005f }, Light(col, 0.25f), 6);
+                    g.Tube("leaf", new[] { new Vector3(0.05f * s, 0.8f, -0.15f), new Vector3(0.38f * s, 0.61f, -0.23f) }, new[] { 0.012f, 0.004f }, Light(col, 0.2f), 6);
+                }
+            return g;
+        }
+
+        /// Cape taillée pour les épaules et le dos de l'avatar, vêtements compris.
+        static Forme Cape(Tenue o, Color col)
+        {
+            var g = new Forme();
+            float wide = Vector3.Distance(o.M.At["LeftUpperArm"], o.M.At["RightUpperArm"]), top = o.M.At["LeftUpperArm"].y + wide * 0.2f, tall = top - (o.M.At["Hips"].y - wide * 0.7f);
+            var pts = new Vector3[8];
+            var rad = new Vector2[8];
+            for (int i = 0; i < 8; i++)
+            {
+                float k = i / 7f;
+                pts[i] = new Vector3(0, top - k * tall, o.Back - 0.022f - 0.09f * Mathf.Pow(k, 1.3f) + 0.05f * Mathf.Pow(1 - k, 6));
+                rad[i] = new Vector2(wide * Mathf.Lerp(0.36f, 0.78f, Mathf.Pow(k, 0.7f)), 0.012f + 0.012f * k);
+            }
+            g.Tube("cloth", pts, rad, col, 26);
+            // Deux pans passent sur les épaules et se rejoignent sur l'attache.
+            for (int s = -1; s < 2; s += 2)
+                g.Tube("cloth", new[] { new Vector3(wide * 0.3f * s, top - 0.01f, o.Back + 0.005f), new Vector3(wide * 0.34f * s, top + 0.012f, (o.Back + o.Front) * 0.5f), new Vector3(wide * 0.2f * s, top - 0.045f, o.Front + 0.004f), new Vector3(0, top - 0.085f, o.Front + 0.014f) }, new[] { 0.02f, 0.02f, 0.014f, 0.009f }, Dark(col, 0.12f), 10);
+            g.Ball("gold", new Vector3(0, top - 0.085f, o.Front + 0.02f), new Vector3(0.016f, 0.016f, 0.008f), Catalogue.Col("ffc44d"), null, 12);
+            return g;
+        }
+
+        static Forme Glasses(Tenue o, bool dark, Color col)
+        {
+            var g = new Forme();
+            var eye = o.M.Eye;
+            float r = o.M.Head.Size.x * 0.155f, z = o.M.Brow + 0.012f, side = o.M.Head.Size.x * 0.5f;
+            for (int s = -1; s < 2; s += 2)
+            {
+                g.At = Matrix4x4.TRS(new Vector3(eye.x * s * 1.04f, eye.y, z), Rot(4, 12 * s), Vector3.one);
+                if (dark)
+                {
+                    g.Box("gloss", Vector3.zero, new Vector3(r * 2.05f, r * 1.6f, 0.004f), Dark(col, 0.25f), 0.0018f);
+                    g.Ring("gloss", Vector3.zero, r * 0.98f, 0.0022f, col, null, 0, 2 * Mathf.PI, 28, 0.8f);
+                }
+                else g.Ring("gloss", Vector3.zero, r, 0.0021f, col, null, 0, 2 * Mathf.PI, 32);
+                g.At = Matrix4x4.identity;
+                g.Tube("gloss", new[] { new Vector3((eye.x * 1.04f + r * 0.97f) * s, eye.y + r * 0.2f, z - 0.004f), new Vector3(side * 1.02f * s, eye.y + r * 0.2f, z - 0.035f), new Vector3(side * 1.02f * s, eye.y + r * 0.12f, z - 0.1f) }, new[] { 0.002f, 0.002f, 0.0016f }, col, 6);
+            }
+            float x = eye.x * 1.04f - r * 0.97f;
+            g.Tube("gloss", new[] { new Vector3(-x, eye.y + r * 0.1f, z + 0.002f), new Vector3(x, eye.y + r * 0.1f, z + 0.002f) }, new[] { 0.002f, 0.002f }, col, 6);
+            return g;
+        }
+    }
+}

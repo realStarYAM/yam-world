@@ -1,0 +1,365 @@
+{
+ "CARS": {
+  "yamini": {
+   "name": "Yamini",
+   "paint": 6,
+   "about": "La petite citadine de YAMWORLD, offerte à tout le monde.",
+   "access": "Accès fauteuil : rampe et plancher plat. On conduit depuis son fauteuil, commandes au volant.",
+   "price": 0,
+   "top": 13.5,
+   "pull": 4.6,
+   "file": ""
+  },
+  "bmw_m8": {
+   "name": "BMW M8",
+   "about": "Un grand coupé, nettement plus rapide.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 400,
+   "top": 21.0,
+   "pull": 8.0,
+   "file": "res://assets/vehicles/bmw_m8.res"
+  },
+  "bmw_i8_police": {
+   "name": "BMW i8 Police",
+   "about": "Coupé de patrouille aux couleurs de la police. Livrée redessinée, rampe bleue fixe.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 500,
+   "top": 22.0,
+   "pull": 8.6,
+   "file": "res://assets/vehicles/bmw_i8_police.res"
+  },
+  "mercedes_holo": {
+   "name": "Mercedes holographique",
+   "about": "Coupé à la peinture arc-en-ciel. Les reflets sont fixes, sans clignotement.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 450,
+   "top": 20.5,
+   "pull": 7.8,
+   "file": "res://assets/vehicles/mercedes_holo.res"
+  },
+  "bugatti_chiron": {
+   "name": "Bugatti Chiron Liquid Glass",
+   "about": "Très rapide. Peinture verre liquide bleue, rose et rouge, sans clignotement.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 700,
+   "top": 24.0,
+   "pull": 9.2,
+   "file": "res://assets/vehicles/bugatti_chiron.res"
+  },
+  "vw_taos": {
+   "name": "Volkswagen Taos",
+   "about": "SUV familial, toit vitré et assise haute.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 250,
+   "top": 17.0,
+   "pull": 5.8,
+   "file": "res://assets/vehicles/vw_taos.res",
+   "paint": 4
+  },
+  "porsche_gt3rs": {
+   "name": "Porsche 911 GT3 RS",
+   "about": "Coupé de circuit à grand aileron, vif et précis.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 600,
+   "top": 23.0,
+   "pull": 9.4,
+   "file": "res://assets/vehicles/porsche_gt3rs.res",
+   "paint": 3
+  },
+  "bugatti_mistral": {
+   "name": "Bugatti Mistral W16",
+   "about": "Roadster sans toit, la plus rapide du garage.",
+   "access": "Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.",
+   "price": 800,
+   "top": 25.0,
+   "pull": 9.6,
+   "file": "res://assets/vehicles/bugatti_mistral.res"
+  },
+  "moto_noire": {
+   "name": "Moto sportive noire",
+   "about": "Vive et étroite. Elle penche dans les virages et ne tombe jamais.",
+   "access": "Accès fauteuil : on passe sur la selle, le fauteuil vous attend à l'arrivée. Équilibre automatique et commandes au guidon.",
+   "price": 300,
+   "top": 23.0,
+   "pull": 9.5,
+   "file": "res://assets/vehicles/moto_noire.res",
+   "kind": "bike",
+   "half": [
+    0.400000005960464,
+    0.980000019073486
+   ]
+  },
+  "fauteuil_rouge": {
+   "name": "Fauteuil électrique",
+   "about": "Fauteuil à six roues, conduit au joystick. Il va partout : trottoirs, parc et bus.",
+   "access": "Gratuit. Roues, tissu, peinture et lumières réglables. Il ne s'abîme jamais.",
+   "price": 0,
+   "top": 3.4,
+   "pull": 2.6,
+   "file": "res://assets/vehicles/fauteuil_rouge.res",
+   "kind": "chair",
+   "half": [
+    0.360000014305115,
+    0.519999980926514
+   ]
+  },
+  "epilot": {
+   "name": "Fauteuil et roue motrice e-pilot",
+   "about": "Un fauteuil manuel tiré par une roue électrique, avec guidon et phare.",
+   "access": "Gratuit. Tissu, peinture et lumières réglables. Il ne s'abîme jamais.",
+   "price": 0,
+   "top": 5.4,
+   "pull": 3.4,
+   "file": "res://assets/vehicles/epilot.res",
+   "kind": "chair",
+   "half": [
+    0.360000014305115,
+    0.579999983310699
+   ]
+  },
+  "royal_comfort": {
+   "name": "YAM Royal Comfort Gold",
+   "about": "Un vrai fauteuil de salon sur roues : haut dossier capitonné et accoudoirs épais.",
+   "access": "Gratuit. Tissu, peinture et lumières réglables. Il ne s'abîme jamais.",
+   "price": 0,
+   "top": 3.4,
+   "pull": 2.6,
+   "file": "res://assets/vehicles/royal_comfort.res",
+   "kind": "chair",
+   "half": [
+    0.419999986886978,
+    0.579999983310699
+   ],
+   "paint": 8,
+   "cloth": 7
+  },
+  "cloud_comfort": {
+   "name": "YAM Cloud Comfort Blue",
+   "about": "Siège baquet enveloppant sur un châssis léger. Bandes lumineuses sur le dossier.",
+   "access": "Gratuit. Tissu, peinture et lumières réglables. Il ne s'abîme jamais.",
+   "price": 0,
+   "top": 4.6,
+   "pull": 3.2,
+   "file": "res://assets/vehicles/cloud_comfort.res",
+   "kind": "chair",
+   "half": [
+    0.360000014305115,
+    0.540000021457672
+   ],
+   "paint": 2,
+   "cloth": 1
+  },
+  "ichair_pro": {
+   "name": "YAM iChair Pro Max",
+   "about": "Léger et précis, avec ses trois objectifs sur les flancs. Joystick et assistance électrique.",
+   "access": "Gratuit. Tissu, peinture et lumières réglables. Il ne s'abîme jamais.",
+   "price": 0,
+   "top": 4.6,
+   "pull": 3.2,
+   "file": "res://assets/vehicles/ichair_pro.res",
+   "kind": "chair",
+   "half": [
+    0.379999995231628,
+    0.560000002384186
+   ],
+   "paint": 6,
+   "cloth": 0
+  },
+  "q4_etron": {
+   "name": "YAM Q4 e-tron Mobility RS",
+   "about": "Fauteuil tout-terrain à coque sportive, appuie-tête et phares.",
+   "access": "Gratuit. Tissu, peinture et lumières réglables. Il ne s'abîme jamais.",
+   "price": 0,
+   "top": 5.4,
+   "pull": 3.6,
+   "file": "res://assets/vehicles/q4_etron.res",
+   "kind": "chair",
+   "half": [
+    0.360000014305115,
+    0.560000002384186
+   ],
+   "paint": 0,
+   "cloth": 2
+  },
+  "bus_cl1m02": {
+   "name": "Bus CL1M02",
+   "about": "Dix sièges et deux places fauteuil. Les portes et la rampe s'ouvrent toutes seules à l'arrêt.",
+   "access": "Gratuit. Plancher plat, rampe automatique, deux places fauteuil face à la porte.",
+   "price": 0,
+   "top": 14.0,
+   "pull": 3.4,
+   "file": "res://assets/vehicles/bus_cl1m02.res",
+   "kind": "bus",
+   "half": [
+    1.17999994754791,
+    4.80000019073486
+   ]
+  }
+ },
+ "PAINTS": [
+  {
+   "name": "Noir saphir",
+   "c": "0a0c10"
+  },
+  {
+   "name": "Rouge igname",
+   "c": "a3161f"
+  },
+  {
+   "name": "Bleu nuit",
+   "c": "14337a"
+  },
+  {
+   "name": "Blanc nacré",
+   "c": "e9e6df"
+  },
+  {
+   "name": "Vert sauge",
+   "c": "3f6b4c"
+  },
+  {
+   "name": "Violet prune",
+   "c": "56277a"
+  },
+  {
+   "name": "Orange",
+   "c": "e0641c"
+  },
+  {
+   "name": "Gris argent",
+   "c": "7d858c"
+  },
+  {
+   "name": "Or",
+   "c": "c48f2c"
+  }
+ ],
+ "CLOTHS": [
+  {
+   "name": "Anthracite",
+   "c": "34373d"
+  },
+  {
+   "name": "Bleu",
+   "c": "2f5fa8"
+  },
+  {
+   "name": "Prune",
+   "c": "6b3a86"
+  },
+  {
+   "name": "Vert sapin",
+   "c": "2f6b52"
+  },
+  {
+   "name": "Rouge",
+   "c": "a8323a"
+  },
+  {
+   "name": "Orange",
+   "c": "dd7b34"
+  },
+  {
+   "name": "Rose",
+   "c": "d9789c"
+  },
+  {
+   "name": "Crème",
+   "c": "e9dcc6"
+  }
+ ],
+ "LIGHTS": [
+  {
+   "name": "Éteintes",
+   "c": "000000"
+  },
+  {
+   "name": "Violet",
+   "c": "9a4dff"
+  },
+  {
+   "name": "Bleu",
+   "c": "2f7bff"
+  },
+  {
+   "name": "Turquoise",
+   "c": "22d6c8"
+  },
+  {
+   "name": "Vert",
+   "c": "3ddc63"
+  },
+  {
+   "name": "Jaune",
+   "c": "ffc62e"
+  },
+  {
+   "name": "Orange",
+   "c": "ff7a2a"
+  },
+  {
+   "name": "Rouge",
+   "c": "ff3040"
+  },
+  {
+   "name": "Rose",
+   "c": "ff5fb4"
+  },
+  {
+   "name": "Blanc",
+   "c": "f2f4ff"
+  }
+ ],
+ "GLOWS": [
+  "Fixe",
+  "Respiration lente",
+  "Arc-en-ciel lent"
+ ],
+ "BREATH": 6.0,
+ "RAINBOW": 24.0,
+ "ZONES": [
+  "avant",
+  "arrière",
+  "gauche",
+  "droite"
+ ],
+ "BREAK": [
+  0.45,
+  0.45,
+  0.3,
+  0.3
+ ],
+ "DOOR": 2.35,
+ "BUS_SPOT": [
+  33.7,
+  21.5,
+  3.14159265358979
+ ],
+ "FREE": [
+  "yamini",
+  "fauteuil_rouge",
+  "epilot",
+  "royal_comfort",
+  "cloud_comfort",
+  "ichair_pro",
+  "q4_etron",
+  "bus_cl1m02"
+ ],
+ "WORKSHOP": 9.0,
+ "KMH": 4.18,
+ "HALF": [
+  1.08000004291534,
+  2.09999990463257
+ ],
+ "REACH": 2.4,
+ "GARAGE_SPOT": [
+  42.0,
+  17.0,
+  0.0
+ ],
+ "TRY_SPOT": [
+  20.0,
+  24.2,
+  0.0
+ ]
+}

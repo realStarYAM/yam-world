@@ -1,0 +1,4 @@
+{"version":1.0,"id":"ancien","name":"Ancien","coins":321.0,"wear":["back_ailes","head_bonnet"],"furniture":{"chaise":2.0,"canape":1.0},
+"look":{"skin":5.0,"eyes":1.0,"eye_color":2.0,"mouth":1.0,"hair":"hair_tresses","hair_color":0.0,"top":"top_tee","top_color":4.0,"bottom":"bottom_jupe","bottom_color":7.0,"shoes":"shoes_baskets","shoes_color":0.0,"head":"head_bonnet","head_color":5.0,"face":"","face_color":11.0,"back":"back_ailes","back_color":4.0},
+"home":{"floor":3.0,"wall":2.0,"open":true,"next_uid":4.0,"items":[{"uid":1.0,"item":"lit","x":0.0,"y":0.0,"rot":0.0},{"uid":2.0,"item":"tapis","x":4.0,"y":3.0,"rot":0.0},{"uid":3.0,"item":"plante","x":8.0,"y":0.0,"rot":0.0}]},
+"blocked":{},"guided":true,"ledger":[{"t":0.0,"delta":321.0,"why":"Bienvenue"}],"day":0.0,"daily_done":false,"games_today":0.0,"event_today":0.0,"strikes":[],"muted_until":0.0}

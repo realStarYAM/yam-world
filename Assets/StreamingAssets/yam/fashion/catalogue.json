@@ -1,0 +1,415 @@
+{
+ "bases": {
+  "base_mina": {
+   "file": "avatars/mina",
+   "sex": "F"
+  },
+  "base_ren": {
+   "file": "avatars/ren",
+   "sex": "M"
+  },
+  "base_alma": {
+   "file": "avatars/alma",
+   "sex": "F"
+  },
+  "base_nils": {
+   "file": "avatars/nils",
+   "sex": "M"
+  },
+  "base_shino": {
+   "file": "avatars/shino",
+   "sex": "F"
+  },
+  "base_fumiriya": {
+   "file": "avatars/fumiriya",
+   "sex": "M"
+  },
+  "base_shibu": {
+   "file": "avatars/shibu",
+   "sex": "F"
+  },
+  "base_vivi": {
+   "file": "avatars/vivi",
+   "sex": "F"
+  },
+  "base_vita": {
+   "file": "avatars/vita",
+   "sex": "F"
+  },
+  "base_victoria": {
+   "file": "avatars/victoria",
+   "sex": "F"
+  },
+  "base_ombre": {
+   "file": "avatars/ombre",
+   "sex": "F"
+  }
+ },
+ "pieces": {
+  "hair_court": {
+   "file": "avatars/ren",
+   "parts": [
+    "Hair_00_HAIR"
+   ]
+  },
+  "hair_carre": {
+   "file": "avatars/shibu",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "HairBack"
+   ]
+  },
+  "hair_long": {
+   "file": "avatars/victoria",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "Hair_00_HAIR_02",
+    "HairBack"
+   ]
+  },
+  "hair_lisse": {
+   "file": "avatars/shino",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "HairBack"
+   ]
+  },
+  "hair_macarons": {
+   "file": "avatars/vivi",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "Hair_00_HAIR_02",
+    "HairBack"
+   ]
+  },
+  "hair_couettes": {
+   "file": "avatars/mina",
+   "parts": [
+    "Hair_00_HAIR_01"
+   ]
+  },
+  "hair_neige": {
+   "file": "avatars/vita",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "Hair_00_HAIR_02",
+    "HairBack"
+   ]
+  },
+  "hair_perle": {
+   "file": "avatars/ombre",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "Hair_00_HAIR_02",
+    "HairBack"
+   ]
+  },
+  "hair_meche": {
+   "file": "avatars/fumiriya",
+   "parts": [
+    "Hair_00_HAIR_01",
+    "Hair_00_HAIR_02",
+    "HairBack"
+   ]
+  },
+  "hair_rase": {
+   "file": {
+    "F": "avatars/alma",
+    "M": "avatars/nils"
+   },
+   "parts": [
+    "HairBack"
+   ]
+  },
+  "top_tee": {
+   "parts": [
+    "Yam_tee"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "top_rayures": {
+   "parts": [
+    "Yam_tee"
+   ],
+   "motif": 1,
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "top_chemise": {
+   "parts": [
+    "Yam_chemise"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "top_veste": {
+   "parts": [
+    "Yam_blouson"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "top_hoodie": {
+   "file": "avatars/ren",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7
+  },
+  "top_gilet": {
+   "file": {
+    "F": "avatars/alma",
+    "M": "avatars/nils"
+   },
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "finish": 0
+  },
+  "top_robe": {
+   "file": "avatars/mina",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "full": true
+  },
+  "top_robe_blanche": {
+   "file": "avatars/mina",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "full": true,
+   "finish": 0
+  },
+  "top_champetre": {
+   "file": "avatars/vivi",
+   "parts": [
+    "Onepice"
+   ],
+   "uv": 7,
+   "full": true,
+   "finish": 0
+  },
+  "top_bonbon": {
+   "file": "avatars/victoria",
+   "parts": [
+    "Onepice"
+   ],
+   "uv": 7,
+   "full": true,
+   "finish": 0
+  },
+  "top_manteau": {
+   "file": "avatars/ombre",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "finish": 0
+  },
+  "top_neon": {
+   "file": "avatars/vita",
+   "parts": [
+    "Onepice"
+   ],
+   "uv": 7,
+   "finish": 0
+  },
+  "bottom_jean": {
+   "file": "avatars/nils",
+   "parts": [
+    "Bottoms"
+   ],
+   "uv": 7
+  },
+  "bottom_short": {
+   "parts": [
+    "Yam_short"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "bottom_large": {
+   "parts": [
+    "Yam_large"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "bottom_legging": {
+   "parts": [
+    "Yam_legging"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "bottom_jupe": {
+   "file": "avatars/alma",
+   "parts": [
+    "Bottoms"
+   ],
+   "uv": 7
+  },
+  "shoes_mocassins": {
+   "file": {
+    "F": "avatars/alma",
+    "M": "avatars/nils"
+   },
+   "parts": [
+    "Shoes"
+   ],
+   "finish": 0
+  },
+  "shoes_baskets": {
+   "file": "avatars/mina",
+   "parts": [
+    "Shoes"
+   ]
+  },
+  "shoes_sandales": {
+   "file": "avatars/victoria",
+   "parts": [
+    "Shoes"
+   ]
+  },
+  "shoes_bottes": {
+   "file": "avatars/vita",
+   "parts": [
+    "Shoes"
+   ]
+  },
+  "shoes_lacets": {
+   "file": "avatars/vivi",
+   "parts": [
+    "Shoes"
+   ],
+   "finish": 0
+  },
+  "shoes_ombre": {
+   "file": "avatars/ombre",
+   "parts": [
+    "Shoes"
+   ],
+   "finish": 0
+  },
+  "shoes_neon": {
+   "file": "avatars/vita",
+   "parts": [
+    "Shoes"
+   ],
+   "finish": 0
+  },
+  "jacket_veste": {
+   "parts": [
+    "Yam_veste"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "jacket_gilet": {
+   "parts": [
+    "Yam_gilet"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   }
+  },
+  "legs_chaussettes": {
+   "skin": "chaussettes"
+  },
+  "legs_bas": {
+   "skin": "bas"
+  },
+  "legs_collant": {
+   "skin": "collant"
+  },
+  "legs_combinaison": {
+   "skin": "combinaison",
+   "finish": 0
+  },
+  "neck_noeud": {
+   "file": "avatars/alma",
+   "parts": [
+    "Accessory"
+   ]
+  },
+  "neck_cravate": {
+   "file": "avatars/nils",
+   "parts": [
+    "Accessory"
+   ]
+  },
+  "head_chat": {
+   "file": "avatars/mina",
+   "parts": [
+    "Hair_00_HAIR_02"
+   ]
+  }
+ }
+}

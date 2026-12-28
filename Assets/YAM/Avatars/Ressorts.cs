@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Yam
+{
+    /// Souplesse des cheveux et des tissus : simulation VRM Spring Bone, dans les axes de la v0.5.
+    /// Réglée sur 60 pas par seconde, puis corrigée pour garder la même tenue quelle que soit la fréquence d'affichage.
+    public class Ressorts
+    {
+        const float Leaf = 0.07f;
+
+        class Os { public int Bone, Up; public Vector3 Axis, Tail, Before; public float Len, Radius, Stiff, Gravity, Drag; public Vector3 Dir; }
+        class Corde { public List<Os> List = new List<Os>(); public int[] Hits; }
+
+        readonly Corps _body;
+        readonly List<Corde> _ropes = new List<Corde>();
+        readonly List<Vrm.Obstacle> _walls;
+        readonly (Vector3 a, Vector3 b, float r)[] _at;
+        float _last = 1 / 60f;
+        bool _fresh = true;
+        public int Count => _ropes.Count;
+
+        public Ressorts(Corps body, List<Vrm.Chaine> chains, List<Vrm.Obstacle> walls)
+        {
+            _body = body;
+            _walls = walls;
+            _at = new (Vector3, Vector3, float)[walls.Count];
+            var taken = new HashSet<int>();
+            foreach (var s in chains)
+            {
+                if (s.Joints.Count == 0) continue;
+                if (!s.Tree)
+                {
+                    var bones = new List<int>();
+                    foreach (var j in s.Joints)
+                    {
+                        int b = body.Find(j.Node);
+                        if (b < 0 || taken.Contains(b) || bones.Count > 0 && !Below(b, bones[bones.Count - 1])) break;
+                        bones.Add(b);
+                    }
+                    if (bones.Count < 2) continue;
+                    Add(bones, s, false, taken);
+                    continue;
+                }
+                var todo = new Queue<int>();
+                int root = body.Find(s.Joints[0].Node);
+                if (root >= 0) todo.Enqueue(root);
+                while (todo.Count > 0)
+                {
+                    var bones = Longest(todo.Dequeue(), taken);
+                    if (bones.Count == 0) continue;
+                    Add(bones, s, true, taken);
+                    foreach (int b in bones) foreach (int c in body.Kids[b]) if (!taken.Contains(c)) todo.Enqueue(c);
+                }
+            }
+        }
+
+        bool Below(int bone, int up)
+        {
+            while (bone >= 0) if ((bone = _body.Up[bone]) == up) return true;
+            return false;
+        }
+
+        List<int> Longest(int bone, HashSet<int> taken)
+        {
+            if (taken.Contains(bone)) return new List<int>();
+            var best = new List<int>();
+            foreach (int c in _body.Kids[bone])
+            {
+                var p = Longest(c, taken);
+                if (p.Count > best.Count) best = p;
+            }
+            best.Insert(0, bone);
+            return best;
+        }
+
+        void Add(List<int> bones, Vrm.Chaine s, bool leaf, HashSet<int> taken)
+        {
+            var c = new Corde { Hits = s.Colliders.Where(k => k >= 0 && k < _walls.Count && _body.Find(_walls[k].Node) >= 0).ToArray() };
+            for (int i = 0; i < bones.Count; i++)
+            {
+                taken.Add(bones[i]);
+                if (i == bones.Count - 1 && !leaf) break;
+                var j = s.Joints[s.Tree ? 0 : i];
+                // Bout de la chaîne : un petit segment prolonge le dernier os.
+                var to = i + 1 < bones.Count ? _body.RestLocal(bones[i + 1]).p : (_body.RestLocal(bones[i]).p.sqrMagnitude > 1e-8f ? Quaternion.Inverse(_body.RestLocal(bones[i]).q) * _body.RestLocal(bones[i]).p.normalized : Vector3.down) * Leaf;
+                if (to.magnitude < 0.0005f) continue;
+                c.List.Add(new Os { Bone = bones[i], Up = _body.Up[bones[i]], Axis = to.normalized, Len = to.magnitude, Radius = j.Radius, Stiff = j.Stiffness, Gravity = j.Gravity, Drag = j.Drag, Dir = j.Dir.sqrMagnitude > 1e-6f ? _body.Turn * j.Dir.normalized : Vector3.down });
+            }
+            if (c.List.Count > 0) _ropes.Add(c);
+        }
+
+        /// À appeler après un déplacement instantané, pour que cheveux et tissus ne soient pas projetés.
+        public void Reset() => _fresh = true;
+
+        /// `world` place le corps dans le monde. Les rotations calculées sont écrites dans la pose du corps.
+        public void Step(float delta, in Pos world, bool calm)
+        {
+            if (delta <= 0 && !_fresh) return;
+            float unit = world.s * _body.Unit;
+            for (int i = 0; i < _walls.Count; i++)
+            {
+                int b = _body.Find(_walls[i].Node);
+                if (b < 0) continue;
+                var g = world * _body.Spot(b);
+                _at[i] = (g.At(_walls[i].Offset), g.At(_walls[i].Tail), _walls[i].Radius * unit);
+            }
+            delta = Mathf.Clamp(delta, 0.0005f, 0.05f);
+            int steps = Mathf.CeilToInt(delta * 45);
+            float h = delta / steps;
+            foreach (var c in _ropes) Rope(c, steps, h, world, unit);
+            _last = h;
+            _fresh = false;
+        }
+
+        void Rope(Corde c, int steps, float h, in Pos world, float unit)
+        {
+            float push = h * h * 60 * unit;
+            for (int k = 0; k < steps; k++)
+            {
+                float keep = k == 0 ? h / _last : 1;
+                foreach (var o in c.List)
+                {
+                    var up = world * _body.Spot(o.Up);
+                    var rest = _body.RestLocal(o.Bone);
+                    var q = up.q * rest.q;
+                    var head = up.At(_body.LocalPlace(o.Bone));
+                    float len = o.Len * unit;
+                    if (_fresh) o.Tail = o.Before = head + q * o.Axis * len;
+                    else
+                    {
+                        var next = o.Tail + (o.Tail - o.Before) * (Mathf.Pow(1 - o.Drag, h * 60) * keep) + q * o.Axis * (o.Stiff * push) + o.Dir * (o.Gravity * push);
+                        next = head + (next - head).normalized * len;
+                        float r = o.Radius * unit;
+                        foreach (int n0 in c.Hits)
+                        {
+                            var w = _at[n0];
+                            var line = w.b - w.a;
+                            float n = line.sqrMagnitude;
+                            var near = n < 1e-10f ? w.a : w.a + line * Mathf.Clamp01(Vector3.Dot(next - w.a, line) / n);
+                            var d = next - near;
+                            float gap = w.r + r;
+                            if (d.sqrMagnitude < gap * gap && d.sqrMagnitude > 1e-12f) next = head + (near + d.normalized * gap - head).normalized * len;
+                        }
+                        o.Before = o.Tail;
+                        o.Tail = next;
+                    }
+                    var dir = (o.Tail - head).normalized;
+                    if (dir == Vector3.zero) dir = q * o.Axis;
+                    var g = Quaternion.FromToRotation(q * o.Axis, dir) * q;
+                    _body.SetLocal(o.Bone, Quaternion.Inverse(up.q) * g);
+                }
+            }
+        }
+    }
+
+    /// Expressions, clignement, bouche et regard d'un modèle.
+    public class Visage
+    {
+        static readonly string[] Mouth = { "aa", "ih", "ou", "ee", "oh" };
+        class Etat { public Vrm.Expression Exp; public List<(SkinnedMeshRenderer r, int shape, float w)> Shapes = new List<(SkinnedMeshRenderer, int, float)>(); public List<(Material m, string p, Color from, Color to)> Colors = new List<(Material, string, Color, Color)>(); }
+
+        public string Mood = "";
+        public bool Closed; // yeux fermés durablement (sommeil)
+        public float Talk; // secondes de parole restantes
+        readonly Dictionary<string, Etat> _known = new Dictionary<string, Etat>();
+        readonly Dictionary<string, float> _now = new Dictionary<string, float>(), _want = new Dictionary<string, float>();
+        readonly Dictionary<(SkinnedMeshRenderer, int), float> _set = new Dictionary<(SkinnedMeshRenderer, int), float>(), _sum = new Dictionary<(SkinnedMeshRenderer, int), float>();
+        readonly Clignement _blink = new Clignement();
+        float _t;
+
+        public bool Has(string n) => _known.TryGetValue(n, out var e) && (e.Shapes.Count > 0 || e.Colors.Count > 0);
+        public float Weight(string n) => _now.TryGetValue(n, out float w) ? w : 0;
+
+        /// `paint` : les couleurs changées par une expression partent des matériaux portés par cet avatar.
+        public void Setup(Vrm data, List<(Nappe s, SkinnedMeshRenderer r)> list)
+        {
+            _known.Clear();
+            _set.Clear();
+            foreach (var x in data.Expressions)
+            {
+                var e = new Etat { Exp = x.Value };
+                foreach (var b in x.Value.Binds)
+                    foreach (var (s, r) in list)
+                        if ((b.Node >= 0 && b.Node == s.Node || b.Mesh >= 0 && b.Mesh == s.MeshId) && s.Local(b.Index) is int k && k >= 0) e.Shapes.Add((r, k, b.Weight));
+                foreach (var c in x.Value.Colors)
+                    foreach (var (s, r) in list)
+                        if (s.Mat == c.Material && r.sharedMaterial != null && r.sharedMaterial.HasProperty(c.Param)) e.Colors.Add((r.sharedMaterial, c.Param, r.sharedMaterial.GetColor(c.Param), c.Value));
+                _known[x.Key] = e;
+            }
+        }
+
+        public void Step(float delta, Vector2 gaze)
+        {
+            _t += delta;
+            Talk = Mathf.Max(0, Talk - delta);
+            _want.Clear();
+            if (Mood != "")
+            {
+                // Un modèle sans « surpris » ou « détendu » garde une réaction lisible.
+                var by = Mood == "surprised" ? "oh" : Mood == "relaxed" ? "happy" : Mood == "happy" ? "relaxed" : "";
+                if (!Has(Mood) && by != "" && Has(by)) _want[by] = 0.7f;
+                else _want[Mood] = 1;
+            }
+            if (Talk > 0)
+            {
+                int i = (int)(_t * 5);
+                _want[Mouth[(i * 7 + i / 3) % 5]] = 0.55f + 0.25f * Mathf.Sin(_t * 9);
+            }
+            foreach (var n in _want.Keys) if (!_now.ContainsKey(n)) _now[n] = 0;
+            float free = 1, mouth = 1;
+            foreach (var n in _now.Keys.ToArray())
+            {
+                if (n == "blink" || n.StartsWith("look")) continue;
+                bool lips = System.Array.IndexOf(Mouth, n) >= 0;
+                float goal = _want.TryGetValue(n, out float w) ? w : 0, v = Mathf.Lerp(_now[n], goal, 1 - Mathf.Exp(-delta * (lips ? 16 : 8)));
+                _now[n] = v < 0.002f && goal <= 0 ? 0 : v;
+                if (!_known.TryGetValue(n, out var e)) continue;
+                if (e.Exp.BlockBlink) free -= _now[n];
+                if (e.Exp.BlockMouth && !lips) mouth -= _now[n];
+            }
+            _now["blink"] = Closed ? 1 : _blink.Step(delta) * Mathf.Clamp01(free);
+            _now["lookLeft"] = Mathf.Max(gaze.x, 0);
+            _now["lookRight"] = Mathf.Max(-gaze.x, 0);
+            _now["lookDown"] = Mathf.Max(gaze.y, 0);
+            _now["lookUp"] = Mathf.Max(-gaze.y, 0);
+            _sum.Clear();
+            foreach (var x in _now)
+            {
+                if (!_known.TryGetValue(x.Key, out var e)) continue;
+                float w = Mathf.Clamp01(x.Value) * (System.Array.IndexOf(Mouth, x.Key) >= 0 ? Mathf.Clamp01(mouth) : 1);
+                if (e.Exp.Binary) w = w > 0.5f ? 1 : 0;
+                foreach (var b in e.Shapes) _sum[(b.r, b.shape)] = (_sum.TryGetValue((b.r, b.shape), out float s) ? s : 0) + b.w * w;
+                foreach (var c in e.Colors) if (c.m != null) c.m.SetColor(c.p, Color.Lerp(c.from, c.to, w));
+            }
+            foreach (var x in _sum)
+            {
+                float v = Mathf.Clamp01(x.Value);
+                if (_set.TryGetValue(x.Key, out float was) && Mathf.Approximately(was, v)) continue;
+                _set[x.Key] = v;
+                if (x.Key.Item1 != null) x.Key.Item1.SetBlendShapeWeight(x.Key.Item2, v * 100);
+            }
+        }
+    }
+}
