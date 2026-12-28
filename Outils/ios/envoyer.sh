@@ -18,6 +18,7 @@ commit=$(git commit-tree "$(git write-tree)" -m "Export Xcode ${sha:0:12}")
 unset GIT_INDEX_FILE
 # Cette branche ne garde que le dernier export.
 git push --force origin "$commit:refs/heads/ios-xcode"
-printf '{\n  "commit": "%s",\n  "sha256": "%s"\n}\n' "$commit" "$sha" > Outils/ios/export.json
+version=$(sed -n 's/^  bundleVersion: //p' ProjectSettings/ProjectSettings.asset | tr -d '\r')
+printf '{\n  "version": "%s",\n  "commit": "%s",\n  "sha256": "%s"\n}\n' "$version" "$commit" "$sha" > Outils/ios/export.json
 rm -rf "$T"
 echo "Export envoyé. Enregistrez et envoyez Outils/ios/export.json pour lancer la compilation."
