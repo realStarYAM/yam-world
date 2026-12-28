@@ -1,0 +1,177 @@
+name: IPA iOS non signé
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Projet à compiler
+        type: choice
+        default: auto
+        options: [auto, depot, unity]
+      projet:
+        description: Chemin du .xcodeproj ou .xcworkspace (vide = détection automatique)
+        default: ""
+      scheme:
+        description: Scheme (vide = détection automatique)
+        default: ""
+      release:
+        description: Publier aussi dans GitHub Releases
+        type: boolean
+        default: false
+      tag:
+        description: Nom de la version, par exemple v0.5.1 (vide = numéro automatique)
+        default: ""
+      cache:
+        description: Utiliser le cache
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    # Les autres modifications ne consomment pas de minutes macOS.
+    paths:
+      - Outils/ios/**
+      - .github/workflows/ios-ipa.yml
+      - "**/*.swift"
+      - "**/*.xcodeproj/**"
+    tags: ["ios-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Compiler l'IPA
+    runs-on: xcode-27
+    timeout-minutes: 45
+    outputs:
+      nom: ${{ steps.ipa.outputs.nom }}
+      version: ${{ steps.ipa.outputs.version }}
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Choisir la source
+        id: source
+        env:
+          CHOIX: ${{ inputs.source || 'auto' }}
+        run: python3 Outils/ios/trouver.py source "$CHOIX" >> "$GITHUB_OUTPUT"
+
+      - name: Récupérer le projet Xcode exporté par Unity
+        if: steps.source.outputs.source == 'unity'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.source.outputs.commit }}
+          path: export-xcode
+          persist-credentials: false
+
+      - name: Assembler le projet Unity
+        if: steps.source.outputs.source == 'unity'
+        env:
+          EMPREINTE: ${{ steps.source.outputs.empreinte }}
+        run: |
+          cat export-xcode/xcode.tar.xz.* > export.tar.xz
+          echo "$EMPREINTE  export.tar.xz" | shasum -a 256 -c -
+          mkdir -p projet-xcode && tar -xJf export.tar.xz -C projet-xcode
+          rm -rf export.tar.xz export-xcode
+
+      - name: Version d'Xcode
+        id: xcode
+        run: |
+          xcodebuild -version
+          echo "version=$(xcodebuild -version | tr '\n' '-' | tr -cd 'A-Za-z0-9.-')" >> "$GITHUB_OUTPUT"
+
+      - name: Détecter le projet et le scheme
+        id: projet
+        env:
+          PROJET: ${{ inputs.projet }}
+          SCHEME: ${{ inputs.scheme }}
+          RACINE: ${{ steps.source.outputs.racine }}
+        run: python3 Outils/ios/trouver.py projet "$RACINE" >> "$GITHUB_OUTPUT"
+
+      - name: Restaurer le cache
+        id: cache
+        if: github.event_name == 'push' || inputs.cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ runner.temp }}/dd/CompilationCache.noindex
+            ${{ runner.temp }}/dd/Build/Intermediates.noindex/*/*/artifacts
+            ${{ runner.temp }}/paquets
+          key: ios-${{ steps.xcode.outputs.version }}-${{ steps.source.outputs.cle }}
+          restore-keys: ios-${{ steps.xcode.outputs.version }}-
+
+      - name: Compiler sans signature
+        env:
+          DRAPEAU: ${{ steps.projet.outputs.drapeau }}
+          CHEMIN: ${{ steps.projet.outputs.chemin }}
+          SCHEME: ${{ steps.projet.outputs.scheme }}
+        run: bash Outils/ios/compiler.sh
+
+      - name: Créer et contrôler l'IPA
+        id: ipa
+        run: bash Outils/ios/ipa.sh
+
+      - name: Enregistrer le cache
+        if: (github.event_name == 'push' || inputs.cache) && steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ runner.temp }}/dd/CompilationCache.noindex
+            ${{ runner.temp }}/dd/Build/Intermediates.noindex/*/*/artifacts
+            ${{ runner.temp }}/paquets
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Publier l'IPA dans les artefacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: IPA-non-signe
+          path: sortie/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+      - name: Garder le journal en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: journal-xcode
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+  release:
+    name: Publier dans Releases
+    needs: ipa
+    if: inputs.release == true || startsWith(github.ref, 'refs/tags/ios-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: IPA-non-signe
+          path: sortie
+      - name: Créer la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEMANDE: ${{ inputs.tag }}
+          REF: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          VERSION: ${{ needs.ipa.outputs.version }}
+        run: |
+          (cd sortie && sha256sum -c ./*.sha256)
+          TAG="${DEMANDE:-${REF:-ios-$VERSION-$GITHUB_RUN_NUMBER}}"
+          git check-ref-format "refs/tags/$TAG" || { echo "::error::Nom de version invalide."; exit 1; }
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::La version $TAG existe déjà. Choisissez un autre nom."; exit 1
+          fi
+          gh release create "$TAG" sortie/* --target "$GITHUB_SHA" --title "iOS $TAG" \
+            --notes "IPA non signé pour iPhone et iPad (ARM64). À signer avant l'installation, par exemple avec Signulous."

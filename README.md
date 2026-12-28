@@ -29,6 +29,18 @@ L'APK et l'AAB sont signés avec une clé de test. L'APK s'installe directement 
 
 Il faut un Mac avec Xcode et un compte Apple. Ouvrez `Unity-iPhone.xcodeproj` et lancez sur l'appareil : l'équipe et la signature automatique sont déjà réglées. Si Xcode refuse le compte, reconnectez-le dans Xcode > Settings > Apple Accounts. iOS 16 au minimum.
 
+### IPA sans Mac, avec GitHub Actions
+
+GitHub compile un IPA non signé pour iPhone et iPad (ARM64), à signer ensuite, par exemple avec Signulous.
+
+1. Dans Unity, sur le PC : **YAM World > Préparer le projet Xcode (iOS et iPadOS)**.
+2. Lancez `bash Outils/ios/envoyer.sh`, puis enregistrez et envoyez `Outils/ios/export.json`. La compilation démarre.
+3. Dans GitHub : **Actions > IPA iOS non signé**, ouvrez la compilation et téléchargez l'artefact `IPA-non-signe`, gardé 3 jours.
+
+**Run workflow** la relance à la main. Cochez « Publier aussi dans GitHub Releases » pour garder l'IPA.
+
+L'export Xcode vit seul dans la branche `ios-xcode`, remplacée à chaque envoi et nettoyée des informations personnelles. Un projet Xcode ou SwiftUI ajouté au dépôt est détecté automatiquement et passe en premier.
+
 ## Commandes
 
 | Action | Souris | Écran tactile |
