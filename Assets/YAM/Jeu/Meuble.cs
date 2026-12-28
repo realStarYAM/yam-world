@@ -54,7 +54,7 @@ namespace Yam
             var size = Catalogue.V2(Catalogue.Thing(Item).L("size"));
             var s = new Vector3(Mathf.Min(box.size.x, size.x), Mathf.Max(box.max.y, 0.04f), Mathf.Min(box.size.z, size.y));
             if (Item.StartsWith("socle_")) s.y = 1.4f; // avec la voiture exposée
-            if (Item == "arbre" || Item == "reverbere" || Item == "lampe") s = new Vector3(0.32f, s.y, 0.32f);
+            if (Item == "arbre" || Item == "reverbere" || Item == "lampe" || Item == "vip_lampe" || Item == "palmier" || Item == "fete_parasol" || Item == "fete_etoiles") s = new Vector3(0.32f, s.y, 0.32f);
             Formes.Box(transform, Catalogue.Flat(Item) ? Couche.Flat : Couche.Item, new Vector3(0, s.y * 0.5f, 0), s);
         }
 
@@ -143,14 +143,15 @@ namespace Yam
         /// Éléments vivants : lumières, eau, poissons, portail.
         void Extras()
         {
-            if (Item == "reverbere" || Item == "lampe")
+            if (Item == "reverbere" || Item == "lampe" || MeublesYam.Lights.ContainsKey(Item))
             {
+                var (high, warm) = MeublesYam.Lights.TryGetValue(Item, out var own) ? own : (Item == "lampe" ? 1.2f : 1.92f, "ffcf85");
                 var go = new GameObject("Lampe");
                 go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3(0, Item == "lampe" ? 1.2f : 1.92f, 0);
+                go.transform.localPosition = new Vector3(0, high, 0);
                 Lamp = go.AddComponent<Light>();
                 Lamp.type = LightType.Point;
-                Lamp.color = Catalogue.Col("ffcf85");
+                Lamp.color = Catalogue.Col(warm);
                 Lamp.range = 5;
                 Lamp.intensity = 0;
             }

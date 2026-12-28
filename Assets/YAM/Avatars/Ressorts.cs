@@ -9,9 +9,10 @@ namespace Yam
     public class Ressorts
     {
         const float Leaf = 0.07f;
+        static readonly int[] None = new int[0];
 
         class Os { public int Bone, Up; public Vector3 Axis, Tail, Before; public float Len, Radius, Stiff, Gravity, Drag; public Vector3 Dir; }
-        class Corde { public List<Os> List = new List<Os>(); public int[] Hits; }
+        class Corde { public List<Os> List = new List<Os>(); public int[] Hits; public bool Back, Loose, Queue; } // Loose : mèche dont l'attache flotte plus bas que la tête
 
         readonly Corps _body;
         readonly List<Corde> _ropes = new List<Corde>();
@@ -88,7 +89,89 @@ namespace Yam
                 if (to.magnitude < 0.0005f) continue;
                 c.List.Add(new Os { Bone = bones[i], Up = _body.Up[bones[i]], Axis = to.normalized, Len = to.magnitude, Radius = j.Radius, Stiff = j.Stiffness, Gravity = j.Gravity, Drag = j.Drag, Dir = j.Dir.sqrMagnitude > 1e-6f ? _body.Turn * j.Dir.normalized : Vector3.down });
             }
-            if (c.List.Count > 0) _ropes.Add(c);
+            if (c.List.Count == 0) return;
+            _ropes.Add(c);
+            // Cheveux de l'arrière de la tête : les seuls à rencontrer le dossier d'un fauteuil.
+            int hips = _body.Index("Hips");
+            if (hips >= 0 && _body.Up[bones[0]] == hips)
+            {
+                // Queue : une longue chaîne qui part loin derrière le bassin. Les pans de vêtement, plus courts, restent souples.
+                float far = bones.Min(b => _body.RestSpot(b).z) - _body.RestSpot(hips).z;
+                c.Queue = far < -0.2f && c.List.Sum(o => o.Len) * _body.Unit > 0.35f;
+                return;
+            }
+            int head = _body.Bone("Head") == null ? -1 : _body.Index("Head");
+            if (head < 0 || !Below(bones[0], head) && bones[0] != head) return;
+            Vector3 h = _body.RestSpot(head), root = _body.RestSpot(bones[0]);
+            var end = c.List[c.List.Count - 1];
+            var tip = _body.RestSpot(end.Bone, end.Axis * end.Len);
+            c.Back = tip.z < h.z - 0.02f && tip.y < h.y + 0.05f;
+            c.Loose = c.Back && _body.Up[bones[0]] == head && root.y < h.y - 0.12f;
+            if (c.Back) _reach = Mathf.Max(_reach, h.y - tip.y + 0.04f);
+        }
+
+        Appui _back;
+        bool _behind;
+        float _reach, _again;
+        public bool Behind => _back != null && _behind;
+
+        /// Appui contre lequel on est assis, ou null. Les cheveux très longs passent par-dessus un dossier bas et fin ; les autres restent devant.
+        public void Lean(Appui back, float seat)
+        {
+            if (back == _back) return;
+            _back = back;
+            _fresh = true;
+            if (back == null || _reach <= 0) return;
+            float head = _body.Spot(_body.Index("Head")).p.y;
+            _behind = head - _reach < seat + 0.05f && back.Top < head - 0.12f && back.At(back.Top).back > -0.3f;
+            _fresh = true;
+            _again = 0.6f;
+        }
+
+        /// Dans un fauteuil, la queue contourne la hanche gauche et se pose sur les genoux au lieu de percer le dossier.
+        void Curl(Corde c, in Pos world, float unit)
+        {
+            Vector3 hip = _body.Spot(_body.Index("LeftUpperLeg")).p, knee = _body.Spot(_body.Index("LeftLowerLeg")).p;
+            var from = _body.Spot(c.List[0].Up).At(_body.LocalPlace(c.List[0].Bone));
+            float side = hip.x + 0.11f, top = Mathf.Max(hip.y, knee.y) + 0.075f;
+            Vector3 On(float x, float y, float k) => new Vector3(x, y, Mathf.Lerp(hip.z, knee.z, k));
+            var way = new[] { from, On(side * 0.7f, hip.y, -0.25f), On(side, hip.y + 0.02f, 0), On(side, top - 0.03f, 0.22f), On(hip.x, top, 0.38f), On(0, top, 0.48f), On(-hip.x, top, 0.58f), On(-hip.x * 1.3f, top, 0.8f), On(-hip.x * 0.6f, top, 1) };
+            Vector3 At(float t)
+            {
+                int i = Mathf.Min((int)t, way.Length - 2);
+                Vector3 a = way[Mathf.Max(i - 1, 0)], b = way[i], d = way[i + 1], e = way[Mathf.Min(i + 2, way.Length - 1)];
+                t -= i;
+                return 0.5f * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t);
+            }
+            float s = 0;
+            foreach (var o in c.List)
+            {
+                var up = world * _body.Spot(o.Up);
+                var q = up.q * _body.RestLocal(o.Bone).q;
+                var head = up.At(_body.LocalPlace(o.Bone));
+                float len = o.Len * unit;
+                while (s < way.Length - 1 && (world.At(At(s)) - head).magnitude < len) s += 0.04f;
+                var dir = (world.At(At(s)) - head).normalized;
+                o.Tail = o.Before = head + dir * len;
+                _body.SetLocal(o.Bone, Quaternion.Inverse(up.q) * Quaternion.FromToRotation(q * o.Axis, dir) * q);
+            }
+        }
+
+        /// Repousse un point des cheveux hors du dossier. `p` est dans le repère du corps.
+        bool Out(ref Vector3 p, float r)
+        {
+            if (Mathf.Abs(p.x) > _back.Half + (_behind ? 0.12f : 0.08f)) return false;
+            var (front, back) = _back.At(p.y);
+            var was = p;
+            if (_behind)
+            {
+                // Au-dessus du bord, les cheveux glissent en pente vers l'arrière.
+                float most = back - r - 0.03f + Mathf.Max(0, p.y - _back.Top) * 1.6f;
+                if (p.y < _back.Top + 0.14f && p.z > most) p.z = most;
+            }
+            else if (p.y < _back.Top + 0.02f)
+                p.z = Mathf.Max(p.z, front + r + Mathf.Lerp(0.12f, 0.04f, Mathf.InverseLerp(0.8f, 0.95f, p.y))) /* mèches épaisses en bas du dos */;
+            return p != was;
         }
 
         /// À appeler après un déplacement instantané, pour que cheveux et tissus ne soient pas projetés.
@@ -98,6 +181,8 @@ namespace Yam
         public void Step(float delta, in Pos world, bool calm)
         {
             if (delta <= 0 && !_fresh) return;
+            // Les bras ont fini de prendre place : les cheveux qu'ils ont accrochés au passage retombent.
+            if (_again > 0 && (_again -= delta) <= 0) _fresh = true;
             float unit = world.s * _body.Unit;
             for (int i = 0; i < _walls.Count; i++)
             {
@@ -109,7 +194,9 @@ namespace Yam
             delta = Mathf.Clamp(delta, 0.0005f, 0.05f);
             int steps = Mathf.CeilToInt(delta * 45);
             float h = delta / steps;
-            foreach (var c in _ropes) Rope(c, steps, h, world, unit);
+            foreach (var c in _ropes)
+                if (c.Queue && _back != null) Curl(c, world, unit);
+                else Rope(c, steps, h, world, unit);
             _last = h;
             _fresh = false;
         }
@@ -117,6 +204,18 @@ namespace Yam
         void Rope(Corde c, int steps, float h, in Pos world, float unit)
         {
             float push = h * h * 60 * unit;
+            var back = world.Inverse;
+            // Entre le dos et le dossier, seul le dossier guide les cheveux : les hanches les plieraient vers l'arrière.
+            bool squeezed = _back != null && c.Back && !_behind;
+            if (c.Loose)
+            {
+                var o = c.List[0];
+                var up = world * _body.Spot(o.Up);
+                var spot = _body.RestLocal(o.Bone).p;
+                var p = back.At(up.At(spot));
+                if (_back != null && Out(ref p, 0)) spot = up.Inverse.At(world.At(p));
+                _body.SetPlace(o.Bone, spot);
+            }
             for (int k = 0; k < steps; k++)
             {
                 float keep = k == 0 ? h / _last : 1;
@@ -133,7 +232,7 @@ namespace Yam
                         var next = o.Tail + (o.Tail - o.Before) * (Mathf.Pow(1 - o.Drag, h * 60) * keep) + q * o.Axis * (o.Stiff * push) + o.Dir * (o.Gravity * push);
                         next = head + (next - head).normalized * len;
                         float r = o.Radius * unit;
-                        foreach (int n0 in c.Hits)
+                        foreach (int n0 in squeezed ? None : c.Hits)
                         {
                             var w = _at[n0];
                             var line = w.b - w.a;
@@ -143,7 +242,16 @@ namespace Yam
                             float gap = w.r + r;
                             if (d.sqrMagnitude < gap * gap && d.sqrMagnitude > 1e-12f) next = head + (near + d.normalized * gap - head).normalized * len;
                         }
-                        o.Before = o.Tail;
+                        bool held = false;
+                        if (_back != null && c.Back)
+                            for (int n = 0; n < 4; n++)
+                            {
+                                var p = back.At(next);
+                                if (!Out(ref p, Mathf.Min(r, 0.03f))) break;
+                                held = true;
+                                next = head + (world.At(p) - head).normalized * len;
+                            }
+                        o.Before = held ? Vector3.Lerp(o.Tail, next, 0.7f) : o.Tail;
                         o.Tail = next;
                     }
                     var dir = (o.Tail - head).normalized;

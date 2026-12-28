@@ -22,6 +22,7 @@ namespace Yam
         readonly Fenetre _window;
         readonly Pile _tabs = Ui.Flow(6), _body = Ui.Col(10);
         readonly ScrollView _scroll;
+        readonly float _tall;
         readonly Button _use;
         readonly Label _status = Ui.Para("", 14), _title = Ui.Label("", 18, 700, "centre");
         int _tab;
@@ -31,7 +32,8 @@ namespace Yam
         public StudioAvatar(Fenetre window)
         {
             _window = window;
-            RegisterCallback<DetachFromPanelEvent>(_ => _gone = true);
+            RegisterCallback<DetachFromPanelEvent>(_ => { _gone = true; VroidHub.Changed -= HubChanged; });
+            VroidHub.Changed += HubChanged;
             style.flexDirection = FlexDirection.Row;
             Stage = new Scene(Fenetre.Low ? 330 : 370, Fenetre.Low ? Hud.View.y - 210 : Mathf.Clamp(Hud.View.y - 300, 240, 420));
             var frame = new VisualElement().Class("fond");
@@ -43,13 +45,15 @@ namespace Yam
             _use = Ui.Button("", WearIt, true);
             _use.style.minHeight = 48;
             _scroll = Ui.Scroll(_body, 330);
+            _tall = _scroll.style.height.value.value;
             Add(Ui.Col(10, _tabs, _scroll, _status, _use).Grow());
             Stage.Avatar.SetLook(Partie.Profile.O("look"));
             Chosen = Mine();
             Refresh();
             var active = Reglages.S("model");
             if (active == "") return;
-            if (Bibliotheque.Find(active) is Bibliotheque.Fiche e) Select(e);
+            if (VroidHub.Is(active)) Select(Bibliotheque.Hub(active));
+            else if (Bibliotheque.Find(active) is Bibliotheque.Fiche e) Select(e);
             else if (File.Exists(active)) ImportFile(active, true); // modèle choisi avec la v0.1
         }
 
@@ -59,6 +63,7 @@ namespace Yam
         {
             _tab = i;
             _asked = "";
+            _look = null;
             Refresh();
             _scroll.scrollOffset = Vector2.zero;
         }
@@ -86,7 +91,11 @@ namespace Yam
             new Action[] { Library, Faces, Gestures, Sheet, HubTab }[_tab]();
             _title.text = Chosen.Name;
             _use.SetEnabled(!Busy && !Worn(Chosen));
-            _use.text = Busy ? "Chargement…" : Worn(Chosen) ? "Avatar porté" : "Porter cet avatar";
+            // Petit écran : quand le bouton ne sert pas, sa place revient à la liste.
+            bool wide = Fenetre.Low && _tab == 4 && !Busy && Worn(Chosen);
+            _use.Show(!wide);
+            if (Fenetre.Low) _scroll.style.height = _tall + (wide ? 58 : 0);
+            _use.text = Busy ? VroidHub.Progress > 0 ? $"Téléchargement {VroidHub.Progress * 100:0} %" : "Chargement…" : Worn(Chosen) ? "Avatar porté" : "Porter cet avatar";
         }
 
         // --- Bibliothèque --------------------------------------------------------------------------------
@@ -170,7 +179,9 @@ namespace Yam
             }
             Busy = true;
             Refresh();
+            var steps = schedule.Execute(() => { if (Busy && VroidHub.Progress > 0) _use.text = $"Téléchargement {VroidHub.Progress * 100:0} %"; }).Every(100);
             var bad = await Stage.Avatar.Use(e.File_);
+            steps.Pause();
             Busy = false;
             if (_gone) return;
             if (bad != "")
@@ -180,6 +191,11 @@ namespace Yam
                 Stage.Avatar.SetLook(Chosen.Look);
             }
             Refresh();
+            if (VroidHub.Is(e.File_))
+            {
+                if (bad == "") { Chosen = Bibliotheque.Hub(e.File_); Refresh(); }
+                return;
+            }
             if (bad == "" && !File.Exists(Bibliotheque.ThumbPath(e))) Apercu.Portrait(e.File_, _ => { if (!_gone && _tab == 0 && !Busy) Refresh(); });
         }
 
@@ -246,9 +262,10 @@ namespace Yam
                 var d = m.M.Data;
                 _body.Put(Line("Format", d.Kind == "" ? "glTF" : d.Kind));
                 if (d.Author != "") _body.Put(Line("Auteur", d.Author));
-                foreach (var (a, b) in d.Rules) _body.Put(Line(a, b));
+                if (VroidHub.Get(Chosen.File_) is ModeleHub h) { if (h.Author != "" && h.Author != d.Author) _body.Put(Line("Auteur sur VRoid Hub", h.Author)); Terms(h); }
+                else foreach (var (a, b) in d.Rules) _body.Put(Line(a, b));
                 if (d.Kind == "") _body.Put(Ui.Para("Ce format ne contient pas de licence. Vérifiez vos droits auprès de l'auteur.", 14));
-                else if (d.OnlyAuthor) _body.Put(Ui.Para("L'auteur limite l'usage de cet avatar. Portez-le seulement si vous en êtes l'auteur ou si vous avez son accord.", 14, "mal"));
+                else if (d.OnlyAuthor && !VroidHub.Is(Chosen.File_)) _body.Put(Ui.Para("L'auteur limite l'usage de cet avatar. Portez-le seulement si vous en êtes l'auteur ou si vous avez son accord.", 14, "mal"));
                 _body.Put(Line("Contenu", $"{d.Materials.Count} matériaux MToon, {m.SpringCount} chaînes Spring Bones, {d.Expressions.Count} expressions"));
             }
             if (Chosen.Demo) return;
@@ -274,8 +291,131 @@ namespace Yam
             ShowTab(0);
         }
 
-        void HubTab() => _body.Put(Ui.Para("La connexion directe à VRoid Hub n'est pas encore active : elle demande une inscription développeur auprès de pixiv.", 15, ""),
-            Ui.Para("En attendant : ouvrez VRoid Hub, téléchargez un avatar au format VRM quand son auteur l'autorise, puis importez le fichier dans la bibliothèque. Un avatar créé avec VRoid Studio s'exporte aussi en VRM.", 15),
-            Ui.Button("Ouvrir VRoid Hub dans le navigateur", () => Application.OpenURL("https://hub.vroid.com/en")), Ui.Button("Importer le fichier VRM", Browse, true));
+        // --- VRoid Hub -----------------------------------------------------------------------------------------
+
+        string _list = "miens", _hubText = "";
+        ModeleHub _look; // avatar dont les conditions sont affichées
+        List<ModeleHub> _found;
+        object _next;
+        int _hidden, _ask;
+        bool _loading;
+
+        void HubChanged() { if (!_gone && _tab == 4 && !Busy) Refresh(); }
+
+        void HubTab()
+        {
+            if (VroidHub.Source == null || !VroidHub.Source.Configured)
+                _body.Put(Ui.Para("La connexion directe à VRoid Hub n'est pas active dans cette version de YAM World.", 15, ""),
+                    Ui.Para("Vous pouvez ouvrir VRoid Hub, télécharger un avatar au format VRM quand son auteur l'autorise, puis importer le fichier dans la bibliothèque. Un avatar créé avec VRoid Studio s'exporte aussi en VRM.", 15),
+                    OpenHub(), Ui.Button("Importer le fichier VRM", Browse, true));
+            else if (VroidHub.Waiting) HubWaiting();
+            else if (!VroidHub.Connected) HubLogin();
+            else if (_look != null) HubTerms(_look);
+            else HubList();
+        }
+
+        static Button OpenHub() => Ui.Button("Ouvrir VRoid Hub dans le navigateur", () => Navigateur.Open("https://hub.vroid.com/en"));
+
+        void HubLogin()
+        {
+            _body.Put(Ui.Para("Portez vos avatars VRoid Hub sans les télécharger à la main.", 16, ""),
+                Ui.Para("La connexion se fait sur le site de pixiv, dans votre navigateur. YAM World ne voit jamais votre mot de passe.", 15),
+                Ui.Button(VroidHub.Source.Saved ? "Retrouver mon compte" : "Se connecter avec pixiv", HubConnect, true), OpenHub());
+        }
+
+        async void HubConnect()
+        {
+            Say("");
+            var bad = await VroidHub.Login();
+            if (_gone) return;
+            if (bad != "") Say(bad, true);
+            else if (VroidHub.Connected) { Say("Connecté à VRoid Hub."); _found = null; }
+            Refresh();
+        }
+
+        void HubWaiting()
+        {
+            _body.Put(Ui.Para("Terminez la connexion dans votre navigateur, puis revenez dans YAM World.", 16, ""));
+            if (VroidHub.Source.Manual)
+            {
+                TextField code = null;
+                void Send() { if (code.value.Trim() != "") VroidHub.Source.Code(code.value); }
+                code = Ui.Field("Code affiché par pixiv", 200, Send).Grow();
+                _body.Put(Ui.Row(6, code, Ui.Button("Valider", Send, true)));
+            }
+            _body.Put(Ui.Button("Ne plus attendre", VroidHub.StopWaiting));
+        }
+
+        void HubList()
+        {
+            var bye = Ui.Button("Se déconnecter", () => { VroidHub.Logout(); _found = null; _look = null; if (VroidHub.Is(Chosen.File_)) Select(Mine()); Say("Compte déconnecté. Les avatars gardés sur cet appareil sont effacés."); Refresh(); });
+            _body.Put(Ui.Row(8, Ui.Label("Compte : " + Dossier.Left(VroidHub.Account, 30), 15, 700).Class("une-ligne").Grow(), bye),
+                Ui.Segments(new[] { ("miens", "Mes avatars"), ("aimes", "Avatars aimés") }, _list, id => { _list = id; _found = null; Refresh(); }, 42));
+            if (_found == null) { _found = new List<ModeleHub>(); _next = null; _hidden = 0; HubMore(); }
+            var grid = Ui.Flow(8);
+            foreach (var m in _found) grid.Put(HubCard(m));
+            _body.Put(grid);
+            if (_loading) _body.Put(Ui.Para("Chargement de la liste…", 15));
+            else if (_hubText != "") _body.Put(Ui.Para(_hubText, 15, "mal"), Ui.Button("Réessayer", () => { _hubText = ""; if (_found.Count == 0) _found = null; else HubMore(); Refresh(); }));
+            else
+            {
+                if (_found.Count == 0) _body.Put(Ui.Para(_list == "miens" ? "Aucun avatar sur ce compte. Publiez-en un avec VRoid Studio, même en privé, et il apparaîtra ici." : "Aucun avatar aimé que YAM World puisse utiliser.", 15));
+                if (_next != null) _body.Put(Ui.Button("Voir plus", () => { HubMore(); Refresh(); }));
+            }
+            if (_hidden > 0) _body.Put(Ui.Para($"{_hidden} avatar{(_hidden > 1 ? "s" : "")} non proposé{(_hidden > 1 ? "s" : "")} : les conditions de l'auteur ou la limite d'âge ne permettent pas de les porter ici.", 14));
+            _body.Put(Ui.Para($"Un avatar n'est téléchargé que si vous le chargez. L'appareil garde les {VroidHub.Kept} derniers, sous forme chiffrée.", 14),
+                Ui.Flow(8, Ui.Button("Libérer l'espace", () => { VroidHub.Clear(); Say("Avatars VRoid Hub effacés de cet appareil. Ils seront téléchargés de nouveau au besoin."); }), OpenHub()));
+        }
+
+        async void HubMore()
+        {
+            int k = ++_ask;
+            _loading = true;
+            var (models, hidden, next, bad) = await VroidHub.List(_list, _next);
+            if (_gone || k != _ask) return;
+            _loading = false;
+            _found ??= new List<ModeleHub>();
+            _found.AddRange(models.Where(m => _found.All(o => o.Id != m.Id)));
+            _hidden += hidden;
+            if (bad == "") _next = next;
+            _hubText = bad;
+            HubChanged();
+        }
+
+        Button HubCard(ModeleHub m)
+        {
+            var b = Ui.Button("", () => { _look = m; Say(""); Refresh(); _scroll.scrollOffset = Vector2.zero; }).Class("carte").Size(112, 146).Pressed(VroidHub.PathOf(m) == Chosen.File_).Hint(m.Name);
+            b.userData = m.Id;
+            var pic = Ui.Picture(null, 96, 76);
+            Fill(pic, m.Thumb);
+            b.Add(Ui.Col(1, pic, Ui.Label(m.Name, 12, 600, "centre").Class("une-ligne"), Ui.Label(m.Author, 11, 500, "doux").Class("centre", "une-ligne"), Ui.Label(VroidHub.PathOf(m) == Reglages.S("model") ? "Porté" : m.Format, 11, 600, VroidHub.PathOf(m) == Reglages.S("model") ? "bon" : "doux").Class("centre")).Ghost());
+            return b;
+        }
+
+        static async void Fill(VisualElement pic, string url)
+        {
+            if (url == "") return;
+            var t = await VroidHub.Thumb(url);
+            if (t != null) pic.style.backgroundImage = t;
+        }
+
+        void HubTerms(ModeleHub m)
+        {
+            bool shown = Chosen.File_ == VroidHub.PathOf(m);
+            var pic = Ui.Picture(null, 84, 84);
+            Fill(pic, m.Thumb);
+            _body.Put(Ui.Row(12, pic, Ui.Col(3, Ui.Label(m.Name, 18, 700), Ui.Label("Auteur : " + (m.Author != "" ? m.Author : "non précisé"), 14, 600), Ui.Label(m.Format, 13, 500, "doux")).Grow()));
+            Terms(m);
+            var load = Ui.Button(shown ? "Avatar chargé" : "J'accepte, charger l'avatar", () => { _look = null; Select(Bibliotheque.Hub(VroidHub.PathOf(m))); }, true);
+            load.SetEnabled(!shown && !Busy);
+            _body.Put(Ui.Flow(8, load, Ui.Button("Retour à la liste", () => { _look = null; Refresh(); }), Ui.Button("Voir sur VRoid Hub", () => Navigateur.Open(m.Page))));
+        }
+
+        void Terms(ModeleHub m)
+        {
+            _body.Put(Ui.Label(VroidHub.Terms, 16, 700));
+            foreach (var (a, b) in m.Terms) _body.Put(Line(a, b));
+            _body.Put(Ui.Para("YAM World porte cet avatar sans le modifier, le partager ni l'exporter, et sans violence ni contenu sexuel.", 14));
+        }
     }
 }

@@ -18,3 +18,18 @@ build/
 *.mobileprovision
 *.pyc
 __pycache__/
+
+# VRoid Hub : ni le SDK de pixiv, ni les identifiants OAuth, ni ce qui les contient
+/Prive/
+/Assets/VRoidSDK/
+/Assets/VRoidSDK.meta
+/Assets/csc.rsp
+/Assets/csc.rsp.meta
+*credential*.json*
+*credential*.bytes*
+*.unitypackage
+
+# Déploiement Web
+/web/serveur/wrangler.publie.json
+/web/serveur/.wrangler/
+/web/serveur/node_modules/

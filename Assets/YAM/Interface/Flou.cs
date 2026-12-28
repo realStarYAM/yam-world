@@ -39,6 +39,8 @@ namespace Yam
         void Begin(ScriptableRenderContext c, Camera cam)
         {
             if (cam != _cam || Ui.Opaque) return;
+            // Sur téléphone, un flou une image sur deux suffit à l'œil.
+            if (Appareil.Mobile && (Time.frameCount & 1) == 1 && _out?.rt != null && _out.rt.width == Mathf.Max(8, Screen.width / 4)) return;
             int w = Mathf.Max(8, Screen.width / 4), h = Mathf.Max(8, Screen.height / 4);
             if (_out == null || _out.rt == null || _out.rt.width != w || _out.rt.height != h)
             {

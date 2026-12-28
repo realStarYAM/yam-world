@@ -22,11 +22,22 @@ namespace Yam
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path + ".tmp", Json.Write(d));
-                if (File.Exists(path)) File.Replace(path + ".tmp", path, null);
-                else File.Move(path + ".tmp", path);
+                Swap(path);
+                Navigateur.Keep();
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return false; }
+        }
+
+        /// Met en place le fichier écrit à côté, d'un seul geste. `spare` garde l'ancien en copie de secours.
+        public static void Swap(string path, string spare = null)
+        {
+            if (!File.Exists(path)) { File.Move(path + ".tmp", path); return; }
+            if (!Fond.Web) { File.Replace(path + ".tmp", path, spare); return; }
+            // Dans un navigateur, le dossier entier est enregistré ensuite en une fois.
+            if (spare != null) File.Copy(path, spare, true);
+            File.Delete(path);
+            File.Move(path + ".tmp", path);
         }
 
         public static string NewId() => $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}_{UnityEngine.Random.Range(0, 65536):x4}";
@@ -35,7 +46,7 @@ namespace Yam
 
         public static void Wipe(string dir)
         {
-            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+            try { if (Directory.Exists(dir)) { Directory.Delete(dir, true); Navigateur.Keep(); } }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning(e.Message); }
         }
     }
@@ -76,6 +87,7 @@ namespace Yam
 
         public static Obj LoadStyle(string path)
         {
+            if (VroidHub.Is(path)) return Empty(); // porté tel que son auteur l'a créé
             var raw = Dossier.Read(StyleFile(path)) ?? new Obj();
             var o = Empty();
             o["author"] = raw.B("author");
@@ -111,7 +123,7 @@ namespace Yam
             return o;
         }
 
-        public static bool SaveStyle(string path, Obj style) => Dossier.Write(StyleFile(path), style);
+        public static bool SaveStyle(string path, Obj style) => VroidHub.Is(path) || Dossier.Write(StyleFile(path), style);
 
         /// Tenue réellement affichée. Un avatar importé part sans rien : seules les pièces choisies s'ajoutent.
         public static Obj Mix(Obj look, Obj style, bool imported)
@@ -320,6 +332,7 @@ namespace Yam
                 var name = Dossier.NewId() + ".png";
                 Directory.CreateDirectory(Path.GetDirectoryName(ImagePath(name)));
                 File.WriteAllBytes(ImagePath(name), small.EncodeToPNG());
+                Navigateur.Keep();
                 UnityEngine.Object.Destroy(t);
                 UnityEngine.Object.Destroy(small);
                 return name;
@@ -333,7 +346,7 @@ namespace Yam
             var key = (m.Path_, s.Id);
             if (Clear.TryGetValue(key, out float got)) return got;
             var img = m.Data.Materials.TryGetValue(s.Mat, out var t) && t.Textures.TryGetValue("_BaseTex", out int k) ? m.Picture(k) : null;
-            if (img?.Px == null) return Clear[key] = 1;
+            if (img == null || !img.Known) return Clear[key] = 1;
             var sum = new Vector3();
             int n = 0;
             for (int i = 0; i < s.UV.Length; i += Mathf.Max(1, s.UV.Length / 500))
@@ -438,6 +451,13 @@ namespace Yam
 
         public static void Remove(Fiche e) { if (!e.Demo && Dossier.Plain(e.Id) && Read(e.Id) != null) Dossier.Wipe(Path.Combine(Root, e.Id)); }
         public static string ThumbPath(Fiche e) => e.Demo ? Path.ChangeExtension(e.File_, ".png") : Path.Combine(Root, e.Id, "portrait.png");
+        /// Avatar VRoid Hub : une simple référence. Rien n'est copié dans la bibliothèque.
+        public static Fiche Hub(string path)
+        {
+            var m = VroidHub.Get(path);
+            return new Fiche { Id = path, Name = m != null && m.Name != "" ? Dossier.Left(m.Name, 40) : "Avatar VRoid Hub", Kind = "VRoid Hub", File_ = path, Source = "VRoid Hub", Demo = true };
+        }
+
         /// Fiche correspondant à un modèle porté.
         public static Fiche Find(string path) => Demos().Concat(Entries()).FirstOrDefault(e => e.File_ == path);
     }

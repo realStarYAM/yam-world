@@ -16,7 +16,7 @@ namespace Yam
             if (_v == null)
             {
                 _v = new Dictionary<string, string>();
-                foreach (var a in Environment.GetCommandLineArgs())
+                foreach (var a in Given())
                     if (a.StartsWith("--"))
                     {
                         int i = a.IndexOf('=');
@@ -24,6 +24,13 @@ namespace Yam
                     }
             }
             return _v.TryGetValue(key, out var v) ? v : by;
+        }
+
+        /// Dans un navigateur, les options d'essai viennent de l'adresse, et seulement sur l'ordinateur de développement.
+        static IEnumerable<string> Given()
+        {
+            if (!Fond.Web) return Environment.GetCommandLineArgs();
+            return Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var u) && u.IsLoopback ? u.Query.TrimStart('?').Split('&').Where(p => p != "").Select(p => "--" + Uri.UnescapeDataString(p)) : new string[0];
         }
 
         public static bool Has(string key) => Get(key) != "";
@@ -41,8 +48,8 @@ namespace Yam
 
         static Obj Defaults() => new Obj
         {
-            ["opaque"] = false, ["muted"] = false, ["jingle"] = 0.8, ["music"] = true, ["music_volume"] = 0.5, ["voices"] = true, ["voice_volume"] = 0.7, ["voice"] = "auto", ["mode3d"] = true, ["theme"] = "clair", ["skin"] = "classic", ["track"] = "", ["shuffle"] = false, ["repeat"] = "liste", ["music_mobile"] = false, ["scale"] = 1.0, ["calm"] = false, ["quality"] = "auto", ["fps"] = Appareil.Mobile ? 60 : 120, ["battery"] = true, ["vsync"] = true,
-            ["show_fps"] = false, ["daytime"] = "cycle", ["camera"] = "iso", ["run"] = false, ["model"] = "", ["car_model"] = "", ["drive_pointer"] = true, ["drive_latch"] = false,
+            ["opaque"] = false, ["muted"] = false, ["jingle"] = 0.8, ["music"] = true, ["music_volume"] = 0.5, ["voices"] = true, ["voice_volume"] = 0.7, ["voice"] = "auto", ["mode3d"] = true, ["theme"] = "clair", ["skin"] = "classic", ["track"] = "", ["shuffle"] = false, ["repeat"] = "liste", ["music_mobile"] = false, ["scale"] = 1.0, ["calm"] = Navigateur.Calm, ["quality"] = "auto", ["fps"] = Appareil.Mobile ? 60 : 120, ["battery"] = true, ["vsync"] = true,
+            ["show_fps"] = false, ["daytime"] = "cycle", ["camera"] = "iso", ["run"] = false, ["model"] = "", ["car_model"] = "", ["drive_pointer"] = true, ["drive_latch"] = false, ["joueurs"] = new Obj(), ["teinte"] = "", ["eclat"] = 1.0, ["anime"] = true,
         };
 
         static string File_ => Path.Combine(Folder, "reglages.json");
@@ -72,7 +79,7 @@ namespace Yam
         }
 
         /// Les essais (--save) ne reprennent rien, sauf une copie désignée par --ancien.
-        public static bool MayAdopt => !Options.Has("save") || Options.Has("ancien");
+        public static bool MayAdopt => !Fond.Web && (!Options.Has("save") || Options.Has("ancien"));
 
         /// Premier lancement : copie les avatars, tenues, images et retouches de la v0.5. Faux si la copie a échoué : elle sera retentée.
         static bool AdoptFiles()
@@ -159,10 +166,23 @@ namespace Yam
             Changed?.Invoke(k);
         }
 
+        /// Réglage gardé à part pour chaque joueur de cet appareil.
+        public static T Mine<T>(string k, T by) => _v.O("joueurs").O(Partie.Me)?.TryGetValue(k, out var v) == true && v is T t ? t : by;
+
+        public static void SetMine(string k, object v)
+        {
+            var all = _v.O("joueurs");
+            if (all.O(Partie.Me) == null) all[Partie.Me] = new Obj();
+            all.O(Partie.Me)[k] = v;
+            Save();
+            Changed?.Invoke(k);
+        }
+
         static void Save()
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(File_, Json.Write(_v, "\t"));
+            Navigateur.Keep();
         }
     }
 }

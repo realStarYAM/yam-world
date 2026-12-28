@@ -81,6 +81,10 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .principal { background-color: var(--accent); border-color: rgba(255, 255, 255, 0.65); }
 .principal:hover { background-color: var(--accent-vif); }
 .principal:active { background-color: var(--accent-bas); }
+.theme-or-verre .bouton { border-color: rgb(201, 152, 58); border-top-color: rgb(255, 244, 205); border-bottom-color: rgb(154, 106, 28); }
+.theme-or-verre .principal { border-color: rgb(154, 106, 28); border-top-color: rgb(255, 246, 214); }
+.theme-rgb-or .bouton { border-color: rgba(245, 197, 66, 0.38); border-top-color: rgba(249, 232, 200, 0.5); }
+.theme-rgb-or .principal { border-color: rgb(255, 217, 138); }
 .calme .bouton { transition-duration: 0s; }
 .calme .bouton:hover, .calme .bouton:active { scale: 1; }
 .carte { padding: 5px; align-items: stretch; justify-content: flex-start; }
@@ -108,6 +112,11 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .champ:focus > .unity-base-text-field__input, .champ .unity-base-text-field__input:focus { border-color: var(--prune); border-width: 2px; }
 .champ .unity-text-element--placeholder { color: var(--doux); opacity: 0.85; }
 
+.champ-long { min-height: 84px; }
+.champ-long > .unity-base-text-field__input, .champ-long > .unity-text-field__input { min-height: 84px; padding: 10px 14px; white-space: normal; -unity-text-align: upper-left; }
+.mot { background-color: var(--voile-62); border-width: 1px; border-color: var(--bord); border-radius: var(--rayon); padding: 8px 12px; max-width: 420px; }
+.mot-moi { background-color: var(--choisi); }
+
 .defile .unity-scroll-view__content-container { flex-shrink: 0; }
 .defile > .unity-scroll-view__vertical-scroller, .unity-scroller--vertical { width: 10px; min-width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); margin-left: 4px; }
 .unity-scroller--vertical > .unity-scroller__low-button, .unity-scroller--vertical > .unity-scroller__high-button { display: none; }
@@ -130,6 +139,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 
 .bulle { background-color: var(--bulle); border-radius: var(--rayon); padding: 6px 10px; color: var(--sur-bulle); position: absolute; font-size: 14px; }
 .parole { background-color: var(--sur-bulle); border-radius: var(--rayon); padding: 7px 12px; color: var(--bulle); position: absolute; font-size: 15px; max-width: 234px; -unity-text-align: middle-center; }
+.tchat { background-color: rgba(24, 19, 38, 0.86); border-radius: 12px; padding: 8px 10px; }
 .sous-titre { border-width: 2px; border-color: var(--accent); }
 .nom { background-color: var(--bulle); opacity: 0.88; border-radius: 9px; padding: 2px 8px; color: var(--sur-bulle); position: absolute; font-size: 13px; white-space: nowrap; }
 .nom-moi { background-color: var(--accent); color: var(--sur-accent); }

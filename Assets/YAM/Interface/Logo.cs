@@ -155,8 +155,9 @@ namespace Yam
             }
             Distance = Make(GraphicsFormat.R16_SFloat, false);
             Colours = Make(GraphicsFormat.R8G8B8A8_SRGB, true);
-            using var buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, lines.Count), 16);
-            buffer.SetData(lines);
+            var buffer = new Texture2D(256, lines.Count / 256 + 1, TextureFormat.RGBAFloat, false, true) { filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
+            buffer.SetPixelData(lines.Concat(new Vector4[256 - lines.Count % 256]).ToArray(), 0);
+            buffer.Apply(false);
             var cmd = new CommandBuffer { name = "Logo" };
             // Distance au contour et « dedans ou dehors » sont calculés à part, puis réunis.
             int both = Shader.PropertyToID("_Brut");
@@ -175,12 +176,13 @@ namespace Yam
             cmd.GenerateMips(Colours);
             Graphics.ExecuteCommandBuffer(cmd);
             cmd.Release();
+            Object.Destroy(buffer);
             void Each(List<Trace> list, int pass)
             {
                 foreach (var t in list)
                 {
                     var p = new MaterialPropertyBlock();
-                    p.SetBuffer(Lines, buffer);
+                    p.SetTexture(Lines, buffer);
                     p.SetVector(Range, new Vector4(t.From, t.Count, t.Odd ? 1 : 0, t.Width));
                     p.SetVector(Shape_, new Vector4(t.Tints.Length, t.Radial ? 1 : 0, t.Opacity, 0));
                     p.SetVector(GradU, t.U);

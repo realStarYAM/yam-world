@@ -40,8 +40,13 @@ namespace Yam
             if (what != "reprise" && what != "intro") Reglages.Put("daytime", "jour");
             if (what == "creation") yield return Creation();
             else if (what == "maison") yield return Home();
+            else if (what == "enligne") yield return OnServer();
             else if (what == "jeux") yield return Games();
+            else if (what == "fusion") yield return Merge();
+            else if (what == "boutique") yield return Shop();
+            else if (what == "vignettes") yield return Stills();
             else if (what == "studio") yield return Studio();
+            else if (what == "hub") yield return Hub_();
             else if (what == "tailles") yield return Sizes();
             else if (what == "mobile") yield return Phone();
             else if (what == "musique") yield return Music();
@@ -58,8 +63,20 @@ namespace Yam
             else if (what == "essais") yield return Tries();
             else if (what == "fauteuils") yield return Chairs();
             else if (what == "hauts") yield return Tops();
+            else if (what == "noms") yield return Names();
+            else if (what == "bras") yield return Arms();
+            else if (what == "perf") yield return Perf();
             else if (what == "radio") yield return Player();
             else if (what == "themes") yield return Skins();
+            else if (what == "camera") yield return Camera_();
+            else if (what == "menu") yield return Menu_();
+            else if (what == "yamin") yield return Social();
+            else if (what == "yvip") yield return Member();
+            else if (what == "cadeaux") yield return Gifts();
+            else if (what == "missions") yield return Quests();
+            else if (what == "explorer") yield return Atlas_();
+            else if (what == "liens") yield return Ties_();
+            else if (what == "roles") yield return Ranks();
             else _check(false, "essai inconnu : " + what);
         }
 
@@ -268,6 +285,45 @@ namespace Yam
             _check(H.Window == null, "clic dehors : fenêtre fermée");
         }
 
+        // --- Noms des personnes cachées -----------------------------------------------------------------
+
+        IEnumerator Names()
+        {
+            yield return new Pause(1);
+            foreach (var chair in new[] { "", "chair_ville" })
+            {
+                yield return Partie.Act("set_look", new Obj { ["look"] = P.O("look").Copy().With("chair", chair) }, true);
+                foreach (bool near in new[] { true, false })
+                {
+                    W.Rig.SetThird(near);
+                    yield return new Pause(1.5f);
+                    string how = (chair == "" ? "debout" : "en fauteuil") + (near ? ", vue proche" : ", vue de dessus");
+                    var other = W.People.Values.First(p => !p.IsMe && p.State != "sit");
+                    // Garde la personne à cet endroit, vue depuis la caméra : derrière (+) ou devant (-), et sur le côté.
+                    IEnumerator Hold(float back, float side)
+                    {
+                        for (int i = 0; i < 12; i++)
+                        {
+                            Vector3 f = W.Rig.Cam.transform.forward, r = W.Rig.Cam.transform.right;
+                            f.y = 0;
+                            other.transform.position = W.Me.transform.position + f.normalized * back + r * side;
+                            yield return null;
+                        }
+                    }
+                    float behind = near ? 1.2f : 0.35f;
+                    yield return Hold(behind, 0);
+                    _check(!H.Named(other.Pid), "nom masqué derrière moi, " + how);
+                    _check(H.Named(W.Me.Pid), "mon nom reste affiché, " + how);
+                    yield return Hold(behind, 0);
+                    yield return _shot("cache-" + (chair == "" ? "debout" : "fauteuil") + (near ? "-proche" : "-dessus"));
+                    yield return Hold(behind, 1.1f);
+                    _check(H.Named(other.Pid), "nom affiché à côté de moi, " + how);
+                    yield return Hold(-0.6f, 0);
+                    _check(H.Named(other.Pid) && H.Named(W.Me.Pid), "noms affichés quand la personne est devant moi, " + how);
+                }
+            }
+        }
+
         // --- Boutique, maison, voyage ------------------------------------------------------------------
 
         IEnumerator Floor(int x, int y, bool right = false) => ClickAt(W.Rig.Cam.WorldToScreenPoint(Rep.Tile(new Vector2(x, y))), right);
@@ -281,7 +337,10 @@ namespace Yam
             var item = Catalogue.Furniture.First(f => ((Obj)f.Value).I("price") > 0 && ((Obj)f.Value).I("price") <= 60 && Catalogue.Footprint(f.Key, 0) == Vector2Int.one && !Catalogue.Flat(f.Key));
             var name = ((Obj)item.Value).S("name");
             int coins = P.I("coins"), had = P.O("furniture").I(item.Key);
-            yield return Click("Acheter : " + name);
+            yield return Click("Meubles");
+            yield return Click("Voir : " + name);
+            yield return Click("Payer en YAMS");
+            yield return Click("Confirmer");
             yield return Until(() => P.O("furniture").I(item.Key) == had + 1 && P.I("coins") == coins - ((Obj)item.Value).I("price"), "achat : " + name);
             yield return Click("Fermer");
             yield return Click("Porte-monnaie");
@@ -353,18 +412,18 @@ namespace Yam
             yield return Click(cards.First(c => !Equals(c.userData, cards[0].userData)), "carte différente");
             yield return _shot("memo");
             yield return new Pause(1);
-            int coins = P.I("coins");
+            int coins = P.I("coins"), iams = P.I("iams");
             foreach (var pair in cards.GroupBy(c => c.userData))
                 foreach (var c in pair) yield return Click(c, "carte " + pair.Key);
             yield return Until(() => H.Window?.Title == "Partie terminée", "mémo terminé");
-            _check(P.I("coins") > coins, $"yams gagnés au mémo : {P.I("coins") - coins}");
+            _check(P.I("iams") > iams && P.I("coins") == coins, $"IAMS gagnés au mémo : {P.I("iams") - iams}, YAMS inchangés");
             yield return _shot("fin_memo");
             yield return Click("Fermer");
             yield return Click("Jeux");
             yield return Until(() => H.Window?.Title == "Mini-jeux", "mini-jeux ouverts");
             yield return Click(H.Window.Query<Button>().Where(b => b.text == "Jouer").ToList()[Catalogue.Games.Keys.ToList().IndexOf("harvest")], "Jouer, récolte");
             var game = H.Window.Q<Recolte>();
-            coins = P.I("coins");
+            iams = P.I("iams");
             float t0 = Time.realtimeSinceStartup;
             bool shot = false;
             while (H.Window?.Title != "Partie terminée" && Time.realtimeSinceStartup - t0 < 36)
@@ -376,10 +435,152 @@ namespace Yam
                 yield return null;
             }
             _check(game.Score > 5, "ignames récoltées à la souris : " + game.Score);
-            _check(H.Window?.Title == "Partie terminée" && P.I("coins") > coins, $"yams gagnés à la récolte : {P.I("coins") - coins}");
+            _check(H.Window?.Title == "Partie terminée" && P.I("iams") > iams && P.I("coins") == coins && P.I("iams_today") <= 200, $"IAMS gagnés à la récolte : {P.I("iams") - iams}, YAMS inchangés");
         }
 
         // --- Studios --------------------------------------------------------------------------------------------
+
+        IEnumerator Hub_()
+        {
+            var hub = (HubEssai)VroidHub.Source;
+            string Worn() => W.Me.Avatar.OwnFile;
+            Button CardOf(string id) => H.Window.Query<Button>().Where(b => b.userData as string == id).First();
+            if (Options.Get("hub") == "connu")
+            {
+                // Relance du jeu : l'avatar choisi revient seul.
+                yield return Until(() => Worn() == Reglages.S("model") && VroidHub.Is(Worn()), "avatar VRoid Hub retrouvé au lancement", 15);
+                yield return new Pause(1.5f);
+                yield return _shot("relance");
+                yield break;
+            }
+            int files = System.IO.Directory.GetFiles(Reglages.Folder, "*.vrm", System.IO.SearchOption.AllDirectories).Length;
+            H.StudioWindow();
+            yield return new Pause(1);
+            var a = H.Window.Q<StudioAvatar>();
+            yield return Click("VRoid Hub", a);
+            yield return _shot("connexion");
+            // Attente du navigateur, abandonnée puis reprise.
+            yield return Click("Se connecter avec pixiv");
+            yield return _shot("attente");
+            yield return Click("Ne plus attendre");
+            _check(!VroidHub.Waiting && !VroidHub.Connected, "attente abandonnée");
+            hub.Manual = true;
+            yield return Click("Se connecter avec pixiv");
+            yield return Write(H.Window.Q<TextField>(), "code-123");
+            yield return _shot("code");
+            yield return Click("Valider");
+            yield return Until(() => VroidHub.Connected && hub.Typed == "code-123", "connexion avec un code");
+            yield return Until(() => CardOf("essai0") != null, "mes avatars affichés");
+            _check(CardOf("essai19") != null && CardOf("essai20") == null, "vingt avatars à la fois");
+            yield return new Pause(0.5f);
+            yield return _shot("liste");
+            _check(hub.Downloads == 0, "aucun avatar téléchargé avant le choix");
+            yield return Click("Voir plus");
+            yield return Until(() => CardOf("essai23") != null, "suite de la liste");
+            yield return Click("Avatars aimés");
+            yield return Until(() => CardOf("essai100") != null, "avatars aimés affichés");
+            foreach (var id in new[] { "essai101", "essai102", "essai103", "essai104" }) _check(CardOf(id) == null, "avatar non permis masqué : " + id);
+            yield return _shot("aimes");
+            yield return Click("Mes avatars");
+            yield return Until(() => CardOf("essai0") != null, "retour à mes avatars");
+            yield return Click(CardOf("essai0"), "Naya du Hub");
+            _check(a.Query<Label>().Where(l => l.text == VroidHub.Terms).First() != null && a.Query<Label>().Where(l => l.text.Contains("Auteur : Zouk")).First() != null, "conditions et auteur affichés");
+            _check(hub.Downloads == 0, "conditions affichées avant le téléchargement");
+            yield return _shot("conditions");
+            // Panne pendant le chargement.
+            hub.Offline = true;
+            yield return Click("J'accepte, charger l'avatar");
+            yield return Until(() => !a.Busy, "panne signalée");
+            _check(a.Chosen.File_ == "", "avatar YAM gardé pendant la panne");
+            yield return _shot("panne");
+            hub.Offline = false;
+            hub.Slow = true;
+            hub.Broken = true;
+            yield return Click(CardOf("essai0"), "Naya du Hub");
+            yield return Click("J'accepte, charger l'avatar");
+            yield return new Pause(1.6f);
+            yield return _shot("telechargement");
+            yield return Until(() => !a.Busy && a.Chosen.File_ == "vroidhub:essai0", "avatar du Hub chargé", 20);
+            hub.Slow = false;
+            yield return new Pause(1);
+            yield return _shot("apercu");
+            yield return Click("Expressions", a);
+            yield return Click("Joie", a);
+            _check(a.Stage.Avatar.Body.Face.Has("happy"), "expressions de l'avatar du Hub");
+            yield return Click("Gestes", a);
+            yield return Click("Assis", a);
+            yield return Click("Fiche", a);
+            _check(a.Query<Label>().Where(l => l.text == VroidHub.Terms).First() != null && a.Query<Button>().Where(b => b.text == "Supprimer de la bibliothèque" || b.text == "Renommer").First() == null, "fiche : conditions, sans copie locale");
+            yield return _shot("fiche");
+            yield return Click("Porter cet avatar");
+            yield return Until(() => Worn() == "vroidhub:essai0" && Reglages.S("model") == Worn(), "avatar du Hub porté", 15);
+            _check(hub.Downloads == 1, "un seul téléchargement : " + hub.Downloads);
+            _check(hub.Repaired == 1, "copie locale illisible : jetée une fois, avatar retéléchargé");
+            yield return new Pause(1.5f);
+            yield return _shot("porte");
+            W.Me.Avatar.Play("dance_swing");
+            yield return new Pause(1.5f);
+            yield return _shot("danse");
+            // Fauteuil roulant.
+            _ = Partie.Act("set_look", new Obj { ["look"] = P.O("look").With("chair", "chair_ville") });
+            yield return Until(() => W.Me.Avatar.Rolling && Worn() == "vroidhub:essai0", "fauteuil roulant avec un avatar du Hub", 10);
+            yield return new Pause(1.5f);
+            yield return _shot("fauteuil");
+            // Tenue : l'avatar du Hub n'est pas modifiable.
+            yield return Click("Tenue");
+            var s = H.Window.Q<StudioMode>();
+            yield return Until(() => s.Section == "Matériaux", "studio de mode avec un avatar du Hub");
+            yield return new Pause(0.5f);
+            _check(s.Query<Bascule>().First() == null && s.Query<Label>().Where(l => l.text.StartsWith("Un avatar VRoid Hub se porte")).First() != null, "avatar du Hub non modifiable");
+            yield return _shot("tenue");
+            yield return Click("Fermer");
+            // Rien n'a été écrit par YAM World.
+            _check(System.IO.Directory.GetFiles(Reglages.Folder, "*.vrm", System.IO.SearchOption.AllDirectories).Length == files, "aucun fichier VRM écrit");
+            // L'importation locale reste disponible.
+            H.StudioWindow();
+            yield return new Pause(1);
+            a = H.Window.Q<StudioAvatar>();
+            yield return Until(() => !a.Busy, "studio rouvert", 10);
+            _check(a.Chosen.File_ == "vroidhub:essai0" && a.Chosen.Name == "Naya du Hub", "avatar du Hub retrouvé dans le studio");
+            a.ImportFile(System.IO.Path.Combine(Catalogue.Root, "avatars", "sol.vrm"));
+            yield return Until(() => !a.Busy && a.Chosen.File_.StartsWith(Bibliotheque.Root), "importation locale d'un VRM", 15);
+            yield return Click("Porter cet avatar");
+            yield return Until(() => Worn().StartsWith(Bibliotheque.Root), "avatar local porté", 10);
+            // Session expirée, puis déconnexion.
+            H.StudioWindow();
+            yield return new Pause(1);
+            a = H.Window.Q<StudioAvatar>();
+            yield return Until(() => !a.Busy, "studio prêt", 10);
+            hub.Expired = true;
+            yield return Click("VRoid Hub", a);
+            yield return Until(() => !VroidHub.Connected, "session expirée");
+            yield return new Pause(0.4f);
+            yield return _shot("expiree");
+            hub.Manual = false;
+            yield return Click("Se connecter avec pixiv");
+            yield return new Pause(0.3f);
+            hub.Answer();
+            yield return Until(() => VroidHub.Connected && CardOf("essai1") != null, "reconnexion par le navigateur");
+            yield return Click(CardOf("essai1"), "Sol du Hub");
+            yield return Click("J'accepte, charger l'avatar");
+            yield return Until(() => !a.Busy && a.Chosen.File_ == "vroidhub:essai1", "deuxième avatar", 15);
+            yield return Click("Porter cet avatar");
+            yield return Until(() => Worn() == "vroidhub:essai1", "deuxième avatar porté", 10);
+            H.StudioWindow();
+            yield return new Pause(1);
+            a = H.Window.Q<StudioAvatar>();
+            yield return Until(() => !a.Busy, "studio prêt encore", 10);
+            yield return Click("VRoid Hub", a);
+            yield return new Pause(0.5f);
+            yield return Click("Libérer l'espace");
+            _check(hub.Cleared == 1, "cache vidé");
+            yield return Click("Se déconnecter");
+            yield return Until(() => !VroidHub.Connected && Reglages.S("model") == "" && Worn() == "" && hub.Cleared == 2, "déconnexion : avatar YAM remis, cache vidé");
+            yield return new Pause(1);
+            yield return _shot("deconnecte");
+            // Pour l'essai de relance.
+            Reglages.Put("model", "vroidhub:essai1");
+        }
 
         IEnumerator Studio()
         {
@@ -604,8 +805,9 @@ namespace Yam
             Reglages.Put("music_volume", 1.0);
             yield return Until(() => m.Day.Playing && m.Level >= 1, "musique de jour lancée");
             _check(!m.Night.Playing, "musique de nuit à l'arrêt");
-            _check(m.Day.Now.spatialBlend == 0 && m.Day.Now.clip.loadType == AudioClipLoadType.Streaming, "2D, lue au fil de l'eau");
-            _check(Mathf.Abs(m.Day.Now.clip.length - 91.76f) < 0.1f && Mathf.Abs(m.Night.Now.clip.length - 163) < 0.1f, "morceaux entiers");
+            // Dans un navigateur, c'est lui qui lit la musique : ses réglages internes n'existent pas ici.
+            if (!Fond.Web) _check(m.Day.Now.spatialBlend == 0 && m.Day.Now.clip.loadType == AudioClipLoadType.Streaming, "2D, lue au fil de l'eau");
+            if (!Fond.Web) _check(Mathf.Abs(m.Day.Now.clip.length - 91.76f) < 0.1f && Mathf.Abs(m.Night.Now.clip.length - 163) < 0.1f, "morceaux entiers");
             var log = new System.Text.StringBuilder();
             int rate = AudioSettings.outputSampleRate;
             float Mark(string what) { float t; lock (ear.Heard) t = ear.Heard.Count / (float)Mathf.Max(1, ear.Channels) / rate; log.Append(what + " " + t.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "\n"); return t; }
@@ -640,7 +842,7 @@ namespace Yam
             // Volume, coupure et silencieux.
             Reglages.Put("music_volume", 0.25);
             yield return new Pause(1);
-            _check(Mathf.Abs(m.Night.Now.volume - 0.25f) < 0.01f, $"volume réglable : {m.Night.Now.volume:0.00}");
+            if (!Fond.Web) _check(Mathf.Abs(m.Night.Now.volume - 0.25f) < 0.01f, $"volume réglable : {m.Night.Now.volume:0.00}");
             Reglages.Put("music", false);
             yield return new Pause(1);
             _check(!m.Night.Playing && !m.Day.Playing, "musique désactivée");
@@ -650,6 +852,7 @@ namespace Yam
             yield return new Pause(2);
             if (!Application.isMobilePlatform) _check(!m.Night.Playing, "silencieux respecté"); // sur téléphone, le vrai mode silencieux est essayé à part
             Options.Set("silencieux", "");
+            if (Fond.Web) yield break;
             // Haut-parleurs changés en cours de jeu.
             yield return Until(() => m.Night.Playing, "musique de retour");
             foreach (var s in m.GetComponents<AudioSource>()) s.Stop();
@@ -960,7 +1163,7 @@ namespace Yam
             Fits("bandeau", H.Bars);
             Apart("bandeau", H.Bars);
             var dock = H.Bars[2].worldBound;
-            _check(H.Bars[2].Query<Button>().ToList().All(b => b.worldBound.yMax <= dock.yMax && b.worldBound.xMax <= dock.xMax), "les neuf boutons de la barre latérale sont visibles");
+            _check(H.Bars[2].Query<Button>().ToList().All(b => b.worldBound.yMax <= dock.yMax && b.worldBound.xMax <= dock.xMax), "les boutons de la barre latérale sont visibles");
             yield return _shot("m_monde");
             var cam = W.Rig.Cam;
             var mid = new Vector2(Screen.width, Screen.height) * 0.5f;
@@ -1061,8 +1264,9 @@ namespace Yam
         {
             var old = Options.Get("ancien");
             var was = Json.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(old, "offline", "players", "local.json"))) as Obj;
-            foreach (var k in new[] { "name", "home", "garage", "furniture", "wear", "blocked", "look" })
+            foreach (var k in new[] { "name", "garage", "furniture", "wear", "blocked", "look" })
                 _check(Obj.Same(P[k], was[k]), "repris à l'identique : " + k);
+            foreach (var e in was.O("home")) _check(Obj.Same(P.O("home")[e.Key], e.Value), "maison reprise : " + e.Key); // des dimensions et un nom s'y ajoutent
             _check(P.I("coins") >= was.I("coins"), "yams repris");
             var prefs = Reglages.FromGodot(System.IO.File.ReadAllLines(System.IO.Path.Combine(old, "prefs.cfg")));
             foreach (var k in new[] { "theme", "camera", "scale", "calm", "quality", "daytime", "opaque", "muted" })

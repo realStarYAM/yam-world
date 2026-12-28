@@ -100,6 +100,8 @@ namespace Yam
             var m = await Modele.Load(path);
             if (_gone || k != _asked || OwnFile != "" || k == _fit && Body != null) return;
             if (outfit.Error != "") { Debug.LogWarning(outfit.Error); return; }
+            await Corps.Prepare(m, outfit, Tenues.Replaced);
+            if (_gone || k != _asked || OwnFile != "" || k == _fit && Body != null) return;
             var b = new Corps(m, _rig, outfit, Tenues.Replaced);
             Tenues.Paint(b, Penderie.Mix(Look, Style, false), Style);
             Swap(b, k);
@@ -118,9 +120,12 @@ namespace Yam
             Dressed?.Invoke();
         }
 
+        string _wanted = "";
+
         /// Porte un avatar importé, modèle GLB, glTF ou VRM piloté par les mêmes animations. Renvoie "" ou un message.
         public async Task<string> Use(string path)
         {
+            _wanted = path;
             if (path == "")
             {
                 if (OwnFile == "") return "";
@@ -129,10 +134,12 @@ namespace Yam
                 return "";
             }
             var m = await Modele.Load(path);
-            if (_gone) return "";
+            if (_gone || _wanted != path) return ""; // un autre avatar a été choisi pendant le chargement
             if (m.Error != "") return m.Error;
             var f = Tailleur.Frame(m);
             if (f.Error != "") return f.Error;
+            await Corps.Prepare(m, null, new string[0]);
+            if (_gone || _wanted != path) return "";
             OwnFile = path;
             _asked = "";
             Swap(new Corps(m, _rig, null, new string[0]), "");
@@ -169,7 +176,10 @@ namespace Yam
                 Refused?.Invoke(bad);
                 return;
             }
-            var b = new Corps(m, _rig, outfit, outfit == null ? new List<string>() : gone);
+            var hidden = outfit == null ? new List<string>() : gone;
+            await Corps.Prepare(m, outfit, hidden);
+            if (_gone || k != _asked || OwnFile != path) return;
+            var b = new Corps(m, _rig, outfit, hidden);
             Tenues.PaintOwn(b, shown, Style);
             Swap(b, k);
         }
@@ -234,6 +244,12 @@ namespace Yam
             return s;
         }
 
+        /// Personne du monde : sa pose peut attendre quand aucune caméra ne la voit.
+        public bool Thrifty;
+        float _skipped;
+        int _hidden;
+        Corps _posed;
+
         void LateUpdate()
         {
             float delta = Mathf.Min(Time.deltaTime, 0.1f);
@@ -257,7 +273,7 @@ namespace Yam
             }
             Icons();
             if (Body == null) return;
-            var feel = Preview != "" ? Preview : Emote switch { "laugh" => "happy", "clap" => "happy", "wave" => "happy", "hello" => "happy", "bigwave" => "happy", "shake_a" => "happy", "shake_b" => "happy", "love" => "relaxed", "jump" => "surprised", "sad" => "sad", _ => Pose == "dance" ? "relaxed" : "" };
+            var feel = Preview != "" ? Preview : Emote switch { "laugh" => "happy", "clap" => "happy", "wave" => "happy", "hello" => "happy", "bigwave" => "happy", "cheer" => "happy", "vip_salut" => "happy", "bow" => "relaxed", "shake_a" => "happy", "shake_b" => "happy", "love" => "relaxed", "jump" => "surprised", "sad" => "sad", _ => Pose == "dance" ? "relaxed" : "" };
             _startle = Mathf.Max(0, _startle - delta);
             if (_startle > 0 && Preview == "" && Emote == "") feel = "surprised";
             Body.Face.Mood = feel == "blink" ? "" : feel;
@@ -271,6 +287,12 @@ namespace Yam
             Body.Pushing = Rolling && Speed > 0 && !Chair.Powered;
             Body.GazeAt = GazeAt;
             _move.Step(delta);
+            // Hors champ, une pose sur six suffit.
+            _skipped += delta;
+            if (Thrifty && ++_hidden % 6 != 0 && Body == _posed && !Body.Seen) return;
+            delta = Mathf.Min(_skipped, 0.1f);
+            _skipped = 0;
+            _posed = Body;
             Body.Step(_move.Now, delta, new Pos(Rep.V(_rig.position), Rep.Q(_rig.rotation), _rig.lossyScale.x));
         }
 

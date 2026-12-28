@@ -19,7 +19,7 @@ namespace Yam
             get
             {
                 int i = Array.IndexOf(Levels, Reglages.S("quality"));
-                return i >= 0 ? i : Detect();
+                return i >= 0 ? i : Mathf.Max(0, Detect() - _less);
             }
         }
 
@@ -28,6 +28,8 @@ namespace Yam
             var gpu = SystemInfo.graphicsDeviceName.ToLowerInvariant();
             // Téléphones et tablettes : la chaleur et la batterie comptent autant que la puissance.
             if (Appareil.Mobile) return gpu.Contains("apple m") ? 2 : SystemInfo.systemMemorySize >= 5500 ? 1 : 0;
+            // Un navigateur ne donne pas la mémoire de la carte : départ prudent, puis la qualité suit la fluidité mesurée.
+            if (Fond.Web) return Navigateur.Memory > 0 && Navigateur.Memory <= 4 ? 0 : Strong.Any(gpu.Contains) || gpu.Contains("geforce") || gpu.Contains("radeon rx") || gpu.Contains("apple") ? 2 : 1;
             if (Strong.Any(gpu.Contains)) return 3;
             if (gpu.Contains("apple m")) return 2;
             return SystemInfo.graphicsMemorySize >= 5000 ? 2 : SystemInfo.graphicsMemorySize >= 1500 ? 1 : 0;
@@ -40,6 +42,7 @@ namespace Yam
 
         public static void Apply(Camera cam)
         {
+            _cam = cam;
             int r = Rank;
             if (_asset == null)
             {
@@ -49,7 +52,7 @@ namespace Yam
             }
             _asset.msaaSampleCount = new[] { 1, 2, 4, 4 }[r];
             _scale = r == 0 ? 0.75f : Appareil.Mobile && r == 1 ? 0.85f : 1;
-            _asset.renderScale = _scale;
+            _asset.renderScale = _scale * _cut;
             _asset.mainLightShadowmapResolution = new[] { 1024, 2048, 4096, 8192 }[r];
             _asset.shadowCascadeCount = r < 2 ? 1 : 2;
             _asset.cascade2Split = 0.35f;
@@ -59,34 +62,55 @@ namespace Yam
             data.renderPostProcessing = true;
             data.antialiasing = r == 0 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
             if (_bloom != null) _bloom.active = r >= 1;
+            Image2D.Most = new[] { 1024, 2048, 4096, 4096 }[r];
             Pace();
         }
 
         static float _scale = 1, _cut = 1, _next, _time;
-        static int _count;
+        static int _count, _less, _slow;
+        static Camera _cam;
         static bool _saving;
 
         /// Batterie faible et non branchée, avec l'option activée.
         static bool Saving => Appareil.Mobile && Reglages.B("battery") && SystemInfo.batteryStatus == BatteryStatus.Discharging && SystemInfo.batteryLevel >= 0 && SystemInfo.batteryLevel <= 0.2f;
 
-        /// Sur téléphone et tablette : ajuste la finesse de l'image quand l'appareil peine ou chauffe, et ménage la batterie.
+        /// Sur téléphone, sur tablette et dans un navigateur : ajuste la finesse de l'image quand l'appareil peine ou chauffe, et ménage la batterie.
         public static void Tick()
         {
-            if (!Appareil.Mobile || _asset == null) return;
+            if (!Appareil.Leger || _asset == null || Fond.Web && (Options.Has("essai") || !Application.isFocused)) return;
             _count++;
             _time += Time.unscaledDeltaTime;
             if (Time.unscaledTime < _next) return;
-            float mean = _time / Mathf.Max(1, _count), goal = 1f / Mathf.Max(30, Application.targetFrameRate);
+            float mean = _time / Mathf.Max(1, _count), goal = 1f / (Fond.Web && Application.targetFrameRate <= 0 ? 50 : Mathf.Max(30, Application.targetFrameRate));
             (_next, _time, _count) = (Time.unscaledTime + 3, 0, 0);
             if (Saving != _saving) { _saving = Saving; Pace(); return; }
             float was = _cut;
             if (mean > goal * 1.25f) _cut = Mathf.Max(0.6f, _cut - 0.1f);
             else if (mean < goal * 1.05f) _cut = Mathf.Min(1, _cut + 0.05f);
+            // Image déjà réduite au plus bas et toujours lente : le mode automatique descend d'un niveau.
+            _slow = _cut <= 0.6f && mean > goal * 1.25f ? _slow + 1 : 0;
+            if (Fond.Web && _slow >= 2 && Rank > 0 && Array.IndexOf(Levels, Reglages.S("quality")) < 0)
+            {
+                (_less, _slow, _cut) = (_less + 1, 0, 1);
+                Apply(_cam);
+                Lowered?.Invoke();
+                return;
+            }
             if (was != _cut) _asset.renderScale = Mathf.Max(0.5f, _scale * _cut);
         }
 
+        /// Le mode automatique vient de baisser la qualité.
+        public static event Action Lowered;
+
         public static void Pace()
         {
+            if (Fond.Web)
+            {
+                // Le navigateur règle lui-même le rythme ; seule une limite plus basse est imposée.
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = Reglages.I("fps") == 30 ? 30 : -1;
+                return;
+            }
             if (Appareil.Mobile && !Options.Has("mesure"))
             {
                 int most = Reglages.I("fps") <= 0 ? 120 : Reglages.I("fps");

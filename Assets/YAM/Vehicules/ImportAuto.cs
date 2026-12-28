@@ -477,7 +477,7 @@ namespace Yam
             var dir = Path.Combine(Root, id);
             try
             {
-                var car = await Task.Run(() => ImportAuto.Read(path, flip));
+                var car = await Fond.Run(() => ImportAuto.Read(path, flip));
                 if (car.Error != "") return new Fiche { Error = car.Error };
                 var source = "modele" + Path.GetExtension(path).ToLowerInvariant();
                 if (copy)

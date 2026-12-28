@@ -22,6 +22,26 @@ namespace Yam
         /// Place d'un os du corps, dans les axes de la v0.5 et le repère du monde.
         public Vector3 HeadAt => Avatar.Body?.Bone("Head") is Transform t ? Rep.V(t.position) : Rep.V(transform.position) + Vector3.up * Tall * 0.85f;
         public MondeVue View;
+        /// Membre YVIP, couleur de ses bulles, et Yamou qui l'accompagne pendant une promenade.
+        public bool Vip => Role != "normal";
+        public string Role { get; private set; } = "normal";
+        public string Bubble { get; private set; } = "";
+        public Yamou Pet { get; private set; }
+
+        public void Mark(string role, string bubble, bool pet)
+        {
+            (Role, Bubble) = (role == "admin" || role == "yvip" ? role : "normal", bubble);
+            Lead(pet);
+        }
+
+        public void Lead(bool pet)
+        {
+            if (pet == (Pet != null)) return;
+            if (pet) Pet = Yamou.With(this);
+            else { Destroy(Pet.gameObject); Pet = null; }
+        }
+
+        void OnDestroy() { if (Pet != null) Destroy(Pet.gameObject); }
 
         readonly Marcheur _walker = new Marcheur();
         bool _leaving; // quitte un siège
@@ -45,8 +65,10 @@ namespace Yam
             _shell.radius = 0.27f;
             gameObject.layer = Body.gameObject.layer = Couche.Person;
             Avatar = Body.gameObject.AddComponent<Avatar3D>();
+            Avatar.Thrifty = !me;
             Avatar.Refused += t => Partie.Say(t, "error");
-            if (me) Mine();
+            if (me) { Mine(); Mark(Roles.Mine, Yvip.Bubble, Yvip.Pet); }
+            else Mark(view.S("role"), view.S("bubble"), view.B("pet"));
             Avatar.SetLook(Look);
             Apply(view, seat);
             var path = Tiles(view.L("path"));
@@ -57,14 +79,20 @@ namespace Yam
         public async void Mine()
         {
             var path = Reglages.S("model");
-            if (path != "" && !System.IO.File.Exists(path)) path = "";
+            if (path != "" && !Modele.Exists(path)) path = "";
             Avatar.SetStyle(Penderie.LoadStyle(path));
             if (path == _own) return;
             _own = path;
             var bad = await Avatar.Use(path);
-            if (bad == "") return;
+            if (bad == "")
+            {
+                if (VroidHub.Is(path)) Jeu.Ecran?.ShowPortrait();
+                return;
+            }
             Partie.Say(bad, "error");
-            Reglages.Put("model", "");
+            // VRoid Hub peut être injoignable un moment : le choix est gardé, l'avatar YAM prend le relais.
+            if (VroidHub.Is(path)) { if (_own == path) { _own = ""; await Avatar.Use(""); } }
+            else Reglages.Put("model", "");
         }
 
         public void Dress(Obj look)

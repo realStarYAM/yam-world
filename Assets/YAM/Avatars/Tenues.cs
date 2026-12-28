@@ -50,7 +50,7 @@ namespace Yam
             var sex = Base(look).S("sex");
             var low = look.S("bottom");
             var order = new[] { "shoes", "bottom", "top", "jacket", "neck", "hair", "head" };
-            if (low == "bottom_legging" || low == "bottom_short" || low == "bottom_jupe") (order[0], order[1]) = (order[1], order[0]);
+            if (low == "bottom_legging" || low == "bottom_short" || low == "street_short" || low == "bottom_jupe") (order[0], order[1]) = (order[1], order[0]);
             var o = new List<Voulu>();
             foreach (var slot in order)
             {
@@ -58,7 +58,7 @@ namespace Yam
                 var w = Want(look.S(slot), slot, sex);
                 if (slot == "hair" && w == null && look.S("hair") != "") w = Want("hair_rase", slot, sex); // base courte sous les coiffures en volume
                 if (w == null) continue;
-                if (slot == "hair" && (look.S("head") == "head_bonnet" || look.S("head") == "head_paille")) w.Cap = look.S("head");
+                if (slot == "hair" && (Accessoires.Covers(look.S("head")))) w.Cap = look.S("head");
                 o.Add(w);
             }
             return o;
@@ -100,8 +100,14 @@ namespace Yam
             return how;
         }
 
-        static Facon Printed(Facon how, Obj p)
+        static Facon Printed(Facon how, Obj p, string id = "")
         {
+            if (id != "" && Piece(id).S("print") != "" && !(p?.ContainsKey("picture") ?? false))
+            {
+                how.Print = Matiere.Picture(Path.Combine(Catalogue.Root, Piece(id).S("print") + ".png"));
+                how.PrintSize = (float)Piece(id).F("print_size", 7);
+                return how;
+            }
             if (p == null || !p.ContainsKey("picture")) return how;
             how.Print = Matiere.Picture(Penderie.ImagePath(p.S("picture")));
             how.PrintSize = (float)p.F("size", 4);
@@ -145,7 +151,7 @@ namespace Yam
                 else if (n.Contains("FaceBrow")) Put(m, p, new Facon { Color = Calc.Dark(Catalogue.Col("HAIR_COLORS", look.I("hair_color")), 0.3f), Ref = Ref(file, n) });
                 else if (n.Contains("EyeIris")) Put(m, p, new Facon { Color = Calc.Light(Catalogue.Col("EYE_COLORS", look.I("eye_color")), 0.18f), Ref = Ref(file, n) });
             }
-            foreach (var p in m.Parts) Put(m, p, p.Part.Slot == "skin" ? skin : Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), style?.O("paint")?.O(p.Part.Slot)));
+            foreach (var p in m.Parts) Put(m, p, p.Part.Slot == "skin" ? skin : Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), style?.O("paint")?.O(p.Part.Slot), p.Part.Id));
             Finish(m, look, style);
         }
 
@@ -160,7 +166,7 @@ namespace Yam
                 if (how.Color != null) how.Ref = Penderie.Clarity(m.M, p.Own);
                 Put(m, p, how);
             }
-            foreach (var p in m.Parts) if (p.Part.Slot != "skin") Put(m, p, Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), paint.O(p.Part.Slot)));
+            foreach (var p in m.Parts) if (p.Part.Slot != "skin") Put(m, p, Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), paint.O(p.Part.Slot), p.Part.Id));
             Finish(m, look, style);
         }
 

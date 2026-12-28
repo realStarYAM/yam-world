@@ -20,7 +20,8 @@ namespace Yam
             public Vector2 At;
             public float Floor, Cushion, Roof, Front = 0.2f, Back = -0.2f, HelmR, Lean;
             public bool Chair, Ride;
-            public Vector3? Helm, Foot, Stick;
+            public Vector3? Helm, Foot, Stick, Arm;
+            public Appui Wall;
         }
 
         public string Id, Kind, Notes;
@@ -80,7 +81,7 @@ namespace Yam
 
         async Task Imported(Dictionary<string, Piece> d)
         {
-            var (car, all) = await Task.Run(() =>
+            var (car, all) = await Fond.Run(() =>
             {
                 var c = ImportAuto.Read(_file, _flip);
                 return (c, c.Error != "" ? null : ImportAuto.Pieces(c));
@@ -132,7 +133,8 @@ namespace Yam
                 {
                     At = new Vector2(at[0], at[1]), Floor = (float)s.F("floor"), Cushion = (float)s.F("cushion"), Roof = (float)s.F("roof"),
                     Front = (float)s.F("front", 0.2), Back = (float)s.F("back", -0.2), HelmR = (float)s.F("helm_r"), Lean = (float)s.F("lean"), Chair = s.B("chair"), Ride = s.B("ride"),
-                    Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"),
+                    Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"), Arm = Maybe("arm"),
+                    Wall = s.L("wall") is List<object> w && w.Count >= 6 ? new Appui((float)s.F("wall_w", 0.2), N(w)) : null,
                 };
             }
             if (o.O("helm_at") is Obj h)
@@ -157,7 +159,9 @@ namespace Yam
             {
                 var d = new Dictionary<string, Piece>();
                 if (_added) { await Imported(d); Pieces = d; return; }
-                var all = await Task.Run(() => Decode(_file));
+                for (int n = 0; !await Fichiers.Need(_file); n++) await Awaitable.WaitForSecondsAsync(5);
+                var all = await Fond.Run(() => Decode(_file));
+                Fichiers.Done(_file);
                 foreach (var b in all)
                 {
                     var m = new Mesh { name = b.Name, indexFormat = b.V.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -168,7 +172,7 @@ namespace Yam
                     m.subMeshCount = b.T.Count;
                     for (int i = 0; i < b.T.Count; i++) m.SetTriangles(b.T[i], i, false);
                     m.RecalculateBounds();
-                    m.UploadMeshData(true);
+                    m.UploadMeshData(Options.Get("essai") == ""); // l'essai des bras mesure la distance au cadre
                     d[b.Name] = new Piece { Mesh = m, Mats = b.Mats };
                     // Une pièce par image : poser un véhicule ne fait pas saccader le jeu.
                     await Awaitable.NextFrameAsync();

@@ -163,7 +163,7 @@ namespace Yam
         {
             H.Open("safety");
             yield return new Pause(0.4f);
-            yield return Click("Thèmes");
+            yield return Click("Interface");
             yield return new Pause(0.4f);
             foreach (var t in Theme.All)
             {

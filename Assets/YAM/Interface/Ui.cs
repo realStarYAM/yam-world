@@ -192,9 +192,9 @@ namespace Yam
         /// Un montant avec ses milliers séparés : 2 500.
         public static string Count(int n) => n.ToString("N0", new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "\u00a0" });
 
-        public static Pile Price(int amount)
+        public static Pile Price(int amount, string cur = "")
         {
-            var h = Row(4, new Icone("coin", 18), Label(amount + "", 15, 700));
+            var h = Row(4, new Icone(cur == "iams" ? "iams" : "coin", 18), Label(Count(amount), 15, 700));
             h.style.justifyContent = Justify.Center;
             return h.Ghost();
         }

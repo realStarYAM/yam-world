@@ -44,11 +44,14 @@ namespace Yam
 
         static readonly Dictionary<string, float> Lengths = new Dictionary<string, float>
         {
-            ["idle"] = 4.4f, ["walk"] = 0.62f, ["run"] = 0.46f, ["sit"] = 3.2f, ["drive"] = 3.6f, ["ride"] = 3.6f, ["steer"] = 3.2f, ["dance"] = 1.9f, ["chair_idle"] = 3, ["chair_push"] = 0.9f, ["chair_dance"] = 2.4f,
+            ["idle"] = 4.4f, ["walk"] = 0.62f, ["run"] = 0.46f, ["sit"] = 3.2f, ["drive"] = 3.6f, ["ride"] = 3.6f, ["steer"] = 3.2f, ["dance"] = 1.9f, ["chair_idle"] = 3, ["chair_push"] = 0.9f, ["chair_dance"] = 2.4f, ["dance_robot"] = 4, ["dance_wave"] = 2.8f, ["dance_step"] = 2.2f, ["dance_royale"] = 3.2f,
         };
 
         public static float Length(string id) => Lengths.TryGetValue(id, out float l) ? l : 3;
-        public static bool Known(string emote) => Array.IndexOf(new[] { "wave", "laugh", "love", "clap", "jump", "sad", "sleep" }, emote) >= 0;
+        public static bool Known(string emote) => Array.IndexOf(new[] { "wave", "laugh", "love", "clap", "jump", "sad", "sleep", "cheer", "bow", "vip_salut" }, emote) >= 0;
+
+        /// Danses calculées, vendues dans YAM Shop.
+        public static bool Dances(string dance) => dance != "" && Lengths.ContainsKey("dance_" + dance);
 
         /// s = +1 à gauche, -1 à droite. down : bras baissé ; swing : avant (+) ou arrière (-).
         static void Arm(Pose p, int s, float down, float swing, float bend, float lift = 0)
@@ -193,6 +196,77 @@ namespace Yam
                     Arm(p, 1, 80, 10, 6);
                     Arm(p, -1, 80, 10, 6);
                     break;
+                case "cheer":
+                    // Les deux poings montent, le corps rebondit.
+                    float up = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 5));
+                    for (int s = -1; s < 2; s += 2) Arm(p, s, -42 - up * 22, 6, 18 + up * 10, 26);
+                    p.Q[Chest] = Rot(-6 - up * 4);
+                    p.Q[Head] = Rot(-10 - up * 4);
+                    break;
+                case "bow":
+                    // Une main sur le cœur, l'autre ouverte, puis le buste s'incline et se relève.
+                    float dip = Mathf.Sin(Mathf.Clamp01(k * 1.15f) * Mathf.PI);
+                    p.Q[Spine] = Rot(20 * dip);
+                    p.Q[Chest] = Rot(24 * dip);
+                    p.Q[Head] = Rot(16 * dip);
+                    Arm(p, -1, 52, 46, 100);
+                    Arm(p, 1, 74 - 44 * dip, -8 * dip, 14);
+                    break;
+                case "vip_salut":
+                    // Une main sur la hanche, l'autre monte en grand cercle puis salue doucement.
+                    float rise = Mathf.Sin(Mathf.Clamp01(k * 1.1f) * Mathf.PI), soft2 = Mathf.Sin(k * Mathf.PI * 6) * rise;
+                    Arm(p, 1, 48, -12, 96);
+                    Arm(p, -1, 70 - 118 * rise, 10 * rise, 14 + 14 * rise + soft2 * 16, 10 * rise);
+                    p.Q[Chest] = Rot(-4 * rise, 6 * rise, -3 * rise);
+                    p.Q[Head] = Rot(-5 * rise + soft2 * 2, 8 * rise);
+                    break;
+                case "dance_royale":
+                    // Grands arcs lents des bras, demi-tours du buste, pas glissés.
+                    float arc = Mathf.Sin(a), glide = Mathf.Cos(a), twice = Mathf.Sin(a * 2);
+                    Arm(p, 1, 18 - 46 * arc, 14, 16 + 12 * glide, 18 * arc);
+                    Arm(p, -1, 18 + 46 * arc, 14, 16 - 12 * glide, -18 * arc);
+                    p.Q[Hips] = Rot(0, 16 * glide, 4 * arc);
+                    p.Q[Chest] = Rot(-4, 12 * glide, -6 * arc);
+                    p.Q[Head] = Rot(-5, -14 * glide, -5 * arc);
+                    for (int s = -1; s < 2; s += 2) { float lift = Mathf.Max(0, s * twice); Leg(p, s, 6 + 24 * lift, 12 + 40 * lift, -6 - 6 * lift, 6); }
+                    p.Hip = new Vector3(0.07f * arc, -0.012f + 0.018f * Mathf.Abs(twice), 0);
+                    break;
+                case "dance_robot":
+                    // Huit poses tenues, reliées par des gestes secs.
+                    float eight = k * 8, hold = Calc.Step(0, 0.32f, eight % 1);
+                    int beat = (int)eight % 8, prev = (beat + 7) % 8;
+                    float Key(float[] v) => Mathf.Lerp(v[prev], v[beat], hold);
+                    p.Q[Hips] = Rot(0, Key(new float[] { 0, 18, 18, 0, 0, -18, -18, 0 }));
+                    p.Q[Chest] = Rot(Key(new float[] { 0, 0, 12, 0, 0, 0, 12, 0 }), Key(new float[] { 0, 10, 10, 0, 0, -10, -10, 0 }));
+                    p.Q[Head] = Rot(0, Key(new float[] { 0, 24, -24, 0, 0, -24, 24, 0 }));
+                    Arm(p, 1, Key(new float[] { 74, 10, 10, 60, 74, 60, 60, 10 }), 6, Key(new float[] { 14, 88, 88, 88, 14, 88, 40, 88 }), Key(new float[] { 0, 60, -60, 0, 0, 0, 0, 60 }));
+                    Arm(p, -1, Key(new float[] { 74, 60, 60, 10, 74, 10, 10, 60 }), 6, Key(new float[] { 14, 88, 40, 88, 14, 88, 88, 88 }), Key(new float[] { 0, 0, 0, 60, 0, 60, -60, 0 }));
+                    for (int s = -1; s < 2; s += 2) { float bent = Key(new float[] { 4, 12, 12, 4, 4, 12, 12, 4 }); Leg(p, s, bent, bent * 2, -bent, 5); }
+                    break;
+                case "dance_wave":
+                    // L'onde passe d'une main à l'autre par les épaules.
+                    float W(float late) => Mathf.Sin(a * 2 - late);
+                    Arm(p, 1, 4 - W(1) * 20, 4, 6, W(0) * 30);
+                    Arm(p, -1, 4 - W(2.4f) * 20, 4, 6, W(3.4f) * 30);
+                    p.Q[Chest] = Rot(3, 0, W(1.7f) * 9);
+                    p.Q[Head] = Rot(0, breath * 14, -W(1.7f) * 7);
+                    p.Q[Hips] = Rot(0, 0, -W(1.7f) * 5);
+                    for (int s = -1; s < 2; s += 2) { float soft = 8 + W(1.7f) * s * 7; Leg(p, s, soft, soft * 2, -soft, 5); }
+                    p.Hip = new Vector3(W(1.7f) * 0.035f, 0, 0);
+                    break;
+                case "dance_step":
+                    // Deux pas d'un côté, deux de l'autre, bras en balancier.
+                    float pace = Mathf.Sin(a * 4), side = -Mathf.Cos(a);
+                    for (int s = -1; s < 2; s += 2)
+                    {
+                        float lift = Mathf.Max(0, pace * s);
+                        Leg(p, s, lift * 26, lift * 46 + 8, -lift * 8, 7);
+                        Arm(p, s, 48 - pace * s * 14, pace * s * 30, 70);
+                    }
+                    p.Q[Chest] = Rot(5, -pace * 10, 0);
+                    p.Q[Head] = Rot(-3, side * 12);
+                    p.Hip = new Vector3(side * 0.08f, Mathf.Abs(pace) * 0.03f - 0.02f, 0);
+                    break;
                 case "sleep":
                     p.Q[Head] = Rot(20 + breath * 4, 0, 16);
                     p.Q[Chest] = Rot(6 + breath * 2);
@@ -260,6 +334,14 @@ namespace Yam
                     break;
                 case "dance" when Gestes.Has(Dance):
                     Gestes.Write(Now, Dance, _danceT += delta);
+                    break;
+                case "dance" when Poses.Dances(Dance):
+                    Poses.Write(Now, "dance_" + Dance, (_danceT += delta) / Poses.Length("dance_" + Dance) % 1);
+                    break;
+                case "roll_dance" when Poses.Dances(Dance):
+                    Poses.Write(Now, "chair_idle", _t / Poses.Length("chair_idle") % 1);
+                    Poses.Write(_a, "dance_" + Dance, (_danceT += delta) / Poses.Length("dance_" + Dance) % 1);
+                    Now.Mix(_a, 1, true);
                     break;
                 case "roll_dance" when Gestes.Has(Dance) && !Gestes.OnFloor(Dance):
                     // En fauteuil, le haut du corps danse.

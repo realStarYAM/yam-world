@@ -10,10 +10,10 @@ namespace Yam
     public static class Catalogue
     {
         public static Obj Data, Cars, City, Texts, Seats;
-        public static Obj Wear, Furniture, Rooms, Games, Emotes, ColorKeys, Reasons;
+        public static Obj Wear, Furniture, Moves, Rooms, Games, Emotes, ColorKeys, Reasons;
         public static List<string> Slots, OptionalSlots, FashionSlots, NewLookKeys, Quick;
         public static List<object> Floors, Walls, Events;
-        public static int HomeSize, StartCoins, StartIams, GamesCap, EventCap, DailyBonus, EventLength;
+        public static int HomeSize, StartCoins, StartIams, GamesCap, EventCap, DailyBonus, EventLength, ShopGift, IamsRate;
         public static Vector2Int HomeDoor;
 
         public static string Root => Appareil.Donnees;
@@ -34,6 +34,10 @@ namespace Yam
             Games = Data.O("GAMES");
             Emotes = Data.O("EMOTES");
             foreach (var (id, name) in Gestes.Added) Emotes[id] = name;
+            Moves = Data.O("MOVES"); // gestes et danses vendus dans YAM Shop
+            foreach (var m in Moves) Emotes[m.Key] = ((Obj)m.Value).S("name");
+            ShopGift = Data.O("SHOP").I("gift");
+            IamsRate = Data.O("SHOP").I("iams_rate");
             ColorKeys = Data.O("COLOR_KEYS");
             Reasons = Data.O("REPORT_REASONS");
             Slots = Names("SLOTS");
@@ -77,7 +81,7 @@ namespace Yam
                 var pool = new List<string>();
                 if (OptionalSlots.Contains(slot))
                     pool.AddRange(Enumerable.Repeat("", FashionSlots.Contains(slot) ? 4 : 2));
-                pool.AddRange(Wear.Where(e => ((Obj)e.Value).S("slot") == slot && (all || ((Obj)e.Value).I("price") == 0)).Select(e => e.Key));
+                pool.AddRange(Wear.Where(e => ((Obj)e.Value).S("slot") == slot && (all && ((Obj)e.Value).I("price") > 0 && !((Obj)e.Value).B("vip") || ((Obj)e.Value).I("price") == 0)).Select(e => e.Key));
                 look[slot] = pool[rng.Next(pool.Count)];
             }
             foreach (var k in Drawn) look[k] = rng.Next(Data.L("CLOTH_COLORS").Count);
@@ -96,6 +100,7 @@ namespace Yam
         public static void PutOn(Obj look, string slot, string id)
         {
             look[slot] = id;
+            if (Wear.O(id) is Obj w && w.ContainsKey("color")) look[slot + "_color"] = w.I("color");
             if (!look.ContainsKey(slot + "_mat")) return;
             if (Own(id)) look[slot + "_mat"] = 0;
             else if (look.I(slot + "_mat") == 0) look[slot + "_mat"] = 1;
@@ -138,6 +143,17 @@ namespace Yam
         public static RectInt Area(Obj it) => Area(it.S("item"), it.I("x"), it.I("y"), it.I("rot"));
 
         public static int PriceOf(string item) => (Wear.O(item) ?? Furniture.O(item))?.I("price") ?? -1;
+
+        /// Rayon d'un article : wear, furniture, car, move, ou "" s'il n'existe pas.
+        public static string Kind(string id) => Wear.ContainsKey(id) ? "wear" : Furniture.ContainsKey(id) ? "furniture" : Moves.ContainsKey(id) ? "move" : Voitures.All.ContainsKey(id) ? "car" : "";
+        public static Obj Article(string id) => Wear.O(id) ?? Furniture.O(id) ?? Moves.O(id) ?? Voitures.All.O(id);
+
+        /// Prix en YAMS (`cur` vide) ou en IAMS. Zéro ou moins : pas en vente.
+        public static int Price(string id, string cur = "")
+        {
+            int yams = Article(id)?.I("price") ?? -1;
+            return cur == "iams" && yams > 0 ? yams * IamsRate : yams;
+        }
 
         public static Obj EventAt(double unix)
         {

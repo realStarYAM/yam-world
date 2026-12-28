@@ -322,3 +322,37 @@
     --rayon: 8px;
     --rayon-grand: 12px;
 }
+.theme-or-verre {
+    --encre: rgb(51, 34, 10);
+    --doux: rgb(90, 67, 22);
+    --prune: rgb(115, 74, 5);
+    --choisi: rgb(241, 207, 124);
+    --plein: rgb(255, 248, 230);
+    --accent: rgb(217, 166, 54);
+    --accent-vif: rgb(224, 182, 90);
+    --accent-bas: rgb(191, 146, 48);
+    --sur-accent: rgb(38, 24, 3);
+    --bord: rgba(255, 243, 200, 0.75);
+    --bord-vif: rgba(255, 243, 200, 0.95);
+    --bulle: rgb(51, 34, 10);
+    --sur-bulle: rgb(255, 248, 230);
+    --rayon: 18px;
+    --rayon-grand: 25px;
+}
+.theme-rgb-or {
+    --encre: rgb(255, 247, 230);
+    --doux: rgb(220, 201, 162);
+    --prune: rgb(245, 207, 122);
+    --choisi: rgb(107, 74, 18);
+    --plein: rgb(25, 19, 9);
+    --accent: rgb(240, 180, 41);
+    --accent-vif: rgb(243, 194, 80);
+    --accent-bas: rgb(211, 158, 36);
+    --sur-accent: rgb(36, 23, 3);
+    --bord: rgba(255, 225, 160, 0.18);
+    --bord-vif: rgba(255, 225, 160, 0.396);
+    --bulle: rgb(25, 19, 9);
+    --sur-bulle: rgb(255, 247, 230);
+    --rayon: 8px;
+    --rayon-grand: 12px;
+}

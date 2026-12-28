@@ -42,7 +42,7 @@ namespace Yam
         Penderie.Examen _survey;
         Obj _before; // retouches avant le dernier choix, si l'avatar le refuse
         int _gear;
-        bool _busy, _gone;
+        bool _busy, _gone, _sure; // _sure : achat demandé une fois, à confirmer
 
         public StudioMode(bool creating)
         {
@@ -73,7 +73,7 @@ namespace Yam
             Stage.Avatar.Refused += Refused;
             Stage.Avatar.Dressed += () => _before = Style.Copy();
             var worn = Reglages.S("model");
-            Choose(creating || worn == "" || !File.Exists(worn) ? "" : worn);
+            Choose(creating || worn == "" || !Modele.Exists(worn) ? "" : worn);
         }
 
         /// Commandes d'une scène d'aperçu, communes aux deux studios.
@@ -237,7 +237,7 @@ namespace Yam
             _who.Clear();
             var worn = Reglages.S("model");
             if (!_creating && worn != "")
-                foreach (var (path, name) in new[] { ("", "Avatar YAM"), (worn, Dossier.Left(Bibliotheque.Find(worn)?.Name ?? Path.GetFileName(worn), 22)) })
+                foreach (var (path, name) in new[] { ("", "Avatar YAM"), (worn, Dossier.Left(Bibliotheque.Find(worn)?.Name ?? VroidHub.Get(worn)?.Name ?? Path.GetFileName(worn), 22)) })
                     _who.Put(Choice(name, Target == path, () => Choose(path)));
             _tabs.Clear();
             foreach (var (n, _) in Sections)
@@ -261,10 +261,11 @@ namespace Yam
         void Confirm()
         {
             var miss = Missing();
+            _sure = false;
             _confirm.SetEnabled(!_busy);
             if (miss.Count == 0) { _confirm.text = _creating ? "Entrer dans YAM World" : "Porter cette tenue"; return; }
-            int total = miss.Sum(id => Catalogue.Wear.O(id).I("price")), coins = Partie.Profile.I("coins");
-            _confirm.text = total > coins ? $"Il manque {total - coins} yams" : $"Acheter et porter : {total} yams";
+            int total = miss.Sum(id => Catalogue.Wear.O(id).I("price")), coins = Roles.Have("");
+            _confirm.text = total > coins ? $"Il manque {total - coins} YAMS" : $"Acheter et porter : {total} YAMS";
             if (total > coins) _confirm.SetEnabled(false);
         }
 
@@ -403,6 +404,11 @@ namespace Yam
 
         void Materials()
         {
+            if (VroidHub.Is(Target))
+            {
+                _body.Put(Ui.Para("Un avatar VRoid Hub se porte tel que son auteur l'a créé : YAM World ne le modifie pas. Le fauteuil, les gestes et les expressions fonctionnent normalement.", 15, ""), Ui.Button("Choisir un autre avatar", Hud.Me.StudioWindow, true));
+                return;
+            }
             if (_survey.Locked)
             {
                 _body.Put(Ui.Para("L'auteur de cet avatar interdit les modifications. Vous pouvez le porter tel quel ou choisir un autre avatar.", 15, ""),
@@ -581,8 +587,17 @@ namespace Yam
                 Done?.Invoke(Look, _name.value);
                 return;
             }
+            var miss = Missing();
+            if (miss.Count > 0 && !_sure)
+            {
+                _sure = true;
+                int total = miss.Sum(id => Catalogue.Price(id));
+                _confirm.text = $"Confirmer l'achat : {total} YAMS";
+                Say($"{miss.Count} article{(miss.Count > 1 ? "s" : "")} : {string.Join(", ", miss.Select(id => Catalogue.Article(id).S("name")))}. {(Roles.Admin ? "Vos YAMS sont illimités." : $"Il vous restera {Partie.Profile.I("coins") - total} YAMS.")}");
+                return;
+            }
             _confirm.SetEnabled(false);
-            foreach (var id in Missing())
+            foreach (var id in miss)
                 if (!(await Partie.Act("buy", new Obj { ["item"] = id })).B("ok")) { Refresh(); return; }
             if (!Penderie.SaveStyle(Target, Style)) Say("Enregistrement impossible.", true);
             Done?.Invoke(Look, "");

@@ -1,17 +1,41 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using static Yam.Calc;
 
 namespace Yam
 {
+    /// Forme du dossier vue de côté : pour chaque hauteur, l'avancée de sa face avant et de sa face arrière. Les cheveux n'y entrent pas.
+    public class Appui
+    {
+        public readonly float Half, Top;
+        readonly Vector3[] _cut;
+
+        public Appui(float half, params float[] cut)
+        {
+            Half = half;
+            _cut = Enumerable.Range(0, cut.Length / 3).Select(i => new Vector3(cut[i * 3], cut[i * 3 + 1], cut[i * 3 + 2])).ToArray();
+            Top = _cut[_cut.Length - 1].x;
+        }
+
+        public (float front, float back) At(float y)
+        {
+            int i = 1;
+            while (i < _cut.Length - 1 && _cut[i].x < y) i++;
+            var c = Vector3.Lerp(_cut[i - 1], _cut[i], Mathf.InverseLerp(_cut[i - 1].x, _cut[i].x, y));
+            return (c.y, c.z);
+        }
+    }
+
     /// Assise dans le repère de l'avatar.
     public class Assise
     {
         public float Top = 0.38f, Front = 0.17f, Back = -0.4f, Floor;
         public bool Ride, Bar;
-        public Vector3? Foot, Stick, Hold; // Foot : écart, hauteur, avancée
+        public Vector3? Foot, Stick, Hold, Arm; // Foot : écart, hauteur, avancée ; Arm : main gauche sur un accoudoir haut
+        public Appui Wall;
         public Vector2? Rest; // repose-pieds : hauteur, avancée
         public Vector3 Wheel;
         public float HoldR, Turn, Lean; // Lean : inclinaison du dossier, en degrés
@@ -69,7 +93,18 @@ namespace Yam
         public Pos RestG(int i) => _restG[i];
         public Pos RestLocal(int i) => _rest[i];
         public Vector3 LocalPlace(int i) => _p[i];
+
+        /// Déplace l'attache d'un os, dans le repère de son parent.
+        public void SetPlace(int i, Vector3 p)
+        {
+            if (_p[i] == p) return;
+            _p[i] = p;
+            _t[i].localPosition = Rep.V(p);
+        }
+
+        public bool HairBehind => _springs?.Behind ?? false;
         public int SpringCount => _springs?.Count ?? 0;
+        public int Index(string b) => _bones.TryGetValue(b, out int i) ? i : -1;
         public Transform Bone(string b) => _bones.TryGetValue(b, out int i) ? _t[i] : null;
 
         /// `outfit` : tenue ajustée par le tailleur. `hidden` : rôles d'origine qu'elle remplace.
@@ -77,6 +112,10 @@ namespace Yam
         {
             M = m;
             Worn = outfit;
+            M.Hold();
+            Worn?.Hold();
+            _from = outfit == null ? new Modele[0] : outfit.Parts.Select(p => p.From).Where(f => f != null).Distinct().ToArray();
+            foreach (var f in _from) f.Hold();
             _bones = m.Bones;
             _frame = m.To.q;
             _inv = Quaternion.Inverse(_frame);
@@ -119,7 +158,7 @@ namespace Yam
             }
             foreach (var s in m.Surfs)
             {
-                if (outfit != null && (hidden.Contains(s.Role) || outfit.Hide.Contains(s.Id))) continue;
+                if (Hidden(s, outfit, hidden)) continue;
                 var mesh = m.Mesh(s);
                 Own.Add(new Porte { Own = s, Base = m.Material(s.Mat), R = Skin(s.Material == "" ? s.MeshName : s.Material, mesh, s.MeshBones.Select(b => _t[b]).ToArray()) });
             }
@@ -132,6 +171,20 @@ namespace Yam
             Fingers();
             Supple(hidden);
             FaceUp();
+        }
+
+        static bool Hidden(Nappe s, Tenue outfit, ICollection<string> hidden) => outfit != null && (hidden.Contains(s.Role) || outfit.Hide.Contains(s.Id));
+
+        /// Prépare images et maillages sans bloquer l'affichage : lecture en arrière-plan, puis envoi par petites tranches.
+        public static async Task Prepare(Modele m, Tenue outfit, ICollection<string> hidden)
+        {
+            var clock = new Tranche();
+            var own = m.Surfs.Where(s => !Hidden(s, outfit, hidden)).ToList();
+            await m.Warm(own.Select(s => s.Mat), clock);
+            foreach (var s in own) { m.Mesh(s); await clock.Next(); }
+            if (outfit == null) return;
+            foreach (var g in outfit.Parts.GroupBy(p => p.From)) await g.Key.Warm(g.Select(p => p.Mat), clock);
+            foreach (var p in outfit.Parts) { p.Mesh(outfit, m); await clock.Next(); }
         }
 
         SkinnedMeshRenderer Skin(string name, Mesh mesh, Transform[] bones)
@@ -181,8 +234,19 @@ namespace Yam
             _hung.Add(o);
         }
 
+        /// Dessiné par au moins une caméra, ombre comprise.
+        public bool Seen { get { foreach (var p in Own) if (p.R.isVisible) return true; foreach (var p in Parts) if (p.R.isVisible) return true; return false; } }
+
+        readonly Modele[] _from; // modèles dont viennent les vêtements
+        bool _freed;
+
         public void Free()
         {
+            if (_freed) return;
+            _freed = true;
+            M.Release();
+            Worn?.Release();
+            foreach (var f in _from) f.Release();
             foreach (var o in _mine) if (o != null) UnityEngine.Object.Destroy(o);
             _mine.Clear();
             if (Root != null) UnityEngine.Object.Destroy(Root);
@@ -208,7 +272,7 @@ namespace Yam
             _thigh = Mathf.Clamp(M.Thigh * Unit, 0.045f, 0.13f);
         }
 
-        Vector3 RestSpot(int i) => _place.At(_restG[i].p);
+        public Vector3 RestSpot(int i, Vector3 local = default) => _place.At(_restG[i].At(local));
 
         void Measure()
         {
@@ -336,6 +400,7 @@ namespace Yam
             Look(delta, world);
             foreach (int i in _order) _g[i] = Up[i] >= 0 ? _g[Up[i]] * new Pos(_p[i], _l[i], _rest[i].s) : new Pos(_p[i], _l[i], _rest[i].s);
             _solid = true;
+            _springs?.Lean(Seat != null && _sitK >= 1 ? Seat.Wall : null, Seat?.Top ?? 0);
             if (!Hush) _springs?.Step(delta, world, false);
             for (int i = 0; i < _t.Length; i++) _t[i].localRotation = Rep.Q(_l[i]);
             _t[_bones["Hips"]].localPosition = Rep.V(_p[_bones["Hips"]]);
@@ -565,7 +630,8 @@ namespace Yam
                 return To_(meet - to * 0.085f - left * 0.012f, V(-0.35f, -0.6f, -0.2f), to + V(0, 0.12f, 0), left);
             }
             if (Seat == null || Gesture == "jump") return null;
-            if (Gesture == "" && Seat.Stick is Vector3 stick && s < 0) return To_(stick + V(0, 0.015f, -0.09f), Seat.Lean != 0 ? V(-0.9f, -0.75f, -0.1f) : V(-0.5f, -0.5f, -0.4f), V(0.05f, 0.05f, 1), V(0.2f, -1, 0));
+            if (Gesture == "" && Seat.Stick is Vector3 stick && s < 0) return To_(stick + V(0, 0.025f, -0.05f), Seat.Lean != 0 ? V(-0.9f, -0.6f, 0.1f) : V(-0.5f, -0.5f, -0.4f), V(0.05f, 0.05f, 1), V(0.2f, -1, 0));
+            if (Gesture == "" && !Dancing && Seat.Arm is Vector3 rest && s > 0) return To_(rest, V(0.9f, -0.75f, -0.1f), V(-0.05f, 0, 1), V(0, -1, 0));
             if (Gesture == "" && Seat.Hold is Vector3 hold)
             {
                 float t = Mathf.Clamp(Seat.Turn, -0.6f, 0.6f) * Mathf.Rad2Deg;

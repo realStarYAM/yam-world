@@ -15,6 +15,7 @@ namespace Yam
         public class Piste
         {
             readonly AudioSource[] _s = new AudioSource[2];
+            readonly SonWeb[] _w = new SonWeb[2];
             readonly float _over;
             int _now;
             bool _next;
@@ -24,6 +25,12 @@ namespace Yam
             public Piste(GameObject on, string file, float over)
             {
                 _over = over;
+                if (Fond.Web)
+                {
+                    // Lues au fil de l'eau par le navigateur : rien à télécharger d'avance, presque pas de mémoire.
+                    for (int i = 0; i < 2; i++) _w[i] = new SonWeb(Fichiers.Url("musique/" + file + ".m4a"));
+                    return;
+                }
                 var clip = Resources.Load<AudioClip>("Sons/" + file);
                 for (int i = 0; i < 2; i++)
                 {
@@ -37,10 +44,30 @@ namespace Yam
             }
 
             public AudioSource Now => _s[_now];
-            public bool Playing => _s[0].isPlaying || _s[1].isPlaying;
+            public bool Playing => _w[0] != null ? _w[0].Plays || _w[1].Plays : _s[0].isPlaying || _s[1].isPlaying;
+
+            bool _on;
+
+            void TickWeb(bool on, float volume)
+            {
+                if (on != _on)
+                {
+                    _on = on;
+                    _w[1 - _now].Pause();
+                    _next = false;
+                    if (on) _w[_now].Play(); else _w[_now].Pause();
+                }
+                if (!on) return;
+                float left = _w[_now].Length - _w[_now].Time;
+                if (!_next && left < _over) { _w[1 - _now].Time = 0; _w[1 - _now].Play(); _next = true; }
+                _w[_now].Volume = volume * (_next ? Mathf.Clamp01(left / 0.4f) : 1);
+                _w[1 - _now].Volume = _next ? volume : 0;
+                if (_next && _w[_now].Ended) { _now = 1 - _now; _next = false; Loops++; }
+            }
 
             public void Tick(bool on, float volume)
             {
+                if (_w[0] != null) { TickWeb(on, volume); return; }
                 if (Now.clip == null) return;
                 if (!on)
                 {
@@ -65,7 +92,12 @@ namespace Yam
             }
 
             /// Pour les essais : avance dans le morceau.
-            public void Jump(float beforeEnd) { if (!_next) Now.time = Now.clip.length - beforeEnd; }
+            public void Jump(float beforeEnd)
+            {
+                if (_next) return;
+                if (_w[0] != null) _w[_now].Time = _w[_now].Length - beforeEnd;
+                else Now.time = Now.clip.length - beforeEnd;
+            }
         }
 
         public Piste Day { get; private set; }

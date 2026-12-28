@@ -410,6 +410,209 @@
    "parts": [
     "Hair_00_HAIR_02"
    ]
+  },
+  "street_tee": {
+   "parts": [
+    "Yam_tee"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/street_marque_m",
+   "print_size": 11
+  },
+  "street_hoodie": {
+   "file": "avatars/ren",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "print": "fashion/street_marque",
+   "print_size": 7
+  },
+  "street_blouson": {
+   "parts": [
+    "Yam_blouson"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/street_bandes",
+   "print_size": 11
+  },
+  "street_veste": {
+   "parts": [
+    "Yam_veste"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/street_marque_m",
+   "print_size": 11
+  },
+  "street_pantalon": {
+   "parts": [
+    "Yam_large"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/street_bandes",
+   "print_size": 11
+  },
+  "street_short": {
+   "parts": [
+    "Yam_short"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/street_marque_m",
+   "print_size": 11
+  },
+  "street_baskets": {
+   "file": "avatars/mina",
+   "parts": [
+    "Shoes"
+   ],
+   "print": "fashion/street_bandes",
+   "print_size": 6
+  },
+  "jardin_tee": {
+   "parts": [
+    "Yam_tee"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/jardin",
+   "print_size": 11
+  },
+  "jardin_veste": {
+   "parts": [
+    "Yam_veste"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/jardin",
+   "print_size": 11
+  },
+  "nuit_sweat": {
+   "file": "avatars/ren",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "print": "fashion/nuit",
+   "print_size": 7
+  },
+  "nuit_pantalon": {
+   "parts": [
+    "Yam_large"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/nuit",
+   "print_size": 11
+  },
+  "vip_sweat": {
+   "file": "avatars/ren",
+   "parts": [
+    "Tops_01"
+   ],
+   "uv": 7,
+   "print": "fashion/or",
+   "print_size": 7
+  },
+  "vip_veste": {
+   "parts": [
+    "Yam_veste"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/or",
+   "print_size": 11
+  },
+  "vip_pantalon": {
+   "parts": [
+    "Yam_large"
+   ],
+   "file": {
+    "F": "fashion/basiques_f",
+    "M": "fashion/basiques_m"
+   },
+   "uv": 11,
+   "body": {
+    "F": "avatars/mina",
+    "M": "avatars/ren"
+   },
+   "print": "fashion/or",
+   "print_size": 11
+  },
+  "vip_baskets": {
+   "file": "avatars/mina",
+   "parts": [
+    "Shoes"
+   ],
+   "print": "fashion/or",
+   "print_size": 6
   }
  }
 }

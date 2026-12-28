@@ -45,6 +45,9 @@ namespace Yam
             return m;
         }
 
+        /// Texture de mesures plutôt que de couleurs.
+        public static bool Data(string slot) => slot == "_NormalTex" || slot == "_ShiftTex" || slot == "_OutlineTex" || slot == "_UvMask" || slot == "_MetalTex";
+
         public static Material Make(Vrm.Toon t, Modele from)
         {
             var m = New(t.Plain ? "YamTissu" : "YamToon");
@@ -53,8 +56,7 @@ namespace Yam
             foreach (var v in t.Vectors) m.SetVector(v.Key, v.Value);
             foreach (var x in t.Textures)
             {
-                bool data = x.Key == "_NormalTex" || x.Key == "_ShiftTex" || x.Key == "_OutlineTex" || x.Key == "_UvMask" || x.Key == "_MetalTex";
-                var tex = x.Value < 0 ? null : from.Texture(x.Value, data, x.Key == "_MatcapTex");
+                var tex = x.Value < 0 ? null : from.Texture(x.Value, Data(x.Key), x.Key == "_MatcapTex");
                 if (tex == null) continue;
                 m.SetTexture(x.Key, tex);
                 if (x.Key == "_NormalTex") m.SetFloat("_Bumped", 1);

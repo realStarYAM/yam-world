@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -34,12 +35,20 @@ namespace Yam
                 case "studio": StudioWindow(); break;
                 case "home": HomeAction(); break;
                 case "shop": ShopWindow(); break;
+                case "furniture": ShopWindow("home"); break;
                 case "games": GamesWindow(); break;
                 case "events": EventsWindow(); break;
                 case "dealer": DealerWindow(); break;
                 case "garage": GarageWindow(); break;
                 case "safety": SettingsWindow(); break;
                 case "music": MusicWindow(); break;
+                case "yamin": YaminWindow(); break;
+                case "menu": MenuWindow(); break;
+                case "yvip": VipWindow(); break;
+                case "calendar": CalendarWindow(); break;
+                case "wheel": WheelWindow(); break;
+                case "missions": MissionsWindow(); break;
+                case "explorer": ExplorerWindow(); break;
             }
         }
 
@@ -84,7 +93,7 @@ namespace Yam
             if (Fenetre.Low) w.Body.Put(go); // petit écran : le bouton d'abord, l'aide défile dessous
             w.Body.Put(Ui.Para("Cliquez au sol pour marcher, deux fois pour courir, " + (Appareil.Mobile ? "un banc pour vous asseoir et une personne" : "sur un banc pour vous asseoir et sur une personne") + " pour interagir.", 16, ""),
                 Ui.Para(Appareil.Mobile ? "Glissez un doigt pour déplacer la vue, écartez ou tournez deux doigts pour zoomer et la faire tourner. Les mêmes commandes sont en bas à droite." : "Glissez avec le bouton gauche pour déplacer la vue, avec le bouton droit pour la faire tourner. Les mêmes commandes sont en bas à droite."),
-                Ui.Para("Pour gagner des yams : cliquez sur la fontaine pour faire un vœu chaque jour. Tout se gagne en jouant, il n'y a aucun achat en argent réel."),
+                Ui.Para("Les YAMS se gagnent à la fontaine, avec le cadeau quotidien de YAM Shop et dans les événements. Les IAMS se gagnent aux mini-jeux. Tout se gagne en jouant, il n'y a aucun achat en argent réel."),
                 Partie.Offline ? Ui.Para("Vous jouez hors ligne : les habitants sont des personnages automatiques.") : null,
                 Fenetre.Low ? null : go);
         }
@@ -113,13 +122,18 @@ namespace Yam
 
         // --- Carte ----------------------------------------------------------------------------------------
 
-        async void Travel(string room)
+        public async void Travel(string room)
         {
+            if (_leaving) return;
+            _leaving = true;
+            try { await Formes.Ahead(Lieu.Files(room)); } finally { _leaving = false; }
             var res = await Partie.Act("travel", new Obj { ["room"] = room });
             if (!res.B("ok") && res.S("error") != "already_there") return;
             CloseWindow();
             Sons.Play("pop");
         }
+
+        bool _leaving;
 
         void MapWindow()
         {
@@ -128,6 +142,8 @@ namespace Yam
             foreach (var r in Catalogue.Rooms)
                 w.Body.Put(Line(new Ilot(Catalogue.Col(dots.TryGetValue(r.Key, out var c) ? c : "bfa2d2")), ((Obj)r.Value).S("name"), ((Obj)r.Value).S("about"), Go(r.Key)));
             w.Body.Put(Line(new Ilot(Catalogue.Col("3d8f88")), "Ma maison", "Votre intérieur, à aménager comme vous voulez.", Go("home:" + Partie.Me)));
+            foreach (Obj l in Partie.Profile.L("lots") ?? new List<object>()) w.Body.Put(Line(new Ilot(Catalogue.Col(Modules.Outdoor(l) ? "8cc46a" : "e8b06a")), PlaceName(l), $"{Modules.Lands.O(l.S("land")).S("name")}, {l.I("w")} cases sur {l.I("h")}.", Go(Modules.PlaceId(Partie.Me, l.I("id")))));
+            w.Body.Put(Ui.Button("Découvrir d'autres lieux dans YAM Explorer", () => ExplorerWindow()));
         }
 
         Button Go(string id)
@@ -175,38 +191,7 @@ namespace Yam
             return row.Class("fond");
         }
 
-        // --- Boutique et porte-monnaie -----------------------------------------------------------------------
-
-        void ShopWindow(float scroll = 0)
-        {
-            int coins = Partie.Profile.I("coins");
-            var w = ShowWindow("Boutique de meubles", 700);
-            var grid = Ui.Flow(10);
-            foreach (var f in Catalogue.Furniture)
-            {
-                var id = f.Key;
-                var def = (Obj)f.Value;
-                int price = def.I("price"), owned = Partie.Profile.O("furniture").I(id);
-                if (price <= 0) continue;
-                ScrollView area = null;
-                var b = Ui.Button("", async () =>
-                {
-                    if (!(await Partie.Act("buy", new Obj { ["item"] = id })).B("ok")) return;
-                    Sons.Play("coin");
-                    Toast("Ajouté à votre réserve : " + def.S("name"));
-                    ShopWindow(Window?.Q<ScrollView>("rayon")?.scrollOffset.y ?? 0);
-                }).Class("carte").Size(162, 150);
-                bool can = price <= coins;
-                b.Hint(can ? "Acheter : " + def.S("name") : $"Il manque {price - coins} yams");
-                b.SetEnabled(can);
-                b.Add(Ui.Col(2, Apercu.Furniture(id, 140, 86), Ui.Label(def.S("name") + (owned > 0 ? $" ({owned})" : ""), 14, 600, "centre"), Ui.Price(price)).Ghost());
-                grid.Put(b);
-            }
-            var s = Ui.Scroll(grid, 400);
-            s.name = "rayon";
-            s.schedule.Execute(() => s.scrollOffset = new Vector2(0, scroll)).StartingIn(30);
-            w.Body.Put(Ui.Para($"Vous avez {coins} yams. Les meubles achetés vont dans votre réserve, à placer depuis la maison."), s);
-        }
+        // --- Porte-monnaie -----------------------------------------------------------------------
 
         void WalletWindow()
         {
@@ -214,8 +199,8 @@ namespace Yam
             var list = Ui.Col(4);
             foreach (Obj e in Enumerable.Reverse(Partie.Profile.L("ledger") ?? new List<object>()).Take(20))
                 list.Put(Ui.Row(8, Ui.Label(e.S("why"), 15), Ui.Spacer(), Ui.Label((e.I("delta") > 0 ? "+" : "-") + Ui.Count(Mathf.Abs(e.I("delta"))), 15, 700, e.I("delta") > 0 ? "bon" : "mal"), new Icone(e.S("cur") == "iams" ? "iams" : "coin", 18), new VisualElement().Size(6)));
-            w.Body.Put(Ui.Row(10, new Icone("coin", 38), Ui.Label($"{Ui.Count(Partie.Profile.I("coins"))} YAMS", 26, 700), Ui.Spacer(), new Icone("iams", 38), Ui.Label($"{Ui.Count(Partie.Profile.I("iams"))} IAMS", 26, 700)),
-                Ui.Para("Les YAMS se gagnent en jouant. Aucune des deux monnaies ne s'achète ni ne s'échange contre de l'argent."), Ui.Scroll(list, 240));
+            w.Body.Put(Ui.Row(10, new Icone("coin", 38), Roles.Purse("", 26, " YAMS"), Ui.Spacer(), new Icone("iams", 38), Roles.Purse("iams", 26, " IAMS")),
+                Ui.Para($"Les YAMS se gagnent à la fontaine, avec le cadeau du jour de YAM Shop, dans les événements et en atteignant 2048 dans Fusion. Les IAMS se gagnent aux autres mini-jeux : {Partie.Profile.I("iams_today")} sur {Catalogue.GamesCap} aujourd'hui. Aucune des deux monnaies ne s'achète ni ne s'échange contre de l'argent."), Ui.Scroll(list, 240));
         }
 
         void EventsWindow()
@@ -223,13 +208,13 @@ namespace Yam
             var w = ShowWindow("Agenda", 580);
             for (int i = 0; i < 3; i++)
             {
-                var ev = Catalogue.EventAt(Partie.Now + i * Catalogue.EventLength);
+                var ev = i == 0 && Partie.WorldEvent.S("id") != "" ? Partie.WorldEvent : Catalogue.EventAt(Partie.Now + i * Catalogue.EventLength); // le premier peut avoir été lancé par l'administrateur
                 var when = i == 0 ? "En cours, encore " + Left(ev.F("ends_at")) : "Dans " + Left(ev.F("ends_at") - Catalogue.EventLength);
                 VisualElement go = null;
                 if (i == 0) go = Ui.Button("Participer", () => { if (ev.S("id") == "double") GamesWindow(); else Travel(ev.S("id") == "dance" ? "cafe" : "garden"); }, true);
                 w.Body.Put(Line(new Icone("star", 30, "prune"), ev.S("name"), $"{when}. {ev.S("about")}", go));
             }
-            w.Body.Put(Ui.Para($"Gagné aujourd'hui dans les événements : {Partie.Profile.I("event_today")} sur {Catalogue.EventCap} yams."));
+            w.Body.Put(Ui.Para($"Gagné aujourd'hui dans les événements : {Partie.Profile.I("event_today")} sur {Catalogue.EventCap} YAMS."));
         }
 
         // --- Mini-jeux ----------------------------------------------------------------------------------------
@@ -242,7 +227,7 @@ namespace Yam
                 var id = g.Key;
                 w.Body.Put(Line(new Icone("game", 32, "prune"), ((Obj)g.Value).S("name"), ((Obj)g.Value).S("about"), Ui.Button("Jouer", () => PlayGame(id), true)));
             }
-            w.Body.Put(Ui.Para($"Gagné aujourd'hui : {Partie.Profile.I("games_today")} sur {Catalogue.GamesCap} yams. Au-delà, vous pouvez continuer pour le plaisir."));
+            w.Body.Put(Ui.Row(8, new Icone("iams", 26), Ui.Para($"Gagné aujourd'hui : {Partie.Profile.I("iams_today")} sur {Catalogue.GamesCap} IAMS. Au-delà, vous pouvez continuer pour le plaisir.").Grow()));
         }
 
         async void PlayGame(string id)
@@ -252,6 +237,7 @@ namespace Yam
             var token = res.O("data").S("token");
             float started = Time.realtimeSinceStartup;
             var w = ShowWindow(Catalogue.Games.O(id).S("name"), id == "harvest" ? 640 : 760);
+            if (id == "fusion") { PlayFusion(w, token); return; }
             async void Over(int score)
             {
                 // On reste sous le plafond de vitesse que l'autorité vérifie.
@@ -264,14 +250,38 @@ namespace Yam
             w.Body.Put(id == "harvest" ? (VisualElement)new Recolte(Over) : new Memo(Over));
         }
 
+        void PlayFusion(Fenetre w, string token)
+        {
+            Fusions game = null;
+            Task<Obj> paid = null;
+            Task<Obj> Finish() => paid ??= Partie.Act("fusion_finish", new Obj { ["token"] = token, ["moves"] = game.Moves.ToString() });
+            async void Won()
+            {
+                Sons.Play("win");
+                await Finish();
+            }
+            async void Over()
+            {
+                var end = await Finish();
+                if (Window == w) GameOver("fusion", game.Rules.Score, end);
+            }
+            game = new Fusions(token, Mathf.Clamp(Full.y - 190, 230, 392), Won, Over);
+            w.Body.Put(game);
+        }
+
         void GameOver(string id, int score, Obj end)
         {
             var w = ShowWindow("Partie terminée", 420);
             w.Body.Put(Ui.Label("Score : " + score, 30, 700));
-            if (end.B("ok"))
+            if (id == "fusion")
             {
-                w.Body.Put(Ui.Row(8, new Icone("coin", 26), Ui.Label($"+{end.O("data").I("gain")} yams", 20, 700)));
-                if (end.O("data").I("left") <= 0) w.Body.Put(Ui.Para("Vous avez atteint le maximum de gains du jour. Il revient demain."));
+                int won = end.O("data")?.I("gain") ?? 0;
+                w.Body.Put(won > 0 ? Ui.Row(8, new Icone("coin", 26), Ui.Label($"+{won} YAMS", 20, 700)) : Ui.Para("Atteignez la tuile 2048 pour gagner 5 YAMS."));
+            }
+            else if (end.B("ok"))
+            {
+                w.Body.Put(Ui.Row(8, new Icone("iams", 26), Ui.Label($"+{end.O("data").I("gain")} IAMS", 20, 700)));
+                if (end.O("data").I("left") <= 0) w.Body.Put(Ui.Para($"Vous avez atteint la limite de {Catalogue.GamesCap} IAMS du jour. Elle repart à zéro demain."));
             }
             w.Body.Put(Ui.Row(10, Ui.Button("Rejouer", () => PlayGame(id), true), Ui.Button("Fermer", CloseWindow)));
         }
@@ -286,6 +296,7 @@ namespace Yam
             var acts = Ui.Col(8,
                 Ui.Button("Saluer", () => { CloseWindow(); _ = Partie.Act("emote", new Obj { ["id"] = "wave" }); }, true),
                 Ui.Button("Serrer la main", () => { CloseWindow(); World.ShakeHands(pid); }),
+                Partie.Offline || p.Bot ? null : Ui.Button("Profil YAMIN", () => YaminWindow("profil", pid)),
                 Ui.Button("Visiter sa maison", () => Travel("home:" + pid)),
                 Ui.Button("Signaler", () => ReportWindow(pid, who)),
                 Ui.Button("Bloquer", async () =>
@@ -327,21 +338,23 @@ namespace Yam
                 Ui.Row(10, Ui.Button("Bloquer", async () => { await Partie.Act("block", new Obj { ["id"] = pid }); CloseWindow(); }, true), Ui.Button("Non merci", CloseWindow)));
         }
 
-        public void SettingsWindow(int tab = 0)
+        public void SettingsWindow(int tab = 0, bool vip = false)
         {
             var w = ShowWindow("Sécurité et réglages", 640);
-            w.Body.Put(Ui.Segments(new[] { (0, "Sécurité"), (1, "Affichage"), (4, "Thèmes"), (2, "Accessibilité"), (3, "À propos") }, tab, i => SettingsWindow(i)));
+            w.Body.Put(Ui.Segments(new[] { (0, "Sécurité"), (1, "Affichage"), (4, "Interface"), (2, "Accessibilité"), (6, "YAM Camera"), (5, "Compte"), (3, "À propos") }, tab, i => SettingsWindow(i)));
             if (tab == 0) SafetyTab(w.Body);
             else if (tab == 1) DisplayTab(w.Body);
             else if (tab == 2) AccessTab(w.Body);
-            else if (tab == 4) ThemeTab(w.Body);
+            else if (tab == 4) ThemeTab(w.Body, vip);
+            else if (tab == 5) AccountTab(w.Body);
+            else if (tab == 6) CameraTab(w.Body);
             else AboutTab(w.Body);
         }
 
         void SafetyTab(Pile body)
         {
             body.Put(Switch("Chat guidé", "Seulement des phrases prêtes à l'emploi, à l'envoi comme à la réception.", Partie.Profile.B("guided"), on => _ = Partie.Act("set_guided", new Obj { ["on"] = on })),
-                Switch("Maison ouverte aux visites", "Les personnes bloquées ne peuvent jamais entrer.", Partie.Profile.O("home").B("open"), on => _ = Partie.Act("home_open", new Obj { ["open"] = on })),
+                Switch("Maison ouverte aux visites", (HomeNow == Partie.Profile.O("home") ? "" : PlaceName(HomeNow) + " : ") + "les personnes bloquées ne peuvent jamais entrer.", HomeNow.B("open"), on => _ = Partie.Act("home_open", new Obj { ["open"] = on })),
                 Ui.Label("Personnes bloquées", 16, 700));
             var list = Ui.Col(6);
             foreach (var b in Partie.Profile.O("blocked"))
@@ -383,7 +396,7 @@ namespace Yam
                 Ui.Slider("Jingle d'ouverture", 0, 1, (float)Reglages.F("jingle"), v => Reglages.Put("jingle", System.Math.Round(v, 2))),
                 Ui.Para(Appareil.Mobile ? "Tout le jeu se fait avec un seul doigt : chaque geste à deux doigts a son bouton. Gardez le doigt posé sur un bouton pour lire son nom. Pour écrire, touchez un champ : le clavier de votre appareil s'ouvre." : "Tout le jeu se fait à la souris. Pour écrire sans clavier, utilisez le clavier visuel de votre système.", 14));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-            if (!Appareil.Mobile) body.Put(Ui.Button("Ouvrir le clavier visuel de Windows", () =>
+            if (!Appareil.Leger) body.Put(Ui.Button("Ouvrir le clavier visuel de Windows", () =>
             {
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("osk.exe") { UseShellExecute = true }); }
                 catch (System.Exception e) { Debug.LogWarning(e.Message); Toast("Ouvrez-le avec les touches Windows + Ctrl + O."); }
@@ -450,12 +463,74 @@ namespace Yam
             _chatBar.Show(true);
         }
 
+        /// Le lieu que l'on aménage : celui où l'on se trouve s'il est à soi, sinon la maison.
+        static Obj HomeNow { get { var (owner, n) = Modules.ReadPlace(Partie.Room.S("id")); return owner == Partie.Me && Modules.LotOf(Partie.Profile, n) is Obj lot ? lot : Partie.Profile.O("home"); } }
+        static string PlaceName(Obj h) => h.S("name") != "" ? h.S("name") : "Chez " + Partie.Profile.S("name");
+
+        /// Le lieu est redessiné après un changement de dimensions : l'aménagement reprend ensuite.
+        bool _goOn;
+
+        /// Longueur et largeur du lieu, avec son plan.
+        void SizeWindow()
+        {
+            var home = HomeNow;
+            int least = Modules.M.I("HOME_MIN"), most = Modules.MaxSize(Partie.Profile, home), a = home.I("w"), b = home.I("h");
+            var w = ShowWindow("Dimensions : " + PlaceName(home), 620);
+            var pic = new VisualElement().Size(Fenetre.Low ? 210 : 270, Fenetre.Low ? 130 : 180);
+            pic.style.flexShrink = 0;
+            var side = Ui.Col(10).Grow();
+            void Fill()
+            {
+                pic.Clear();
+                pic.Add(new Plan(a, b, home.I("floor"), home.I("wall"), Modules.Outdoor(home)).Stretch());
+                side.Clear();
+                VisualElement Step(string text, int now, Action<int> set)
+                {
+                    var less = Ui.IconButton("minus", "Réduire : " + text, () => { set(now - 1); Fill(); }, "", 18);
+                    var plus = Ui.IconButton("plus", "Agrandir : " + text, () => { set(now + 1); Fill(); }, "", 18);
+                    less.SetEnabled(now > least);
+                    plus.SetEnabled(now < most);
+                    var l = Ui.Label($"{now} cases", 17, 700, "centre").Size(84);
+                    return Ui.Row(8, Ui.Label(text, 15, 600).Size(80), less, l, plus);
+                }
+                var ok = Ui.Button("Appliquer", async () => { _goOn = World.Editing; if (!(await Partie.Act("home_size", new Obj { ["w"] = a, ["h"] = b })).B("ok")) { _goOn = false; return; } if (Window == w) CloseWindow(); Toast($"Nouvelles dimensions : {a} sur {b}"); }, true);
+                ok.SetEnabled(a != home.I("w") || b != home.I("h"));
+                side.Put(Step("Largeur", a, v => a = v), Step("Longueur", b, v => b = v), Ui.Para($"De {least} à {most} cases. Les meubles qui dépasseraient doivent d'abord être rangés.", 14), ok);
+                if (home == Partie.Profile.O("home") && !Partie.Profile.B("bigger")) side.Put(Ui.Button("Agrandir ma maison", () => LandWindow("extension")));
+            }
+            Fill();
+            w.Body.Put(Ui.Row(16, pic, side));
+        }
+
+        /// Le titre du lieu suit son nouveau nom.
+        void Rename() { if (Partie.AtHome) _place.text = PlaceName(HomeNow); }
+
+        /// Nom, catégorie et ouverture du lieu, tels que YAM Explorer les montre.
+        void NameWindow()
+        {
+            var home = HomeNow;
+            string name = home.S("name"), kind = home.S("kind", "maison");
+            var w = ShowWindow("Nom et catégorie", 600);
+            async void Save(string t, string k) { if ((await Partie.Act("home_name", new Obj { ["name"] = t, ["kind"] = k })).B("ok")) { (name, kind) = (t, k); Rename(); Toast("Lieu enregistré"); if (Window == w) NameWindow(); } }
+            w.Body.Put(Ui.Label(PlaceName(home), 20, 700));
+            if (Partie.Profile.B("guided")) w.Body.Put(Ui.Para("Le chat guidé est actif : choisissez un nom tout prêt."), Ui.Segments(Modules.M.L("PLACE_NAMES").Cast<string>().Select(t => (t, t)).Prepend(("", "Chez " + Partie.Profile.S("name"))), name, t => Save(t, kind), 38));
+            else
+            {
+                var f = Ui.Field("Nom du lieu", 24, null).Grow();
+                f.value = name;
+                w.Body.Put(Ui.Row(6, f, Ui.Button("Enregistrer", () => Save(f.value.Trim(), kind), true)), Ui.Para("De 3 à 24 caractères, sans information personnelle. Vide : « Chez " + Partie.Profile.S("name") + " ».", 14));
+            }
+            w.Body.Put(Ui.Label("Catégorie dans YAM Explorer", 16, 700), Ui.Segments(Modules.M.O("PLACE_KINDS").Select(e => (e.Key, (string)e.Value)), kind, k => Save(name, k), 38),
+                Switch("Ouvert aux visites", "Fermé, le lieu disparaît de YAM Explorer pour les autres.", home.B("open"), on => _ = Partie.Act("home_open", new Obj { ["open"] = on })));
+        }
+
         void FillEdit()
         {
             _editList.Clear();
-            var home = Partie.Profile.O("home");
-            _editList.Put(Ui.Col(6, Ui.Button("Terminer", StopEdit, true), Ui.IconButton("shop", "Acheter des meubles", () => Open("shop"), "", 20)),
-                Ui.Col(6, Ui.Button("Sol : " + ((Obj)Catalogue.Floors[home.I("floor")]).S("name"), () => Style(1, 0)), Ui.Button("Mur : " + ((Obj)Catalogue.Walls[home.I("wall")]).S("name"), () => Style(0, 1))));
+            var home = HomeNow;
+            _editList.Put(Ui.Col(6, Ui.Button("Terminer", StopEdit, true), Ui.IconButton("shop", "Acheter des meubles", () => Open("furniture"), "", 20)),
+                Ui.Col(6, Ui.Button("Sol : " + ((Obj)Catalogue.Floors[home.I("floor")]).S("name"), () => Style(1, 0)), Modules.Outdoor(home) ? null : Ui.Button("Mur : " + ((Obj)Catalogue.Walls[home.I("wall")]).S("name"), () => Style(0, 1))),
+                Ui.Col(6, Ui.Button($"Dimensions : {home.I("w")} x {home.I("h")}", SizeWindow), Ui.Button("Nom et catégorie", NameWindow)));
             var stock = Partie.Profile.O("furniture");
             foreach (var f in stock)
             {
@@ -484,8 +559,10 @@ namespace Yam
 
         async void Style(int floor, int wall)
         {
-            var h = Partie.Profile.O("home");
-            if ((await Partie.Act("home_style", new Obj { ["floor"] = (h.I("floor") + floor) % Catalogue.Floors.Count, ["wall"] = (h.I("wall") + wall) % Catalogue.Walls.Count })).B("ok")) FillEdit();
+            var h = HomeNow;
+            // Le style suivant. Ceux du YVIP sont passés quand on n'est pas membre.
+            int Next(List<object> l, int now, int step) { if (step == 0) return now; do now = (now + 1) % l.Count; while (((Obj)l[now]).B("vip") && !Yvip.On); return now; }
+            if ((await Partie.Act("home_style", new Obj { ["floor"] = Next(Catalogue.Floors, h.I("floor"), floor), ["wall"] = Next(Catalogue.Walls, h.I("wall"), wall) })).B("ok")) FillEdit();
         }
     }
 }

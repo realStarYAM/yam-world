@@ -29,7 +29,7 @@ Shader "YAM/Objet"
             Blend [_Src] [_Dst], One OneMinusSrcAlpha
             ZWrite [_ZW] Cull [_Cull]
             HLSLPROGRAM
-            #pragma target 4.5
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE

@@ -71,7 +71,7 @@ Shader "YAM/Toon"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment FragToon
-            #pragma target 4.5
+            #pragma target 3.5
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
@@ -89,7 +89,7 @@ Shader "YAM/Toon"
             HLSLPROGRAM
             #pragma vertex VertEdge
             #pragma fragment FragEdge
-            #pragma target 4.5
+            #pragma target 3.5
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP

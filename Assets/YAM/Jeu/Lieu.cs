@@ -72,8 +72,9 @@ namespace Yam
         {
             _snap = snap;
             var def = Home ? null : Catalogue.Rooms.O(Id);
-            Size = Home ? Vector2Int.one * Catalogue.HomeSize : Catalogue.V2(def.L("size"));
-            Outdoor = !Home && def.B("outdoor");
+            var h = _snap.O("home");
+            Size = Home ? new Vector2Int(h.I("w", Catalogue.HomeSize), h.I("h", Catalogue.HomeSize)) : Catalogue.V2(def.L("size"));
+            Outdoor = Home ? h.B("out") : def.B("outdoor");
             _skyColors[0] = Catalogue.Col(Home ? "8fd0d6" : def.L("sky")[0]);
             _skyColors[1] = Catalogue.Col(Home ? "f7d9b0" : def.L("sky")[1]);
             Ground();
@@ -84,6 +85,29 @@ namespace Yam
         {
             foreach (Transform c in t) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
         }
+
+        /// Fichiers d'un lieu, pour les lire avant d'y entrer. Vide pour la maison d'une autre personne.
+        public static List<string> Files(string id)
+        {
+            var (owner, n) = id == "home" ? (Partie.Me, 0) : Modules.ReadPlace(id);
+            var home = owner != "" && owner == Partie.Me ? Modules.LotOf(Partie.Profile, n) : null;
+            if (home != null) return Shells(home).Concat(home.L("items").Cast<Obj>().Select(i => "meubles/" + i.S("item"))).ToList();
+            var def = Catalogue.Rooms.O(id);
+            if (def == null) return new List<string>();
+            return def.L("objects").Cast<List<object>>().Select(o => "meubles/" + o[0]).Prepend("salles/" + id).ToList();
+        }
+
+        /// Fichiers d'un lieu d'après la description reçue de l'autorité.
+        public static List<string> Files(Obj room)
+        {
+            var home = room.O("home");
+            var l = (room.L("items") ?? home?.L("items") ?? new List<object>()).Cast<Obj>().Select(i => "meubles/" + i.S("item"));
+            return l.Concat(home != null ? Shells(home) : new[] { "salles/" + room.S("id") }).ToList();
+        }
+
+        /// La maison d'origine, de 9 cases sur 9, garde ses modèles de la v0.5. Les autres dimensions et styles sont dessinés sur place.
+        static bool Exported(Obj h) => h.I("w", 9) == 9 && h.I("h", 9) == 9 && h.I("floor") < 5 && h.I("wall") < 5 && !h.B("out") && !Modules.Outdoor(h);
+        static string[] Shells(Obj h) => Exported(h) ? new[] { "salles/maison_" + h.I("floor"), "salles/maison_" + h.I("wall") } : new[] { "salles/maison_0" };
 
         /// Sol, murs et nuages. À refaire quand la maison change de style ou que la qualité change.
         public void Ground()
@@ -100,6 +124,12 @@ namespace Yam
                 if (Outdoor) Grass(info.L("grass").Cast<List<object>>().Select(Catalogue.V2).ToList());
                 if (Catalogue.Rooms.O(Id).L("dance") is List<object> d) DanceFloor(d.Select(v => Obj.Int(v)).ToArray());
             }
+            else if (!Exported(_snap.O("home")))
+            {
+                var info = Catalogue.Read("salles/maison_0");
+                foreach (var m in Formes.Load("salles/maison_0")) if (m.Name.StartsWith("nuage_")) Piece(m, info);
+                Shell(_snap.O("home"));
+            }
             else
             {
                 // La v0.5 a exporté chaque style une fois : le sol vient de l'un, les murs de l'autre.
@@ -108,10 +138,95 @@ namespace Yam
                 foreach (var m in Formes.Load("salles/maison_" + f)) if (!m.Name.StartsWith("mur_") && !m.Name.StartsWith("bas_")) Piece(m, info);
                 foreach (var m in Formes.Load("salles/maison_" + w)) if (m.Name.StartsWith("mur_") || m.Name.StartsWith("bas_")) Piece(m, info);
             }
+            if (Appareil.Leger) Formes.Leave(Home ? Shells(_snap.O("home")) : new[] { "salles/" + Id });
             if (!Outdoor) WallBodies();
             if (City) Edges();
             MoveClouds();
             Paint();
+        }
+
+        MeshRenderer Built(string name, Forme g, bool shadow = true)
+        {
+            var (mesh, mats) = g.Build();
+            mesh.UploadMeshData(true);
+            var r = Formes.Show(_static, name, mesh, shadow, mats);
+            Propre.To(r, mesh);
+            return r;
+        }
+
+        /// Sol, murs et fenêtres d'une maison ou d'un terrain de n'importe quelle dimension.
+        void Shell(Obj h)
+        {
+            float w = Size.x, d = Size.y, door = Size.y / 2 + 0.5f;
+            Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+            var floor = (Obj)Catalogue.Floors[h.I("floor")];
+            Color a = Catalogue.Col(floor.S("a")), b = Catalogue.Col(floor.S("b")), wall = Catalogue.Col(((Obj)Catalogue.Walls[h.I("wall")]).S("a")), cream = Catalogue.Col("fff4e4");
+            var g = new Forme();
+            bool lawn = h.I("floor") == 6;
+            string mat = lawn ? "grass" : floor.S("style") == "wood" ? "wood" : floor.S("style") == "check" ? h.I("floor") == 7 ? "gloss" : "stone" : "sofa";
+            g.Box(Outdoor ? "stone" : "wood", V(w * 0.5f, -0.3f, d * 0.5f), V(w + 0.4f, 0.56f, d + 0.4f), Catalogue.Col(Outdoor ? "b99a78" : "a9764d"), 0.08f);
+            void Tile(float x, float z, float sx, float sz, Color c) => g.Flat(mat, V(x, 0, z), V(x + sx, 0, z), V(x + sx, 0, z + sz), V(x, 0, z + sz), Vector3.up, c);
+            if (floor.S("style") == "check") for (int x = 0; x < Size.x; x++) for (int z = 0; z < Size.y; z++) Tile(x, z, 1, 1, (x + z) % 2 == 0 ? a : b);
+            else if (floor.S("style") == "wood")
+                for (int row = 0; row < Size.y * 4; row++)
+                    for (float x = row % 2 * -1; x < w; x += 2) Tile(Mathf.Max(x, 0), row * 0.25f, Mathf.Min(x + 2, w) - Mathf.Max(x, 0), 0.25f, Color.Lerp(a, b, Mathf.Repeat(row * 0.37f + x * 0.21f, 1)));
+            else for (int z = 0; z < Size.y; z++) Tile(0, z, w, 1, z % 2 == 0 ? a : b);
+            g.Flat(mat, V(-0.2f, -0.004f, -0.2f), V(w + 0.2f, -0.004f, -0.2f), V(w + 0.2f, -0.004f, d + 0.2f), V(-0.2f, -0.004f, d + 0.2f), Vector3.up, b);
+            g.Box("sofa", V(w - 0.5f, 0.008f, door), V(0.76f, 0.02f, 0.76f), Catalogue.Col("e8927c"), 0.008f);
+            if (Outdoor)
+            {
+                // Clôture basse, ouverte devant l'entrée.
+                void Post(float x, float z) => g.Box("wood", V(x, 0.26f, z), V(0.1f, 0.56f, 0.1f), Catalogue.Col("f6e2c4"), 0.03f);
+                void Rail(Vector3 at, Vector3 size) { foreach (float y in new[] { 0.2f, 0.4f }) g.Box("wood", at + Vector3.up * y, size, Catalogue.Col("e6cda6"), 0.02f); }
+                for (int x = 0; x <= Size.x; x++) { Post(x, -0.1f); Post(x, d + 0.1f); }
+                for (int z = 0; z <= Size.y; z++) { Post(-0.1f, z); Post(w + 0.1f, z); }
+                Rail(V(w * 0.5f, 0, -0.1f), V(w, 0.06f, 0.04f));
+                Rail(V(w * 0.5f, 0, d + 0.1f), V(w, 0.06f, 0.04f));
+                Rail(V(-0.1f, 0, d * 0.5f), V(0.04f, 0.06f, d));
+                Rail(V(w + 0.1f, 0, (door - 0.5f) * 0.5f), V(0.04f, 0.06f, door - 0.5f));
+                Rail(V(w + 0.1f, 0, (d + door + 0.5f) * 0.5f), V(0.04f, 0.06f, d - door - 0.5f));
+                Built("sol", g);
+                if (lawn) Grass(Enumerable.Range(0, Size.x * Size.y).Select(i => new Vector2Int(i % Size.x, i / Size.x)).ToList());
+                return;
+            }
+            Built("sol", g);
+            for (int s = 0; s < 4; s++)
+            {
+                var side = Sides[s];
+                bool along = side.x == 0;
+                float len = along ? w : d;
+                // u : le long du mur ; y : hauteur. Le mur fait 20 centimètres d'épaisseur, vers l'extérieur.
+                Vector3 At(float u, float y, float deep = 0.1f) => along ? V(u, y, side.z < 0 ? -deep : d + deep) : V(side.x < 0 ? -deep : w + deep, y, u);
+                Vector3 Sized(float u, float y, float thick) => along ? V(u, y, thick) : V(thick, y, u);
+                var low = new Forme();
+                low.Box("plastic", At(len * 0.5f, 0.1f), Sized(len + 0.4f, 0.24f, 0.21f), cream, 0.02f);
+                Built("bas_" + s, low);
+                var m = new Forme();
+                int many = Mathf.Max(1, Mathf.RoundToInt(len / 4.5f));
+                float last = -0.2f;
+                void Panel(float from, float to, float y0, float y1) { if (to - from > 0.01f) m.Box("wall", At((from + to) * 0.5f, (y0 + y1) * 0.5f), Sized(to - from, y1 - y0, 0.2f), wall, 0.004f); }
+                for (int i = 0; i < many; i++)
+                {
+                    float mid = len * (i + 0.5f) / many;
+                    if (s == 3 && Mathf.Abs(mid - door) < 1.5f) continue;
+                    Panel(last, mid - 0.75f, 0.2f, 2.5f);
+                    Panel(mid - 0.75f, mid + 0.75f, 0.2f, 0.95f);
+                    Panel(mid - 0.75f, mid + 0.75f, 2.05f, 2.5f);
+                    last = mid + 0.75f;
+                    m.Box("glass", At(mid, 1.5f), Sized(1.5f, 1.1f, 0.02f), new Color(0.82f, 0.94f, 1, 0.28f), 0.005f);
+                    foreach (float y in new[] { 0.95f, 2.05f }) m.Box("plastic", At(mid, y, 0.08f), Sized(1.66f, 0.08f, 0.28f), cream, 0.02f);
+                    foreach (float u in new[] { -0.75f, 0, 0.75f }) m.Box("plastic", At(mid + u, 1.5f, 0.08f), Sized(u == 0 ? 0.05f : 0.08f, 1.1f, u == 0 ? 0.08f : 0.26f), cream, 0.02f);
+                }
+                Panel(last, len + 0.2f, 0.2f, 2.5f);
+                m.Box("plastic", At(len * 0.5f, 2.53f), Sized(len + 0.46f, 0.08f, 0.26f), cream, 0.02f);
+                if (s == 3)
+                {
+                    m.Box("plastic", At(door, 1.04f, 0.02f), Sized(1.16f, 2.12f, 0.08f), cream, 0.02f);
+                    m.Box("wood", At(door, 1.02f, -0.02f), Sized(0.98f, 2, 0.06f), Catalogue.Col("b9794f"), 0.02f);
+                    m.Ball("gold", At(door + 0.38f, 1, -0.07f), Vector3.one * 0.045f, Catalogue.Col("ffc44d"), null, 12);
+                }
+                _walls.Add((Built("mur_" + s, m).gameObject, side));
+            }
         }
 
         void Piece(Formes.Modele m, Obj info)
@@ -179,7 +294,7 @@ namespace Yam
             }
             foreach (var t in tiles)
                 for (int i = 0; i < per; i++) Tuft(t.x + R(0, 1), t.y + R(0, 1));
-            for (int i = 0; i < per * (Size.x + Size.y) * 2; i++)
+            for (int i = 0; i < (Home ? 0 : per * (Size.x + Size.y) * 2); i++) // un terrain s'arrête à sa clôture
             {
                 float u = R(-0.8f, Size.x + 0.8f), o = R(0.05f, 0.8f);
                 switch (rng.Next(4))
@@ -195,7 +310,9 @@ namespace Yam
             m.SetColors(c);
             m.SetUVs(0, uv);
             m.SetTriangles(Enumerable.Range(0, v.Count).ToArray(), 0);
-            Formes.Show(_static, "Herbe", m, false, new Material(Materiaux.Shader_("YamHerbe")));
+            var mat = new Material(Materiaux.Shader_("YamHerbe"));
+            m.UploadMeshData(true);
+            Propre.To(Formes.Show(_static, "Herbe", m, false, mat), m, mat);
         }
 
         void DanceFloor(int[] d)
@@ -212,6 +329,7 @@ namespace Yam
                     var m = new Material(Materiaux.Get("plastic"));
                     m.SetFloat("_Smoothness", 0.8f);
                     go.GetComponent<MeshRenderer>().sharedMaterial = m;
+                    Propre.To(go.transform, m);
                     _dance.Add((m, x * 3 + y * 5));
                 }
         }
@@ -245,7 +363,7 @@ namespace Yam
         {
             foreach (var w in _walls)
             {
-                var plane = new Vector3(Size.x * 0.5f, 0, Size.y * 0.5f) + w.dir * (Size.x * 0.5f);
+                var plane = new Vector3(Size.x * 0.5f, 0, Size.y * 0.5f) + w.dir * ((w.dir.x == 0 ? Size.y : Size.x) * 0.5f);
                 w.go.SetActive(Vector3.Dot(Rep.V(cam) - plane, w.dir) < 0);
             }
         }

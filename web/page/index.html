@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>YAM World</title>
+<meta name="description" content="Un petit monde en 3D pour se promener, danser, décorer sa maison et discuter.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YAM World">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="0" aria-label="YAM World"></canvas>
+<main id="accueil">
+  <img src="icones/icone.svg" alt="" width="180" height="180">
+  <h1>YAM World</h1>
+  <div id="barre" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <p id="etat" aria-live="polite">Chargement…</p>
+  <div id="boutons">
+    <button id="entrer" hidden>Entrer</button>
+    <button id="installer" class="doux" hidden>Installer l'application</button>
+  </div>
+  <p id="aide" hidden></p>
+  <noscript><p>YAM World a besoin de JavaScript pour fonctionner.</p></noscript>
+</main>
+<div id="tourner"><p>Tournez votre appareil : YAM World se joue en paysage.</p></div>
+<script src="page.js" defer></script>
+</body>
+</html>

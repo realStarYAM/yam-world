@@ -13,6 +13,8 @@ namespace Yam
     {
         public string Id, Name, Motif = "";
         public bool Dark, Rgb;
+        /// Réservé aux membres YVIP actifs. Metal : liseré doré immobile. Gold : liseré lumineux, d'or, d'ambre et de champagne.
+        public bool Vip, Metal, Gold;
         public Color Ink, Soft, Accent, OnAccent, Chosen, Full, Tint, Tint2, Rim, Rim2, Shadow, Draw, Link;
         public float Alpha = 1, Radius = 1, RimK = 1, Glow = 1;
 
@@ -58,7 +60,45 @@ namespace Yam
             T("minimal_sombre", "Minimal Dark", true, "f2f2f2", "b5b5ba", "f2f2f2", "161616", "4a4a50", "1c1c1e", "161618", "161618", "8a8a90", "000000", "d0d0d6").Set(1.35f, 0.6f, 0.6f, 0.6f),
         };
 
+        /// Thèmes YVIP. Ils ne se choisissent pas dans les réglages de l'appareil : le serveur dit si le membre est actif.
+        public static readonly Theme[] Vips =
+        {
+            T("or_verre", "Liquid Glass Or", false, "33220a", "5a4316", "d9a636", "261803", "f1cf7c", "fff8e6", "fff6dc", "f3dda0", "fff3c8", "6b4a10", "734a05", "reflets", "ffffff").Set(0.95f, 1.25f, 1.5f).Member(true, false),
+            T("rgb_or", "RGB Or", true, "fff7e6", "dcc9a2", "f0b429", "241703", "6b4a12", "191309", "16110a", "0e0b06", "ffe1a0", "000000", "f5cf7a").Set(1.3f, 0.6f, 1.8f, 1.2f, true).Member(false, true),
+        };
+
+        public static IEnumerable<Theme> Every => All.Concat(Vips);
+
+        Theme Member(bool metal, bool gold) { (Vip, Metal, Gold) = (true, metal, gold); return this; }
+
+        /// Teinte choisie pour le thème RGB, null pour l'arc-en-ciel.
+        public static Color? Hue;
+        /// Intensité des bordures lumineuses, et leur mouvement.
+        public static float Shine = 1;
+        public static bool Live = true;
+
         public static Theme Get(string id) => All.FirstOrDefault(t => t.Id == id) ?? Clair;
+        public static Theme GetVip(string id) => Vips.FirstOrDefault(t => t.Id == id);
+
+        static readonly Color[] Metals = { C("9a6a1c"), C("f3cf6b"), C("fff6d6"), C("d9a63a"), C("8a5a12"), C("e9bf57") }, Golds = { C("f5c542"), C("ffa02e"), C("ffd98a"), C("f9e8c8") };
+
+        /// Dégradé fermé, sans saut entre la dernière couleur et la première.
+        static Color Ramp(Color[] c, float t)
+        {
+            t = Mathf.Repeat(t, 1) * c.Length;
+            int i = (int)t % c.Length;
+            return Color.Lerp(c[i], c[(i + 1) % c.Length], Mathf.SmoothStep(0, 1, t - (int)t));
+        }
+
+        /// Couleur du liseré : unie, en dégradé, métallique, dorée ou arc-en-ciel. Un tour complet prend 16 secondes, sans aucun saut de lumière.
+        public Color Edge(Vector2 p, Vector2 size)
+        {
+            float turn = Mathf.Atan2(p.y, p.x) / (2 * Mathf.PI);
+            if (Metal) return Ramp(Metals, turn * 2 + 0.55f);
+            if (Gold) return Ramp(Golds, turn + Decor.Clock / 16);
+            if (Rgb) return Hue is Color own ? Color.Lerp(own, Color.white, 0.25f * (p.x / size.x + 0.5f)) : Color.HSVToRGB(Mathf.Repeat(turn + Decor.Clock / 16, 1), 0.78f, 1);
+            return Color.Lerp(Rim, Rim2, p.x / size.x + 0.5f);
+        }
 
         // --- Contrastes ------------------------------------------------------------------------------
 
@@ -89,7 +129,7 @@ namespace Yam
         public static string Sheet()
         {
             var s = new StringBuilder("/* Écrit par Projet.Themes à partir de Themes.cs : ne pas modifier ici. */\n");
-            foreach (var t in All.Skip(1))
+            foreach (var t in Every.Skip(1))
             {
                 float edge = t.Dark ? 0.1f : 0.5f;
                 s.Append($".theme-{t.Id.Replace('_', '-')} {{\n");
@@ -135,7 +175,7 @@ namespace Yam
         /// Vrai quand les panneaux animés doivent se redessiner : vingt fois par seconde au plus.
         public static bool Tick(float dt)
         {
-            if (Reglages.Calm || Ui.T.Motif == "" && !Ui.T.Rgb) return false;
+            if (Reglages.Calm || !(Ui.T.Rgb ? Theme.Live : Ui.T.Motif != "" && Ui.T.Motif != "reflets")) return false;
             Clock += Mathf.Min(dt, 0.1f);
             if (Clock - _seen < (Appareil.Mobile ? 0.066f : 0.05f)) return false;
             _seen = Clock;
@@ -210,6 +250,17 @@ namespace Yam
                         if (t.Motif == "eclats" && i % 3 == 0) { s *= 2.6f; Poly(Tone(t.Draw, k), at + new Vector2(0, -s), at + new Vector2(s * 0.25f, -s * 0.25f), at + new Vector2(s, 0), at + new Vector2(s * 0.25f, s * 0.25f), at + new Vector2(0, s), at + new Vector2(-s * 0.25f, s * 0.25f), at + new Vector2(-s, 0), at + new Vector2(-s * 0.25f, -s * 0.25f)); }
                         else Dot(at, s, Tone(t.Draw, k * 1.4f));
                     }
+                    break;
+                case "reflets":
+                    // Deux reflets doux en biais, immobiles : ce thème ne demande aucun dessin répété.
+                    if (h < 30) break;
+                    for (int i = 0; i < 2; i++)
+                        for (int q = 4; q > 0; q--)
+                        {
+                            float mid = w * (0.24f + 0.47f * i), half = Mathf.Min(w * 0.045f, 34) * q * 0.5f, lean = Mathf.Min(h * 0.35f, 60), r = Mathf.Min(40, h * 0.5f);
+                            float X(float x) => Mathf.Clamp(x, r, w - r);
+                            if (w > 2 * r + 20) Poly(Tone(t.Draw, 0.055f), new Vector2(X(mid - half + lean), 3), new Vector2(X(mid + half + lean), 3), new Vector2(X(mid + half - lean), h - 3), new Vector2(X(mid - half - lean), h - 3));
+                        }
                     break;
                 case "vagues":
                 case "dunes":

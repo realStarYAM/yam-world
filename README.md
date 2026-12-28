@@ -1,9 +1,10 @@
 # YAM World v0.6 — Unity Edition
 
-Monde social en 3D, en français, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie, aucun compte en ligne. Le jeu fonctionne sans Internet ; seul le lecteur musical s'y connecte, quand vous lancez un titre.
+Monde social en 3D, en français, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie. Le jeu fonctionne hors ligne ; le jeu en ligne, avec un compte sans e-mail ni mot de passe, est prêt mais pas encore publié : voir [docs/WEB.md](docs/WEB.md).
 
 - Unity 6.7 LTS (6000.7.1f1), URP, C#
-- Windows (DirectX 12), Linux (Vulkan), macOS (Metal), Android (Vulkan), iPhone et iPad (Metal)
+- Web (WebGL 2, application installable), Android (Vulkan), iPhone et iPad (Metal).
+- Windows et macOS restent construits le temps de vérifier la version Web, puis seront arrêtés. Linux est suspendu. Leur code est conservé.
 
 ## Ouvrir et construire
 
@@ -13,13 +14,17 @@ Monde social en 3D, en français, développé par YAMWORLD. Aucun achat en argen
 
 | Version | Résultat | Module Unity nécessaire |
 |---|---|---|
-| Windows | `Builds/Windows/YAM World.exe` | installé |
-| Linux | `Builds/Linux/` | Linux Build Support (Mono) |
+| Web | `Builds/Web/jeu`, puis `Outils/web/envoyer.sh` | Web Build Support |
+| Windows (à arrêter) | `Builds/Windows/YAM World.exe` | installé |
 | Android | `Builds/Android/YAM World.apk` et `.aab` | Android Build Support, SDK, NDK, OpenJDK |
 | iPhone et iPad | `Builds/iOS/Unity-iPhone.xcodeproj` | iOS Build Support |
-| macOS | `Builds/macOS/` | Mac Build Support (Mono) |
+| macOS (à arrêter) | `Builds/macOS/` | Mac Build Support (Mono) |
 
 Les dossiers `…BackUpThisFolder_ButDontShipItWithYourGame` servent au diagnostic. Ne les distribuez pas.
+
+### VRoid Hub
+
+La connexion à VRoid Hub demande le SDK de pixiv et des identifiants, absents de ce dépôt. Installation, inscription et règles : [docs/VROID_HUB.md](docs/VROID_HUB.md).
 
 ### Publier sur Android
 
@@ -101,6 +106,14 @@ Pour changer les musiques, modifiez la branche `musiques` : elle met à jour la 
 Réglages > Thèmes : YAM Classic, Liquid Glass, Liquid Glass Dark, RGB Gaming, Cyberpunk, Sakura, Kabylie, Ocean, Luxury Gold, Midnight, Galaxy, Candy, Retro 90s, Y2K, Forest, Desert, Ice Crystal, Neon, Minimal Light et Minimal Dark.
 
 Le choix change toute l'interface et s'enregistre aussitôt. Aucun thème ne clignote : les décors dérivent lentement. « Sans animations ni clignotements » les fige. Couleurs et formes sont dans `Assets/YAM/Interface/Themes.cs`.
+
+## YAMIN, YAM Camera et YAM Menu
+
+Réseau social, appareil photo et menu général : voir [docs/YAMIN.md](docs/YAMIN.md).
+
+## YVIP, calendriers, roue, missions, lieux et liens
+
+Règles, prix et récompenses : voir [docs/MODULES.md](docs/MODULES.md). Rôles et administration : voir [docs/ROLES.md](docs/ROLES.md).
 
 ## Son
 

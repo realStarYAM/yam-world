@@ -15,6 +15,8 @@ namespace Yam
         public event Action<int, string> EditPicked; // meuble de la pièce choisi pour être déplacé
         public event Action EditDone;
         public bool Editing { get; private set; }
+        /// YAM Camera est ouverte : la vue bouge toujours, mais aucun clic ne fait agir l'avatar.
+        public bool Posing;
         public Lieu Place { get; private set; }
         public CameraYam Rig { get; private set; }
         public Grille Grid { get; private set; }
@@ -51,7 +53,7 @@ namespace Yam
             Qualite.Apply(Rig.Cam);
             _marker = Formes.Show(transform, "Repère", Formes.Ring(0.4f, 0.022f), false, Materiaux.Veil(new Color(1, 1, 1, 0.85f)));
             _marker.gameObject.SetActive(false);
-            _lines = Formes.Show(transform, "Cases", Squares(Catalogue.HomeSize), false, Materiaux.Veil(new Color(1, 1, 1, 0.22f)));
+            _lines = Formes.Show(transform, "Cases", Squares(Vector2Int.one * Catalogue.HomeSize), false, Materiaux.Veil(new Color(1, 1, 1, 0.22f)));
             _lines.gameObject.SetActive(false);
             Partie.RoomChanged += LoadRoom;
             Partie.Event += OnEvent;
@@ -173,6 +175,8 @@ namespace Yam
                 case "emote": p?.Emote(d.S("emote")); break;
                 case "look": p?.Dress(d.O("look")); break;
                 case "chat": p?.Say(d.S("text")); break;
+                case "vip": p?.Mark(d.S("role"), d.S("bubble"), p.Pet != null); break;
+                case "pet": p?.Lead(d.B("pet")); break;
                 case "car": ShowCar(d); break;
                 case "car_gone": RemoveCar(d.S("id")); break;
                 case "crash":
@@ -195,7 +199,7 @@ namespace Yam
                     var was = Partie.Room.O("home");
                     bool style = was.I("floor") != h.I("floor") || was.I("wall") != h.I("wall");
                     Partie.Room["items"] = h.L("items");
-                    Partie.Room["home"] = new Obj { ["floor"] = h.I("floor"), ["wall"] = h.I("wall") };
+                    was.With("floor", h.I("floor")).With("wall", h.I("wall"));
                     _hover = null;
                     _faded.Clear();
                     if (style) Place.Ground();
@@ -433,6 +437,7 @@ namespace Yam
                 _ghost.Ghost(GhostOk);
                 return;
             }
+            off |= Posing;
             var hit = off ? null : Pick(at);
             var item = hit as Meuble;
             if (item != _hover)
@@ -448,6 +453,7 @@ namespace Yam
 
         public async void Click(Vector2 at, bool twice)
         {
+            if (Posing) return;
             if (Editing) { ClickEdit(at); return; }
             var hit = Pick(at);
             var t = TileUnder(at);
@@ -500,11 +506,12 @@ namespace Yam
         // --- Aménagement ---------------------------------------------------------------------
 
         /// Quadrillage affiché pendant l'aménagement.
-        static Mesh Squares(int n)
+        static Mesh Squares(Vector2Int n)
         {
             var v = new List<Vector3>();
             void Strip(float x, float z, float w, float d) => v.AddRange(new[] { Rep.V(x, 0.02f, z), Rep.V(x + w, 0.02f, z), Rep.V(x + w, 0.02f, z + d), Rep.V(x, 0.02f, z + d) });
-            for (int i = 0; i <= n; i++) { Strip(i - 0.012f, 0, 0.024f, n); Strip(0, i - 0.012f, n, 0.024f); }
+            for (int i = 0; i <= n.x; i++) Strip(i - 0.012f, 0, 0.024f, n.y);
+            for (int i = 0; i <= n.y; i++) Strip(0, i - 0.012f, n.x, 0.024f);
             var m = new Mesh { name = "Cases" };
             m.SetVertices(v);
             m.SetIndices(Enumerable.Range(0, v.Count).ToArray(), MeshTopology.Quads, 0);
@@ -515,6 +522,12 @@ namespace Yam
         {
             Editing = on;
             CancelGhost();
+            if (on)
+            {
+                var f = _lines.GetComponent<MeshFilter>();
+                Destroy(f.sharedMesh);
+                f.sharedMesh = Squares(Place.Size);
+            }
             _lines.gameObject.SetActive(on);
             if (!on) return;
             Rig.ReleasePan();
@@ -548,7 +561,7 @@ namespace Yam
             _ghost.Ghost(GhostOk);
         }
 
-        bool GhostOk => Maison.CanPlace(Partie.Room.L("items"), _ghost.Item, _ghost.Tile.x, _ghost.Tile.y, _ghost.Rot, _ghostUid);
+        bool GhostOk => Maison.CanPlace(Partie.Room.O("home").Copy().With("items", Partie.Room.L("items")), _ghost.Item, _ghost.Tile.x, _ghost.Tile.y, _ghost.Rot, _ghostUid);
 
         async void ClickEdit(Vector2 at)
         {

@@ -1,5 +1,49 @@
 # Journal des versions
 
+## Prochaine version (non publiée)
+
+### Ajouté
+
+- **YAM World Web** : le jeu dans un navigateur, installable comme une application (PWA). Lieux, avatars et véhicules sont reçus au moment où ils servent, et la qualité graphique s'adapte à l'appareil. Pas encore publié : voir `docs/WEB.md`.
+- **Jeu en ligne** : serveur pour Cloudflare Workers, avec comptes sans e-mail ni mot de passe, partie partagée entre appareils, achats et récompenses vérifiés, signalements, sanctions décidées par une personne et contestation. Actif quand le serveur sera publié.
+- **Rôles ADMIN, YVIP et NORMAL**, décidés par le serveur : badges, couleurs du tchat, soldes illimités du compte fondateur, panneau d'administration et journal. Voir `docs/ROLES.md`.
+- **YVIP** : statut de 1 à 365 jours payé en YAMS ou reçu en récompense, avec badge, bulles, cartes, articles exclusifs et deux thèmes, Liquid Glass Or et RGB Or. Voir `docs/MODULES.md`, comme pour les cinq modules suivants.
+- **YAM Calendar** : une case par jour, trois parcours, sept saisons, versions standard et YVIP.
+- **YAM Wheel** : un tour gratuit par jour, chances affichées.
+- **YAM Missions** : onze missions minutées, récompensées une fois par jour.
+- **YAM Explorer** : lieux, maisons, favoris, historique, recherche et concours. Terrains, agrandissement et dimensions modulables.
+- **YAM Links** : liens d'amitié et de famille, avec l'accord des deux personnes. YAMIN gagne les invitations et la liste des personnes bloquées.
+- **YAM Camera** : photographier le monde 3D sans l'interface, avec rotation, hauteur, zoom et aperçu. En plein écran ou avec un cadre ajustable, au choix dans les réglages. La photo va dans un album, sur l'appareil en PNG, ou dans une publication.
+- **YAMIN**, le réseau social du jeu : profils, fil, réactions, commentaires, partages, amis, messages privés, statuts, albums et annonces. Actif quand le serveur sera publié : voir `docs/YAMIN.md`.
+- **YAM Menu** : toutes les fonctions en cinq catégories repliables, avec recherche et raccourcis. Ce qui n'existe pas encore porte « Bientôt ».
+- **Thème RGB personnalisable** : arc-en-ciel, ou sa propre couleur avec trois curseurs.
+- **VRoid Hub** : connexion au compte pixiv dans le navigateur, liste de ses avatars et des avatars aimés, puis port direct dans le jeu. Expressions, gestes et fauteuil roulant fonctionnent comme avec un fichier VRM.
+- Les conditions fixées par l'auteur s'affichent avant le téléchargement. Les avatars que YAM World n'a pas le droit d'utiliser ne sont pas proposés.
+- Téléchargement à la demande, avec un cache chiffré de 6 avatars sur ordinateur et 3 sur téléphone, que l'on peut vider.
+- **Fusion 2048**, troisième mini-jeu : pousser et fusionner des tuiles sur une grille de 4 cases sur 4, au clavier, au doigt ou avec des flèches à l'écran. Atteindre la tuile 2048 rapporte 5 YAMS, une fois par partie.
+- **YAM Shop** : vêtements, accessoires, meubles, véhicules, gestes et danses, payables en YAMS ou en IAMS (1 YAMS = 10 IAMS). Aperçu avant achat, confirmation, inventaire. Aucun achat en argent réel.
+- **Cadeau quotidien** de 50 YAMS dans YAM Shop, en plus du vœu de la fontaine.
+- **Collection YAM Streetwear** : huit pièces, dont un T-shirt offert à tous. Cinq nouveaux gestes et danses : Victoire, Révérence, Robot, Vague et Pas chassé. Tout ce qui était gratuit le reste.
+- **Contrôle des achats sur l'appareil** : pas de double paiement ni de double cadeau, soldes vérifiés, sauvegarde scellée. La vérification par un serveur, le bannissement et la contestation attendent le serveur de comptes : voir `docs/YAM_SHOP.md`.
+- Le SDK de pixiv et les identifiants restent hors du dépôt et des versions publiques : voir `docs/VROID_HUB.md`. Sans eux, l'importation locale des VRM reste disponible.
+
+### Modifié
+
+- **Économie** : les mini-jeux rapportent des IAMS, dans la limite de 200 par jour. Seule exception : 5 YAMS pour la tuile 2048 de Fusion. Les YAMS se gagnent à la fontaine et dans les événements. Les soldes existants ne changent pas.
+- Le tchat public s'affiche sur fond sombre : blanc, or, ou vert et or selon le rôle.
+- Icône des IAMS plus argentée. Compteurs, messages de gain et porte-monnaie indiquent toujours la bonne monnaie.
+- La boutique de meubles devient le rayon Meubles de YAM Shop. Le studio de mode demande maintenant une confirmation avant de payer.
+- **Performances** : beaucoup moins de mémoire avec des avatars VRM importés, changements d'avatar et de lieu plus fluides. Les qualités Basse et Moyenne limitent les textures d'avatar à 1 024 et 2 048 pixels.
+- Linux est suspendu : le code reste, mais plus aucune version Linux n'est construite ni publiée.
+
+### Corrigé
+
+- Le nom d'une personne cachée derrière une autre ne s'affiche plus par-dessus celle-ci. Son nom revient dès qu'elle est visible.
+- VRoid Hub : quand la copie d'un avatar gardée sur l'appareil est illisible, elle est jetée et l'avatar est retéléchargé, au lieu d'afficher « VRoid Hub ne répond pas ».
+- Fauteuils Cloud Comfort, Royal Comfort et iChair Pro : le bras et la manche ne traversent plus le montant du dossier. L'avatar se tient plus droit et pose la paume sur le joystick.
+- Fauteuils : les cheveux longs ne percent plus le dossier. Ils restent devant, ou passent par-dessus un dossier bas, et ne restent plus en l'air après un changement de fauteuil.
+- Fauteuils : la queue d'un avatar ne traverse plus le dossier. Elle contourne la hanche et se pose sur les genoux.
+
 ## v0.6.0 — Musique et thèmes (28 décembre 2026)
 
 Développeur : YAMWORLD.

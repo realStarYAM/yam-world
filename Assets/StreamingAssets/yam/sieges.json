@@ -18,5 +18,20 @@
   "top": 0.374100208282471,
   "front": 0.28,
   "back": -0.27
+ },
+ "coque": {
+  "top": 0.36,
+  "front": 0.34,
+  "back": -0.1
+ },
+ "banquette": {
+  "top": 0.36,
+  "front": 0.36,
+  "back": -0.06
+ },
+ "vip_trone": {
+  "top": 0.42,
+  "front": 0.34,
+  "back": -0.08
  }
 }

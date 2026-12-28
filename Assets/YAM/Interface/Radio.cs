@@ -122,7 +122,7 @@ namespace Yam
         public string Message { get; private set; } = "";
         /// Changement de titre, d'état ou de message.
         public event Action Changed;
-        public float Position => _src.clip != null && _heard ? Mathf.Min(_base + _src.time, Now.Seconds) : 0;
+        public float Position => _web2 != null ? _web2.Time : _src.clip != null && _heard ? Mathf.Min(_base + _src.time, Now.Seconds) : 0;
         /// Octets reçus d'Internet depuis le lancement.
         public long Received { get; private set; }
         public AudioSource Source => _src;
@@ -132,6 +132,7 @@ namespace Yam
         AudioClip _clip;
         FluxMp3 _flux;
         byte[] _data;
+        SonWeb _web2; // lecture par le navigateur
         bool _heard, _local, _done, _offline, _resume;
         float _level, _seen, _still, _start, _base;
         int _bytes;
@@ -178,6 +179,8 @@ namespace Yam
             if (_src != null) { _src.Stop(); _src.clip = null; }
             if (_clip != null) Destroy(_clip);
             _clip = null;
+            _web2?.Free();
+            _web2 = null;
             _web?.Abort();
             _web?.Dispose();
             _web = null;
@@ -206,6 +209,16 @@ namespace Yam
             Message = "";
             Reglages.Put("track", t.Id);
             if (!Reglages.B("music")) Reglages.Put("music", true); // lancer un titre, c'est vouloir l'entendre
+            if (Fond.Web)
+            {
+                // Le navigateur lit et garde lui-même le fichier, au fil de l'eau.
+                _web2 = new SonWeb(Options.Get("musiques", Home) + t.File_);
+                _web2.Play();
+                _still = Time.unscaledTime;
+                State = Etat.Chargement;
+                Changed?.Invoke();
+                return;
+            }
             _data = CacheMusique.Find(t);
             _local = _done = _data != null;
             _bytes = _local ? _data.Length : 0;
@@ -238,9 +251,9 @@ namespace Yam
 
         public void Toggle()
         {
-            if (State == Etat.Lecture) { _src.Pause(); _resume = false; Set(Etat.Pause); }
+            if (State == Etat.Lecture) { _src.Pause(); _web2?.Pause(); _resume = false; Set(Etat.Pause); }
             else if (State == Etat.Chargement) { _resume = !_resume; if (!_resume && _heard) Set(Etat.Pause); else if (!_resume) Stop(); }
-            else if (State == Etat.Pause) { _resume = true; if (_heard) { _src.UnPause(); Set(Etat.Lecture); } }
+            else if (State == Etat.Pause) { _resume = true; if (_heard) { _src.UnPause(); _web2?.Play(); Set(Etat.Lecture); } }
             else Play(Now, false);
         }
 
@@ -296,6 +309,7 @@ namespace Yam
             float want = State == Etat.Lecture && !Quiet ? Mathf.Clamp01((float)Reglages.F("music_volume")) : 0;
             _level = Mathf.MoveTowards(_level, want, Mathf.Min(Time.unscaledDeltaTime, 0.1f) / 0.4f);
             _src.volume = _level * Now.Gain;
+            if (_web2 != null) _web2.Volume = _level * Now.Gain;
         }
 
         bool _quiet;
@@ -308,8 +322,22 @@ namespace Yam
             }
         }
 
+        void RunWeb()
+        {
+            if (_web2.Broken) { Fail("Pas de connexion Internet. La musique d'ambiance continue."); return; }
+            if (_web2.Ended) { Go(true); return; }
+            if (State == Etat.Pause) return;
+            if (_web2.Plays) { _heard = true; _still = Time.unscaledTime; Set(Etat.Lecture); }
+            else if (Time.unscaledTime - _still > 0.5f)
+            {
+                Set(Etat.Chargement);
+                if (Time.unscaledTime - _still > Patience) Fail("La connexion est trop lente ou coupée. La musique d'ambiance continue.");
+            }
+        }
+
         void Run()
         {
+            if (_web2 != null) { RunWeb(); return; }
             if (_flux == null) return;
             if (!_done) Arrive();
             if (_flux == null) return; // connexion perdue
@@ -375,6 +403,7 @@ namespace Yam
         /// Pour les essais : avance dans le titre, une fois reçu en entier.
         public bool Jump(float beforeEnd)
         {
+            if (_web2 != null && _heard) { _web2.Time = Now.Seconds - beforeEnd; return true; }
             if (!_done || !_heard) return false;
             Begin((int)((Now.Seconds - beforeEnd) / FluxMp3.SliceTime));
             return true;

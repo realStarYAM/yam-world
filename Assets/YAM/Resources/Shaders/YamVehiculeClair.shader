@@ -27,7 +27,7 @@ Shader "YAM/VehiculeClair"
             Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
             ZWrite Off Cull Back Offset -1, -1
             HLSLPROGRAM
-            #pragma target 4.5
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment FragClear
             #pragma multi_compile_local _ _HURT

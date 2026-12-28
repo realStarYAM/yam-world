@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -63,6 +64,7 @@ namespace Yam
             Profile = new Obj();
             Room = new Obj();
             Link = null;
+            _wait = null;
         }
 
         static double Clock => (DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds;
@@ -71,6 +73,8 @@ namespace Yam
 
         public static void Attach(ILien link)
         {
+            if (Link != null) { Link.Event -= OnEvent; Link.Close(); }
+            _wait = null;
             Link = link;
             link.Event += OnEvent;
         }
@@ -83,6 +87,39 @@ namespace Yam
         }
 
         public static bool Offline => Link is LienLocal;
+
+        /// Rejoint le serveur avec le compte de cet appareil. Faux si la personne doit d'abord choisir quoi faire.
+        public static async Task<bool> GoOnline()
+        {
+            Stop();
+            var link = new LienEnLigne(Compte.Server, Compte.Token);
+            Attach(link);
+            Compte.Away = false;
+            bool known = false;
+            var done = new TaskCompletionSource<bool>();
+            link.Turned += async state =>
+            {
+                if (Link != link) { done.TrySetResult(false); return; }
+                if (state != "ouvert") { if (known || state != "coupé") Jeu.Ecran?.OnLink(state); if (state != "coupé") done.TrySetResult(false); return; }
+                // À chaque retour, tout est relu : le serveur a pu avancer sans nous.
+                bool ok = (await Act("hello", null, true)).B("ok");
+                if (known && ok) Say("Connexion rétablie.");
+                known |= ok;
+                if (ok) done.TrySetResult(true);
+            };
+            return await done.Task;
+        }
+
+        /// Revient à la partie de cet appareil.
+        public static async Task GoLocal()
+        {
+            Stop();
+            Compte.Away = true;
+            StartLocal();
+            await Act("hello");
+        }
+
+        static void Stop() => (Link as LienEnLigne)?.Stop();
 
         /// Nom affiché du lieu actuel.
         public static string RoomName => Room.S("name", Catalogue.Rooms.O(Room.S("id"))?.S("name") ?? "");
@@ -116,17 +153,53 @@ namespace Yam
             }
             if (d.O("room") is Obj r && r.Count > 0)
             {
-                Room = r;
-                RoomChanged?.Invoke();
+                await Move(r);
             }
-            if (d.I("gain") > 0) Gain(d.I("gain"));
+            if (d.I("gain") > 0) Gain(d);
+            if (d.S("notice") != "") Event?.Invoke("notice", d);
             return res;
         }
 
-        static void Gain(int n) => Say($"+{n} yams", "coin");
+        static List<(string, Obj)> _wait; // nouvelles reçues pendant l'arrivée d'un décor
+
+        /// Change de lieu. Sur le Web, le décor est d'abord reçu : les nouvelles du lieu attendent leur tour.
+        static async Task Move(Obj room)
+        {
+            if (Fond.Web)
+            {
+                var mine = _wait = new List<(string, Obj)>();
+                await Formes.Ahead(Lieu.Files(room));
+                if (_wait != mine) return; // un autre lieu a été demandé entre-temps
+                _wait = null;
+                Room = room;
+                RoomChanged?.Invoke();
+                foreach (var (ev, d) in mine) OnEvent(ev, d);
+                return;
+            }
+            Room = room;
+            RoomChanged?.Invoke();
+        }
+
+        static bool _ready;
+
+        /// Maison transformée : sur le Web, le nouveau sol et les nouveaux murs sont reçus avant d'être posés.
+        static async Task Restyle(Obj d)
+        {
+            var mine = _wait = new List<(string, Obj)>();
+            await Formes.Ahead(Lieu.Files(d));
+            if (_wait != mine) return;
+            _wait = null;
+            _ready = true;
+            try { OnEvent("home", d); } finally { _ready = false; }
+            foreach (var (ev, e) in mine) OnEvent(ev, e);
+        }
+
+        static void Gain(Obj d) => Say($"+{d.I("gain")} {(d.S("cur") == "iams" ? "IAMS" : "YAMS")}", d.S("cur") == "iams" ? "iams" : "coin");
 
         static void OnEvent(string ev, Obj d)
         {
+            if (_wait != null && ev != "room" && ev != "profile") { _wait.Add((ev, d)); return; }
+            if (Fond.Web && ev == "home" && !_ready) { _ = Restyle(d); return; }
             switch (ev)
             {
                 case "profile":
@@ -134,15 +207,17 @@ namespace Yam
                     ProfileChanged?.Invoke();
                     break;
                 case "room":
-                    Room = d.O("room");
-                    Say("Vous êtes de retour sur la place.");
-                    RoomChanged?.Invoke();
+                    if (d.O("room").S("id") != Room.S("id")) Say("Vous êtes de retour sur la place.");
+                    _ = Move(d.O("room"));
                     break;
                 case "event":
                     WorldEvent = d.O("event");
                     Say("Nouvel événement : " + WorldEvent.S("name"));
                     break;
-                case "gain": Gain(d.I("gain")); break;
+                case "gain": Gain(d); break;
+                case "missions":
+                    if (Profile.O("missions") is Obj m) m["active"] = d.L("active");
+                    break;
             }
             Event?.Invoke(ev, d);
         }

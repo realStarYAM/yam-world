@@ -29,11 +29,12 @@ namespace Yam
         readonly VisualElement _toasts = new VisualElement().Ghost();
         readonly Label _name = Ui.Label("", 16, 700), _coins = Ui.Label("", 16, 700), _iams = Ui.Label("", 16, 700), _place = Ui.Label("", 18, 700, "centre"), _event = Ui.Label("", 13, 500, "doux"), _fps = Ui.Label("", 13, 600);
         readonly VisualElement _face = new VisualElement().Ghost();
+        readonly Icone _vip = new Icone("yvip", 26), _endless = new Icone("infini", 24) { name = "YAMS illimités" }, _endless2 = new Icone("infini", 24) { name = "IAMS illimités" };
         readonly Pile _log = Ui.Col(3), _dockGrid = Ui.Flow(6), _editList = Ui.Row(8);
         readonly List<Button> _dockButtons = new List<Button>();
         ScrollView _dockScroll, _editScroll;
         Verre _logPanel, _emotes, _phrases, _editBar, _dock, _chatBar, _camBar;
-        VisualElement _title, _wallet;
+        VisualElement _title, _wallet, _mid;
         TextField _input;
         Button _send;
         string _portrait = "?";
@@ -96,23 +97,47 @@ namespace Yam
 
         void OnPref(string key)
         {
-            if (key == "theme" || key == "skin" || key == "opaque" || key == "calm" || key == "scale") Theme();
+            if (key == "theme" || key == "skin" || key == "opaque" || key == "calm" || key == "scale" || key == "teinte" || key == "eclat" || key == "anime") Theme();
+            if (key == "photo_plein" && Shooting) BuildPhoto();
             if (key == "model" || key == "mode3d") ShowPortrait();
         }
 
         void Theme()
         {
             Ui.Opaque = Reglages.B("opaque");
-            var look = global::Yam.Theme.Get(Reglages.S("skin"));
+            _skin = Yvip.Skin;
+            var look = global::Yam.Theme.GetVip(_skin) ?? global::Yam.Theme.Get(Reglages.S("skin"));
             if (look.Id == "classic" && (Reglages.S("theme") == "sombre" || Reglages.S("theme") == "auto" && Systeme.Dark)) look = global::Yam.Theme.Sombre;
             Ui.T = look;
+            global::Yam.Theme.Hue = Reglages.S("teinte") is string h && h != "" ? Catalogue.Col(h) : (Color?)null;
+            (global::Yam.Theme.Shine, global::Yam.Theme.Live) = (Mathf.Clamp((float)Reglages.F("eclat"), 0.2f, 1), Reglages.B("anime"));
             Ui.Dark = look.Dark;
-            foreach (var t in global::Yam.Theme.All) Root.EnableInClassList("theme-" + t.Id.Replace('_', '-'), t.Id == look.Id && t.Id != "classic");
+            foreach (var t in global::Yam.Theme.Every) Root.EnableInClassList("theme-" + t.Id.Replace('_', '-'), t.Id == look.Id && t.Id != "classic");
             Root.EnableInClassList("sombre", Ui.Dark);
             Root.EnableInClassList("calme", Reglages.Calm);
             Verre.Refresh();
             Root.Query<VisualElement>().ForEach(e => { if (e is Icone || e is Bascule || e is Volant || e is Compteur) e.MarkDirtyRepaint(); });
             Measure();
+        }
+
+        string _skin = "";
+        bool _member;
+
+        /// Activation, fin du YVIP ou fin d'un aperçu : l'interface change toute seule.
+        void VipWatch()
+        {
+            if (Yvip.On != _member)
+            {
+                _member = Yvip.On;
+                _vip.Show(_member);
+                World.Me?.Mark(Roles.Mine, Yvip.Bubble, Yvip.Pet);
+                if (!_member && Partie.Profile.O("vip")?.I("until") > 0) Toast(_skin != "" && Yvip.Trying == "" ? "YVIP terminé : votre thème habituel est de retour." : "YVIP terminé. Vos achats restent à vous.");
+            }
+            if (Yvip.Skin == _skin) return;
+            bool tried = Yvip.Ended;
+            Yvip.Ended = false;
+            Theme();
+            if (tried) Toast("Fin de l'aperçu du thème.");
         }
 
         /// Même échelle que la v0.5 : dessinée pour 1280 x 720, agrandie avec l'écran.
@@ -134,6 +159,7 @@ namespace Yam
                 (l.style.top, l.style.bottom) = (Marge.z, Marge.w);
             }
             if (_dock != null) Lay();
+            if (Shooting) (_photo.style.left, _photo.style.right, _photo.style.top, _photo.style.bottom) = (Marge.x, Marge.y, Marge.z, Marge.w);
             Window?.Fit();
         }
 
@@ -183,13 +209,22 @@ namespace Yam
             // Centrée dans l'espace libre au-dessus des commandes de vue.
             _dock.style.top = Mathf.Max(16, (View.y - foot - (Mathf.Min(room, _dockScroll.style.height.value.value) + 20)) * 0.5f);
             // Écran étroit : le champ de message laisse la place aux commandes de vue.
-            float cam = _camBar.childCount > 0 ? 7 * (Appareil.Mobile ? 47 : 50) + 12 : 0, side = Appareil.Mobile ? 8 : 16;
+            float cam = _camBar.childCount > 0 ? 8 * (Appareil.Mobile ? 47 : 50) + 12 : 0, side = Appareil.Mobile ? 8 : 16;
             _chatBar.style.left = _wallet.style.left = _logPanel.style.left = _emotes.style.left = _phrases.style.left = _editBar.style.left = side;
             _camBar.style.right = _dock.style.right = side;
             _input.style.width = Mathf.Clamp(View.x - 2 * side - 16 - cam - (3 * (Appareil.Mobile ? 48 : 52) + 18), 90, 240);
             _editScroll.style.width = Mathf.Clamp(View.x - cam - 72, Mathf.Min(380, View.x - cam - 72), 900);
             _event.Show(View.x > (Appareil.Mobile ? 740 : 760));
+            LayTitle();
             LayDrive();
+        }
+
+        /// Centré sur l'écran, ou dans la place qui reste à droite du porte-monnaie si l'écran est étroit.
+        void LayTitle()
+        {
+            bool tight = View.x < 900 && _wallet.layout.width > 0;
+            _mid.style.left = tight ? _wallet.layout.xMax + 8 : 0;
+            _mid.style.right = tight ? _dock.layout.width + 16 : 0;
         }
 
         void ShowBars()
@@ -208,15 +243,22 @@ namespace Yam
         void BuildTop()
         {
             var wallet = Ui.Button("", WalletWindow).Hint("Porte-monnaie");
-            wallet.Add(Ui.Row(6, new Icone("coin", 22), _coins, new Icone("iams", 22), _iams).Ghost());
+            wallet.Add(Ui.Row(6, new Icone("coin", 22), _coins, _endless, new Icone("iams", 22), _iams, _endless2).Ghost());
             wallet.style.minWidth = 92;
             wallet.style.minHeight = Appareil.Mobile ? 46 : 40;
             wallet.style.alignItems = Align.Center;
             wallet.style.justifyContent = Justify.Center;
             _face.Size(46, 46);
-            _wallet = Pin(new Verre(Ui.Row(12, _face, _name, wallet), 34, 10), 16, top: 16);
+            _vip.Show(false);
+            _vip.name = "badge YVIP";
+            var menu = Ui.IconButton("menu", "YAM Menu", MenuWindow);
+            menu.AddToClassList("principal");
+            menu.style.width = 46;
+            menu.style.minHeight = 46;
+            _wallet = Pin(new Verre(Ui.Row(Appareil.Mobile ? 8 : 12, menu, _face, _name, _vip, wallet), 34, 10), 16, top: 16);
             _wallet.name = "joueur";
-            var mid = Pin(new VisualElement().Ghost(), 0, 0, 16);
+            var mid = _mid = Pin(new VisualElement().Ghost(), 0, 0, 16);
+            _wallet.RegisterCallback<GeometryChangedEvent>(_ => LayTitle());
             mid.style.alignItems = Align.Center;
             _event.Class("centre");
             mid.Add(_title = new Verre(Ui.Col(0, _place, _event), 28, 12) { name = "lieu" });
@@ -232,11 +274,12 @@ namespace Yam
         }
 
         /// Portrait du bandeau : visage de l'avatar importé, avatar YAM sinon.
-        void ShowPortrait()
+        public void ShowPortrait()
         {
             if (Partie.Profile.O("look") == null) return;
             var path = Reglages.S("model");
-            if (path != "" && !System.IO.File.Exists(path)) path = ""; // fichier disparu : visage de l'avatar du jeu, comme dans le monde
+            if (path != "" && !Modele.Exists(path)) path = ""; // fichier disparu : visage de l'avatar du jeu, comme dans le monde
+            if (VroidHub.Is(path) && World?.Me?.Avatar?.OwnFile != path) path = ""; // pas encore reçu de VRoid Hub
             var key = path != "" ? path : Json.Write(Partie.Profile.O("look"));
             if (key == _portrait) return;
             _portrait = key;
@@ -250,12 +293,20 @@ namespace Yam
             foreach (var (id, hint, what, text) in new[] {
                 ("map", "Voyager vers un autre lieu", "map", "Carte"), ("shirt", "Changer de tenue", "wardrobe", "Tenue"),
                 ("person", "YAM Avatar Studio : avatars VRM, GLB et glTF", "studio", "Studio"), ("home", "Aller chez moi et aménager", "home", "Maison"),
-                ("shop", "Acheter des meubles", "shop", "Boutique"), ("game", "Mini-jeux", "games", "Jeux"), ("star", "Événements", "events", "Agenda"), ("note", "Lecteur musical", "music", "Musique"), ("shield", "Sécurité et réglages", "safety", "Réglages") })
+                ("shop", "Ouvrir YAM Shop", "shop", "Boutique"), ("game", "Mini-jeux", "games", "Jeux"), ("yamin", "YAMIN, le réseau social", "yamin", "YAMIN"), ("star", "Événements", "events", "Agenda"), ("note", "Lecteur musical", "music", "Musique"), ("shield", "Sécurité et réglages", "safety", "Réglages") })
             {
                 var b = Ui.Button("", () => Open(what)).Class("icone", "icone-texte");
                 b.Add(new Icone(id));
                 b.Add(Ui.Label(text, 12, 600, "centre"));
                 b.Hint(hint, Aide.Cote.Gauche);
+                if (what == "yamin")
+                {
+                    _news = Yamin.Badge(0);
+                    _news.style.position = Position.Absolute;
+                    (_news.style.top, _news.style.right) = (3, 14);
+                    _news.Show(false);
+                    b.Add(_news);
+                }
                 _dockButtons.Add(b);
                 _dockGrid.Put(b);
             }
@@ -271,6 +322,7 @@ namespace Yam
             _chatBar = Pin(new Verre(Ui.Row(Appareil.Mobile ? 4 : 8, Ui.IconButton("chat", "Phrases rapides", () => Toggle("phrases")), _input, _send,
                 Ui.IconButton("smile", "Expressions", () => Toggle("emotes"))), 30, 9), 16, bottom: 16);
             _log.Size(300);
+            _log.Class("tchat");
             _logPanel = Pin(new Verre(_log, 22, 14, 0.42f), 16, bottom: 88);
             _logPanel.Show(false);
             // Gestes et danses, chacun sur sa page.
@@ -283,6 +335,7 @@ namespace Yam
                     if (id.StartsWith("dance") != dances) continue;
                     var b = Ui.IconButton(id, (string)e.Value, () => { Toggle(""); _ = Partie.Act("emote", new Obj { ["id"] = id }); }, (string)e.Value, 28);
                     b.style.width = b.style.minWidth = 82;
+                    if (Catalogue.Moves.ContainsKey(id)) _sold[id] = b;
                     grid.Put(b);
                 }
                 return grid;
@@ -320,7 +373,7 @@ namespace Yam
                     bool third = Reglages.S("camera") != "third";
                     Reglages.Put("camera", third ? "third" : "iso");
                     Toast(third ? "Vue à la troisième personne" : "Vue isométrique");
-                }), run), 30, 9), right: 16, bottom: 16);
+                }), Ui.IconButton("photo", "YAM Camera : prendre une photo", CameraMode), run), 30, 9), right: 16, bottom: 16);
         }
 
         float _risen;
@@ -377,12 +430,14 @@ namespace Yam
                     else
                     {
                         Toggle("");
+                        EndCamera();
                         if (World.Editing) StopEdit();
                     }
                 }
                 else if ((k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame) && Window == null && _hud.Shown() && _input.enabledSelf && !Typing) _input.Focus();
                 else if (k.rKey.wasPressedThisFrame && World.Editing && !Typing) World.RotateGhost();
             }
+            VipWatch();
             _fps.Show(Reglages.B("show_fps"));
             _frames++;
             if ((_framesT += Time.unscaledDeltaTime) >= 0.5f)
@@ -407,18 +462,27 @@ namespace Yam
             return m >= 60 ? $"{m / 60} h {m % 60:00}" : $"{m} min";
         }
 
+        readonly Dictionary<string, Button> _sold = new Dictionary<string, Button>(); // gestes de YAM Shop, montrés une fois obtenus
+
         void OnProfile()
         {
             var p = Partie.Profile;
+            foreach (var m in _sold) m.Value.Show(p.L("moves")?.Contains(m.Key) == true);
+            World.Me?.Mark(Roles.Mine, Yvip.Bubble, Yvip.Pet);
+            _vip.Kind = Roles.Admin ? "admin" : "yvip";
+            _vip.name = Roles.Admin ? "badge ADMIN" : "badge YVIP";
+            _vip.Show(Yvip.On);
             _name.text = p.S("name");
-            _coins.text = Ui.Count(p.I("coins"));
-            _iams.text = Ui.Count(p.I("iams"));
+            _coins.text = Roles.Sum("");
+            _iams.text = Roles.Sum("iams");
+            foreach (var l in new[] { _coins, _iams }) l.Show(!Roles.Admin);
+            foreach (var i in new[] { _endless, _endless2 }) i.Show(Roles.Admin);
             bool guided = p.B("guided");
             _input.SetEnabled(!guided);
             _input.textEdition.placeholder = guided ? "Chat guidé actif" : "Écrire un message";
             _send.SetEnabled(!guided);
-            _hud.Show(p.S("name") != "");
-            _names.Show(p.S("name") != "");
+            _hud.Show(p.S("name") != "" && !Shooting);
+            _names.Show(p.S("name") != "" && !Shooting);
             ShowPortrait();
         }
 
@@ -426,31 +490,41 @@ namespace Yam
         {
             var id = Partie.Room.S("id");
             _place.text = Partie.RoomName;
+            Been(id);
+            _ = Yamin.Count();
             _editBar.Show(false);
             _chatBar.Show(true);
             ShowBars();
             _log.Clear();
             _logPanel.Show(false);
+            if (_goOn && Partie.AtHome) StartEdit();
+            _goOn = false;
         }
 
         void OnEvent(string ev, Obj d)
         {
             if (d.S("id") == Partie.Me && (ev == "state" || ev == "car" || ev == "car_gone")) ShowBars();
+            if (ev == "notice") AlteredWindow();
+            if (ev == "yamin") OnYamin(d);
+            if (ev == "missions") OnMissions(d);
+            OnAdmin(ev, d);
             if (ev != "chat") return;
             Bubble(d.S("id"), d.S("text"));
-            _log.Put(Ui.Label($"{d.S("name")} : {d.S("text")}", 14));
+            _log.Put(Roles.Say(d.S("role"), d.S("name"), d.S("text"), 14));
+            _said.Add((DateTime.Now, d.S("name"), d.S("text"), d.S("role")));
+            if (_said.Count > 100) _said.RemoveAt(0);
             while (_log.childCount > 6) _log.RemoveAt(0);
             _logPanel.Show(!_emotes.Shown() && !_phrases.Shown() && !World.Editing);
         }
 
         public void Toast(string text, string kind = "info")
         {
-            var row = Ui.Row(8, kind == "coin" ? new Icone("coin", 22) : kind == "error" ? new Icone("shield", 20, "mal") : null, Ui.Label(text, 16, 600));
+            var row = Ui.Row(8, kind == "coin" || kind == "iams" ? new Icone(kind, 22) : kind == "error" ? new Icone("shield", 20, "mal") : null, Ui.Label(text, 16, 600));
             var g = new Verre(row, 22, 12, 0.8f).Ghost();
             row.Ghost();
             g.style.marginBottom = 4;
             if (kind == "error") Sons.Play("error");
-            else if (kind == "coin") Sons.Play("coin");
+            else if (kind == "coin" || kind == "iams") Sons.Play("coin");
             _toasts.Add(g);
             while (_toasts.childCount > 3) _toasts.RemoveAt(0);
             float born = Time.unscaledTime;
@@ -465,7 +539,7 @@ namespace Yam
 
         // --- Noms et paroles au-dessus des personnes ------------------------------------------------------
 
-        class Etiquette { public Label Tag, Bubble, Sub; public float Left, SubLeft; }
+        class Etiquette { public Label Tag, Bubble, Sub; public Icone Vip; public float Left, SubLeft; public bool Behind; }
         readonly Dictionary<string, Etiquette> _tags = new Dictionary<string, Etiquette>();
 
         void Bubble(string pid, string text)
@@ -473,6 +547,7 @@ namespace Yam
             if (!_tags.TryGetValue(pid, out var e)) return;
             e.Bubble?.RemoveFromHierarchy();
             e.Bubble = Ui.Label(text, 15).Class("parole");
+            if (World.People.TryGetValue(pid, out var who) && who.Vip) Yvip.Paint(e.Bubble, who.Role == "admin" ? Roles.AdminBubble : Modules.Vip("bubbles", who.Bubble) ?? Modules.Vip("bubbles", "or"));
             _names.Add(e.Bubble);
             e.Left = 3.5f + text.Length * 0.05f;
         }
@@ -486,23 +561,72 @@ namespace Yam
             e.SubLeft = 3;
         }
 
+        readonly List<(Personne who, Rect box, float far)> _bodies = new List<(Personne, Rect, float)>();
+
+        /// Place de chaque corps à l'écran, pour savoir qui en cache un autre. Les passagers et conducteurs sont à part.
+        void Bodies(Camera cam)
+        {
+            _bodies.Clear();
+            foreach (var p in World.People.Values)
+            {
+                if (p.State == "drive" || p.State == "bus") continue;
+                var foot = p.transform.position;
+                foot.y = 0;
+                var side = cam.transform.right * (p.Avatar.Rolling ? 0.32f : 0.22f);
+                var mid = foot + Vector3.up * p.Tall * 0.5f;
+                Vector3 low = cam.WorldToScreenPoint(foot), high = cam.WorldToScreenPoint(foot + Vector3.up * p.Tall), a = cam.WorldToScreenPoint(mid - side), b = cam.WorldToScreenPoint(mid + side);
+                if (low.z <= 0 || high.z <= 0 || a.z <= 0) continue;
+                _bodies.Add((p, Rect.MinMaxRect(a.x, Mathf.Min(low.y, high.y), b.x, Mathf.Max(low.y, high.y)), low.z)); // distance aux pieds : la même debout ou assis
+            }
+        }
+
+        /// Vrai si une personne plus proche cache au moins la moitié de celle-ci, ou ses pieds et le bas du corps. Le seuil baisse une fois le nom masqué, pour qu'il ne clignote pas.
+        bool Behind(Personne p, bool already)
+        {
+            int i = _bodies.FindIndex(b => b.who == p);
+            if (i < 0) return false;
+            var me = _bodies[i];
+            foreach (var o in _bodies)
+            {
+                if (o.who == p || o.far > me.far - 0.15f) continue;
+                float w = Mathf.Min(me.box.xMax, o.box.xMax) - Mathf.Max(me.box.xMin, o.box.xMin), h = Mathf.Min(me.box.yMax, o.box.yMax) - Mathf.Max(me.box.yMin, o.box.yMin);
+                if (w <= 0 || h <= 0) continue;
+                // Derrière un fauteuil roulant, le haut du corps dépasse mais les pieds sont cachés : le nom tomberait sur la personne de devant.
+                bool feet = o.box.yMin <= me.box.yMin && w >= me.box.width * 0.5f;
+                if (w * h >= me.box.width * me.box.height * ((feet ? 0.3f : 0.5f) - (already ? 0.1f : 0))) return true;
+            }
+            return false;
+        }
+
+        /// Pour l'essai : le nom de cette personne est-il affiché ?
+        public bool Named(string pid) => _tags.TryGetValue(pid, out var e) && e.Tag.resolvedStyle.display != DisplayStyle.None;
+
+        readonly List<string> _goneTags = new List<string>();
+
         void Labels()
         {
-            foreach (var id in _tags.Keys.Where(k => !World.People.ContainsKey(k)).ToList())
+            _goneTags.Clear();
+            foreach (var id in _tags.Keys) if (!World.People.ContainsKey(id)) _goneTags.Add(id);
+            foreach (var id in _goneTags)
             {
                 _tags[id].Tag.RemoveFromHierarchy();
+                _tags[id].Vip.RemoveFromHierarchy();
                 _tags[id].Bubble?.RemoveFromHierarchy();
                 _tags[id].Sub?.RemoveFromHierarchy();
                 _tags.Remove(id);
             }
             var cam = World.Rig.Cam;
+            Bodies(cam);
             foreach (var p in World.People.Values)
             {
                 if (!_tags.TryGetValue(p.Pid, out var e))
                 {
                     _tags[p.Pid] = e = new Etiquette { Tag = Ui.Label(p.Name, 14, 600).Class("nom", p.IsMe ? "nom-moi" : "") };
                     _names.Insert(0, e.Tag);
+                    _names.Insert(1, e.Vip = new Icone("yvip", 20)); // à côté du nom : dedans, il lui ferait perdre son fond
+                    e.Vip.style.position = Position.Absolute;
                 }
+                e.Vip.Kind = p.Role == "admin" ? "admin" : "yvip";
                 bool ride = p.State == "drive" || p.State == "bus";
                 var foot = p.transform.position;
                 foot.y = 0;
@@ -516,6 +640,11 @@ namespace Yam
                     l.style.top = Mathf.Round(q.y + (dy < 0 ? -l.layout.height - (float.IsNaN(up) ? 0 : up) : dy));
                 }
                 Put(e.Tag, foot, 6);
+                // Le nom d'une personne cachée derrière une autre passerait devant celle-ci. Le sien et les paroles restent toujours affichés.
+                e.Behind = !p.IsMe && Behind(p, e.Behind);
+                if (e.Behind) e.Tag.Show(false);
+                e.Vip.Show(p.Vip && e.Tag.Shown());
+                (e.Vip.style.left, e.Vip.style.top) = (e.Tag.style.left.value.value - 23, e.Tag.style.top.value.value + 1);
                 var over = foot + Vector3.up * (ride ? 1.8f : Mathf.Max(p.Tall, 1) + 0.14f);
                 if (e.Sub != null)
                 {

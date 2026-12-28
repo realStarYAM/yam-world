@@ -6,7 +6,7 @@ Shader "YAM/Logo"
         Tags { "RenderPipeline" = "UniversalPipeline" }
         ZTest Always ZWrite Off Cull Off
         HLSLINCLUDE
-        #pragma target 4.5
+        #pragma target 3.5
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
         struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -17,7 +17,7 @@ Shader "YAM/Logo"
             o.uv = GetFullScreenTriangleTexCoord(id);
             return o;
         }
-        StructuredBuffer<float4> _Lignes;
+        Texture2D<float4> _Lignes; // une image de nombres : lisible aussi dans un navigateur
         float4 _Plage, _Forme, _DegradeU, _DegradeV, _Teintes[8];
         float _Reperes[8], _Pixel;
 
@@ -28,7 +28,7 @@ Shader "YAM/Logo"
             int w = 0, n = 0;
             for (int i = (int)_Plage.x; i < (int)(_Plage.x + _Plage.y); i++)
             {
-                float4 l = _Lignes[i];
+                float4 l = _Lignes.Load(int3(i & 255, i >> 8, 0));
                 float2 pa = p - l.xy, ba = l.zw - l.xy;
                 float2 e = pa - ba * saturate(dot(pa, ba) / dot(ba, ba));
                 d = min(d, dot(e, e));

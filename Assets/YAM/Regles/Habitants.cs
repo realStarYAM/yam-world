@@ -35,7 +35,7 @@ namespace Yam
                 home["wall"] = i % Catalogue.Walls.Count;
                 home["floor"] = i % Catalogue.Floors.Count;
                 foreach (var (item, x, y, rot) in new[] { ("canape", 3, 0, 0), ("table", 4, 2, 0), ("etagere", 6, 0, 0), ("plante", 0, 8, 0), ("fauteuil", 0, 5, 3) })
-                    if (Maison.CanPlace(home.L("items"), item, x, y, rot))
+                    if (Maison.CanPlace(home, item, x, y, rot))
                     {
                         home.L("items").Add(Maison.Item(home.I("next_uid"), item, x, y, rot));
                         home["next_uid"] = home.I("next_uid") + 1;

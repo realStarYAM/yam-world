@@ -62,12 +62,12 @@ namespace Yam.EditorTools
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             PlayerSettings.iOS.appleDeveloperTeamID = "5R6NU5XNFU";
             if (PlayerSettings.iOS.buildNumber == "0" || PlayerSettings.iOS.buildNumber == "1") PlayerSettings.iOS.buildNumber = "60";
-            // Le sélecteur de fichiers utilise UTTypeItem : son framework doit être lié.
-            if (AssetImporter.GetAtPath("Assets/Plugins/iOS/YamFichiers.mm") is PluginImporter native && native.GetPlatformData(BuildTarget.iOS, "FrameworkDependencies") != "UniformTypeIdentifiers;")
+            // Le sélecteur de fichiers utilise UTTypeItem et YAM Camera la photothèque : leurs frameworks doivent être liés.
+            if (AssetImporter.GetAtPath("Assets/Plugins/iOS/YamFichiers.mm") is PluginImporter native && native.GetPlatformData(BuildTarget.iOS, "FrameworkDependencies") != "UniformTypeIdentifiers;Photos;")
             {
                 native.SetCompatibleWithAnyPlatform(false);
                 native.SetCompatibleWithPlatform(BuildTarget.iOS, true);
-                native.SetPlatformData(BuildTarget.iOS, "FrameworkDependencies", "UniformTypeIdentifiers;");
+                native.SetPlatformData(BuildTarget.iOS, "FrameworkDependencies", "UniformTypeIdentifiers;Photos;");
                 native.SaveAndReimport();
             }
             PlayerSettings.muteOtherAudioSources = false; // iPhone et iPad : le bouton silencieux coupe le son du jeu
@@ -142,7 +142,7 @@ namespace Yam.EditorTools
 
         [MenuItem("YAM World/Construire pour Windows")]
         public static void Windows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/YAM World.exe");
-        [MenuItem("YAM World/Construire pour Linux")]
+        /// Suspendu depuis le 28 décembre 2026 : le code reste, mais Linux n'est plus dans le menu ni dans les versions publiées.
         public static void Linux() => Build(BuildTarget.StandaloneLinux64, "Builds/Linux/YAM World.x86_64");
         [MenuItem("YAM World/Construire pour macOS")]
         public static void Mac() => Build(BuildTarget.StandaloneOSX, "Builds/macOS/YAM World.app");
@@ -156,8 +156,64 @@ namespace Yam.EditorTools
         [MenuItem("YAM World/Préparer le projet Xcode (iOS et iPadOS)")]
         public static void Xcode() => Build(BuildTarget.iOS, "Builds/iOS");
 
+        /// Navigateurs : le jeu seul. Outils/web/preparer.mjs ajoute ensuite les données, la page et la PWA.
+        [MenuItem("YAM World/Construire pour le Web")]
+        public static void Web() => Build(BuildTarget.WebGL, "Builds/Web/jeu");
+
+        const string Apart = "Assets/YAM/Sons hors Web";
+
+        /// Les deux longues musiques sont lues à part sur le Web : elles quittent le jeu le temps de la compilation.
+        static void Musiques(bool away)
+        {
+            if (away && !AssetDatabase.IsValidFolder(Apart)) AssetDatabase.CreateFolder("Assets/YAM", "Sons hors Web");
+            foreach (var f in new[] { "MusiqueJour.wav", "MusiqueNuit.wav" })
+            {
+                string home = "Assets/YAM/Resources/Sons/" + f, apart = Apart + "/" + f;
+                if (File.Exists(away ? home : apart)) AssetDatabase.MoveAsset(away ? home : apart, away ? apart : home);
+            }
+            if (!away && AssetDatabase.IsValidFolder(Apart)) AssetDatabase.DeleteAsset(Apart);
+        }
+
+        /// Réglages du navigateur : petit téléchargement d'abord.
+        static void ReglerWeb()
+        {
+            var t = NamedBuildTarget.WebGL;
+            PlayerSettings.SetIl2CppCodeGeneration(t, Il2CppCodeGeneration.OptimizeSize);
+            PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Medium);
+            PlayerSettings.stripEngineCode = true;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // preparer.mjs compresse tout au même endroit
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly; // le jeu rattrape les fichiers illisibles
+            PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
+            PlayerSettings.WebGL.initialMemorySize = 256;
+            PlayerSettings.WebGL.maximumMemorySize = 2048;
+            PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Geometric;
+            PlayerSettings.WebGL.template = "APPLICATION:Minimal";
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.WebGL, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.WebGL, new[] { GraphicsDeviceType.OpenGLES3 }); // WebGL 2 : tous les navigateurs actuels
+        }
+
         static void Build(BuildTarget target, string path)
         {
+            // Les versions publiques ne contiennent ni le SDK VRoid Hub ni ses identifiants : les versions qui les contiennent sont rangées à part.
+            if (SdkVroid.Installed != SdkVroid.Active)
+            {
+                Debug.LogError("ÉCHEC : le SDK VRoid Hub vient d'être installé ou retiré. Laissez Unity recompiler, puis recommencez.");
+                if (Application.isBatchMode) EditorApplication.Exit(4);
+                return;
+            }
+            if (SdkVroid.Active) path = path.Replace("Builds/", "Builds/Prive/");
+            // -essai : à côté de la version jouée, qui peut être ouverte.
+            if (System.Environment.GetCommandLineArgs().Contains("-essai")) path = path.Replace("Builds/", "Builds/Essai/");
+            if (SdkVroid.Active && target == BuildTarget.WebGL)
+            {
+                Debug.LogError("ÉCHEC : une version Web est publique. Retirez d'abord le SDK VRoid Hub.");
+                if (Application.isBatchMode) EditorApplication.Exit(4);
+                return;
+            }
+            Musiques(false); // au cas où une compilation Web aurait été interrompue
             Preparer();
             if (!BuildPipeline.IsBuildTargetSupported(BuildPipeline.GetBuildTargetGroup(target), target))
             {
@@ -170,11 +226,13 @@ namespace Yam.EditorTools
             // L'organisation Unity du développeur n'a rien à faire dans le jeu : absente le temps de la compilation.
             var org = Organisation("");
             UnityEditor.Build.Reporting.BuildReport r;
+            if (SdkVroid.Active) SdkVroid.Embed();
+            if (target == BuildTarget.WebGL) { ReglerWeb(); Musiques(true); }
             try { r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = path }); }
-            finally { Organisation(org); }
+            finally { Organisation(org); SdkVroid.Withdraw(); if (target == BuildTarget.WebGL) Musiques(false); }
             bool ok = r.summary.result == BuildResult.Succeeded;
-            if (ok) Nettoyer(target == BuildTarget.iOS ? path : Path.GetDirectoryName(path));
-            Debug.Log($"YAM construction {target} : {(ok ? "réussie" : "ÉCHEC")}, {r.summary.totalSize / 1048576} Mo, {r.summary.totalTime.TotalSeconds:0} s, {r.summary.totalErrors} erreur(s)");
+            if (ok) Nettoyer(target == BuildTarget.iOS || target == BuildTarget.WebGL ? path : Path.GetDirectoryName(path));
+            Debug.Log($"YAM construction {target}{(SdkVroid.Active ? " (version privée, à ne pas publier)" : "")} : {(ok ? "réussie" : "ÉCHEC")}, {r.summary.totalSize / 1048576} Mo, {r.summary.totalTime.TotalSeconds:0} s, {r.summary.totalErrors} erreur(s)");
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 

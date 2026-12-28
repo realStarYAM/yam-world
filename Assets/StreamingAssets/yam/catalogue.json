@@ -619,6 +619,200 @@
    "slot": "chair",
    "name": "YAM Q4 e-tron RS",
    "price": 0
+  },
+  "street_tee": {
+   "slot": "top",
+   "name": "T-shirt Streetwear",
+   "price": 0,
+   "as": "top_tee",
+   "set": "street",
+   "color": 0
+  },
+  "street_hoodie": {
+   "slot": "top",
+   "name": "Sweat Streetwear",
+   "price": 130,
+   "as": "top_hoodie",
+   "set": "street",
+   "color": 11
+  },
+  "street_blouson": {
+   "slot": "top",
+   "name": "Blouson Streetwear",
+   "price": 160,
+   "as": "top_veste",
+   "set": "street",
+   "color": 1
+  },
+  "street_veste": {
+   "slot": "jacket",
+   "name": "Veste Streetwear",
+   "price": 150,
+   "as": "jacket_veste",
+   "set": "street",
+   "color": 11
+  },
+  "street_pantalon": {
+   "slot": "bottom",
+   "name": "Pantalon Streetwear",
+   "price": 110,
+   "as": "bottom_large",
+   "set": "street",
+   "color": 11
+  },
+  "street_short": {
+   "slot": "bottom",
+   "name": "Short Streetwear",
+   "price": 80,
+   "as": "bottom_short",
+   "set": "street",
+   "color": 1
+  },
+  "street_baskets": {
+   "slot": "shoes",
+   "name": "Baskets Streetwear",
+   "price": 100,
+   "as": "shoes_baskets",
+   "set": "street",
+   "color": 1
+  },
+  "street_casquette": {
+   "slot": "head",
+   "name": "Casquette Streetwear",
+   "price": 70,
+   "as": "head_bonnet",
+   "set": "street",
+   "color": 1
+  },
+  "head_beret": {
+   "slot": "head",
+   "name": "Béret",
+   "price": 70,
+   "as": ""
+  },
+  "head_fleurs": {
+   "slot": "head",
+   "name": "Couronne de fleurs",
+   "price": 90,
+   "as": "head_feuilles"
+  },
+  "face_etoile": {
+   "slot": "face",
+   "name": "Lunettes étoiles",
+   "price": 90,
+   "as": "face_soleil"
+  },
+  "back_papillon": {
+   "slot": "back",
+   "name": "Ailes de papillon",
+   "price": 240,
+   "as": "back_ailes"
+  },
+  "jardin_tee": {
+   "slot": "top",
+   "name": "T-shirt Potager",
+   "price": 60,
+   "as": "top_tee",
+   "color": 0,
+   "set": "jardin"
+  },
+  "jardin_veste": {
+   "slot": "jacket",
+   "name": "Veste Potager",
+   "price": 90,
+   "as": "jacket_veste",
+   "color": 4,
+   "set": "jardin"
+  },
+  "nuit_sweat": {
+   "slot": "top",
+   "name": "Sweat Nuit étoilée",
+   "price": 120,
+   "as": "top_hoodie",
+   "set": "nuit",
+   "color": 7
+  },
+  "nuit_pantalon": {
+   "slot": "bottom",
+   "name": "Pantalon Nuit étoilée",
+   "price": 100,
+   "as": "bottom_large",
+   "set": "nuit",
+   "color": 7
+  },
+  "vip_couronne": {
+   "slot": "head",
+   "name": "Couronne dorée",
+   "price": 150,
+   "as": "head_feuilles",
+   "vip": true,
+   "set": "vip"
+  },
+  "vip_ailes": {
+   "slot": "back",
+   "name": "Ailes d'or",
+   "price": 320,
+   "as": "back_ailes",
+   "vip": true,
+   "set": "vip"
+  },
+  "vip_lunettes": {
+   "slot": "face",
+   "name": "Lunettes dorées",
+   "price": 90,
+   "as": "face_soleil",
+   "vip": true,
+   "set": "vip"
+  },
+  "vip_sweat": {
+   "slot": "top",
+   "name": "Sweat YVIP",
+   "price": 160,
+   "as": "top_hoodie",
+   "color": 11,
+   "vip": true,
+   "set": "vip"
+  },
+  "vip_veste": {
+   "slot": "jacket",
+   "name": "Veste YVIP",
+   "price": 180,
+   "as": "jacket_veste",
+   "color": 11,
+   "vip": true,
+   "set": "vip"
+  },
+  "vip_pantalon": {
+   "slot": "bottom",
+   "name": "Pantalon YVIP",
+   "price": 140,
+   "as": "bottom_large",
+   "color": 11,
+   "vip": true,
+   "set": "vip"
+  },
+  "vip_baskets": {
+   "slot": "shoes",
+   "name": "Baskets YVIP",
+   "price": 120,
+   "as": "shoes_baskets",
+   "color": 0,
+   "vip": true,
+   "set": "vip"
+  },
+  "fete_givre": {
+   "slot": "head",
+   "name": "Couronne de givre",
+   "price": -1,
+   "as": "head_feuilles",
+   "gift": "Calendrier d’hiver"
+  },
+  "fete_chapeau": {
+   "slot": "head",
+   "name": "Chapeau de fête",
+   "price": -1,
+   "as": "",
+   "gift": "Anniversaire de YAM World"
   }
  },
  "FURNITURE": {
@@ -913,6 +1107,191 @@
     1
    ],
    "use": "map"
+  },
+  "barriere": {
+   "name": "Barrière fleurie",
+   "price": 20,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "palmier": {
+   "name": "Grand palmier",
+   "price": 60,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "tapis_rond": {
+   "name": "Tapis rond",
+   "price": 60,
+   "size": [
+    2,
+    2
+   ],
+   "flat": true
+  },
+  "paravent": {
+   "name": "Paravent",
+   "price": 80,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "table_fete": {
+   "name": "Table de fête",
+   "price": 120,
+   "size": [
+    2,
+    1
+   ]
+  },
+  "coque": {
+   "name": "Fauteuil coque",
+   "price": 130,
+   "size": [
+    1,
+    1
+   ],
+   "seat": true
+  },
+  "banquette": {
+   "name": "Banquette",
+   "price": 160,
+   "size": [
+    3,
+    1
+   ],
+   "seat": true
+  },
+  "bassin": {
+   "name": "Petit bassin",
+   "price": 190,
+   "size": [
+    1,
+    1
+   ]
+  },
+  "cuisine": {
+   "name": "Cuisine",
+   "price": 260,
+   "size": [
+    3,
+    1
+   ]
+  },
+  "piano": {
+   "name": "Piano du potager",
+   "price": 290,
+   "size": [
+    2,
+    1
+   ],
+   "use": "dance"
+  },
+  "vip_tapis": {
+   "name": "Tapis doré",
+   "price": 120,
+   "size": [
+    2,
+    2
+   ],
+   "flat": true,
+   "vip": true
+  },
+  "vip_lampe": {
+   "name": "Lampe dorée",
+   "price": 140,
+   "size": [
+    1,
+    1
+   ],
+   "vip": true
+  },
+  "vip_statue": {
+   "name": "Igname d'or",
+   "price": 260,
+   "size": [
+    1,
+    1
+   ],
+   "vip": true
+  },
+  "vip_trone": {
+   "name": "Trône doré",
+   "price": 300,
+   "size": [
+    1,
+    1
+   ],
+   "seat": true,
+   "vip": true
+  },
+  "fete_lanterne": {
+   "name": "Lanterne de givre",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "gift": "Calendrier d’hiver"
+  },
+  "fete_arche": {
+   "name": "Arche de fleurs",
+   "price": -1,
+   "size": [
+    2,
+    1
+   ],
+   "gift": "Calendrier de printemps"
+  },
+  "fete_parasol": {
+   "name": "Parasol",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "gift": "Calendrier d’été"
+  },
+  "fete_courge": {
+   "name": "Courge rieuse",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "gift": "Calendrier d’Halloween"
+  },
+  "fete_etoiles": {
+   "name": "Lanternes étoilées",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "gift": "Calendrier de Ramadan"
+  },
+  "fete_douceurs": {
+   "name": "Table des douceurs",
+   "price": -1,
+   "size": [
+    2,
+    1
+   ],
+   "gift": "Calendrier de l’Aïd"
+  },
+  "fete_gateau": {
+   "name": "Grand gâteau d’igname",
+   "price": -1,
+   "size": [
+    1,
+    1
+   ],
+   "gift": "Anniversaire de YAM World"
   }
  },
  "UNKNOWN_THING": {
@@ -973,6 +1352,25 @@
    "a": "a9cfa0",
    "b": "e9efd6",
    "style": "check"
+  },
+  {
+   "name": "Dalles claires",
+   "a": "dcd8cf",
+   "b": "c9c4b8",
+   "style": "check"
+  },
+  {
+   "name": "Pelouse",
+   "a": "8fc46b",
+   "b": "84b862",
+   "style": "plain"
+  },
+  {
+   "name": "Marbre doré",
+   "a": "fbf3df",
+   "b": "e6c67a",
+   "style": "check",
+   "vip": true
   }
  ],
  "WALLS": [
@@ -995,6 +1393,19 @@
   {
    "name": "Bleu nuit",
    "a": "4d5c8c"
+  },
+  {
+   "name": "Corail",
+   "a": "e8927c"
+  },
+  {
+   "name": "Menthe",
+   "a": "9ed8c6"
+  },
+  {
+   "name": "Champagne doré",
+   "a": "ead29a",
+   "vip": true
   }
  ],
  "HOME_SIZE": 9,
@@ -1972,6 +2383,12 @@
    "min_time": 8.0,
    "max_score": 50,
    "coin": 1.0
+  },
+  "fusion": {
+   "name": "Fusion 2048",
+   "about": "Glissez les tuiles, fusionnez les nombres égaux. Atteindre 2048 rapporte 5 YAMS.",
+   "rate": 20.0,
+   "win": 5
   }
  },
  "GAMES_DAILY_CAP": 200,
@@ -1982,17 +2399,17 @@
   {
    "id": "gold",
    "name": "Chasse aux ignames dorées",
-   "about": "Ramassez les ignames dorées dans les lieux extérieurs : 5 yams chacune."
+   "about": "Ramassez les ignames dorées dans les lieux extérieurs : 5 YAMS chacune."
   },
   {
    "id": "dance",
    "name": "Soirée dansante",
-   "about": "Dansez sur la piste du café : 3 yams toutes les 10 secondes."
+   "about": "Dansez sur la piste du café : 3 YAMS toutes les 10 secondes."
   },
   {
    "id": "double",
    "name": "Récolte double",
-   "about": "Les gains des mini-jeux sont doublés."
+   "about": "Les IAMS des mini-jeux sont doublés, dans la limite de 200 par jour."
   }
  ],
  "DEFAULT_LOOK": {
@@ -2041,5 +2458,42 @@
   "jacket_color2": 0,
   "legs_color": 11,
   "neck_color": 2
+ },
+ "MOVES": {
+  "cheer": {
+   "name": "Victoire",
+   "price": 40
+  },
+  "bow": {
+   "name": "Révérence",
+   "price": 30
+  },
+  "dance_robot": {
+   "name": "Robot",
+   "price": 90
+  },
+  "dance_wave": {
+   "name": "Vague",
+   "price": 90
+  },
+  "dance_step": {
+   "name": "Pas chassé",
+   "price": 70
+  },
+  "vip_salut": {
+   "name": "Salut royal",
+   "price": 90,
+   "vip": true
+  },
+  "dance_royale": {
+   "name": "Danse royale",
+   "price": 140,
+   "vip": true
+  }
+ },
+ "SHOP": {
+  "name": "YAM Shop",
+  "gift": 50,
+  "iams_rate": 10
  }
 }

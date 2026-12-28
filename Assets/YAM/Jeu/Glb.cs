@@ -235,6 +235,34 @@ namespace Yam
         /// Construit un maillage de décor (positions, normales, couleurs). Une partie par matériau.
         public (Mesh mesh, List<Part> parts) Build(int meshIndex)
         {
+            var b = Cut(meshIndex);
+            return (b.Make(), b.Parts);
+        }
+
+        /// Maillage lu, pas encore envoyé à Unity.
+        public class Brut
+        {
+            public List<Vector3> Points, Normals;
+            public List<Color> Colors;
+            public List<int[]> Tris;
+            public List<Part> Parts;
+
+            public Mesh Make()
+            {
+                var m = new Mesh { indexFormat = Points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                m.SetVertices(Points);
+                m.SetNormals(Normals);
+                m.SetColors(Colors);
+                m.subMeshCount = Tris.Count;
+                for (int i = 0; i < Tris.Count; i++) m.SetTriangles(Tris[i], i);
+                m.RecalculateBounds();
+                return m;
+            }
+        }
+
+        /// Lecture seule, possible hors du fil principal.
+        public Brut Cut(int meshIndex)
+        {
             var points = new List<Vector3>();
             var normals = new List<Vector3>();
             var colors = new List<Color>();
@@ -256,14 +284,7 @@ namespace Yam
                 tris.Add(Triangles(p, v.Length, first));
                 parts.Add(new Part { MaterialIndex = p.I("material", -1), Material = p.ContainsKey("material") ? Item("materials", p.I("material")).S("name") : "" });
             }
-            var m = new Mesh { indexFormat = points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            m.SetVertices(points);
-            m.SetNormals(normals);
-            m.SetColors(colors);
-            m.subMeshCount = tris.Count;
-            for (int i = 0; i < tris.Count; i++) m.SetTriangles(tris[i], i);
-            m.RecalculateBounds();
-            return (m, parts);
+            return new Brut { Points = points, Normals = normals, Colors = colors, Tris = tris, Parts = parts };
         }
 
         /// Triangles d'une partie, sens inversé par le changement de repère.

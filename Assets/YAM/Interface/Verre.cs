@@ -97,8 +97,8 @@ namespace Yam
                 for (int k = 0; fill && k < Around; k++) Tri((rings - 1) * Around + k, (rings - 1) * Around + (k + 1) % Around, rings * Around);
             }
 
-            // Couleur du liseré : unie, en dégradé, ou arc-en-ciel qui fait un tour en 16 secondes.
-            Color Edged(Vector2 p, Vector2 n) => look.Rgb ? Color.HSVToRGB(Mathf.Repeat(Mathf.Atan2(p.y, p.x) / (2 * Mathf.PI) + Decor.Clock / 16, 1), 0.78f, 1) : Color.Lerp(look.Rim, look.Rim2, p.x / size.x + 0.5f);
+            Color Edged(Vector2 p, Vector2 n) => look.Edge(p, size);
+            float shine = look.Rgb ? Theme.Shine : 1;
 
             // Ombre portée, un peu plus bas que le panneau.
             var outer = System.Array.ConvertAll(Out, d => -d);
@@ -106,7 +106,7 @@ namespace Yam
             {
                 float s = 0.24f * look.Glow * Mathf.Exp(-Mathf.Max(Box(p - new Vector2(0, 5), half, r), 0) / (Pad * 0.3f)) * (1 - Calc.Step(Pad * 0.55f, Pad * 0.95f, -d));
                 var k = look.Dark && look.Glow > 1.1f ? Edged(p, n) : look.Shadow; // thèmes lumineux : le halo prend la couleur du liseré
-                return new Color(k.r, k.g, k.b, Mathf.Clamp01(s * 1.35f));
+                return new Color(k.r, k.g, k.b, Mathf.Clamp01(s * 1.35f) * shine);
             }, null, null, false);
 
             var inner = System.Array.ConvertAll(In, d => d <= 2.8f ? d : 2.8f + (d - 2.8f) / 17.2f * (bevel - 2.8f));
@@ -138,7 +138,7 @@ namespace Yam
                 float facing = Vector2.Dot(n, light), rim = Calc.Step(-2.6f, -0.9f, -d);
                 float a = 0.03f * (1 - (p.y + half.y) / size.y) + rim * (0.12f + 0.5f * Mathf.Max(look.RimK - 1, 0) + 0.75f * Mathf.Pow(Mathf.Max(facing, 0), 2) + 0.38f * Mathf.Pow(Mathf.Max(-facing, 0), 3)) * (Ui.Dark ? 0.55f : 0.9f) * look.RimK;
                 var k = Edged(p, n);
-                return new Color(k.r, k.g, k.b, Mathf.Clamp01(a) * Aa(d));
+                return new Color(k.r, k.g, k.b, Mathf.Clamp01(a) * Aa(d) * shine);
             }, null, null, true);
         }
     }

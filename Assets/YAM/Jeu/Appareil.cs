@@ -15,6 +15,8 @@ namespace Yam
     public static class Appareil
     {
         static bool? _mobile;
+        /// Mémoire comptée : téléphone, tablette ou navigateur.
+        public static bool Leger => Mobile || Fond.Web;
         public static bool Mobile => _mobile ??= Application.isMobilePlatform || Options.Has("mobile");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -95,6 +97,7 @@ namespace Yam
         /// Prépare l'indispensable tout de suite, puis le reste sans bloquer l'introduction.
         public static Task Preparer()
         {
+            if (Fond.Web) { Donnees = Fichiers.Root; return Fichiers.Start(); }
             Donnees = Path.Combine(Application.streamingAssetsPath, "yam");
             if (Application.platform != RuntimePlatform.Android) return Task.CompletedTask;
             string root = Path.Combine(Application.persistentDataPath, "donnees"), apk = Application.dataPath;
@@ -155,7 +158,9 @@ namespace Yam
             {
                 try
                 {
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    return Navigateur.Dark;
+#elif UNITY_IOS && !UNITY_EDITOR
                     return YamSombre();
 #elif UNITY_ANDROID && !UNITY_EDITOR
                     using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
@@ -171,10 +176,52 @@ namespace Yam
             }
         }
 
+        // --- Photos gardées par la personne ---
+
+        /// Phrase montrée une fois la photo enregistrée.
+        public static string Lieu => Fond.Web ? "Photo enregistrée par votre navigateur." : Application.isMobilePlatform ? "Photo enregistrée dans votre galerie, au format PNG." : "Photo enregistrée dans Images, dossier YAM World.";
+
+#if UNITY_IOS && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern void YamPhoto(byte[] data, int size);
+        [DllImport("__Internal")] static extern int YamPhotoEtat();
+#endif
+
+        /// Enregistre une photo PNG là où l'appareil range les siennes. Rend "" ou la phrase à montrer.
+        public static async Task<string> Garder(string name, byte[] png)
+        {
+            const string bad = "La photo n'a pas pu être enregistrée sur cet appareil.";
+            try
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                await Fond.Pause();
+                Navigateur.Download(name, png);
+                return "";
+#elif UNITY_IOS && !UNITY_EDITOR
+                YamPhoto(png, png.Length);
+                int s;
+                while ((s = YamPhotoEtat()) == 0) await Awaitable.NextFrameAsync();
+                return s == 1 ? "" : s == 2 ? "Autorisez YAM World à ajouter des photos dans Réglages, puis réessayez." : bad;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+                await Fond.Pause();
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var act = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var java = new AndroidJavaClass("com.yamworld.fichiers.Galerie");
+                return java.CallStatic<bool>("garder", act, name, (sbyte[])(Array)png) ? "" : bad;
+#else
+                // Les essais gardent leurs photos avec leur partie.
+                var dir = Options.Has("save") ? Path.Combine(Reglages.Folder, "images") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "YAM World");
+                Directory.CreateDirectory(dir);
+                await File.WriteAllBytesAsync(Path.Combine(dir, name), png);
+                return "";
+#endif
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is AndroidJavaException) { Debug.LogWarning(e.Message); return bad; }
+        }
+
         static bool _picking;
 
-        /// Vrai si le système a son propre choix de fichiers, le seul autorisé sur téléphone et tablette.
-        public static bool Choisit => Application.isMobilePlatform;
+        /// Vrai si le système a son propre choix de fichiers, le seul autorisé sur téléphone, sur tablette et dans un navigateur.
+        public static bool Choisit => Application.isMobilePlatform || Fond.Web;
 
         /// Ouvre le choix de fichiers du système. Le fichier choisi est copié dans le dossier temporaire du jeu.
         public static async void Choisir(string[] ext, Action<string> picked)
@@ -187,7 +234,10 @@ namespace Yam
                 Dossier.Wipe(dir);
                 Directory.CreateDirectory(dir);
                 string got = "";
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR
+                Navigateur.Choose(dir, string.Join(",", ext));
+                while ((got = Navigateur.Chosen) == "") await Awaitable.NextFrameAsync();
+#elif UNITY_IOS && !UNITY_EDITOR
                 YamChoisir(dir);
                 while ((got = Marshal.PtrToStringUTF8(YamResultat()) ?? "") == "") await Awaitable.NextFrameAsync();
 #elif UNITY_ANDROID && !UNITY_EDITOR
@@ -202,7 +252,8 @@ namespace Yam
                 await Task.CompletedTask;
 #endif
                 if (got == "" || got == "annule") return;
-                if (got == "erreur") Partie.Say("Ce fichier n'a pas pu être lu.", "error");
+                if (got == "lourd") Partie.Say("Ce fichier dépasse 150 Mo.", "error");
+                else if (got == "erreur") Partie.Say("Ce fichier n'a pas pu être lu.", "error");
                 else if (!ext.Contains(Path.GetExtension(got).ToLowerInvariant())) Partie.Say("Choisissez un fichier " + string.Join(", ", ext) + ".", "error");
                 else picked(got);
             }

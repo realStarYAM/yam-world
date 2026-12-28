@@ -141,9 +141,9 @@ namespace Yam
         void DealerWindow()
         {
             var w = ShowWindow("Concession YAM Motors", 720);
-            int coins = Partie.Profile.I("coins");
+            int coins = Roles.Have("");
             var mine = Partie.Profile.O("garage").O("cars");
-            w.Body.Put(Ui.Para($"Vous avez {coins} yams. L'essai est gratuit et sans limite de temps."));
+            w.Body.Put(Ui.Para((Roles.Admin ? "Vos YAMS sont illimités." : $"Vous avez {coins} YAMS.") + $" L'essai est gratuit et sans limite de temps."));
             bool thin = View.x < 700;
             foreach (var e in Voitures.All)
             {
@@ -172,7 +172,7 @@ namespace Yam
                 VisualElement cost = null;
                 if (!owned) { cost = Ui.Price(price); cost.style.justifyContent = Justify.FlexStart; }
                 var texts = Ui.Col(6, Ui.Label(def.S("name"), 22, 700), Ui.Para(def.S("about")), Ui.Para(def.S("access"), 14), Ui.Label($"Vitesse maximale : {(int)(def.F("top") * Catalogue.Cars.F("KMH"))} km/h", 15, 600), cost,
-                    !owned && price > coins ? Ui.Para($"Il vous manque {price - coins} yams. Ils se gagnent aux mini-jeux et à la fontaine.", 14) : null, Ui.Flow(8, tryIt, buy)).Grow();
+                    !owned && price > coins ? Ui.Para($"Il vous manque {price - coins} YAMS. Ils se gagnent à la fontaine et dans les événements.", 14) : null, Ui.Flow(8, tryIt, buy)).Grow();
                 var row = Ui.Row(18, stage, texts);
                 row.style.alignItems = Align.FlexStart;
                 w.Body.Put(row);
@@ -184,7 +184,7 @@ namespace Yam
             var def = Voitures.All.O(id);
             int left = Partie.Profile.I("coins") - def.I("price");
             var w = ShowWindow($"Acheter {def.S("name")} ?", 460);
-            w.Body.Put(Ui.Row(8, Ui.Label("Prix :"), Ui.Price(def.I("price"))), Ui.Para($"Il vous restera {left} yams. Le véhicule vous attendra dans votre garage."),
+            w.Body.Put(Ui.Row(8, Ui.Label("Prix :"), Ui.Price(def.I("price"))), Ui.Para((Roles.Admin ? "Vos YAMS sont illimités." : $"Il vous restera {left} YAMS.") + " Le véhicule vous attendra dans votre garage."),
                 Ui.Row(10, Ui.Button("Acheter", async () =>
                 {
                     if (!(await Partie.Act("car_buy", new Obj { ["car"] = id })).B("ok")) return;

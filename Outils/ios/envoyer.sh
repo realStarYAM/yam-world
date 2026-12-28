@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 [ -d Builds/iOS/Unity-iPhone.xcodeproj ] || { echo "Préparez d'abord le projet Xcode dans Unity."; exit 1; }
+# Le SDK de pixiv et ses identifiants ne vont jamais dans une branche publique.
+if [ -n "$(find Builds/iOS -ipath '*vroidsdk*' -print -quit)" ] || grep -rqs 'Pixiv.VroidSdk' Builds/iOS/Il2CppOutputProject/Source/il2cppOutput --include='*.cpp' -l; then echo "Cet export contient le SDK VRoid Hub : envoi refusé."; exit 1; fi
 T=Builds/envoi-ios
 rm -rf "$T"; mkdir -p "$T"
 python Outils/ios/archiver.py Builds/iOS | xz -T0 -6 > "$T/tout"

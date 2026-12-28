@@ -102,31 +102,36 @@ namespace Yam
 
         // --- Thèmes ------------------------------------------------------------------------------------
 
-        void ThemeTab(Pile body)
+        void ThemeTab(Pile body, bool vip = false)
         {
+            body.Put(Ui.Segments(new[] { (false, "Tous les thèmes"), (true, "Thèmes YVIP") }, vip, on => SettingsWindow(4, on), 40));
+            if (vip) { VipThemes(body); body.Put(Pref("Sans animations ni clignotements", "Fige les décors des thèmes et coupe les mouvements, les transitions et l'animation d'ouverture.", "calm")); return; }
             var grid = Ui.Flow(8);
             var cards = new List<(Theme t, Button b)>();
+            var color = Ui.Col(6);
             var classic = Ui.Col(4, Ui.Label("YAM Classic", 16, 700), Ui.Segments(new[] { ("clair", "Clair"), ("sombre", "Sombre"), ("auto", "Comme l'appareil") }, Reglages.S("theme"), v => Reglages.Put("theme", v)));
             void Mark()
             {
                 foreach (var (t, b) in cards)
                 {
-                    bool on = t.Id == Reglages.S("skin");
+                    bool on = t.Id == Reglages.S("skin") && Yvip.Get("theme") == "";
                     b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = on ? 4 : 1;
                     b.EnableInClassList("theme-choisi", on);
                 }
                 classic.Show(Reglages.S("skin") == "classic");
+                color.Clear();
+                if (Reglages.S("skin") == "rgb") { Hues(color); color.Put(Shine()); }
             }
             foreach (var t in global::Yam.Theme.All)
             {
-                var b = Ui.Button("", () => { Reglages.Put("skin", t.Id); Mark(); }).Class("theme-carte");
+                var b = Ui.Button("", () => { Yvip.Plain(t.Id); Mark(); }).Class("theme-carte");
                 b.name = t.Name;
                 b.Add(new ApercuTheme(t));
                 cards.Add((t, b));
                 grid.Put(b);
             }
             Mark();
-            body.Put(grid, classic,
+            body.Put(grid, classic, color,
                 Pref("Sans animations ni clignotements", "Fige les décors des thèmes et coupe les mouvements, les transitions et l'animation d'ouverture.", "calm"),
                 Ui.Para("Le thème change toute l'interface et il est enregistré aussitôt.", 14));
         }
@@ -148,6 +153,20 @@ namespace Yam
                 var m = c.Allocate(4, 6);
                 foreach (var (x, y) in new[] { (0f, 0f), (w, 0f), (w, h), (0f, h) }) m.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = y == 0 ? t.Tint : t.Tint2 });
                 foreach (var i in new ushort[] { 0, 1, 2, 0, 2, 3 }) m.SetNextIndex(i);
+                if (!t.Vip) return;
+                // Thèmes dorés : la vraie bordure, tout autour.
+                var p = c.painter2D;
+                p.lineWidth = 4;
+                Vector2 At(float k) { k = Mathf.Repeat(k, 1) * 2 * (w + h); return k < w ? new Vector2(k, 2) : k < w + h ? new Vector2(w - 2, k - w) : k < 2 * w + h ? new Vector2(2 * w + h - k, h - 2) : new Vector2(2, 2 * (w + h) - k); }
+                for (int i = 0; i < 72; i++)
+                {
+                    Vector2 a = At(i / 72f), b = At((i + 1.05f) / 72), q = (a + b) * 0.5f - new Vector2(w, h) * 0.5f;
+                    p.strokeColor = t.Edge(q, new Vector2(w, h));
+                    p.BeginPath();
+                    p.MoveTo(a);
+                    p.LineTo(b);
+                    p.Stroke();
+                }
             };
             var name = Ui.Label(t.Name, 14, 700);
             name.style.color = t.Ink;

@@ -265,6 +265,16 @@ namespace Yam
                 }
         }
 
+        /// Surface plate, sommets donnés dans l'ordre du contour ; visible du côté de `n`.
+        public void Flat(string mat, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Color col)
+        {
+            var s = Get(mat);
+            int first = s.v.Count;
+            foreach (var p in new[] { a, b, d, c }) Vert(s, p, n, col);
+            bool turned = Vector3.Dot(Vector3.Cross(b - a, d - a), n) < 0; // la construction retourne ensuite l'axe gauche-droite
+            s.i.AddRange(turned ? new[] { first, first + 1, first + 2, first + 1, first + 3, first + 2 } : new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
+        }
+
         /// Cylindre vertical à arêtes adoucies, posé sur `c`.
         public void Drum(string mat, Vector3 c, float r, float h, Color col, Quaternion? turn = null, int seg = 28, float top = -1)
         {

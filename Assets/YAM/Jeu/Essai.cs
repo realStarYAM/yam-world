@@ -41,6 +41,7 @@ namespace Yam
             }
             if (Options.Has("refs")) yield return Refs();
             Check(_errors == 0, $"{_errors} erreur(s) pendant l'essai");
+            if (Fond.Web) Debug.Log($"YAM mesure : {Fond.Jobs} travaux, {Fond.Took:0.0} s en tout, {Fond.Longest * 1000:0} ms au plus, {Fichiers.Received / 1e6:0.0} Mo reçus");
             Debug.Log($"YAM essai : {_count} vérifications, {_fails} échec(s)");
             Application.Quit(_fails > 0 ? 1 : 0);
         }

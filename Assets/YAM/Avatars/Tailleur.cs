@@ -41,6 +41,7 @@ namespace Yam
         public float[] W;
         public Piece Sit;
         Mesh _mesh;
+        public bool Made => _mesh != null;
 
         /// Maillage partagé par tous les avatars qui portent la même tenue.
         public Mesh Mesh(Tenue t, Modele m)
@@ -71,6 +72,10 @@ namespace Yam
         public float Sole = float.PositiveInfinity, Back, Front = 0.09f, Crown;
         public Boite Hair;
         public Mesure M;
+        int _users;
+        /// Combien d'avatars portent cette tenue. Personne : ses maillages quittent la carte graphique.
+        public void Hold() => _users++;
+        public void Release() { if (--_users == 0) foreach (var p in Parts) p.Free(); }
     }
 
     /// Ajuste des vêtements à un avatar humanoïde, quels que soient son squelette et sa carrure.
@@ -582,7 +587,7 @@ namespace Yam
         {
             var at = Accessoires.Hat(o, hat, "");
             var back = at.inverse;
-            bool cap = hat == "head_bonnet";
+            bool cap = hat != "head_paille";
             var mid = Accessoires.Head + (cap ? new Vector3(0, 0.05f, -0.01f) : new Vector3(0, 0.15f, -0.02f));
             var r = cap ? new Vector3(0.33f, 0.33f, 0.33f) : new Vector3(0.285f, 0.22f, 0.285f);
             float low = mid.y + (cap ? 0.03f : -0.03f);
@@ -836,7 +841,7 @@ namespace Yam
                         if (a.Alpha != null)
                         {
                             var uv = a.UV[A] + (a.UV[B] - a.UV[A]) * u + (a.UV[C] - a.UV[A]) * v;
-                            if (a.Alpha.Get(uv.x, uv.y).a < 153) continue;
+                            if (!a.Alpha.Solid(uv.x, uv.y)) continue;
                         }
                         grid.Put(p + (q - p) * u + (r - p) * v, a.N[A]);
                     }
@@ -848,7 +853,7 @@ namespace Yam
         {
             if (a.Alpha == null) return true;
             var u = (a.UV[a.I[i]] + a.UV[a.I[i + 1]] + a.UV[a.I[i + 2]]) / 3;
-            return a.Alpha.Get(u.x, u.y).a > 153;
+            return a.Alpha.Solid(u.x, u.y);
         }
 
         /// Triangles à garder : ceux qui touchent une zone découverte, avec une marge.
@@ -986,27 +991,38 @@ namespace Yam
             var k = Key(path, wanted, gone);
             if (Made.TryGetValue(k, out var t)) return t;
             var files = new[] { path }.Concat(wanted.SelectMany(w => new[] { w.File, w.Body })).Where(f => f != "").Distinct().ToDictionary(f => f, Modele.Load);
-            Made[k] = t = Task.Run(async () =>
+            Made[k] = t = Fond.Run(async () =>
             {
                 var models = new Dictionary<string, Modele>();
                 foreach (var f in files)
                 {
-                    var m = await f.Value.ConfigureAwait(false);
+                    var m = await f.Value.ConfigureAwait(Fond.Web);
                     if (m.Error != "") return new Tenue { Error = m.Error };
                     models[f.Key] = m;
                 }
-                await Room.WaitAsync().ConfigureAwait(false);
-                try { return Fit(models[path], wanted, gone, f => models[f]); }
-                catch (Exception e) when (e is KeyNotFoundException || e is IndexOutOfRangeException || e is ArgumentException)
+                Tenue Sew()
                 {
-                    Debug.LogException(e);
-                    return new Tenue { Error = "Cette tenue ne convient pas à cet avatar." };
+                    try { return Fit(models[path], wanted, gone, f => models[f]); }
+                    catch (Exception e) when (e is KeyNotFoundException || e is IndexOutOfRangeException || e is ArgumentException)
+                    {
+                        Debug.LogException(e);
+                        return new Tenue { Error = "Cette tenue ne convient pas à cet avatar." };
+                    }
                 }
-                finally { Room.Release(); }
+                // Dans un navigateur, un sémaphore réveille les suivants sur un fil qui n'existe pas : chacun passe à son tour autrement.
+                if (Fond.Web) return await Fond.Run(Sew);
+                await Room.WaitAsync().ConfigureAwait(false);
+                try { return Sew(); } finally { Room.Release(); }
             });
             Order.Add(k);
             if (Order.Count > 60) { Made.Remove(Order[0]); Order.RemoveAt(0); }
             return t;
+        }
+
+        /// Oublie les tenues ajustées à un modèle importé qui n'est plus en mémoire.
+        public static void Drop(string key)
+        {
+            foreach (var k in Order.Where(k => k.StartsWith(key + "|")).ToList()) { Made.Remove(k); Order.Remove(k); }
         }
 
         public static void Forget(string path, List<Voulu> wanted) { var k = Key(path, wanted); Made.Remove(k); Order.Remove(k); }

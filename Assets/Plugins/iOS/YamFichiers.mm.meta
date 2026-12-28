@@ -22,7 +22,7 @@ PluginImporter:
       enabled: 1
       settings:
         AddToEmbeddedBinaries: false
-        FrameworkDependencies: UniformTypeIdentifiers;
+        FrameworkDependencies: UniformTypeIdentifiers;Photos;
   userData: 
   assetBundleName: 
   assetBundleVariant: 

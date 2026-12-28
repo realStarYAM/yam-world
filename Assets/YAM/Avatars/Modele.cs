@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -34,11 +35,27 @@ namespace Yam
         public Points Copy() => new Points { V = (Vector3[])V.Clone(), N = (Vector3[])N.Clone(), UV = UV, I = I, B = B, W = W, Alpha = Alpha };
     }
 
+    /// Partage un long travail entre plusieurs images : rend la main dès que la tranche est épuisée.
+    public class Tranche
+    {
+        const float Most = 0.004f;
+        float _since = Time.realtimeSinceStartup;
+        int _frame = Time.frameCount;
+
+        public async Task Next()
+        {
+            if (_frame != Time.frameCount) (_frame, _since) = (Time.frameCount, Time.realtimeSinceStartup);
+            if (Time.realtimeSinceStartup - _since < Most) return;
+            await Awaitable.NextFrameAsync();
+            (_frame, _since) = (Time.frameCount, Time.realtimeSinceStartup);
+        }
+    }
+
     /// Modèle humanoïde GLB, glTF ou VRM lu en mémoire. La lecture se fait hors du fil principal.
     public class Modele
     {
         const long MaxBytes = 150L * 1024 * 1024;
-        static int Keep => Appareil.Mobile ? 2 : 6; // modèles importés ; ceux du jeu restent en mémoire
+        static int Keep => Appareil.Leger ? 2 : 6; // modèles importés ; ceux du jeu restent en mémoire
 
         public string Error = "", Path_;
         public Glb File_;
@@ -58,7 +75,7 @@ namespace Yam
         List<(int[] joints, Matrix4x4[] bind)> _skins = new List<(int[], Matrix4x4[])>();
         Image2D[] _images;
         int[] _texImage;
-        readonly Dictionary<(int, bool), Texture2D> _tex = new Dictionary<(int, bool), Texture2D>();
+        readonly Dictionary<(int, bool, bool), Texture2D> _tex = new Dictionary<(int, bool, bool), Texture2D>(); // image, mesures, bords arrêtés
         readonly Dictionary<int, Material> _mats = new Dictionary<int, Material>();
         readonly Dictionary<Nappe, Points> _points = new Dictionary<Nappe, Points>();
 
@@ -70,44 +87,149 @@ namespace Yam
         static readonly List<string> Own = new List<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Cache.Clear(); Own.Clear(); }
+        static void Reset() { Cache.Clear(); Own.Clear(); Idle.Clear(); }
 
         public static string Key(string path) => path.StartsWith(Catalogue.Root) ? path : path + "|" + (File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : 0);
 
         public static Task<Modele> Load(string path)
         {
             var key = Key(path);
-            if (Cache.TryGetValue(key, out var t)) return t;
-            Cache[key] = t = Task.Run(() => Read(path));
+            if (Cache.TryGetValue(key, out var t))
+            {
+                if (Own.Remove(key)) Own.Add(key); // le plus récent en dernier
+                return t;
+            }
+            Cache[key] = t = VroidHub.Is(path) ? FromHub(path, key) : Fond.Web ? FromWeb(path, key) : Task.Run(() => Read(path));
             if (!path.StartsWith(Catalogue.Root))
             {
                 Own.Add(key);
-                if (Own.Count > Keep) { Cache.Remove(Own[0]); Own.RemoveAt(0); }
+                for (int i = 0; Own.Count > Keep && i < Own.Count - 1;) if (Busy(Own[i])) i++; else Evict(Own[i]);
             }
             return t;
+        }
+
+        /// Dans un navigateur : le fichier est d'abord reçu. Un échec n'est pas retenu, pour pouvoir réessayer.
+        static async Task<Modele> FromWeb(string path, string key)
+        {
+            bool ok = await Fichiers.Need(path);
+            var m = ok ? await Fond.Run(() => Read(path)) : Bad("Téléchargement impossible. Vérifiez la connexion.");
+            if (ok) Fichiers.Done(path); else { await Task.Yield(); Cache.Remove(key); }
+            return m;
+        }
+
+        // --- Qui s'en sert ? ---------------------------------------------------------------------
+
+        static readonly List<Modele> Idle = new List<Modele>(); // plus portés, encore prêts sur la carte graphique
+        int _users;
+
+        static int Spare(bool game) => Appareil.Leger ? game ? 4 : 0 : game ? 16 : 1;
+        bool Game => (Path_ ?? "").StartsWith(Catalogue.Root);
+
+        static bool Busy(string key) => Cache.TryGetValue(key, out var t) && (!t.IsCompleted || t.Result._users > 0);
+
+        static void Evict(string key)
+        {
+            if (Cache.TryGetValue(key, out var t) && t.IsCompleted) t.Result.Drop();
+            Cache.Remove(key);
+            Own.Remove(key);
+            Tailleur.Drop(key);
+        }
+
+        public void Hold() { _users++; Idle.Remove(this); }
+        public void Release() { if (--_users == 0) Rest_(); }
+
+        /// Plus personne ne le porte : seuls les derniers restent prêts à être remis.
+        void Rest_()
+        {
+            Idle.Remove(this);
+            Idle.Add(this);
+            bool game = Game;
+            var same = Idle.Where(m => m.Game == game).ToList();
+            for (int i = 0; i < same.Count - Spare(game); i++) same[i].Drop();
+        }
+
+        /// Rend la mémoire graphique. Tout se refait au besoin à partir du fichier déjà lu.
+        void Drop()
+        {
+            Idle.Remove(this);
+            if (_users > 0) return;
+            foreach (var m in _mats.Values) if (m != null) UnityEngine.Object.Destroy(m);
+            foreach (var t in _tex.Values) if (t != null) UnityEngine.Object.Destroy(t);
+            foreach (var s in Surfs) { if (s.Mesh != null) UnityEngine.Object.Destroy(s.Mesh); s.Mesh = null; }
+            _mats.Clear();
+            _tex.Clear();
+            if (_images != null) foreach (var i in _images) i?.Drop();
+        }
+
+        static readonly SemaphoreSlim Hands = new SemaphoreSlim(Mathf.Clamp(Environment.ProcessorCount / 2, 1, 4));
+
+        /// Lit les images de ces matières en arrière-plan, puis les envoie à la carte graphique par petites tranches.
+        public async Task Warm(IEnumerable<int> mats, Tranche clock)
+        {
+            Idle.Remove(this);
+            var ids = mats.Distinct().ToList();
+            var need = ids.Where(Data.Materials.ContainsKey).SelectMany(i => Data.Materials[i].Textures).Where(x => x.Value >= 0)
+                .Select(x => (tex: x.Value, data: Matiere.Data(x.Key), clamp: x.Key == "_MatcapTex")).Distinct().Where(x => Picture(x.tex) != null && !_tex.ContainsKey(Slot(x.tex, x.data, x.clamp))).ToList();
+            var jobs = need.Select(x => (x, job: Fond.Web ? Fond.Run(() => Picture(x.tex).Decode()) : Task.Run(async () =>
+            {
+                await Hands.WaitAsync().ConfigureAwait(false);
+                try { Picture(x.tex).Decode(); } finally { Hands.Release(); }
+            }))).ToList();
+            foreach (var (x, job) in jobs)
+            {
+                await job;
+                Texture(x.tex, x.data, x.clamp);
+                await clock.Next();
+            }
+            foreach (var i in ids) Material(i);
+            if (_users == 0) Rest_();
+        }
+
+        /// Le modèle peut-il être demandé ? Un avatar VRoid Hub n'est pas un fichier.
+        public static bool Exists(string path) => VroidHub.Is(path) || File.Exists(path);
+
+        /// Avatar VRoid Hub : reçu en mémoire, jamais modifié. Un échec n'est pas retenu, pour pouvoir réessayer.
+        static async Task<Modele> FromHub(string path, string key)
+        {
+            await Task.Yield();
+            var (data, bad) = await VroidHub.Bytes(path);
+            var m = bad != "" ? Bad(bad) : await Fond.Run(() => Safe(() =>
+            {
+                if (data.Length > MaxBytes) return Bad("Cet avatar est trop lourd (150 Mo maximum).");
+                var o = new Modele { Path_ = path, File_ = Glb.Read(data) };
+                o.Parse();
+                o.File_ = null;
+                o.Data.Locked = true;
+                return o;
+            }));
+            if (m.Error != "") { Cache.Remove(key); Own.Remove(key); }
+            return m;
         }
 
         /// Mémoire presque pleine sur un téléphone : oublie les modèles importés, relus au besoin.
         public static void Forget()
         {
-            foreach (var k in Own) Cache.Remove(k);
-            Own.Clear();
+            foreach (var k in Own.Where(k => !Busy(k)).ToList()) Evict(k);
+            foreach (var m in Idle.ToList()) m.Drop();
             Resources.UnloadUnusedAssets();
         }
 
         // --- Lecture ---------------------------------------------------------------------------
 
-        public static Modele Read(string path)
-        {
-            try
+        public static Modele Read(string path) => Safe(() =>
             {
                 if (!File.Exists(path)) return Bad("Fichier introuvable.");
                 if (!new[] { ".glb", ".gltf", ".vrm" }.Contains(Path.GetExtension(path).ToLowerInvariant())) return Bad("Format non pris en charge. Choisissez un fichier VRM, GLB ou glTF.");
                 if (new FileInfo(path).Length > MaxBytes) return Bad("Fichier illisible ou trop lourd (150 Mo maximum).");
                 var m = new Modele { Path_ = path, File_ = Glb.Open(path) };
                 m.Parse();
+                m.File_ = null; // tout est lu
                 return m;
-            }
+            });
+
+        static Modele Safe(Func<Modele> read)
+        {
+            try { return read(); }
             catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException) { return Bad("Ce modèle ne peut pas être lu. " + e.Message); }
             catch (Exception e) when (e is IndexOutOfRangeException || e is ArgumentException || e is NullReferenceException || e is OverflowException || e is OutOfMemoryException) { return Bad("Ce modèle ne peut pas être lu."); }
         }
@@ -375,17 +497,20 @@ namespace Yam
         {
             if (!Data.Materials.TryGetValue(s.Mat, out var t) || t.Mode == "OPAQUE") return null;
             var img = Picture(t.Textures.TryGetValue("_BaseTex", out int k) ? k : -1);
-            return img != null && img.Px != null && img.Alpha ? img : null;
+            return img != null && img.Alpha ? img : null;
         }
 
         public Image2D Picture(int tex) => tex >= 0 && tex < _texImage.Length && _texImage[tex] >= 0 && _texImage[tex] < _images.Length ? _images[_texImage[tex]] : null;
 
         // --- Carte graphique (fil principal) -----------------------------------------------------
 
+        (int, bool, bool) Slot(int i, bool linear, bool clamp) => (i >= 0 && i < _texImage.Length ? _texImage[i] : -1, linear, clamp);
+
         public Texture2D Texture(int i, bool linear, bool clamp = false)
         {
-            if (_tex.TryGetValue((i, linear), out var t)) return t;
-            return _tex[(i, linear)] = Picture(i)?.Upload(linear, clamp);
+            var k = Slot(i, linear, clamp);
+            if (_tex.TryGetValue(k, out var t)) return t;
+            return _tex[k] = Picture(i)?.Upload(linear, clamp);
         }
 
         public Material Material(int i)
@@ -403,7 +528,7 @@ namespace Yam
             var m = Construire(s.MeshName, s.V, s.N, s.UV, null, s.I, s.B.Select(b => slot[b]).ToArray(), s.W);
             m.bindposes = s.Skin < 0 ? new[] { Matrix4x4.identity } : used.Select(b => Calc.Mirror(_skins[s.Skin].bind[b])).ToArray();
             foreach (var f in s.Morphs) m.AddBlendShapeFrame("f" + f.index, 100, Array.ConvertAll(f.dp, Rep.V), f.dn == null ? null : Array.ConvertAll(f.dn, Rep.V), null);
-            m.UploadMeshData(true);
+            m.UploadMeshData(Options.Get("ui") != "bras"); // cet essai mesure les cheveux
             return s.Mesh = m;
         }
 

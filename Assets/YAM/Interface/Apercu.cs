@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -28,7 +29,7 @@ namespace Yam
         readonly List<Light> _off = new List<Light>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { _me = null; Kept.Clear(); Lit.Clear(); }
+        static void Reset() { _me = null; Kept.Clear(); Faces.Clear(); Lit.Clear(); }
 
         void Awake()
         {
@@ -202,6 +203,55 @@ namespace Yam
             done(c.Image);
         }
 
+        /// Aperçu d'une maison ou d'un terrain : son sol, ses murs du fond et ses vrais meubles.
+        public static VisualElement Place(string key, Obj home, List<object> items, float w, float h) 
+        {
+            // Six aperçus au plus restent en mémoire.
+            var old = Kept.Keys.Where(k => k.StartsWith("l:")).ToList();
+            foreach (var k in old.Take(old.Count - 5)) { if (Kept[k] != null) { Kept[k].Release(); Destroy(Kept[k]); } Kept.Remove(k); }
+            return Still("l:" + key, w, h, (x, y, done) => House(home, items, x, y, done));
+        }
+
+        static IEnumerator House(Obj home, List<object> items, int w, int h, Action<RenderTexture> done)
+        {
+            // Sur le Web, les meubles absents sont d'abord reçus.
+            var ready = Formes.Ahead(items.Cast<Obj>().Select(i => "meubles/" + i.S("item")));
+            while (!ready.IsCompleted) yield return null;
+            int W = home.I("w"), D = home.I("h");
+            var c = new Coin("Lieu", w, h, new Vector3(-48, 32), 1.05f, 0.62f);
+            c.Root.position += Vector3.down * 400; // bien plus grand que les autres aperçus : il a sa propre place
+            Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+            var floor = (Obj)Catalogue.Floors[home.I("floor")];
+            Color a = Catalogue.Col(floor.S("a")), b = Catalogue.Col(floor.S("b")), wall = Catalogue.Col(((Obj)Catalogue.Walls[home.I("wall")]).S("a"));
+            var g = new Forme();
+            g.Box("wood", V(W * 0.5f, -0.21f, D * 0.5f), V(W + 0.3f, 0.4f, D + 0.3f), Catalogue.Col(home.B("out") ? "b99a78" : "a9764d"), 0.06f);
+            for (int x = 0; x < W; x++) for (int z = 0; z < D; z++) g.Flat("stone", V(x, 0, z), V(x + 1, 0, z), V(x + 1, 0, z + 1), V(x, 0, z + 1), Vector3.up, (x + z) % 2 == 0 ? a : b);
+            float up = home.B("out") ? 0.45f : 2.5f;
+            var col = home.B("out") ? Catalogue.Col("f6e2c4") : wall;
+            g.Box("wall", V(W * 0.5f, up * 0.5f, -0.08f), V(W + 0.16f, up, 0.16f), col, 0.02f);
+            g.Box("wall", V(-0.08f, up * 0.5f, D * 0.5f), V(0.16f, up, D + 0.16f), Calc.Dark(col, 0.05f), 0.02f);
+            var (m, mats) = g.Build();
+            Propre.To(Formes.Show(c.Root, "Sol", m, true, mats), m);
+            foreach (Obj i in items) Meuble.Make(c.Root, i.S("item"), i.I("rot"), new Vector2Int(i.I("x"), i.I("y")), -1, false);
+            var mid = V(W * 0.5f, up * 0.3f, D * 0.5f);
+            c.Look(mid + V(1, 0.95f, 1).normalized * 26, mid);
+            c.Cam.farClipPlane = 60;
+            c.Cam.orthographic = true;
+            // Le lieu entier, coins compris.
+            float need = 0;
+            var inv = Quaternion.Inverse(c.Cam.transform.rotation);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 q = inv * Rep.V(V((i & 1) * W, (i >> 1 & 1) * (up + 0.4f) - 0.4f, (i >> 2) * D) - mid);
+                need = Mathf.Max(need, Mathf.Abs(q.y), Mathf.Abs(q.x) * h / w);
+            }
+            c.Cam.orthographicSize = need * 1.04f;
+            yield return null;
+            c.Cam.Render();
+            c.Free(true);
+            done(c.Image);
+        }
+
         /// Vignette d'un véhicule, de trois quarts.
         public static VisualElement Car(string id, int paint, float w, float h) => Still($"v:{id}:{paint}", w, h, (x, y, done) => Vehicle(id, paint, x, y, done));
 
@@ -219,6 +269,35 @@ namespace Yam
         /// Vignette d'une tenue : en pied, ou en buste quand `focus` monte au visage.
         public static VisualElement Person(Obj look, float w, float h, float zoom, float focus, bool bust) =>
             Still("p:" + Json.Write(look) + zoom, w, h, (x, y, done) => Body(look, x, y, h / zoom / Unit, focus / Unit, bust, done));
+
+        // Petits visages des autres personnes, gardés en images simples : un fil en montre beaucoup.
+        static readonly Dictionary<string, Texture2D> Faces = new Dictionary<string, Texture2D>();
+
+        public static void Face(Obj look, Action<Texture2D> done)
+        {
+            var key = Json.Write(look);
+            if (Faces.TryGetValue(key, out var t) && t != null) { done(t); return; }
+            _me._todo.Enqueue(Once());
+            IEnumerator Once()
+            {
+                if (Faces.TryGetValue(key, out var had) && had != null) { done(had); yield break; }
+                yield return Body(look, 128, 128, 1, 1, true, r =>
+                {
+                    Faces[key] = Read(r, 96, 96);
+                    r.Release();
+                    Destroy(r);
+                });
+                done(Faces[key]);
+            }
+        }
+
+        /// Rend la mémoire des visages quand ils deviennent nombreux et que rien ne les montre.
+        public static void TrimFaces()
+        {
+            if (Faces.Count < 120) return;
+            foreach (var t in Faces.Values) Destroy(t);
+            Faces.Clear();
+        }
 
         static IEnumerator Body(Obj look, int w, int h, float tall, float at, bool bust, Action<RenderTexture> done)
         {

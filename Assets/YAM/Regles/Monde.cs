@@ -11,7 +11,7 @@ namespace Yam
     {
         public string Pid, Room = "", State = "", Bus = "";
         public Obj Profile, Car;
-        public bool Bot, Dirty;
+        public bool Bot, Dirty, Altered; // Altered : sauvegarde modifiée hors du jeu, à signaler une fois
         public List<Vector2Int> Path = new List<Vector2Int>();
         public double T0;
         public float Speed = Pas.Walk;
@@ -21,6 +21,9 @@ namespace Yam
         public string Game = "", Token = "", Dance = "", Hand = ""; // danse choisie ; personne à qui l'on tend la main
         public double HandAt;
         public double GameT0;
+        public int Counted; // cases du trajet déjà comptées pour les missions
+        public bool PetOn;
+        public bool? VipShown;
         // Suivi du véhicule, jamais envoyé
         public double CarAt, CarRoom, CarFast, CarFastAt;
         public readonly List<Vector2Int> CarTiles = new List<Vector2Int>();
@@ -42,7 +45,7 @@ namespace Yam
 
     /// Autorité du jeu. Hors ligne, elle tourne dans le client ; en ligne, uniquement sur le serveur.
     /// Toute intention passe par Execute(), qui valide la forme, le débit puis la règle.
-    public class Monde
+    public partial class Monde
     {
         const float Reach = 1.9f;
         const int RoomCapacity = 30, HomeItemCap = 60, BusPlaces = 12;
@@ -75,6 +78,8 @@ namespace Yam
             Act("create_profile", "name:s look:d", CreateProfile);
             Act("set_look", "look:d", SetLook);
             Act("buy", "item:s", Buy);
+            Act("shop_buy", "item:s cur:s price:i order:s", ShopBuy);
+            Act("shop_gift", "", ShopGift);
             Act("travel", "room:s", Travel);
             Act("move", "x:i y:i", (s, p) => Go(s, p, Pas.Walk));
             Act("run", "x:i y:i", (s, p) => Go(s, p, Pas.Run));
@@ -88,13 +93,14 @@ namespace Yam
             Act("home_move", "uid:i x:i y:i rot:i", HomeMove);
             Act("home_store", "uid:i", HomeStore);
             Act("home_style", "floor:i wall:i", HomeStyle);
-            Act("home_open", "open:b", (s, p) => { s.Profile.O("home")["open"] = p.B("open"); Touch(s); return Ok(); });
+            Act("home_open", "open:b", (s, p) => { HomeOf(s)["open"] = p.B("open"); Touch(s); Placed(s, Mine(s)); return Ok(); });
             Act("block", "id:s", Block);
             Act("unblock", "id:s", Unblock);
             Act("report", "id:s reason:s", Report);
             Act("set_guided", "on:b", (s, p) => { s.Profile["guided"] = p.B("on"); Touch(s); return Ok(); });
             Act("game_start", "game:s", GameStart);
             Act("game_finish", "token:s score:i", GameFinish);
+            Act("fusion_finish", "token:s moves:t", FusionFinish);
             Act("car_enter", "", CarEnter);
             Act("car_lights", "beam:i blink:i", CarLights);
             Act("car_exit", "", CarExit);
@@ -109,6 +115,7 @@ namespace Yam
             Act("bus_door", "open:b", BusDoor);
             Act("bus_board", "id:s", BusBoard);
             Act("bus_leave", "", BusLeave);
+            ModuleActs();
         }
 
         void Act(string name, string shape, Func<Seance, Obj, Obj> run) =>
@@ -128,7 +135,9 @@ namespace Yam
                 var raw = Store.Load(pid);
                 profile = raw == null ? Profil.Create(pid) : Profil.Sanitize(raw, pid);
             }
-            return Sessions[pid] = new Seance { Pid = pid, Profile = profile, Bot = botProfile != null };
+            var s = Sessions[pid] = new Seance { Pid = pid, Profile = profile, Bot = botProfile != null, Altered = botProfile == null && Store.Altered };
+            AllPlaced(s);
+            return s;
         }
 
         public void Disconnect(string pid)
@@ -136,7 +145,7 @@ namespace Yam
             if (!Sessions.TryGetValue(pid, out var s)) return;
             Leave(s);
             Save(s);
-            DropRoom("home:" + pid);
+            foreach (var id in Rooms.Keys.Where(k => Modules.ReadPlace(k).owner == pid).ToList()) DropRoom(id);
             Sessions.Remove(pid);
         }
 
@@ -147,12 +156,22 @@ namespace Yam
         public Obj Execute(string pid, string action, Obj payload)
         {
             if (!Sessions.TryGetValue(pid, out var s)) return Err("no_session");
+            if (action.StartsWith("admin_")) return Err("admin_only");
             if (!_acts.TryGetValue(action, out var act) || !ShapeOk(payload, act.shape)) return Err("bad_request");
             if (!s.Limiter.Allow(action, Now())) return Err("too_fast");
             if (s.Name == "" && action != "hello" && action != "create_profile") return Err("no_profile");
             if (s.State == "drive" && NotDriving.Contains(action)) return Err("driving");
             if (s.State == "bus" && (NotRiding.Contains(action) || action == "emote" && payload.S("id").StartsWith("dance"))) return Err("riding");
+            if (!s.Bot && !Profil.Balanced(s.Profile))
+            {
+                // Le solde ne suit plus les comptes : la trace est gardée et le solde retrouve sa valeur, sans sanction.
+                Store.Proof(pid, "solde", new Obj { ["coins"] = s.Profile.I("coins"), ["iams"] = s.Profile.I("iams"), ["books_coins"] = Profil.Expected(s.Profile, "coins"), ["books_iams"] = Profil.Expected(s.Profile, "iams") }, Now());
+                Profil.Restore(s.Profile);
+                Touch(s);
+                if (action != "hello") return Err("bad_books");
+            }
             Profil.RollDay(s.Profile, Now());
+            VipCheck(s);
             return act.run(s, payload);
         }
 
@@ -163,7 +182,7 @@ namespace Yam
             {
                 if (!p.TryGetValue(f.key, out var v)) return false;
                 bool ok = f.type == 'i' ? v is int : f.type == 'f' ? Obj.IsNum(v) : f.type == 'b' ? v is bool
-                    : f.type == 's' ? v is string t && t.Length <= 400 : v is Obj o && o.Count <= 64;
+                    : f.type == 's' ? v is string t && t.Length <= 400 : f.type == 't' ? v is string l && l.Length <= Fusion.Most : v is Obj o && o.Count <= 64;
                 if (!ok) return false;
             }
             return true;
@@ -172,7 +191,10 @@ namespace Yam
         Obj Hello(Seance s, Obj p)
         {
             if (s.Name != "" && s.Room == "") Enter(s, "plaza");
-            return Ok(new Obj { ["profile"] = PrivateView(s), ["room"] = s.Room != "" ? Snapshot(s) : new Obj(), ["event"] = _event.Copy(), ["now"] = Now() });
+            var d = new Obj { ["profile"] = PrivateView(s), ["room"] = s.Room != "" ? Snapshot(s) : new Obj(), ["event"] = _event.Copy(), ["now"] = Now() };
+            if (s.Altered) d["notice"] = "altered";
+            s.Altered = false;
+            return Ok(d);
         }
 
         Obj CreateProfile(Seance s, Obj p)
@@ -185,6 +207,7 @@ namespace Yam
             s.Profile["name"] = FiltreChat.Clean(p.S("name"));
             s.Profile["look"] = look;
             bool gift = Profil.Gift(s.Profile, Now());
+            AllPlaced(s);
             Touch(s);
             Save(s); // le cadeau et sa marque sont écrits tout de suite
             var res = Hello(s, null);
@@ -196,25 +219,61 @@ namespace Yam
         {
             var look = Catalogue.CleanLook(p.O("look"), Profil.Owned(s.Profile));
             if (look == null) return Err("bad_look");
+            Dressed(s, s.Look, look);
             s.Profile["look"] = look;
             Touch(s);
             if (s.Room != "") Cast(s.Room, "look", new Obj { ["id"] = s.Pid, ["look"] = look }, s.Pid);
             return Ok();
         }
 
+        /// Ancien achat, en YAMS, encore utilisé par le studio de mode.
         Obj Buy(Seance s, Obj p)
         {
-            var item = p.S("item");
-            int price = Catalogue.PriceOf(item);
-            if (price <= 0) return Err("not_for_sale");
-            bool wear = Catalogue.Wear.ContainsKey(item);
-            if (wear && s.Profile.L("wear").Contains(item)) return Err("already_owned");
-            if (!Profil.Pay(s.Profile, -price, "Achat : " + (wear ? Catalogue.Wear : Catalogue.Furniture).O(item).S("name"), Now())) return Err("too_poor");
-            if (wear) s.Profile.L("wear").Add(item);
-            else s.Profile.O("furniture")[item] = s.Profile.O("furniture").I(item) + 1;
+            var kind = Catalogue.Kind(p.S("item"));
+            return kind == "wear" || kind == "furniture" ? Purchase(s, p.S("item"), "", Catalogue.Price(p.S("item")), Guid.NewGuid().ToString("N")) : Err("not_for_sale");
+        }
+
+        Obj ShopBuy(Seance s, Obj p)
+        {
+            var cur = p.S("cur");
+            if (cur != "" && cur != "iams" || !System.Text.RegularExpressions.Regex.IsMatch(p.S("order"), "^[a-f0-9]{32}\\z")) return Err("bad_request");
+            return Purchase(s, p.S("item"), cur, p.I("price"), p.S("order"));
+        }
+
+        /// Un achat vérifie tout avant de payer. Paiement, article et reçu sont dans le même profil, écrit d'un seul bloc.
+        /// `order` : numéro de la confirmation. Le même numéro ne paie et ne donne jamais deux fois.
+        Obj Purchase(Seance s, string item, string cur, int price, string order)
+        {
+            var done = Profil.Receipt(s.Profile, order);
+            if (done != null) return done.S("item") == item && done.S("cur") == cur ? Ok(new Obj { ["again"] = true }) : Err("bad_request");
+            var kind = Catalogue.Kind(item);
+            int cost = Catalogue.Price(item, cur);
+            if (kind == "" || cost <= 0) return Err("not_for_sale");
+            if (Modules.VipItem(item) && !VipOn(s)) return Err("vip_only");
+            if (price != cost) return Err("price_changed");
+            int had = Profil.Count(s.Profile, item);
+            if (kind != "furniture" && had > 0) return Err("already_owned");
+            if (had >= 999) return Err("too_many");
+            if (!Profil.Pay(s.Profile, -cost, "Achat : " + Catalogue.Article(item).S("name"), Now(), cur)) return Err(cur == "iams" ? "too_poor_iams" : "too_poor");
+            switch (kind)
+            {
+                case "wear": s.Profile.L("wear").Add(item); break;
+                case "move": s.Profile.L("moves").Add(item); break;
+                case "car": s.Garage.O("cars")[item] = Voitures.All.O(item).I("paint"); break;
+                default: s.Profile.O("furniture")[item] = had + 1; break;
+            }
+            Profil.Sign(s.Profile, order, item, cur, cost, Now());
             Touch(s);
             Save(s);
             return Ok();
+        }
+
+        Obj ShopGift(Seance s, Obj p)
+        {
+            if (!Profil.DayGift(s.Profile, Now())) return Err("gift_done");
+            Touch(s);
+            Save(s);
+            return Ok(new Obj { ["gain"] = Catalogue.ShopGift });
         }
 
         // --- Lieux et déplacements ---------------------------------------------------
@@ -226,13 +285,14 @@ namespace Yam
             if (id == s.Room) return Err("already_there");
             if (id.StartsWith("home:"))
             {
-                var owner = id.Substring(5);
+                var (owner, n) = Modules.ReadPlace(id);
                 // Un hôte déconnecté, fermé ou bloqué donne la même réponse, pour ne pas révéler un blocage.
-                if (owner != s.Pid && (!Sessions.TryGetValue(owner, out var h) || !h.Profile.O("home").B("open") || Blocked(owner, s.Pid))) return Err("home_closed");
+                if (!Sessions.TryGetValue(owner, out var h) || !(Modules.LotOf(h.Profile, n) is Obj home) || owner != s.Pid && (!home.B("open") || Blocked(owner, s.Pid))) return Err("home_closed");
             }
             else if (!Catalogue.Rooms.ContainsKey(id)) return Err("bad_request");
             if (Room(id).Members.Count >= RoomCapacity) return Err("room_full");
             Enter(s, id);
+            Visited(s, id);
             return Ok(new Obj { ["room"] = Snapshot(s) });
         }
 
@@ -259,7 +319,9 @@ namespace Yam
                 grid.Block(start, was);
             }
             if (path.Count == 0) return Err("no_path");
+            Walked(s);
             s.Path = path;
+            s.Counted = 0;
             s.T0 = Now();
             s.Speed = speed;
             s.State = "";
@@ -318,6 +380,7 @@ namespace Yam
             bool chair = s.Look.S("chair") != "";
             // En fauteuil roulant, on se gare à côté du siège, tourné du même côté.
             s.Tile = chair ? SpareTile(s, from) : best.Value;
+            Walked(s);
             s.Path.Clear();
             s.Dir = (it.I("rot") + 1) % 4;
             s.State = chair ? "" : "sit";
@@ -351,8 +414,10 @@ namespace Yam
         Obj Emote(Seance s, string id)
         {
             if (!Catalogue.Emotes.ContainsKey(id)) return Err("bad_request");
+            if (!s.Bot && Catalogue.Moves.ContainsKey(id) && !s.Profile.L("moves").Contains(id)) return Err("move_locked");
             if (id.StartsWith("dance"))
             {
+                Walked(s);
                 if (s.Path.Count > 0) s.Tile = SpareTile(s, TileOf(s));
                 s.Path.Clear();
                 s.State = "dance";
@@ -363,6 +428,7 @@ namespace Yam
             {
                 if (s.State == "dance") s.State = "";
                 Cast(s.Room, "emote", new Obj { ["id"] = s.Pid, ["emote"] = id }, s.Pid);
+                if (id == "hello" || id == "wave" || id == "bigwave") Step(s, "greet", 1, s.Room);
             }
             return Ok();
         }
@@ -398,21 +464,26 @@ namespace Yam
         Obj Chat(Seance s, Obj p)
         {
             if (s.Profile.B("guided")) return Err("guided");
-            if (Now() < s.Profile.F("muted_until")) return Err("muted");
-            var (verdict, text) = FiltreChat.Check(p.S("text"));
-            if (verdict == "empty") return Err("bad_request");
-            if (verdict == "pii") return Err("chat_pii");
-            if (verdict == "refuse")
-            {
-                var strikes = s.Profile.L("strikes").Where(t => Now() - Obj.Num(t) < StrikeWindow).Append(Now()).ToList();
-                bool mute = strikes.Count >= 3;
-                s.Profile["strikes"] = mute ? new List<object>() : strikes;
-                if (mute) s.Profile["muted_until"] = Now() + MuteTime;
-                Touch(s);
-                return Err(mute ? "muted" : "chat_refused");
-            }
+            var (bad, text) = Vet(s, p.S("text"));
+            if (bad != "") return Err(bad);
             Say(s, text, false);
             return Ok();
+        }
+
+        /// Contrôle un texte libre. Trois refus en dix minutes suspendent l'écriture.
+        (string error, string text) Vet(Seance s, string raw)
+        {
+            if (Now() < s.Profile.F("muted_until")) return ("muted", "");
+            var (verdict, text) = FiltreChat.Check(raw);
+            if (verdict == "empty") return ("bad_request", "");
+            if (verdict == "pii") return ("chat_pii", "");
+            if (verdict != "refuse") return ("", text);
+            var strikes = s.Profile.L("strikes").Where(t => Now() - Obj.Num(t) < StrikeWindow).Append(Now()).ToList();
+            bool mute = strikes.Count >= 3;
+            s.Profile["strikes"] = mute ? new List<object>() : strikes;
+            if (mute) s.Profile["muted_until"] = Now() + MuteTime;
+            Touch(s);
+            return (mute ? "muted" : "chat_refused", "");
         }
 
         Obj Quick(Seance s, Obj p)
@@ -431,7 +502,7 @@ namespace Yam
             foreach (var pid in room.Members.ToList())
                 // En chat guidé, on ne reçoit pas non plus de texte libre.
                 if (!Blocked(pid, s.Pid) && (safe || !Sessions[pid].Profile.B("guided")))
-                    Emit(pid, "chat", new Obj { ["id"] = s.Pid, ["name"] = s.Name, ["text"] = text });
+                    Emit(pid, "chat", new Obj { ["id"] = s.Pid, ["name"] = s.Name, ["text"] = text, ["role"] = RoleOf(s) });
         }
 
         Obj Block(Seance s, Obj p)
@@ -449,7 +520,7 @@ namespace Yam
                     Emit(to, "car_gone", new Obj { ["id"] = who });
                 }
             // Un joueur bloqué ne reste pas dans la maison de celui qui le bloque.
-            if (other.Room == "home:" + s.Pid)
+            if (Modules.ReadPlace(other.Room).owner == s.Pid)
             {
                 Enter(other, "plaza");
                 Emit(id, "room", new Obj { ["room"] = Snapshot(other) });
@@ -490,12 +561,12 @@ namespace Yam
 
         Obj HomePlace(Seance s, Obj p)
         {
-            var home = s.Profile.O("home");
+            var home = HomeOf(s);
             var stock = s.Profile.O("furniture");
             var item = p.S("item");
             if (stock.I(item) < 1) return Err("not_owned");
             if (home.L("items").Count >= HomeItemCap) return Err("too_many");
-            if (!Maison.CanPlace(home.L("items"), item, p.I("x"), p.I("y"), p.I("rot")) || Occupied(s, item, p)) return Err("bad_place");
+            if (!Maison.CanPlace(home, item, p.I("x"), p.I("y"), p.I("rot")) || Occupied(s, item, p)) return Err("bad_place");
             if (stock.I(item) == 1) stock.Remove(item);
             else stock[item] = stock.I(item) - 1;
             home.L("items").Add(Maison.Item(home.I("next_uid"), item, p.I("x"), p.I("y"), p.I("rot")));
@@ -507,17 +578,17 @@ namespace Yam
 
         Obj HomeMove(Seance s, Obj p)
         {
-            var items = s.Profile.O("home").L("items");
+            var items = HomeOf(s).L("items");
             var it = Find(items, p.I("uid"));
             if (it == null) return Err("gone");
-            if (!Maison.CanPlace(items, it.S("item"), p.I("x"), p.I("y"), p.I("rot"), p.I("uid")) || Occupied(s, it.S("item"), p)) return Err("bad_place");
+            if (!Maison.CanPlace(HomeOf(s), it.S("item"), p.I("x"), p.I("y"), p.I("rot"), p.I("uid")) || Occupied(s, it.S("item"), p)) return Err("bad_place");
             foreach (var k in new[] { "x", "y", "rot" }) it[k] = p.I(k);
             return HomeChanged(s);
         }
 
         Obj HomeStore(Seance s, Obj p)
         {
-            var items = s.Profile.O("home").L("items");
+            var items = HomeOf(s).L("items");
             var it = Find(items, p.I("uid"));
             if (it == null) return Err("gone");
             var stock = s.Profile.O("furniture");
@@ -530,15 +601,16 @@ namespace Yam
         {
             int f = p.I("floor"), w = p.I("wall");
             if (f < 0 || f >= Catalogue.Floors.Count || w < 0 || w >= Catalogue.Walls.Count) return Err("bad_request");
-            s.Profile.O("home")["floor"] = f;
-            s.Profile.O("home")["wall"] = w;
+            if ((((Obj)Catalogue.Floors[f]).B("vip") || ((Obj)Catalogue.Walls[w]).B("vip")) && !VipOn(s)) return Err("vip_only");
+            HomeOf(s)["floor"] = f;
+            HomeOf(s)["wall"] = w;
             return HomeChanged(s);
         }
 
         /// Vrai si quelqu'un se tient sous l'emplacement visé.
         bool Occupied(Seance s, string item, Obj p)
         {
-            if (Catalogue.Flat(item) || !Rooms.TryGetValue("home:" + s.Pid, out var room)) return false;
+            if (Catalogue.Flat(item) || !Rooms.TryGetValue(Modules.PlaceId(s.Pid, Mine(s)), out var room)) return false;
             var rect = Catalogue.Area(item, p.I("x"), p.I("y"), p.I("rot"));
             return room.Members.Any(m => rect.Contains(TileOf(Sessions[m])) || rect.Contains(Sessions[m].Tile));
         }
@@ -546,20 +618,21 @@ namespace Yam
         Obj HomeChanged(Seance s)
         {
             Touch(s);
-            var id = "home:" + s.Pid;
+            var home = HomeOf(s);
+            var id = Modules.PlaceId(s.Pid, Mine(s));
+            Placed(s, Mine(s));
             if (!Rooms.TryGetValue(id, out var room)) return Ok();
-            room.Items = s.Profile.O("home").L("items");
-            room.Grid = Grille.Build(Vector2Int.one * Catalogue.HomeSize, room.Items);
+            Rebuild(room, home);
             foreach (var pid in room.Members.ToList())
             {
                 // Un siège a pu disparaître : on relève les personnes assises.
                 var m = Sessions[pid];
                 if (m.State != "sit") continue;
                 m.State = "";
-                if (room.Grid.Solid(m.Tile)) m.Tile = Catalogue.HomeDoor;
+                if (room.Grid.Solid(m.Tile)) m.Tile = room.Spawn;
                 Cast(id, "state", Pose(m), pid);
             }
-            Cast(id, "home", new Obj { ["home"] = s.Profile.O("home") });
+            Cast(id, "home", new Obj { ["home"] = home });
             return Ok();
         }
 
@@ -757,8 +830,8 @@ namespace Yam
             if (def == null) return Err("bad_request");
             if (s.Garage.O("cars").ContainsKey(id)) return Err("already_owned");
             if (!NearUse(s, "dealer")) return Err("too_far");
-            if (!Profil.Pay(s.Profile, -def.I("price"), "Achat : " + def.S("name"), Now())) return Err("too_poor");
-            s.Garage.O("cars")[id] = def.I("paint");
+            var paid = Purchase(s, id, "", def.I("price"), Guid.NewGuid().ToString("N"));
+            if (!paid.B("ok")) return paid;
             s.Garage["active"] = id;
             Touch(s);
             Save(s);
@@ -940,24 +1013,47 @@ namespace Yam
             return Ok(new Obj { ["token"] = s.Token });
         }
 
-        /// Le score vient du client : il est borné par le temps réellement écoulé, un plafond par partie et un plafond par jour.
-        Obj GameFinish(Seance s, Obj p)
+        /// Partie de fusion : les coups sont rejoués ici. Atteindre 2048 rapporte des YAMS, une fois par partie : c'est la seule exception des mini-jeux.
+        Obj FusionFinish(Seance s, Obj p)
         {
-            if (s.Game == "" || s.Token != p.S("token")) return Err("bad_request");
+            if (s.Game != "fusion" || s.Token != p.S("token")) return Err("bad_request");
             var def = Catalogue.Games.O(s.Game);
+            var moves = p.S("moves");
             double elapsed = Now() - s.GameT0;
-            int score = p.I("score");
             s.Game = "";
-            if (score < 0 || elapsed < def.F("min_time") || score > def.F("max_score") || score > elapsed * def.F("rate")) return Err("bad_score");
-            int gain = (int)(score * def.F("coin")) * (_event.S("id") == "double" ? 2 : 1);
-            gain = Math.Max(0, Math.Min(gain, Catalogue.GamesCap - s.Profile.I("games_today")));
+            var f = Fusion.Replay(s.Token, moves);
+            if (f == null || moves.Length > elapsed * def.F("rate") + 5) return Err("bad_score");
+            if (f.Score > 0) Step(s, "game", 1);
+            int gain = f.Won ? def.I("win") : 0;
             if (gain > 0)
             {
-                s.Profile["games_today"] = s.Profile.I("games_today") + gain;
                 Profil.Pay(s.Profile, gain, def.S("name"), Now());
                 Touch(s);
             }
-            return Ok(new Obj { ["gain"] = gain, ["left"] = Catalogue.GamesCap - s.Profile.I("games_today") });
+            return Ok(new Obj { ["gain"] = gain, ["cur"] = "", ["score"] = f.Score });
+        }
+
+        /// Les autres mini-jeux ne rapportent que des IAMS. Le score vient du client : il est borné par le temps réellement écoulé, un plafond par partie et un plafond par jour.
+        Obj GameFinish(Seance s, Obj p)
+        {
+            if (s.Game == "" || s.Game == "fusion" || s.Token != p.S("token")) return Err("bad_request");
+            var def = Catalogue.Games.O(s.Game);
+            double elapsed = Now() - s.GameT0;
+            int score = p.I("score");
+            bool harvest = s.Game == "harvest";
+            s.Game = "";
+            if (score < 0 || elapsed < def.F("min_time") || score > def.F("max_score") || score > elapsed * def.F("rate")) return Err("bad_score");
+            if (score > 0) Step(s, "game", 1);
+            if (harvest && score > 0) Step(s, "harvest", score);
+            int gain = (int)(score * def.F("coin")) * (_event.S("id") == "double" ? 2 : 1);
+            gain = Math.Max(0, Math.Min(gain, Catalogue.GamesCap - s.Profile.I("iams_today")));
+            if (gain > 0)
+            {
+                s.Profile["iams_today"] = s.Profile.I("iams_today") + gain;
+                Profil.Pay(s.Profile, gain, def.S("name"), Now(), "iams");
+                Touch(s);
+            }
+            return Ok(new Obj { ["gain"] = gain, ["cur"] = "iams", ["left"] = Math.Max(0, Catalogue.GamesCap - s.Profile.I("iams_today")) });
         }
 
         void EventGain(Seance s, int gain, string why)
@@ -987,6 +1083,12 @@ namespace Yam
             {
                 _tDance = 0;
                 if (_event.S("id") == "dance") RewardDancers();
+                foreach (var s in Sessions.Values.Where(x => !x.Bot && x.Name != "").ToList())
+                {
+                    VipCheck(s);
+                    Walked(s);
+                    Danced(s, 10);
+                }
             }
             if ((_tSave += delta) >= 5)
             {
@@ -1038,10 +1140,12 @@ namespace Yam
         // --- Vues envoyées aux clients -----------------------------------------------
 
         /// Vue privée : seulement pour le propriétaire.
-        static Obj PrivateView(Seance s)
+        Obj PrivateView(Seance s)
         {
             var p = s.Profile.Copy();
             p.Remove("strikes");
+            p.Remove("books");
+            p["role"] = RoleOf(s);
             return p;
         }
 
@@ -1052,6 +1156,8 @@ namespace Yam
             v["name"] = s.Name;
             v["look"] = s.Look;
             v["bot"] = s.Bot;
+            foreach (var e in VipView(s)) v[e.Key] = e.Value;
+            v["pet"] = Pet(s);
             v["speed"] = (double)s.Speed;
             v["path"] = new List<object>();
             if (s.Path.Count > 0)
@@ -1077,11 +1183,11 @@ namespace Yam
             };
             if (s.Room.StartsWith("home:"))
             {
-                var host = Sessions[s.Room.Substring(5)];
-                var home = host.Profile.O("home");
-                o["owner"] = host.Pid;
-                o["name"] = "Chez " + host.Name;
-                o["home"] = new Obj { ["floor"] = home.I("floor"), ["wall"] = home.I("wall") };
+                var (owner, n) = Modules.ReadPlace(s.Room);
+                var home = Modules.LotOf(Sessions[owner].Profile, n);
+                o["owner"] = owner;
+                o["name"] = home.S("name") != "" ? home.S("name") : "Chez " + Sessions[owner].Name;
+                o["home"] = Maison.View(home);
             }
             return o.Copy();
         }
@@ -1094,17 +1200,19 @@ namespace Yam
         public Salle Room(string id)
         {
             if (Rooms.TryGetValue(id, out var room)) return room;
-            room = new Salle { Spawn = Catalogue.HomeDoor };
-            var size = Vector2Int.one * Catalogue.HomeSize;
-            if (id.StartsWith("home:")) room.Items = Sessions[id.Substring(5)].Profile.O("home").L("items");
+            room = new Salle();
+            if (id.StartsWith("home:"))
+            {
+                var (owner, n) = Modules.ReadPlace(id);
+                Rebuild(room, Modules.LotOf(Sessions[owner].Profile, n));
+            }
             else
             {
                 var def = Catalogue.Rooms.O(id);
-                size = Catalogue.V2(def.L("size"));
                 room.Spawn = Catalogue.V2(def.L("spawn"));
                 foreach (List<object> o in def.L("objects")) room.Items.Add(Maison.Item(room.Items.Count + 1, (string)o[0], Obj.Int(o[1]), Obj.Int(o[2]), Obj.Int(o[3])));
+                room.Grid = Grille.Build(Catalogue.V2(def.L("size")), room.Items, id == "city");
             }
-            room.Grid = Grille.Build(size, room.Items, id == "city");
             return Rooms[id] = room;
         }
 
@@ -1113,6 +1221,7 @@ namespace Yam
             Leave(s);
             var room = Room(id);
             s.Room = id;
+            s.PetOn = Pet(s);
             s.Path.Clear();
             s.Tile = SpareTile(s, room.Spawn);
             s.Dir = 2;
@@ -1125,6 +1234,7 @@ namespace Yam
         void Leave(Seance s)
         {
             if (s.Room == "") return;
+            Walked(s);
             if (s.State == "bus") Alight(s);
             DropCar(s);
             if (s.State == "drive") s.State = "";

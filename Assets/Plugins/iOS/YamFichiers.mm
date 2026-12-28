@@ -1,6 +1,7 @@
 // Choix de fichiers et thème du système pour iOS et iPadOS.
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
+#import <Photos/Photos.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 extern UIViewController* UnityGetGLViewController();
@@ -61,6 +62,21 @@ extern "C"
         }
         return resultat.UTF8String;
     }
+
+    // Ajoute une photo PNG à la photothèque, avec le seul droit d'ajouter. État : 0 en cours, 1 fait, 2 refusé, 3 erreur.
+    static volatile int photo = 0;
+    void YamPhoto(const uint8_t* octets, int taille)
+    {
+        photo = 0;
+        NSData* d = [NSData dataWithBytes:octets length:taille];
+        [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelAddOnly handler:^(PHAuthorizationStatus s) {
+            if (s != PHAuthorizationStatusAuthorized && s != PHAuthorizationStatusLimited) { photo = 2; return; }
+            [PHPhotoLibrary.sharedPhotoLibrary performChanges:^{
+                [[PHAssetCreationRequest creationRequestForAsset] addResourceWithType:PHAssetResourceTypePhoto data:d options:nil];
+            } completionHandler:^(BOOL ok, NSError* e) { photo = ok ? 1 : 3; }];
+        }];
+    }
+    int YamPhotoEtat() { return photo; }
 
     bool YamSombre() { return UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleDark; }
 }

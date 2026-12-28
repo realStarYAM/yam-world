@@ -35,9 +35,12 @@ namespace Yam.EditorTools
                 Skins();
                 Filter();
                 Fashion();
+                Hub();
                 Grid();
                 Core(Path.Combine(root, "a"));
                 Bots(Path.Combine(root, "b"));
+                Shop(Path.Combine(root, "c"));
+                Nouveaux(Path.Combine(root, "d"));
             }
             catch (Exception e)
             {
@@ -69,7 +72,16 @@ namespace Yam.EditorTools
         static void Skins()
         {
             Check(Theme.All.Length == 20 && Theme.All.Select(t => t.Id).Distinct().Count() == 20, "vingt thèmes différents");
-            foreach (var t in Theme.All.Append(Theme.Sombre))
+            Check(Theme.Vips.Select(t => t.Id).SequenceEqual(Modules.Yvip.L("themes").Cast<Obj>().Select(x => x.S("id"))) && Theme.Vips.All(t => t.Vip && Theme.Get(t.Id).Id == "classic"), "deux thèmes YVIP, impossibles à choisir comme thème ordinaire");
+            // Les bordures dorées tournent sans aucun saut de lumière.
+            foreach (var t in Theme.Vips)
+            {
+                float jump = 0;
+                var was = t.Edge(new Vector2(Mathf.Cos(-Mathf.PI), Mathf.Sin(-Mathf.PI)), Vector2.one);
+                for (int i = 1; i <= 720; i++) { float a = -Mathf.PI + i * Mathf.PI / 360; var c = t.Edge(new Vector2(Mathf.Cos(a), Mathf.Sin(a)), Vector2.one); jump = Mathf.Max(jump, Mathf.Abs(c.grayscale - was.grayscale)); was = c; }
+                Check(jump < 0.02f, $"{t.Name} : liseré continu, plus grand écart {jump:0.000}");
+            }
+            foreach (var t in Theme.Every.Append(Theme.Sombre))
                 foreach (var (what, a, b) in t.Pairs())
                     Check(Theme.Contrast(a, b) >= 4.5f, $"contraste {t.Name}, {what} : {Theme.Contrast(a, b):0.0}");
         }
@@ -111,6 +123,25 @@ namespace Yam.EditorTools
                 var l = Catalogue.RandomLook(new System.Random(i));
                 Check(Catalogue.CleanLook(l, new string[0]) != null && l.S("chair") == "" && l.I("top_mat") < 6, "tenue au hasard " + i);
             }
+        }
+
+        static void Hub()
+        {
+            ModeleHub M(bool mine, bool shared, string avatar, bool adult = false) => new ModeleHub { Mine = mine, Shared = shared, AsAvatar = avatar, Adult = adult };
+            Check(M(true, false, "ng").Refusal == "", "hub : son propre avatar, même privé");
+            Check(M(false, true, "ok").Refusal == "", "hub : avatar partagé et permis");
+            Check(M(false, true, "ng").Refusal != "", "hub : usage comme avatar interdit");
+            Check(M(false, true, "").Refusal != "", "hub : permission non précisée");
+            Check(M(false, false, "ok").Refusal != "", "hub : avatar non partagé");
+            Check(M(true, true, "ok", true).Refusal != "" && M(false, true, "ok", true).Refusal != "", "hub : limite d'âge");
+            const string back = "yamworld://vroidhub";
+            Check(VroidHub.CodeFrom(back + "?code=a%2Bb&state=s1", back, "s1") == "a+b", "hub : lien de retour");
+            Check(VroidHub.CodeFrom(back + "/?state=s1&code=ab#x", back, "s1") == "ab", "hub : lien de retour avec barre");
+            foreach (var bad in new[] { back + "?code=ab&state=s2", back + "?code=ab", "autre://vroidhub?code=ab&state=s1", back + "x?code=ab&state=s1", back, "", null }) Check(VroidHub.CodeFrom(bad, back, "s1") == "", "hub : lien refusé " + bad);
+            Check(VroidHub.CodeFrom(back + "?code=ab&state=", back, "") == "", "hub : demande sans état refusée");
+            Check(VroidHub.Is("vroidhub:12") && !VroidHub.Is("C:/vroidhub/12.vrm") && !VroidHub.Is("") && !VroidHub.Is(null), "hub : chemins");
+            Check(Penderie.LoadStyle("vroidhub:12").O("look").Count == 0 && Penderie.SaveStyle("vroidhub:12", Penderie.Empty()), "hub : jamais retouché");
+            Check(SdkVroid.Wanted("Assets/VRoidSDK/Bin/a.dll") && !SdkVroid.Wanted("Assets/VRoidSDK/Bin/../../b.cs") && !SdkVroid.Wanted("Assets/YAM/a.cs") && !SdkVroid.Wanted("Assets/VRoidSDK/Examples/a.cs") && !SdkVroid.Wanted("Assets/VRoidSDK/Plugins/Pixiv/VroidSdk/ModelLoader.cs"), "hub : fichiers du SDK installés");
         }
 
         static void Grid()
@@ -173,6 +204,314 @@ namespace Yam.EditorTools
             Check(!m.PublicView(s).ContainsKey("iams"), "IAMS privés");
         }
 
+        /// YAM Shop : cadeau, achats, doublons, sceau et comptes.
+        static void Shop(string dir)
+        {
+            double t = _t;
+            Monde Open() => new Monde(new Reserve(dir)) { Clock = () => t };
+            var m = Open();
+            var s = m.Connect("client");
+            Is(Act(m, "client", "create_profile", "name", "Client", "look", Catalogue.DefaultLook()), "", "boutique : création");
+            string Order() => Guid.NewGuid().ToString("N");
+            Obj Buy(string item, string cur, int price, string order) => Act(m, "client", "shop_buy", "item", item, "cur", cur, "price", price, "order", order);
+            int Yams() => s.Profile.I("coins");
+            int Iams() => s.Profile.I("iams");
+            Is(Act(m, "client", "shop_gift"), "", "cadeau du jour");
+            Check(Yams() == 200, "50 YAMS reçus");
+            Is(Act(m, "client", "shop_gift"), "gift_done", "un seul cadeau par jour");
+            m.Disconnect("client"); m = Open(); s = m.Connect("client"); Act(m, "client", "hello");
+            Is(Act(m, "client", "shop_gift"), "gift_done", "relancer ne redonne pas le cadeau");
+            t += 86400;
+            Is(Act(m, "client", "shop_gift"), "", "cadeau du lendemain");
+            t -= 86400;
+            Is(Act(m, "client", "shop_gift"), "gift_done", "reculer l'horloge ne redonne rien");
+            t += 86400;
+            Is(Act(m, "client", "shop_gift"), "gift_done", "ni la remettre à l'heure");
+            Check(Yams() == 250, "250 YAMS : " + Yams());
+
+            var o = Order();
+            Is(Buy("street_hoodie", "", 1, o), "price_changed", "faux prix refusé");
+            Is(Buy("street_hoodie", "euros", 130, o), "bad_request", "monnaie inconnue");
+            Is(Buy("street_hoodie", "", 130, "x"), "bad_request", "numéro de commande faux");
+            Is(Buy("street_tee", "", 0, o), "not_for_sale", "vêtement offert non vendu");
+            Is(Buy("inconnu", "", 10, o), "not_for_sale", "article inconnu");
+            Is(Act(m, "client", "set_look", "look", Catalogue.DefaultLook().With("top", "street_hoodie")), "bad_look", "article non acheté non porté");
+            Is(Act(m, "client", "set_look", "look", Catalogue.DefaultLook().With("top", "street_tee")), "", "vêtement offert porté");
+            Check(Yams() == 250, "aucun refus ne coûte");
+            Is(Buy("street_hoodie", "", 130, o), "", "achat en YAMS");
+            Is(Buy("street_hoodie", "", 130, o), "", "même commande répétée : acceptée sans effet");
+            Is(Buy("street_hoodie", "", 130, Order()), "already_owned", "vêtement en double refusé");
+            Check(Yams() == 120 && s.Profile.L("wear").Count(w => (string)w == "street_hoodie") == 1, "payé une seule fois");
+            var chair = Catalogue.Furniture.First(f => ((Obj)f.Value).I("price") > 0).Key;
+            int cost = Catalogue.Price(chair, "iams"), had = s.Profile.O("furniture").I(chair);
+            Check(cost == Catalogue.Price(chair) * 10, "un YAMS vaut dix IAMS en boutique");
+            o = Order();
+            Is(Buy(chair, "iams", cost, o), "", "meuble en IAMS");
+            Is(Buy(chair, "iams", cost, o), "", "double clic");
+            Check(Iams() == 2500 - cost && Yams() == 120 && s.Profile.O("furniture").I(chair) == had + 1, "un seul meuble, un seul paiement");
+            Is(Buy(chair, "", Catalogue.Price(chair), o), "bad_request", "commande réutilisée avec une autre monnaie");
+            Is(Act(m, "client", "emote", "id", "dance_robot"), "move_locked", "danse non obtenue");
+            Is(Buy("dance_robot", "iams", 900, Order()), "", "danse en IAMS");
+            Is(Act(m, "client", "emote", "id", "dance_robot"), "", "danse obtenue");
+            Is(Act(m, "client", "emote", "id", "dance_gangnam"), "", "les danses d'avant restent gratuites");
+            Is(Buy("bmw_m8", "iams", 4000, Order()), "too_poor_iams", "IAMS insuffisants");
+            Is(Buy("bugatti_chiron", "", 700, Order()), "too_poor", "YAMS insuffisants");
+            s.Profile["coins"] = 900; Profil.OpenBooks(s.Profile);
+            Is(Buy("vw_taos", "", 250, Order()), "", "véhicule acheté depuis la boutique");
+            Check(s.Garage.O("cars").ContainsKey("vw_taos") && Yams() == 650, "véhicule au garage");
+
+            // Tout est relu après une relance, et une commande déjà payée reste connue.
+            o = Order();
+            Is(Buy("cheer", "", 40, o), "", "geste acheté");
+            m = Open(); s = m.Connect("client"); Act(m, "client", "hello"); // sans fermeture propre : l'achat était déjà écrit
+            Check(Yams() == 610 && s.Profile.L("moves").Count == 2 && s.Garage.O("cars").ContainsKey("vw_taos") && s.Profile.L("wear").Contains("street_hoodie"), "achats et soldes relus");
+            Is(Buy("cheer", "", 40, o), "", "commande connue après relance");
+            Check(Yams() == 610 && !s.Altered, "rien de repayé, sauvegarde saine");
+
+            // Solde changé en mémoire : rendu à sa valeur, trace gardée, aucune sanction.
+            var proofs = Path.Combine(dir, "preuves.jsonl");
+            Check(!File.Exists(proofs), "aucune trace pour une partie normale");
+            s.Profile["coins"] = 999999;
+            Is(Buy("bugatti_chiron", "", 700, Order()), "bad_books", "achat refusé avec un solde trafiqué");
+            Check(Yams() == 610 && File.ReadAllLines(proofs).Length == 1, "solde corrigé et trace écrite");
+            Is(Act(m, "client", "emote", "id", "wave"), "", "le joueur continue");
+            m.SaveAll();
+
+            // Fichier retouché à la main : mis de côté, dernière sauvegarde saine reprise.
+            var file = Path.Combine(dir, "players", "client.json");
+            File.WriteAllText(file, File.ReadAllText(file).Replace("610", "99610"));
+            m = Open(); s = m.Connect("client");
+            Check(s.Altered && Yams() < 1000 && s.Profile.L("wear").Contains("street_hoodie"), "sauvegarde saine reprise : " + Yams());
+            Check(Directory.GetFiles(Path.Combine(dir, "players"), "client.suspect-*").Length == 1 && File.ReadAllLines(proofs).Length == 2, "fichier mis de côté et trace écrite");
+            Check(Act(m, "client", "hello").O("data").S("notice") == "altered" && !Act(m, "client", "hello").O("data").ContainsKey("notice"), "joueur prévenu une fois");
+            Is(Act(m, "client", "shop_gift"), "gift_done", "le cadeau du jour reste marqué");
+
+            // Version 5, sans comptes ni sceau : reprise telle quelle.
+            File.WriteAllText(Path.Combine(dir, "players", "avant.json"), Json.Write(new Obj { ["version"] = 5, ["name"] = "Avant", ["coins"] = 18, ["iams"] = 7 }));
+            s = m.Connect("avant");
+            Check(!s.Altered && Yams() == 18 && Iams() == 7 && Profil.Balanced(s.Profile), "ancienne sauvegarde : soldes intacts, aucun soupçon");
+        }
+
+        /// YVIP, calendriers, roue, missions, terrains, Explorer et concours : les mêmes essais que modules.test.mjs.
+        static void Nouveaux(string dir)
+        {
+            const int J = 86400;
+            double Date_(int y, int mo, int d, int h) => (new DateTime(y, mo, d, h, 0, 0, DateTimeKind.Utc) - DateTime.UnixEpoch).TotalSeconds;
+            double t = Date_(2026, 12, 28, 10), luck = 0.5;
+            string Order() => Guid.NewGuid().ToString("N");
+            var seen = new List<(string pid, string ev, Obj d)>();
+            Monde Open(string sub)
+            {
+                var w = new Monde(new Reserve(Path.Combine(dir, sub))) { Clock = () => t, Draw = () => luck };
+                w.Outbound += (pid, ev, d) => seen.Add((pid, ev, d));
+                return w;
+            }
+            Obj Go(Monde w, string pid, string action, params object[] kv) { t += 2; return w.Execute(pid, action, P(kv)); }
+            Obj Yes(Monde w, string pid, string action, params object[] kv) { var r = Go(w, pid, action, kv); Is(r, "", "modules : " + action); return r.O("data") ?? new Obj(); }
+            void No(Monde w, string pid, string error, string action, params object[] kv) => Is(Go(w, pid, action, kv), error, $"modules : {action} refusé, {error}");
+            Seance Enter(Monde w, string pid, string name, int rich = 0)
+            {
+                var x = w.Connect(pid);
+                Yes(w, pid, "create_profile", "name", name, "look", Catalogue.DefaultLook());
+                if (rich > 0) { x.Profile["coins"] = x.Profile.I("coins") + rich; Profil.OpenBooks(x.Profile); }
+                return x;
+            }
+
+            // Données.
+            Check(Modules.Wheel.L("prizes").Cast<Obj>().Sum(x => x.I("weight")) == 100, "roue : cent chances");
+            foreach (Obj season in Modules.Calendar.L("seasons"))
+                foreach (string date in season.L("dates"))
+                    Check(Modules.Calendars((DateTime.Parse(date + "T00:00:05Z").ToUniversalTime() - DateTime.UnixEpoch).TotalSeconds).Any(c => c.Id == season.S("id")), $"calendrier ouvert : {season.S("id")} {date}");
+
+            // YVIP.
+            var m = Open("vip");
+            var a = Enter(m, "aline", "Aline", 1000);
+            Enter(m, "basile", "Basile");
+            No(m, "aline", "price_changed", "vip_buy", "days", 30, "price", 1, "order", Order());
+            No(m, "aline", "bad_request", "vip_buy", "days", 2, "price", 1, "order", Order());
+            No(m, "basile", "too_poor", "vip_buy", "days", 30, "price", 600, "order", Order());
+            foreach (var theme in new[] { "or_verre", "rgb_or" }) No(m, "basile", "vip_only", "vip_style", "theme", theme, "bubble", "", "card", "");
+            No(m, "aline", "vip_only", "shop_buy", "item", "vip_couronne", "cur", "", "price", 150, "order", Order());
+            var o = Order();
+            Yes(m, "aline", "vip_buy", "days", 7, "price", 200, "order", o);
+            Check(Yes(m, "aline", "vip_buy", "days", 7, "price", 200, "order", o).B("again") && a.Profile.I("coins") == 950, "YVIP payé une seule fois : " + a.Profile.I("coins"));
+            Yes(m, "aline", "vip_buy", "days", 1, "price", 40, "order", Order());
+            Check(Math.Abs(a.Profile.O("vip").F("until") - t - 8 * J) < 20 && Modules.VipDays(a.Profile, t) == 8, "durées ajoutées : 8 jours");
+            Check(seen.Any(e => e.pid == "basile" && e.ev == "vip" && e.d.B("vip")), "badge annoncé aux autres");
+            Yes(m, "aline", "vip_style", "theme", "rgb_or", "bubble", "or", "card", "aurore");
+            No(m, "aline", "bad_request", "vip_style", "theme", "verre", "bubble", "", "card", "");
+            Yes(m, "aline", "shop_buy", "item", "vip_couronne", "cur", "", "price", 150, "order", Order());
+            Check(m.PublicView(a).B("vip") && m.PublicView(a).S("bubble") == "or", "vue publique YVIP");
+            Check(m.PublicView(a).S("role") == "yvip", "rôle YVIP");
+            a.Profile["role"] = "admin";
+            Check(m.PublicView(a).S("role") == "yvip" && m.Execute("aline", "hello", new Obj()).O("data").O("profile").S("role") == "yvip", "un rôle écrit dans le profil est ignoré");
+            a.Profile.Remove("role");
+            foreach (var act in new[] { "admin_don", "admin_journal", "admin_sanction", "admin_" }) Check(m.Execute("aline", act, new Obj()).S("error") == "admin_only", "hors ligne : " + act + " refusé");
+            Check(m.Execute("aline", "chat", new Obj { ["text"] = "Bonjour", ["role"] = "admin" }).S("error") == "bad_request", "champ de rôle refusé dans le tchat");
+            seen.Clear();
+            t += 9 * J;
+            m.Tick(10);
+            Check(a.Profile.O("vip").S("theme") + a.Profile.O("vip").S("bubble") == "" && !m.PublicView(a).B("vip"), "expiration : retour au thème standard");
+            Check(seen.Any(e => e.pid == "basile" && e.ev == "vip" && !e.d.B("vip")), "fin du badge annoncée");
+            Check(a.Profile.L("wear").Contains("vip_couronne"), "achat gardé après l'expiration");
+            No(m, "aline", "vip_only", "vip_style", "theme", "or_verre", "bubble", "", "card", "");
+            Check(Profil.Balanced(a.Profile), "comptes YVIP justes");
+
+            // Calendriers.
+            t = Date_(2026, 12, 28, 10);
+            m = Open("cal"); a = Enter(m, "aline", "Aline", 500);
+            const string month = "mois-2026-12", winter = "hiver-2026-12-21";
+            Check(string.Join(" ", Modules.Calendars(t).Select(c => c.Key)) == month + " " + winter, "deux calendriers ouverts");
+            Yes(m, "aline", "calendar_path", "cal", month, "path", "iams");
+            int iams = a.Profile.I("iams");
+            var got = Yes(m, "aline", "calendar_open", "cal", month, "box", 27, "vip", false).O("got");
+            Check(got.I("iams") > 0 && a.Profile.I("iams") == iams + got.I("iams"), "case ouverte et créditée");
+            No(m, "aline", "already_open", "calendar_open", "cal", month, "box", 27, "vip", false);
+            No(m, "aline", "not_yet", "calendar_open", "cal", month, "box", 28, "vip", false);
+            No(m, "aline", "bad_request", "calendar_open", "cal", month, "box", 31, "vip", false);
+            No(m, "aline", "calendar_over", "calendar_open", "cal", "ete-2026-06-21", "box", 0, "vip", false);
+            No(m, "aline", "path_locked", "calendar_path", "cal", month, "path", "yams");
+            No(m, "aline", "vip_only", "calendar_open", "cal", winter, "box", 0, "vip", true);
+            Yes(m, "aline", "vip_buy", "days", 7, "price", 200, "order", Order());
+            Yes(m, "aline", "calendar_open", "cal", winter, "box", 0, "vip", true);
+            t = Date_(2027, 1, 3, 12);
+            Check(Yes(m, "aline", "calendar_open", "cal", winter, "box", 13, "vip", false).O("got").S("item") == "fete_lanterne" && a.Profile.O("furniture").I("fete_lanterne") == 1, "objet de saison reçu");
+            t += J;
+            No(m, "aline", "calendar_over", "calendar_open", "cal", winter, "box", 12, "vip", false);
+            Check(Profil.Balanced(a.Profile), "comptes des calendriers justes");
+
+            // Roue.
+            t = Date_(2026, 12, 28, 10); luck = 0;
+            m = Open("roue"); a = Enter(m, "aline", "Aline");
+            Check(Yes(m, "aline", "wheel_spin").O("got").I("coins") == 5, "premier lot : 5 YAMS");
+            No(m, "aline", "wheel_done", "wheel_spin");
+            t += J; luck = 0.9999;
+            Check(Yes(m, "aline", "wheel_spin").O("got").I("vip") == 1 && m.PublicView(a).B("vip"), "jour YVIP gagné");
+            t -= J;
+            No(m, "aline", "wheel_done", "wheel_spin");
+            t = Date_(2027, 1, 2, 9); luck = 0;
+            Check(Yes(m, "aline", "wheel_spin").O("got").I("coins") == 10, "week-end doublé");
+            a.Profile.L("wear").Add("head_beret"); t += 3 * J; luck = 0.955;
+            Check(Yes(m, "aline", "wheel_spin").O("got").I("coins") == 30, "accessoire déjà possédé : des YAMS");
+            var hits = new int[Modules.Wheel.L("prizes").Count];
+            for (int i = 0; i < 100; i++) { a.Profile.L("spins").Clear(); luck = (i + 0.5) / 100; t += 60; hits[Go(m, "aline", "wheel_spin").O("data").I("prize")]++; }
+            Check(hits.SequenceEqual(Modules.Wheel.L("prizes").Cast<Obj>().Select(x => x.I("weight"))), "chances affichées respectées : " + string.Join(" ", hits));
+            Check(Profil.Balanced(a.Profile), "comptes de la roue justes");
+
+            // Missions.
+            t = Date_(2026, 12, 28, 10); luck = 0.5;
+            m = Open("missions"); a = Enter(m, "aline", "Aline");
+            int N(string id) => a.Profile.O("missions").L("active").Cast<Obj>().FirstOrDefault(x => x.S("id") == id)?.I("n") ?? -1;
+            Yes(m, "aline", "mission_start", "id", "aide");
+            No(m, "aline", "bad_request", "mission_start", "id", "aide");
+            No(m, "aline", "vip_only", "mission_start", "id", "gala");
+            Yes(m, "aline", "emote", "id", "hello");
+            Yes(m, "aline", "emote", "id", "wave");
+            Check(N("aide") == 1, "un seul salut compté par lieu");
+            foreach (var room in new[] { "cafe", "garden", "city" }) { Yes(m, "aline", "travel", "room", room); Yes(m, "aline", "emote", "id", "hello"); }
+            Check(N("aide") == 4, "quatre lieux salués");
+            No(m, "aline", "mission_wait", "mission_claim", "id", "aide");
+            t += 600;
+            int coins = a.Profile.I("coins");
+            Yes(m, "aline", "mission_claim", "id", "aide");
+            Check(a.Profile.I("coins") == coins + 10, "mission payée");
+            No(m, "aline", "bad_request", "mission_claim", "id", "aide");
+            No(m, "aline", "mission_done", "mission_start", "id", "aide");
+            Yes(m, "aline", "travel", "room", "plaza");
+            Yes(m, "aline", "mission_start", "id", "promenade");
+            Check(m.PublicView(a).B("pet"), "Yamou accompagne");
+            for (int i = 0; i < 3; i++) Yes(m, "aline", "move", "x", i % 2 == 1 ? 10 : 1, "y", 6);
+            Check(N("promenade") <= 24, "seules les cases parcourues comptent : " + N("promenade"));
+            for (int i = 0; i < 12; i++) { t += 8; Yes(m, "aline", "move", "x", i % 2 == 1 ? 10 : 1, "y", 6); }
+            Check(N("promenade") == 60, "promenade terminée : " + N("promenade"));
+            Yes(m, "aline", "mission_start", "id", "tenue");
+            Yes(m, "aline", "mission_start", "id", "photo");
+            No(m, "aline", "mission_busy", "mission_start", "id", "jeux");
+            Yes(m, "aline", "mission_drop", "id", "photo");
+            Yes(m, "aline", "set_look", "look", a.Profile.O("look").Copy().With("top_color", 5).With("bottom_color", 6).With("hair_color", 3).With("skin", 4));
+            Check(N("tenue") == 4, "tenue créée");
+            Yes(m, "aline", "mission_start", "id", "fete");
+            Yes(m, "aline", "travel", "room", "home");
+            Yes(m, "aline", "emote", "id", "dance");
+            m.Tick(10);
+            Check(N("fete") == 0, "pas de fête sans musique");
+            a.Profile.O("furniture")["jukebox"] = 1;
+            Yes(m, "aline", "home_place", "item", "jukebox", "x", 5, "y", 7, "rot", 0);
+            for (int i = 0; i < 18; i++) m.Tick(10);
+            Check(N("fete") == 180, "fête terminée : " + N("fete"));
+
+            // Terrains.
+            m = Open("terrains"); a = Enter(m, "aline", "Aline", 2000); Enter(m, "basile", "Basile");
+            No(m, "aline", "price_changed", "land_buy", "land", "terrain_villa", "cur", "", "price", 5, "order", Order());
+            o = Order();
+            var lot = Yes(m, "aline", "land_buy", "land", "terrain_villa", "cur", "", "price", 600, "order", o).S("id");
+            Check(lot == "home:aline:1" && Yes(m, "aline", "land_buy", "land", "terrain_villa", "cur", "", "price", 600, "order", o).B("again") && a.Profile.L("lots").Count == 1, "terrain acheté une seule fois");
+            var room_ = Yes(m, "aline", "travel", "room", lot).O("room");
+            Check(room_.O("home").I("w") == 11 && room_.S("owner") == "aline" && room_.S("name") == "Terrain Villa", "terrain visité");
+            Yes(m, "aline", "home_place", "item", "chaise", "x", 9, "y", 9, "rot", 0);
+            Check(a.Profile.O("home").L("items").Count == 4, "la maison d'origine ne change pas");
+            Yes(m, "basile", "travel", "room", lot);
+            No(m, "aline", "bad_request", "home_size", "w", 15, "h", 8);
+            No(m, "aline", "size_items", "home_size", "w", 8, "h", 8);
+            seen.Clear();
+            Yes(m, "aline", "home_size", "w", 14, "h", 10);
+            Check(seen.Any(e => e.pid == "basile" && e.ev == "room" && e.d.O("room").O("home").I("w") == 14) && m.Rooms[lot].Spawn == new Vector2Int(13, 5), "agrandi pour tout le monde");
+            Check(!Maison.CanPlace((Obj)a.Profile.L("lots")[0], "plante", 13, 5, 0), "la porte reste libre");
+            No(m, "aline", "guided", "home_name", "name", "Ma belle villa", "kind", "fete");
+            Yes(m, "aline", "home_name", "name", "La grande salle", "kind", "fete");
+            Yes(m, "aline", "set_guided", "on", false);
+            Yes(m, "aline", "home_name", "name", "Ma belle villa", "kind", "fete");
+            No(m, "aline", "vip_only", "home_style", "floor", 7, "wall", 0);
+            Yes(m, "aline", "travel", "room", "home");
+            No(m, "aline", "bad_request", "home_size", "w", 12, "h", 9);
+            Yes(m, "aline", "land_buy", "land", "extension", "cur", "", "price", 300, "order", Order());
+            Yes(m, "aline", "home_size", "w", 12, "h", 12);
+            m.SaveAll(); m = Open("terrains"); a = m.Connect("aline");
+            Check(!a.Altered && a.Profile.O("home").I("w") == 12 && ((Obj)a.Profile.L("lots")[0]).I("w") == 14 && ((Obj)a.Profile.L("lots")[0]).S("name") == "Ma belle villa", "terrains relus après une relance");
+
+            // Ancien profil et profil abîmé.
+            var old = Profil.Create("aline");
+            foreach (var k in new[] { "vip", "lots", "spins", "calendars", "missions", "favs", "recent", "contest", "bigger" }) old.Remove(k);
+            foreach (var k in new[] { "w", "h", "name", "kind", "made" }) old.O("home").Remove(k);
+            old = Profil.Sanitize(old.With("version", 6).With("name", "Aline"), "aline");
+            Check(old.O("home").I("w") == 9 && old.O("home").L("items").Count == 4 && old.O("vip").I("until") == 0 && old.I("version") == 7, "profil v6 repris");
+            var bad = Profil.Sanitize((Obj)Json.Parse("{\"vip\":{\"until\":\"x\",\"theme\":\"pirate\"},\"lots\":[{\"land\":\"extension\",\"id\":1},{\"land\":\"terrain_villa\",\"id\":1,\"w\":99,\"items\":[{\"item\":\"lit\",\"x\":50,\"y\":1,\"rot\":0}]},3],\"missions\":{\"active\":[{\"id\":\"rien\"},{\"id\":\"jeux\",\"n\":99}]},\"spins\":[\"a\",3,3],\"calendars\":{\"x\":4},\"favs\":[1,\"plaza\"],\"recent\":[{}]}"), "aline");
+            Check(bad.O("vip").S("theme") == "" && bad.L("lots").Count == 1 && ((Obj)bad.L("lots")[0]).I("w") == 14 && ((Obj)bad.L("lots")[0]).L("items").Count == 0 && ((Obj)bad.O("missions").L("active")[0]).I("n") == 3 && bad.L("spins").Count == 1 && bad.L("favs").Count == 1, "profil abîmé réparé");
+            Check(Modules.ReadPlace("home:../x").owner == "", "faux lieu refusé");
+
+            // Explorer et concours.
+            m = Open("explorer"); a = Enter(m, "aline", "Aline", 100); var b = Enter(m, "basile", "Basile");
+            string List(string pid, string tab, string text = "") => string.Join(" ", Yes(m, pid, "explorer", "tab", tab, "text", text, "kind", "").L("places").Cast<Obj>().Select(e => e.S("id")));
+            Check(List("aline", "miens") == "home:aline", "mes lieux");
+            Check(List("aline", "populaires").Contains("home:basile"), "lieux populaires");
+            Check(List("aline", "officiels").Split(' ').Length == 4, "quatre lieux officiels");
+            Check(List("aline", "recherche", "basile") == "home:basile" && List("aline", "recherche", "café") == "cafe", "recherche sans accents");
+            No(m, "aline", "bad_request", "explorer", "tab", "tout", "text", "", "kind", "");
+            var view = Yes(m, "aline", "place_view", "id", "home:basile");
+            Check(view.O("home").I("w") == 9 && view.L("items").Count == 4, "aperçu d'un lieu");
+            Yes(m, "aline", "place_fav", "id", "home:basile", "on", true);
+            Check(List("aline", "favoris") == "home:basile", "favori");
+            foreach (var r in new[] { "home:basile", "plaza", "home:basile" }) Yes(m, "aline", "travel", "room", r);
+            Check(m.Places["home:basile"].I("visits") == 1, "une visite par personne et par jour");
+            Check(List("aline", "historique") == "home:basile plaza", "historique");
+            No(m, "aline", "not_home", "contest_enter");
+            Yes(m, "basile", "travel", "room", "home");
+            No(m, "basile", "contest_items", "contest_enter");
+            b.Profile.O("furniture")["plante"] = 9;
+            for (int i = 0; i < 4; i++) Yes(m, "basile", "home_place", "item", "plante", "x", 0, "y", 4 + i, "rot", 0);
+            Yes(m, "basile", "contest_enter");
+            No(m, "basile", "contest_done", "contest_enter");
+            No(m, "basile", "bad_request", "contest_vote", "id", "home:basile");
+            Yes(m, "aline", "contest_vote", "id", "home:basile");
+            No(m, "aline", "vote_twice", "contest_vote", "id", "home:basile");
+            Yes(m, "basile", "home_open", "open", false);
+            Check(List("aline", "favoris") == "", "lieu fermé : invisible");
+            Yes(m, "basile", "home_open", "open", true);
+            Yes(m, "basile", "block", "id", "aline");
+            Check(a.Room == "plaza" && List("aline", "favoris") == "", "bloqué : dehors et invisible");
+            No(m, "aline", "home_closed", "place_view", "id", "home:basile");
+        }
+
         static double Hurt(Obj o, int zone) => Obj.Num(o.L("hurt")[zone]);
 
         static void Core(string dir)
@@ -224,13 +563,69 @@ namespace Yam.EditorTools
             var token = Act(m, "alice", "game_start", "game", "harvest").O("data").S("token");
             Is(Act(m, "alice", "game_finish", "token", token, "score", 60), "bad_score", "score trop rapide");
             Is(Act(m, "alice", "game_finish", "token", token, "score", 1), "bad_request", "jeton à usage unique");
+            int yams = a.Profile.I("coins"), iams = a.Profile.I("iams");
             for (int i = 0; i < 8; i++)
             {
                 token = Act(m, "alice", "game_start", "game", "harvest").O("data").S("token");
                 _t += 30;
                 Is(Act(m, "alice", "game_finish", "token", token, "score", 50), "", "partie " + i);
             }
-            Check(a.Profile.I("games_today") == Catalogue.GamesCap, "plafond quotidien");
+            Check(Catalogue.GamesCap == 200 && a.Profile.I("iams_today") == 200 && a.Profile.I("iams") == iams + 200, "plafond quotidien de 200 IAMS : " + (a.Profile.I("iams") - iams));
+            Check(a.Profile.I("coins") == yams, "les mini-jeux ne donnent aucun YAMS");
+            Check(a.Profile.L("ledger").Cast<Obj>().Where(l => l.S("cur") == "iams").Sum(l => l.I("delta")) == a.Profile.I("iams"), "le journal égale le solde d'IAMS");
+            // Fusion : l'autorité rejoue la partie.
+            {
+                var small = new Fusion("essai");
+                Array.Clear(small.Cells, 0, 16);
+                (small.Cells[0], small.Cells[1], small.Cells[2], small.Cells[3]) = (1, 1, 2, 2);
+                small.Push('g');
+                Check(small.Cells[0] == 2 && small.Cells[1] == 3 && small.Score == 12, "fusion : chaque tuile ne fusionne qu'une fois par coup");
+                Array.Clear(small.Cells, 0, 16);
+                (small.Cells[0], small.Cells[4], small.Cells[8]) = (1, 1, 1);
+                small.Push('b');
+                Check(small.Cells[12] == 2 && small.Cells[8] == 1, "fusion : la paire la plus proche du bord d'abord");
+                Array.Clear(small.Cells, 0, 16);
+                small.Cells[0] = 1;
+                Check(small.Push('g') == null && small.Cells.Count(c => c > 0) == 1, "fusion : un coup sans effet n'ajoute rien");
+                for (int i = 0; i < 16; i++) small.Cells[i] = 1 + (i + i / 4) % 2;
+                Check(small.Stuck, "fusion : grille bloquée reconnue");
+                (small.Cells[14], small.Cells[15]) = (5, 5);
+                Check(!small.Stuck, "fusion : une paire restante continue la partie");
+
+                string moves = "";
+                int won = 0;
+                for (int k = 0; k < 30 && won < 2; k++)
+                {
+                    token = Act(m, "alice", "game_start", "game", "fusion").O("data").S("token");
+                    moves = JoueurFusion.Solve(token);
+                    bool ok = Fusion.Replay(token, moves).Won;
+                    int y0 = a.Profile.I("coins"), i0 = a.Profile.I("iams");
+                    if (ok && won == 0)
+                    {
+                        Is(Act(m, "alice", "fusion_finish", "token", token, "moves", moves), "bad_score", "fusion : partie trop rapide");
+                        Check(a.Profile.I("coins") == y0, "fusion : rien payé");
+                        token = Act(m, "alice", "game_start", "game", "fusion").O("data").S("token");
+                        _t += 999;
+                        Is(Act(m, "alice", "fusion_finish", "token", token, "moves", moves), "bad_score", "fusion : coups d'une autre partie refusés");
+                        won++;
+                        continue;
+                    }
+                    _t += 999;
+                    Is(Act(m, "alice", "fusion_finish", "token", token, "moves", moves), "", "fusion : partie finie");
+                    Check(a.Profile.I("coins") == y0 + (ok ? 5 : 0) && a.Profile.I("iams") == i0, ok ? "fusion : 2048 rapporte 5 YAMS, aucun IAMS" : "fusion : sans 2048, rien");
+                    if (!ok) continue;
+                    won++;
+                    Is(Act(m, "alice", "fusion_finish", "token", token, "moves", moves), "bad_request", "fusion : payé une seule fois");
+                }
+                Check(won == 2, "fusion : parties gagnées par l'essai");
+                Debug.Log($"YAM règles, fusion : {won} victoires en {moves.Length} coups");
+            }
+            var day = a.Profile.Copy();
+            Profil.RollDay(day, _t + 86400);
+            Check(day.I("iams_today") == 0 && day.I("iams") == a.Profile.I("iams"), "limite remise à zéro le lendemain, solde gardé");
+            Check(Profil.Sanitize(a.Profile.Copy(), "alice").I("iams_today") == 200, "limite relue : relancer le jeu ne la remet pas à zéro");
+            var four = Profil.Sanitize(new Obj { ["version"] = 4, ["name"] = "Quatre", ["coins"] = 18, ["iams"] = 2437, ["games_today"] = 200, ["gifts"] = new Obj { [Profil.Welcome] = 5.0 } }, "quatre");
+            Check(four.I("coins") == 18 && four.I("iams") == 2437 && four.I("iams_today") == 0 && !Profil.Gift(four, _t), "sauvegarde v0.6 : soldes intacts, anciens gains en YAMS non comptés, pas de second cadeau");
 
             // Sièges
             Act(m, "bruno", "move", "x", 5, "y", 3);
@@ -377,6 +772,7 @@ namespace Yam.EditorTools
             // Concession
             AtDealer(m, a);
             a.Profile["coins"] = 399;
+            Profil.OpenBooks(a.Profile);
             Is(Act(m, "alice", "car_buy", "car", "bmw_m8"), "too_poor", "pas assez de yams");
             Is(Act(m, "alice", "car_try", "car", "bmw_m8"), "", "essai gratuit");
             Check(a.Car.B("test") && a.State == "drive" && !a.Garage.O("cars").ContainsKey("bmw_m8") && a.Profile.I("coins") == 399, "l'essai ne donne rien");
@@ -384,6 +780,7 @@ namespace Yam.EditorTools
             Check(a.CarId == "yamini" && a.State == "", "retour de sa voiture");
             AtDealer(m, a);
             a.Profile["coins"] = 450;
+            Profil.OpenBooks(a.Profile);
             Is(Act(m, "alice", "car_buy", "car", "bmw_m8"), "", "achat");
             Check(a.Profile.I("coins") == 50 && a.CarId == "bmw_m8", "voiture achetée");
             Is(Act(m, "alice", "car_buy", "car", "bmw_m8"), "already_owned", "pas de double achat");
@@ -495,16 +892,19 @@ namespace Yam.EditorTools
                 if (i % 40 == 0) bots.React("plaza", "wave");
                 foreach (var r in m.Rooms)
                 {
-                    var l = r.Value.Log.LastOrDefault();
-                    if (l == null || said.TryGetValue(r.Key, out var was) && was == l) continue;
-                    said[r.Key] = l;
-                    var who = l.S("id");
-                    if (last.TryGetValue(who, out var before))
+                    var log = r.Value.Log.ToList();
+                    int from = said.TryGetValue(r.Key, out var was) ? log.FindIndex(l => ReferenceEquals(l, was)) + 1 : 0;
+                    foreach (var l in log.Skip(from))
                     {
-                        Check(before.text != l.S("text"), "phrase répétée par " + who);
-                        pause = Math.Min(pause, now - before.at);
+                        said[r.Key] = l;
+                        var who = l.S("id");
+                        if (last.TryGetValue(who, out var before))
+                        {
+                            Check(before.text != l.S("text"), "phrase répétée par " + who);
+                            pause = Math.Min(pause, now - before.at);
+                        }
+                        last[who] = (l.S("text"), now);
                     }
-                    last[who] = (l.S("text"), now);
                 }
             }
             Check(last.Count == Habitants.Names.Length && pause > 19, $"chacun parle, avec au moins 20 s de pause ({last.Count}, {pause:0.0})");

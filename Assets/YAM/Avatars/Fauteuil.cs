@@ -97,13 +97,17 @@ namespace Yam
                 var c = _look.M.Seat;
                 var s = new Assise { Top = c.Cushion + 0.015f, Front = c.At.y + c.Front - 0.04f, Back = c.At.y + c.Back, Lean = c.Lean, Wheel = new Vector3(0.285f, 0.31f, -0.08f) };
                 s.Foot = c.Foot;
+                s.Arm = c.Arm;
+                s.Wall = c.Wall;
                 if (c.Stick != null) s.Stick = c.Stick;
                 else if (c.Helm != null) (s.Hold, s.HoldR, s.Bar) = (c.Helm, c.HelmR, true);
                 return s;
             }
         }
 
-        Assise Drawn => new Assise { Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Stick = Powered ? new Vector3(-0.225f, Height + 0.28f, 0.14f) : (Vector3?)null, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
+        static readonly Appui Tall = new Appui(0.21f, 0.5f, -0.14f, -0.195f, 0.95f, -0.203f, -0.259f), Short = new Appui(0.21f, 0.5f, -0.153f, -0.208f, 0.77f, -0.192f, -0.247f);
+
+        Assise Drawn => new Assise { Wall = _kind == "chair_sport" ? Short : Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Stick = Powered ? new Vector3(-0.225f, Height + 0.28f, 0.14f) : (Vector3?)null, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
 
         public void Roll(float distance)
         {

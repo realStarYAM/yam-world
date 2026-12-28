@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -210,6 +211,162 @@ namespace Yam
                 _open.Clear();
                 _busy = false;
             }).StartingIn(800);
+        }
+    }
+
+    /// Fusion : pousser les tuiles numérotées, au clavier, au doigt ou avec les flèches à l'écran.
+    public class Fusions : VisualElement
+    {
+        const float Gap = 8, Slide = 0.09f;
+        static readonly string[] Tones = { "fff1dc", "ffe0b0", "ffc888", "ffab6b", "ff8f5a", "f2708a", "d95aa0", "b04fb3", "8446b0", "5d3f9e", "2f8f7a" };
+
+        public readonly Fusion Rules;
+        public readonly StringBuilder Moves = new StringBuilder();
+        readonly VisualElement _board = new VisualElement();
+        readonly Label _score = Ui.Label("0", 26, 700), _say = Ui.Label("Atteignez 2048 pour gagner 5 YAMS.", 15, 600);
+        readonly Label[] _tiles = new Label[16];
+        readonly float _cell;
+        readonly Action _won, _over;
+        IVisualElementScheduledItem _settle;
+        Vector2 _from;
+        bool _drag, _done;
+
+        public Fusions(string token, float side, Action won, Action over)
+        {
+            Rules = new Fusion(token);
+            (_won, _over) = (won, over);
+            _cell = (side - Gap * 5) / 4;
+            _board.Size(side, side);
+            _board.name = "Grille";
+            Round(_board, 16);
+            _board.style.backgroundColor = Catalogue.Col("4a2f57");
+            for (int i = 0; i < 16; i++)
+            {
+                var hole = Place(new VisualElement(), i);
+                hole.style.backgroundColor = new Color(1, 1, 1, 0.12f);
+                _board.Add(hole);
+            }
+            _board.RegisterCallback<PointerDownEvent>(e => { _drag = true; _from = e.position; _board.CapturePointer(e.pointerId); e.StopPropagation(); });
+            _board.RegisterCallback<PointerUpEvent>(e => { _drag = false; _board.ReleasePointer(e.pointerId); e.StopPropagation(); });
+            _board.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (!_drag) return;
+                e.StopPropagation();
+                var d = (Vector2)e.position - _from;
+                if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) < 28) return;
+                _drag = false;
+                Go(Mathf.Abs(d.x) > Mathf.Abs(d.y) ? d.x > 0 ? 'd' : 'g' : d.y > 0 ? 'b' : 'h');
+            });
+            Button Arrow(string text, char way, float turn)
+            {
+                var icon = new Icone("left", 26);
+                icon.style.rotate = new Rotate(turn);
+                var b = Ui.Button("", () => Go(way)).Size(56, 52);
+                b.name = text;
+                b.tooltip = text;
+                b.style.paddingLeft = b.style.paddingRight = 0;
+                b.style.alignItems = Align.Center;
+                b.style.justifyContent = Justify.Center;
+                b.focusable = false; // les flèches du clavier restent au jeu
+                b.Add(icon);
+                return b;
+            }
+            var arrows = Ui.Col(6, Arrow("Vers le haut", 'h', 90), Ui.Row(6, Arrow("Vers la gauche", 'g', 0), Arrow("Vers le bas", 'b', -90), Arrow("Vers la droite", 'd', 180)));
+            arrows.style.alignItems = Align.Center;
+            _say.style.whiteSpace = WhiteSpace.Normal;
+            var side_ = Ui.Col(10, Ui.Label("Score", 15), _score, _say, arrows);
+            side_.style.width = 190;
+            Add(Ui.Row(18, _board, side_));
+            Show();
+            schedule.Execute(Keys).Every(0);
+        }
+
+        static void Round(VisualElement e, float r) => e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r;
+
+        T Place<T>(T e, int i) where T : VisualElement
+        {
+            e.style.position = Position.Absolute;
+            e.style.width = e.style.height = _cell;
+            Move(e, i);
+            Round(e, 10);
+            e.pickingMode = PickingMode.Ignore;
+            return e;
+        }
+
+        void Move(VisualElement e, int i)
+        {
+            e.style.left = Gap + i % 4 * (_cell + Gap);
+            e.style.top = Gap + i / 4 * (_cell + Gap);
+        }
+
+        void Keys()
+        {
+            var k = Keyboard.current;
+            if (k == null) return;
+            if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) Go('h');
+            else if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) Go('b');
+            else if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) Go('g');
+            else if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) Go('d');
+        }
+
+        public void Go(char way)
+        {
+            if (_done || panel == null) return;
+            if (_settle != null) Show(); // coup précédent encore en mouvement
+            bool had = Rules.Won;
+            int score = Rules.Score;
+            var to = Rules.Push(way);
+            if (to == null) return;
+            if (!had) Moves.Append(way); // après la victoire, plus rien n'est à vérifier
+            bool calm = Reglages.Calm;
+            for (int i = 0; i < 16; i++)
+            {
+                if (_tiles[i] == null || to[i] == i) continue;
+                var t = _tiles[i];
+                if (!calm)
+                {
+                    t.style.transitionProperty = new List<StylePropertyName> { "left", "top" };
+                    t.style.transitionDuration = new List<TimeValue> { new TimeValue(Slide) };
+                }
+                Move(t, to[i]);
+            }
+            if (Rules.Score > score) Sons.Play("pop");
+            if (calm) Show(); else _settle = schedule.Execute(Show).StartingIn((long)(Slide * 1000));
+            if (Rules.Won && !had)
+            {
+                _say.text = "2048 ! Continuez pour le plaisir.";
+                _won();
+            }
+            if (!Rules.Stuck) return;
+            _done = true;
+            schedule.Execute(() => _over()).StartingIn(900);
+        }
+
+        void Show()
+        {
+            _settle?.Pause();
+            _settle = null;
+            _score.text = Ui.Count(Rules.Score);
+            for (int i = 0; i < 16; i++)
+            {
+                _tiles[i]?.RemoveFromHierarchy();
+                _tiles[i] = null;
+                int v = Rules.Cells[i];
+                if (v == 0) continue;
+                var l = _tiles[i] = Place(Ui.Label((1 << v).ToString(), v < 7 ? 34 : v < 10 ? 29 : v < 14 ? 24 : 19, 700), i);
+                l.style.unityTextAlign = TextAnchor.MiddleCenter;
+                l.style.color = v < 7 ? Ui.DarkInk : Color.white;
+                l.style.backgroundColor = Catalogue.Col(Tones[Mathf.Min(v, Tones.Length) - 1]);
+                _board.Add(l);
+                if (i != Rules.Fresh || Reglages.Calm || Moves.Length == 0) continue;
+                l.style.scale = new Scale(Vector3.one * 0.6f);
+                l.schedule.Execute(() =>
+                {
+                    l.style.transitionProperty = new List<StylePropertyName> { "scale" };
+                    l.style.transitionDuration = new List<TimeValue> { new TimeValue(0.1f) };
+                    l.style.scale = new Scale(Vector3.one);
+                });
+            }
         }
     }
 }
