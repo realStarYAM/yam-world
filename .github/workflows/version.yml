@@ -1,0 +1,36 @@
+name: Publier la version
+
+# Recolle les paquets de cette branche, ajoute l'IPA compilé par GitHub, puis crée la Release.
+on:
+  push:
+    branches: [paquets]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Recoller et contrôler
+        run: |
+          . ./version.env
+          mkdir sortie
+          for f in $(ls morceaux | sed 's/\.[0-9]*$//' | sort -u); do cat morceaux/"$f".* > sortie/"$f"; done
+          (cd sortie && sha256sum -c ../SHA256SUMS)
+          gh run download "$COMPILATION_IOS" -n IPA-non-signe -D ipa
+          (cd ipa && sha256sum -c ./*.sha256)
+          cp ipa/*.ipa "sortie/YAM-World-$VERSION-iOS-iPadOS-non-signe.ipa"
+          (cd sortie && sha256sum * > SHA256SUMS && cat SHA256SUMS && ls -l)
+      - name: Créer la Release
+        run: |
+          . ./version.env
+          gh release create "$VERSION" sortie/* --target "$CIBLE" --latest --title "YAM World $VERSION" --notes-file NOTES.md
