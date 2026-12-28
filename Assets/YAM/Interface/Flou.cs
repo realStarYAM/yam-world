@@ -72,7 +72,7 @@ namespace Yam
 
         void Blit(RenderGraph g, TextureHandle from, TextureHandle to, int pass, Vector4 step)
         {
-            using var b = g.AddRasterRenderPass<Data>("Verre", out var d);
+            using var b = g.AddRasterRenderPass<Data>("Verre", out var d, "Flou.cs", 0);
             (d.From, d.Mat, d.Pass, d.Step) = (from, _mat, pass, step);
             b.UseTexture(from);
             b.SetRenderAttachment(to, 0);

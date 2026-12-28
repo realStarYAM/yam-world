@@ -167,10 +167,53 @@ namespace Yam.EditorTools
             }
             // Les réglages graphiques livrés dépendent de la plateforme active : sans ce passage, l'occlusion ambiante manque sur PC après un build mobile.
             if (EditorUserBuildSettings.activeBuildTarget != target) EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target);
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = path });
+            // L'organisation Unity du développeur n'a rien à faire dans le jeu : absente le temps de la compilation.
+            var org = Organisation("");
+            UnityEditor.Build.Reporting.BuildReport r;
+            try { r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = path }); }
+            finally { Organisation(org); }
             bool ok = r.summary.result == BuildResult.Succeeded;
+            if (ok) Nettoyer(target == BuildTarget.iOS ? path : Path.GetDirectoryName(path));
             Debug.Log($"YAM construction {target} : {(ok ? "réussie" : "ÉCHEC")}, {r.summary.totalSize / 1048576} Mo, {r.summary.totalTime.TotalSeconds:0} s, {r.summary.totalErrors} erreur(s)");
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// Change l'organisation enregistrée dans le projet et rend la précédente.
+        static string Organisation(string id)
+        {
+            var o = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            var p = o.FindProperty("organizationId");
+            if (p == null) return "";
+            var was = p.stringValue;
+            p.stringValue = id;
+            o.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return was;
+        }
+
+        /// Retire le nom de session de l'ordinateur des chemins laissés par la compilation. Même longueur : les fichiers restent valides.
+        static void Nettoyer(string folder)
+        {
+            var user = System.Environment.UserName;
+            foreach (var f in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
+            {
+                if (f.Contains("BackUpThisFolder") || !new[] { ".dll", ".a", ".cpp", ".json", ".txt", ".dat" }.Contains(Path.GetExtension(f))) continue;
+                var b = File.ReadAllBytes(f);
+                bool hit = false;
+                foreach (var sep in new[] { "\\", "/", "\\\\" })
+                {
+                    var find = System.Text.Encoding.UTF8.GetBytes("Users" + sep + user);
+                    int skip = 5 + sep.Length;
+                    for (int i = System.MemoryExtensions.IndexOf(new System.ReadOnlySpan<byte>(b), find), at = 0; i >= 0;)
+                    {
+                        at += i;
+                        for (int k = skip; k < find.Length; k++) b[at + k] = (byte)'-';
+                        hit = true;
+                        i = System.MemoryExtensions.IndexOf(new System.ReadOnlySpan<byte>(b, at, b.Length - at), find);
+                    }
+                }
+                if (hit) File.WriteAllBytes(f, b);
+            }
         }
     }
 }
