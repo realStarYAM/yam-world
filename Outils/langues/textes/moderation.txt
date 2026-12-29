@@ -70,3 +70,18 @@ signalement lu|report closed|denuncia archivada|segnalazione archiviata|إغلا
 « {0!} »|“{0!}”|«{0!}»|«{0!}»|«{0!}»|「{0!}」
 Motif du bannissement|Reason for the ban|Motivo de la expulsión|Motivo del ban|سبب الحظر|利用停止の理由
 Jours|Days|Días|Giorni|أيام|日
+avertissement|warning|advertencia|avvertimento|تنبيه|警告
+silence|mute|silencio|silenziamento|كتم الدردشة|チャット停止
+renvoi sur la place|sent back to the square|devuelto a la plaza|rimandato in piazza|إعادة إلى الساحة|広場へ移動
+sanctions levées|penalties lifted|sanciones levantadas|sanzioni revocate|رُفعت العقوبات|処分の解除
+récompense|reward|recompensa|ricompensa|مكافأة|ごほうび
+événement lancé|event started|evento iniciado|evento avviato|بدأت الفعالية|イベント開始
+événement arrêté|event stopped|evento detenido|evento interrotto|أُوقفت الفعالية|イベント終了
+annonce|announcement|anuncio|annuncio|إعلان|お知らせ
+recours accepté|appeal accepted|apelación aceptada|ricorso accolto|قُبل الاعتراض|異議を承認
+recours refusé|appeal rejected|apelación rechazada|ricorso respinto|رُفض الاعتراض|異議を却下
+bannir|ban|expulsar|banna|حظر|利用停止
+lever|lift the ban|levantar la expulsión|revoca il ban|رفع الحظر|利用停止の解除
+refuser|reject the appeal|rechazar la apelación|respingi il ricorso|رفض الاعتراض|異議を却下
+vu|report read|denuncia leída|segnalazione letta|تمت قراءة البلاغ|通報を確認
+contenu|content decision|decisión sobre el contenido|decisione sul contenuto|قرار بشأن المحتوى|投稿への対応

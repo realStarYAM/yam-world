@@ -127,6 +127,8 @@ namespace Yam
             _check(back.Result && !Partie.Offline, "la personne débannie revient");
             yield return Designate("");
             foreach (var a in new[] { b, c }) a.Link.Stop();
+            // Chaque action que le serveur peut écrire dans le journal.
+            foreach (var act in new[] { "avertissement", "silence", "renvoi sur la place", "bannissement", "débannissement", "sanctions levées", "récompense", "événement lancé", "événement arrêté", "annonce", "signalement lu", "recours accepté", "recours refusé", "bannir", "lever", "refuser", "vu", "contenu" }) T($"29/12/2026 15:43 · {act} · {Langue.Brut("Milan")}");
             if (Langue.Id != "fr") Debug.Log("YAM modération, sans traduction : " + string.Join(" / ", Langue.Missing));
             _check(Langue.Missing.Count == 0, "modération entièrement traduite");
             yield return Done(Compte.Ask("supprimer", new Obj { ["confirmer"] = "SUPPRIMER" }), "compte d'essai supprimé");
