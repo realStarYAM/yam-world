@@ -1,0 +1,88 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Yam
+{
+    /// Une langue à la fois (--langue) : chaque fenêtre et chacun de ses onglets sont ouverts, photographiés, et tout texte resté en français est noté.
+    public partial class EssaiInterface
+    {
+        static readonly string[] Panes = { "map", "wardrobe", "shop", "games", "events", "safety", "music", "menu", "yvip", "calendar", "wheel", "missions", "explorer", "dealer", "garage", "studio" };
+
+        static void Press(Button b) { using var e = NavigationSubmitEvent.GetPooled(); e.target = b; b.SendEvent(e); }
+
+        /// Rangée d'onglets : la première rangée de boutons à texte de la fenêtre.
+        static List<Button> Tabs() => H.Window?.Query<Pile>().ToList().FirstOrDefault(p => p.childCount > 1 && p.Children().All(c => c is Button b && b.text != "" && !b.ClassListContains("principal")))?.Children().Cast<Button>().ToList() ?? new List<Button>();
+
+        IEnumerator Tongue()
+        {
+            var id = Langue.Id;
+            bool photos = !Options.Has("sansphoto");
+            _check(id == Options.Get("langue"), "langue chargée : " + id);
+            yield return new WaitForSeconds(1.5f);
+            H.Toast("Lieu enregistré");
+            yield return _shot(id + "-monde");
+            int seen = 0;
+            foreach (var pane in Panes)
+            {
+                H.Open(pane);
+                yield return new WaitForSeconds(0.5f);
+                _check(H.Window != null, "fenêtre : " + pane);
+                if (H.Window == null) continue;
+                int n = Mathf.Max(1, Tabs().Count);
+                for (int i = 0; i < n && H.Window != null; i++)
+                {
+                    var tabs = Tabs();
+                    if (i < tabs.Count) Press(tabs[i]);
+                    yield return new WaitForSeconds(0.2f);
+                    seen++;
+                    if (H.Window == null) break;
+                    // Rien ne sort de la fenêtre, dans aucune langue.
+                    var box = H.Window.Q<Verre>().worldBound;
+                    foreach (var l in H.Window.Query<Label>().ToList().Where(l => l.text.Length > 1 && l.worldBound.width > 1))
+                        if (l.worldBound.xMin < box.xMin - 1 || l.worldBound.xMax > box.xMax + 1) _check(false, $"texte hors de la fenêtre {pane} {i} : {l.text}");
+                    if (photos && i == 0) yield return _shot(id + "-" + pane);
+                }
+                H.CloseWindow();
+            }
+            if (id != "fr")
+            {
+                // Tous les textes des données, même ceux qu'aucune fenêtre n'a montrés aujourd'hui.
+                foreach (var f in new[] { "catalogue", "modules", "vehicules", "ville" }) Walk(Json.Parse(File.ReadAllText(Path.Combine(Catalogue.Root, f + ".json"))), "");
+                File.WriteAllLines(Path.Combine(Options.Get("essai"), "restes.txt"), Langue.Missing.OrderBy(t => t).Select(t => t.Replace("\n", "\\n")));
+                Debug.Log($"YAM langue {id} : {seen} pages, {Langue.Missing.Count} texte(s) sans traduction");
+                _check(Ui.Font().HasCharacter(id == "ar" ? 'م' : id == "ja" ? '友' : 'é', true, true), "caractères de la langue " + id);
+            }
+            // Un pseudonyme ou un message garde sa forme, même s'il ressemble à un mot du jeu.
+            _check(Langue.T("Bienvenue, " + Langue.Brut("Boutique")).Contains("Boutique") && Langue.T(Langue.Brut("Fermer")) == "Fermer", "texte d'une personne jamais traduit");
+        }
+
+        static readonly HashSet<string> Said = new HashSet<string> { "name", "about", "text", "title", "desc", "hint", "season", "by", "label", "note" };
+        static void Walk(object o, string key)
+        {
+            if (o is Obj d) foreach (var e in d) Walk(e.Value, e.Key);
+            else if (o is List<object> l) foreach (var e in l) Walk(e, key);
+            else if (o is string s && (Said.Contains(key) || s.Contains(' '))) Langue.T(s);
+        }
+
+        /// Change de langue en pleine partie et revient : la partie reste la même.
+        IEnumerator Switching()
+        {
+            int coins = Partie.Profile.I("coins");
+            foreach (var l in Langue.All.Select(l => l.id).Append("fr"))
+            {
+                var t = Jeu.Speak(l);
+                while (!t.IsCompleted) yield return null;
+                yield return new WaitForSeconds(0.6f);
+                _check(t.Exception == null && Langue.Id == l && Reglages.S("langue") == l, "passage en " + l + " " + t.Exception?.GetBaseException().Message);
+                H.SettingsWindow(7);
+                yield return _shot("choix-" + l);
+                H.CloseWindow();
+                _check(Partie.Profile.I("coins") == coins && W.People.Count > 0, "partie inchangée en " + l);
+            }
+        }
+    }
+}

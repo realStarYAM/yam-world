@@ -366,6 +366,9 @@ namespace Yam
     {
         public static string Root => Path.Combine(Reglages.Folder, "avatars");
 
+        /// Nom affiché : celui choisi par la personne reste tel quel, celui du personnage du jeu est traduit.
+        public static string Called(Fiche e) => e.Name == "Mon personnage YAM" ? e.Name : Langue.Brut(e.Name);
+
         public class Fiche { public string Id, Name, Kind = "", File_ = "", Source = "", Error = ""; public double Added; public Obj Look; public bool Demo, Known; }
 
         /// Les plus récentes d'abord.

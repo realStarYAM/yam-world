@@ -30,7 +30,7 @@ namespace Yam
         {
             if (role == "admin")
             {
-                var who = Ui.Label(name, size, 700);
+                var who = Ui.Label(Langue.Brut(name), size, 700);
                 var words = Ui.Label(text, size, 600);
                 who.style.color = Or;
                 words.style.color = Vert;
@@ -39,7 +39,7 @@ namespace Yam
                 both.name = "tchat admin";
                 return both;
             }
-            var l = Ui.Label($"{name} : {text}", size);
+            var l = Ui.Label($"{Langue.Brut(name)} : {text}", size);
             l.style.color = role == "yvip" ? Or : Blanc;
             if (role != "yvip") { l.name = "tchat normal"; return l; }
             var row = Ui.Row(6, new Icone("yvip", size * 1.3f) { name = Name(role) }, l.Grow());
@@ -68,7 +68,7 @@ namespace Yam
         /// Temps restant, en toutes lettres.
         public static string Left => Roles.Admin ? "permanent et illimité" : "encore " + Many(Days, "jour");
         public static int Days => Modules.VipDays(Partie.Profile, Partie.Now);
-        public static string Until => DateTimeOffset.FromUnixTimeSeconds(Own.I("until")).ToLocalTime().ToString("dd/MM/yyyy à HH:mm");
+        public static string Until => DateTimeOffset.FromUnixTimeSeconds(Own.I("until")).ToLocalTime().DateTime.Day(true, Langue.Id == "fr" ? " à " : " ");
         public static string Get(string key) => On ? Own.S(key) : "";
         public static string Bubble => Get("bubble");
         public static bool Pet => Partie.Profile.O("missions")?.L("active").Cast<Obj>().Any(a => Modules.Missions.O(a.S("id"))?.B("pet") == true) ?? false;

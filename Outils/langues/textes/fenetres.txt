@@ -1,0 +1,376 @@
+Cadeau du jour : {0} YAMS|Gift of the day: {0} YAMS|Regalo del día: {0} YAMS|Regalo del giorno: {0} YAMS|هدية اليوم: {0} YAMS|今日のプレゼント：{0} YAMS
+Membre YVIP, encore {0}.|YVIP member, {0} left.|Miembro YVIP, quedan {0}.|Membro YVIP, ancora {0}.|عضو YVIP، يتبقى {0}.|YVIP会員（残り{0}）
+Dans votre réserve : {0}|In your storage: {0}|En tu reserva: {0}|Nella tua riserva: {0}|في مخزنك: {0}|在庫：{0}
+Payer {0} {1}|Pay {0} {1}|Pagar {0} {1}|Paga {0} {1}|ادفع {0} {1}|{0} {1}で買う
+Il vous manque {0} {1}.|You need {0} more {1}.|Te faltan {0} {1}.|Ti mancano {0} {1}.|ينقصك {0} {1}.|あと{0} {1}必要です。
+jusqu'à {0} cases sur {1}|up to {0} by {1} tiles|hasta {0} por {1} casillas|fino a {0} caselle per {1}|حتى {0} × {1} خانة|最大{0}×{1}マス
+Vous avez déjà {0} terrains, le maximum.|You already have {0} plots, the maximum.|Ya tienes {0} terrenos, el máximo.|Hai già {0} terreni, il massimo.|لديك {0} أراضٍ، وهو الحد الأقصى.|すでに上限の{0}か所を持っています。
+Vos terrains : {0} sur {1}.|Your plots: {0} of {1}.|Tus terrenos: {0} de {1}.|I tuoi terreni: {0} su {1}.|أراضيك: {0} من {1}.|所有地：{0}/{1}
+Vêtements|Clothes|Ropa|Vestiti|الملابس|服
+Accessoires|Accessories|Accesorios|Accessori|الإكسسوارات|アクセサリー
+Meubles|Furniture|Muebles|Mobili|الأثاث|家具
+Terrains|Plots|Terrenos|Terreni|الأراضي|土地
+Véhicules|Vehicles|Vehículos|Veicoli|المركبات|のりもの
+Gestes et danses|Gestures and dances|Gestos y bailes|Gesti e balli|الحركات والرقصات|しぐさとダンス
+Offerts|Free|Gratis|In regalo|مجاني|無料
+Inventaire|Inventory|Inventario|Inventario|المخزون|持ちもの
+Cadeau reçu, revenez demain|Gift received, come back tomorrow|Regalo recibido, vuelve mañana|Regalo ricevuto, torna domani|استُلمت الهدية، عد غدًا|受け取り済み、また明日
+Vos achats apparaîtront ici.|Your purchases will appear here.|Tus compras aparecerán aquí.|I tuoi acquisti appariranno qui.|ستظهر مشترياتك هنا.|買ったものがここに表示されます。
+Ouvrir YAMIN|Open YAMIN|Abrir YAMIN|Apri YAMIN|فتح YAMIN|YAMINを開く
+Ces articles sont réservés aux membres YVIP actifs. Une fois achetés, ils restent à vous.|These items are for active YVIP members. Once bought, they stay yours.|Estos artículos son para miembros YVIP activos. Una vez comprados, son tuyos.|Questi articoli sono riservati ai membri YVIP attivi. Una volta comprati, restano tuoi.|هذه الأغراض لأعضاء YVIP النشطين. تبقى لك بعد شرائها.|有効なYVIP会員限定です。買ったものはずっとあなたのものです。
+Mon YVIP|My YVIP|Mi YVIP|Il mio YVIP|عضويتي YVIP|マイYVIP
+Découvrir YVIP|Discover YVIP|Descubrir YVIP|Scopri YVIP|اكتشف YVIP|YVIPを見る
+Tout se paie en YAMS ou en IAMS gagnés en jouant. Aucun achat en argent réel.|Everything is paid for with YAMS or IAMS earned by playing. No real-money purchases.|Todo se paga con YAMS o IAMS ganados jugando. Ninguna compra con dinero real.|Tutto si paga in YAMS o IAMS guadagnati giocando. Nessun acquisto con denaro reale.|كل شيء بـ YAMS أو IAMS المكتسبة باللعب. لا شراء بمال حقيقي.|すべて遊んで集めたYAMSかIAMSで買えます。現金の課金はありません。
+Obtenu|Owned|Obtenido|Ottenuto|حصلت عليه|入手済み
+Offert|Free|Gratis|In regalo|هدية|プレゼント
+Collection YAM Streetwear|YAM Streetwear collection|Colección YAM Streetwear|Collezione YAM Streetwear|مجموعة YAM Streetwear|YAM Streetwearコレクション
+Exclusivité YVIP|YVIP exclusive|Exclusivo YVIP|Esclusiva YVIP|حصري لـ YVIP|YVIP限定
+Vous l'avez|You have it|Lo tienes|Ce l'hai|لديك|持っています
+Offert à tous|Free for everyone|Gratis para todo el mundo|In regalo a tutti|هدية للجميع|みんなに無料
+Retour à la boutique|Back to the shop|Volver a la tienda|Torna al negozio|العودة إلى المتجر|ショップへ戻る
+Placer chez moi|Place at home|Colocar en mi casa|Metti a casa mia|ضعه في منزلي|家に置く
+Ouvrir le garage|Open the garage|Abrir el garaje|Apri il garage|فتح المرآب|ガレージを開く
+Le faire|Do it|Hacerlo|Fallo|نفّذها|やってみる
+Porter|Wear|Ponérselo|Indossa|ارتداء|着る
+Confirmer l'achat ?|Confirm the purchase?|¿Confirmar la compra?|Confermi l'acquisto?|تأكيد الشراء؟|購入しますか？
+Après l'achat, changez la longueur et la largeur dans « Aménager ».|After buying, change the length and width in “Decorate”.|Tras la compra, cambia el largo y el ancho en «Decorar».|Dopo l'acquisto, cambia lunghezza e larghezza in «Arreda».|بعد الشراء غيّر الطول والعرض من «الترتيب».|購入後、「模様替え」で縦横の長さを変えられます。
+En plein air : clôture, pelouse et ciel. Sol, dimensions et décorations se changent quand vous voulez.|Open air: fence, lawn and sky. Change floor, size and decorations whenever you like.|Al aire libre: valla, césped y cielo. Cambia suelo, dimensiones y decoración cuando quieras.|All'aperto: recinto, prato e cielo. Pavimento, dimensioni e decorazioni si cambiano quando vuoi.|في الهواء الطلق: سياج وعشب وسماء. غيّر الأرضية والأبعاد والزينة متى شئت.|屋外：さく、芝生、空。床や広さ、飾りはいつでも変更できます。
+Sol, murs, dimensions et décorations se changent quand vous voulez.|Change floor, walls, size and decorations whenever you like.|Cambia suelo, paredes, dimensiones y decoración cuando quieras.|Pavimento, pareti, dimensioni e decorazioni si cambiano quando vuoi.|غيّر الأرضية والجدران والأبعاد والزينة متى شئت.|床、壁、広さ、飾りはいつでも変更できます。
+Aménager ma maison|Decorate my house|Decorar mi casa|Arreda casa mia|ترتيب منزلي|家を模様替え
+Retour aux terrains|Back to plots|Volver a los terrenos|Torna ai terreni|العودة إلى الأراضي|土地一覧へ
+Votre nouveau lieu|Your new place|Tu nuevo lugar|Il tuo nuovo luogo|مكانك الجديد|新しい場所
+Il apparaît dans YAM Explorer, onglet « Mes maisons ».|It appears in YAM Explorer, “My houses” tab.|Aparece en YAM Explorer, pestaña «Mis casas».|Appare in YAM Explorer, scheda «Le mie case».|يظهر في YAM Explorer ضمن «منازلي».|YAM Explorerの「マイハウス」に表示されます。
+Y aller|Go there|Ir|Vai|اذهب|行く
+Plus tard|Later|Más tarde|Più tardi|لاحقًا|あとで
+Sauvegarde vérifiée|Save file checked|Partida guardada verificada|Salvataggio verificato|تم فحص الحفظ|セーブを確認しました
+Le fichier de votre partie a été abîmé ou modifié en dehors du jeu. La dernière sauvegarde saine a été reprise quand elle existait.|Your game file was damaged or changed outside the game. The last healthy save was used if there was one.|El archivo de tu partida se dañó o se modificó fuera del juego. Se ha recuperado la última copia correcta si existía.|Il file della tua partita è stato danneggiato o modificato fuori dal gioco. È stato ripreso l'ultimo salvataggio integro, se esisteva.|تعرّض ملف لعبتك للتلف أو عُدّل خارج اللعبة. استُعيد آخر حفظ سليم إن وُجد.|セーブが壊れたか、ゲームの外で変更されていました。正常な最新のセーブがあれば復元しました。
+Le fichier d'origine est gardé à côté de vos sauvegardes. Vous n'êtes pas sanctionné : une trace est simplement enregistrée sur cet appareil.|The original file is kept next to your saves. You are not being punished: a trace is simply recorded on this device.|El archivo original se guarda junto a tus partidas. No hay sanción: solo queda un rastro en este dispositivo.|Il file originale resta accanto ai tuoi salvataggi. Nessuna sanzione: viene solo registrata una traccia su questo dispositivo.|يُحفظ الملف الأصلي بجانب ملفاتك. لا عقوبة عليك: يُسجّل أثر فقط على هذا الجهاز.|元のファイルはセーブの横に残してあります。罰はなく、この端末に記録されるだけです。
+Continuer|Continue|Continuar|Continua|متابعة|つづける
+dès le {0}, dans {1}|from {0}, in {1}|desde el {0}, en {1}|dal {0}, tra {1}|ابتداءً من {0}، بعد {1}|{0}から（あと{1}）
+{0} : conditions remplies, récompense dans {1}.|{0}: conditions met, reward in {1}.|{0}: condiciones cumplidas, recompensa en {1}.|{0}: condizioni soddisfatte, ricompensa tra {1}.|{0}: استوفيت الشروط، المكافأة بعد {1}.|{0}：条件達成。ごほうびまで{1}。
+{0} : récompense prête !|{0}: reward ready!|{0}: ¡recompensa lista!|{0}: ricompensa pronta!|{0}: المكافأة جاهزة!|{0}：ごほうびの準備ができました！
+{0} cases|{0} tiles|{0} casillas|{0} caselle|{0} خانة|{0}マス
+{0} photo|{0} photo|{0} foto|{0} foto|{0} صورة|写真{0}枚
+{0} parties|{0} games|{0} partidas|{0} partite|{0} جولات|{0}回
+{0} ignames|{0} yams|{0} ñames|{0} ignami|{0} يام|ヤムイモ{0}個
+{0} min de fête|{0} min of partying|{0} min de fiesta|{0} min di festa|{0} د من الاحتفال|パーティー{0}分
+{0} min de danse|{0} min of dancing|{0} min de baile|{0} min di ballo|{0} د من الرقص|ダンス{0}分
+{0} éléments|{0} items|{0} elementos|{0} elementi|{0} عناصر|{0}か所
+{0} saluts|{0} greetings|{0} saludos|{0} saluti|{0} تحيات|あいさつ{0}回
+{0} lieux|{0} places|{0} lugares|{0} luoghi|{0} أماكن|{0}か所の場所
+En cours ({0} sur {1})|In progress ({0} of {1})|En curso ({0} de {1})|In corso ({0} su {1})|قيد التنفيذ ({0} من {1})|進行中（{0}/{1}）
+{0} min {1} sur {2} min|{0} min {1} of {2} min|{0} min {1} de {2} min|{0} min {1} su {2} min|{0} د {1} من {2} د|{0}分{1}秒／{2}分
+{0} sur {1}|{0} of {1}|{0} de {1}|{0} su {1}|{0} من {1}|{0}／{1}
+Un cadeau à ouvrir chaque jour. Une case oubliée s'ouvre encore jusqu'à la fin du calendrier.|A gift to open every day. A missed box can still be opened until the calendar ends.|Un regalo para abrir cada día. Una casilla olvidada se puede abrir hasta el final del calendario.|Un regalo da aprire ogni giorno. Una casella dimenticata si apre ancora fino alla fine del calendario.|هدية تفتحها كل يوم. يمكن فتح الخانة المنسية حتى نهاية التقويم.|毎日1つ開けられるプレゼント。忘れたマスもカレンダーの終わりまで開けられます。
+Cases standards|Standard boxes|Casillas estándar|Caselle standard|خانات عادية|ふつうのマス
+Cases YVIP|YVIP boxes|Casillas YVIP|Caselle YVIP|خانات YVIP|YVIPマス
+Ces cases sont réservées aux membres YVIP actifs.|These boxes are for active YVIP members.|Estas casillas son para miembros YVIP activos.|Queste caselle sono riservate ai membri YVIP attivi.|هذه الخانات لأعضاء YVIP النشطين.|有効なYVIP会員限定のマスです。
+Parcours de récompenses|Reward path|Ruta de recompensas|Percorso di ricompense|مسار المكافآت|ごほうびコース
+Bientôt|Coming soon|Próximamente|Prossimamente|قريبًا|もうすぐ
+Les jours changent à minuit, heure universelle. Les dates du Ramadan et de l'Aïd sont prévues à l'avance et peuvent varier d'un jour.|Days change at midnight, universal time. Ramadan and Eid dates are set in advance and may vary by a day.|Los días cambian a medianoche, hora universal. Las fechas de Ramadán y Eid están previstas de antemano y pueden variar un día.|I giorni cambiano a mezzanotte, ora universale. Le date di Ramadan ed Eid sono previste in anticipo e possono variare di un giorno.|يتغيّر اليوم عند منتصف الليل بالتوقيت العالمي. تواريخ رمضان والعيد مقدّرة مسبقًا وقد تختلف بيوم.|日付は協定世界時の午前0時に変わります。ラマダンとイードの日程は予測で、1日ずれることがあります。
+Votre tour gratuit est prêt.|Your free spin is ready.|Tu giro gratis está listo.|Il tuo giro gratuito è pronto.|لفتك المجانية جاهزة.|無料ルーレットの準備ができました。
+Tourner gratuitement|Spin for free|Girar gratis|Gira gratis|لفّة مجانية|無料で回す
+Tour du jour déjà fait|Today's spin already done|Giro del día ya hecho|Giro del giorno già fatto|تمت لفة اليوم|今日は回しました
+Chances de chaque lot|Chances for each prize|Probabilidad de cada premio|Probabilità di ogni premio|فرص كل جائزة|それぞれの確率
+Un tour gratuit par jour. Aucun tour ne s'achète, aucune mise, aucun argent réel. Le serveur tire le lot avant que la roue ne tourne. Un accessoire déjà obtenu devient des YAMS.|One free spin a day. No spin can be bought, no betting, no real money. The server draws the prize before the wheel turns. An accessory you already have becomes YAMS.|Un giro gratis al día. No se compran giros, no hay apuestas ni dinero real. El servidor sortea el premio antes de que gire la rueda. Un accesorio que ya tengas se convierte en YAMS.|Un giro gratuito al giorno. Nessun giro si compra, nessuna puntata, niente denaro reale. Il server estrae il premio prima che la ruota giri. Un accessorio già ottenuto diventa YAMS.|لفة مجانية يوميًا. لا شراء للفات ولا رهان ولا مال حقيقي. يسحب الخادم الجائزة قبل دوران العجلة. الإكسسوار الذي تملكه يتحول إلى YAMS.|1日1回無料。追加購入も賭けも現金もありません。賞品は回る前にサーバーが決めます。持っているアクセサリーはYAMSになります。
+Choisissez une mission ci-dessous. Vous pouvez en mener trois à la fois, et quitter le jeu : la progression est gardée.|Choose a mission below. You can run three at once and leave the game: progress is kept.|Elige una misión abajo. Puedes llevar tres a la vez y salir del juego: el progreso se guarda.|Scegli una missione qui sotto. Puoi seguirne tre insieme e uscire dal gioco: i progressi restano.|اختر مهمة أدناه. يمكنك تنفيذ ثلاث معًا ومغادرة اللعبة: يُحفظ التقدّم.|下からミッションを選んでください。同時に3つまで。ゲームを閉じても進み具合は残ります。
+Recevoir|Receive|Recibir|Ricevi|استلام|受け取る
+Durée écoulée|Time complete|Tiempo cumplido|Durata trascorsa|انقضت المدة|時間になりました
+Missions spéciales YVIP|YVIP special missions|Misiones especiales YVIP|Missioni speciali YVIP|مهام YVIP الخاصة|YVIP特別ミッション
+Missions du jour|Missions of the day|Misiones del día|Missioni del giorno|مهام اليوم|今日のミッション
+Faite aujourd'hui|Done today|Hecha hoy|Fatta oggi|أُنجزت اليوم|今日は完了
+Commencer|Start|Empezar|Inizia|ابدأ|はじめる
+Chaque mission se refait une fois par jour. Les conditions et les récompenses sont vérifiées par le serveur.|Each mission can be done once a day. Conditions and rewards are checked by the server.|Cada misión se puede repetir una vez al día. El servidor comprueba las condiciones y las recompensas.|Ogni missione si può rifare una volta al giorno. Condizioni e ricompense sono verificate dal server.|يمكن تكرار كل مهمة مرة يوميًا. يتحقق الخادم من الشروط والمكافآت.|各ミッションは1日1回。条件とごほうびはサーバーが確認します。
+Téléchargements|Downloads|Descargas|Download|التنزيلات|ダウンロード
+Downloads|Downloads|Descargas|Download|التنزيلات|ダウンロード
+Documents|Documents|Documentos|Documenti|المستندات|書類
+Images|Pictures|Imágenes|Immagini|الصور|画像
+Annuler|Cancel|Cancelar|Annulla|إلغاء|キャンセル
+Dossier parent|Parent folder|Carpeta superior|Cartella superiore|المجلد الأعلى|上のフォルダ
+Ce dossier ne peut pas être ouvert.|This folder can't be opened.|Esta carpeta no se puede abrir.|Questa cartella non può essere aperta.|لا يمكن فتح هذا المجلد.|このフォルダは開けません。
+{0} terrain(s) sur {1}, en plus de votre maison.|{0} plot(s) of {1}, plus your house.|{0} terreno(s) de {1}, además de tu casa.|{0} terreni su {1}, oltre alla tua casa.|{0} أرض من {1}، إضافة إلى منزلك.|家のほかに土地{0}／{1}か所。
+{0} · {1} cases sur {2} · {3} · {4}|{0} · {1} by {2} tiles · {3} · {4}|{0} · {1} por {2} casillas · {3} · {4}|{0} · {1} caselle per {2} · {3} · {4}|{0} · {1} × {2} خانة · {3} · {4}|{0}・{1}×{2}マス・{3}・{4}
+Concours : {0}|Contest: {0}|Concurso: {0}|Concorso: {0}|المسابقة: {0}|コンテスト：{0}
+Thème de la semaine : {0}|Theme of the week: {0}|Tema de la semana: {0}|Tema della settimana: {0}|موضوع الأسبوع: {0}|今週のテーマ：{0}
+Rendez-vous dans un de vos lieux, ouvert et décoré d'au moins {0} objets. Participer rapporte {1} YAMS, une fois par semaine. Il vous reste {2}.|Go to one of your places, open and decorated with at least {0} items. Taking part earns {1} YAMS, once a week. You have {2} left.|Ve a uno de tus lugares, abierto y decorado con al menos {0} objetos. Participar da {1} YAMS, una vez por semana. Te quedan {2}.|Vai in uno dei tuoi luoghi, aperto e decorato con almeno {0} oggetti. Partecipare vale {1} YAMS, una volta a settimana. Ti restano {2}.|اذهب إلى أحد أماكنك المفتوحة والمزيّنة بـ {0} أغراض على الأقل. المشاركة تمنح {1} YAMS مرة أسبوعيًا. يتبقى لك {2}.|{0}個以上飾って公開した自分の場所へ行こう。参加で{1} YAMS（週1回）。残り{2}。
+Populaires|Popular|Populares|Popolari|الأكثر شعبية|人気
+Nouveautés|New|Novedades|Novità|الجديد|新着
+Officiels|Official|Oficiales|Ufficiali|الرسمية|公式
+Mes maisons|My houses|Mis casas|Le mie case|منازلي|マイハウス
+Concours|Contest|Concurso|Concorso|المسابقة|コンテスト
+Favoris|Favourites|Favoritos|Preferiti|المفضلة|お気に入り
+Historique|History|Historial|Cronologia|السجل السابق|履歴
+Officiel|Official|Oficial|Ufficiale|رسمي|公式スポット
+Chargement…|Loading…|Cargando…|Caricamento…|جارٍ التحميل…|読みこみ中…
+Réessayer|Try again|Reintentar|Riprova|إعادة المحاولة|もう一度
+Créer un nouveau lieu|Create a new place|Crear un nuevo lugar|Crea un nuovo luogo|إنشاء مكان جديد|新しい場所を作る
+Ouvrez la fiche d'un lieu et touchez « Ajouter aux favoris » pour le garder ici.|Open a place's page and tap “Add to favourites” to keep it here.|Abre la ficha de un lugar y toca «Añadir a favoritos» para guardarlo aquí.|Apri la scheda di un luogo e tocca «Aggiungi ai preferiti» per tenerlo qui.|افتح صفحة مكان واضغط «إضافة إلى المفضلة» لحفظه هنا.|場所のページで「お気に入りに追加」を押すとここに残ります。
+Aucun événement en ce moment.|No event right now.|Ningún evento en este momento.|Nessun evento in questo momento.|لا فعالية حاليًا.|今はイベントがありません。
+Personne ne participe encore cette semaine. Et si c'était vous ?|No one is taking part this week yet. Why not you?|Nadie participa todavía esta semana. ¿Y si te animas?|Nessuno partecipa ancora questa settimana. E se fossi tu?|لا مشارك بعد هذا الأسبوع. لمَ لا تكون أنت؟|今週はまだ参加者がいません。あなたが一番乗り？
+Aucun lieu ne porte ce nom.|No place has that name.|Ningún lugar tiene ese nombre.|Nessun luogo ha questo nome.|لا مكان بهذا الاسم.|その名前の場所はありません。
+Rien à afficher pour le moment.|Nothing to show for now.|Nada que mostrar por ahora.|Niente da mostrare per ora.|لا شيء للعرض حاليًا.|今は表示するものがありません。
+Seuls les 40 premiers lieux sont affichés. Précisez votre recherche.|Only the first 40 places are shown. Refine your search.|Solo se muestran los 40 primeros lugares. Afina tu búsqueda.|Sono mostrati solo i primi 40 luoghi. Affina la ricerca.|تُعرض أول 40 مكانًا فقط. حدّد بحثك.|最初の40件だけ表示しています。検索をしぼってください。
+Chercher un lieu ou une personne|Search for a place or person|Buscar un lugar o una persona|Cerca un luogo o una persona|ابحث عن مكان أو شخص|場所や人をさがす
+Toutes|All|Todas|Tutte|الكل|すべて
+Vous y êtes|You're here|Estás aquí|Sei qui|أنت هنا|ここにいます
+Personne en ce moment|No one right now|Nadie en este momento|Nessuno in questo momento|لا أحد الآن|今はだれもいません
+Retirer des favoris|Remove from favourites|Quitar de favoritos|Togli dai preferiti|إزالة من المفضلة|お気に入りから外す
+Ajouter aux favoris|Add to favourites|Añadir a favoritos|Aggiungi ai preferiti|إضافة إلى المفضلة|お気に入りに追加
+Vous avez voté|You voted|Has votado|Hai votato|لقد صوّتَّ|投票済み
+Voter pour ce lieu|Vote for this place|Votar por este lugar|Vota questo luogo|صوّت لهذا المكان|この場所に投票
+Retour|Back|Volver|Indietro|رجوع|戻る
+Vous participez|You're taking part|Participas|Partecipi|أنت مشارك|参加中
+Participer avec ce lieu|Enter with this place|Participar con este lugar|Partecipa con questo luogo|شارك بهذا المكان|この場所で参加
+Fermer|Close|Cerrar|Chiudi|إغلاق|閉じる
+{0} images/s|{0} frames/s|{0} imágenes/s|{0} immagini/s|{0} إطار/ث|{0} fps
+{0}, encore {1}|{0}, {1} left|{0}, quedan {1}|{0}, ancora {1}|{0}، يتبقى {1}|{0}（残り{1}）
+{0} min|{0} min|{0} min|{0} min|{0} د|{0}分
+YVIP terminé : votre thème habituel est de retour.|YVIP ended: your usual theme is back.|YVIP terminado: vuelve tu tema habitual.|YVIP terminato: è tornato il tuo tema abituale.|انتهى YVIP: عاد مظهرك المعتاد.|YVIPが終了し、いつものテーマに戻りました。
+YVIP terminé. Vos achats restent à vous.|YVIP ended. Your purchases stay yours.|YVIP terminado. Tus compras siguen siendo tuyas.|YVIP terminato. I tuoi acquisti restano tuoi.|انتهى YVIP. مشترياتك تبقى لك.|YVIPが終了しました。買ったものは残ります。
+Fin de l'aperçu du thème.|End of the theme preview.|Fin de la vista previa del tema.|Fine dell'anteprima del tema.|انتهت معاينة المظهر.|テーマのおためしが終わりました。
+Porte-monnaie|Wallet|Monedero|Portafoglio|المحفظة|おさいふ
+Voyager vers un autre lieu|Travel to another place|Viajar a otro lugar|Viaggia verso un altro luogo|السفر إلى مكان آخر|ほかの場所へ行く
+Carte|Map|Mapa|Mappa|الخريطة|マップ
+Changer de tenue|Change outfit|Cambiar de ropa|Cambia look|تغيير الإطلالة|着替える
+Tenue|Outfit|Ropa|Look|الإطلالة|コーデ
+YAM Avatar Studio : avatars VRM, GLB et glTF|YAM Avatar Studio: VRM, GLB and glTF avatars|YAM Avatar Studio: avatares VRM, GLB y glTF|YAM Avatar Studio: avatar VRM, GLB e glTF|YAM Avatar Studio: أفاتارات VRM وGLB وglTF|YAM Avatar Studio：VRM・GLB・glTFアバター
+Aller chez moi et aménager|Go home and decorate|Ir a mi casa y decorar|Vai a casa mia e arreda|اذهب إلى منزلي ورتّبه|家に帰って模様替え
+Ouvrir YAM Shop|Open YAM Shop|Abrir YAM Shop|Apri YAM Shop|فتح YAM Shop|YAM Shopを開く
+Boutique|Shop|Tienda|Negozio|المتجر|ショップ
+Mini-jeux|Mini-games|Minijuegos|Minigiochi|ألعاب مصغّرة|ミニゲーム
+YAMIN, le réseau social|YAMIN, the social network|YAMIN, la red social|YAMIN, il social network|YAMIN، الشبكة الاجتماعية|ソーシャルネットワークYAMIN
+Agenda|Agenda|Agenda|Agenda|جدول الفعاليات|予定
+Lecteur musical|Music player|Reproductor de música|Lettore musicale|مشغّل الموسيقى|音楽プレイヤー
+Musique|Music|Música|Musica|الموسيقى|音楽
+Sécurité et réglages|Safety and settings|Seguridad y ajustes|Sicurezza e impostazioni|الأمان والإعدادات|安全と設定
+Réglages|Settings|Ajustes|Impostazioni|الإعدادات|設定
+Écrire un message|Write a message|Escribir un mensaje|Scrivi un messaggio|اكتب رسالة|メッセージを書く
+Envoyer|Send|Enviar|Invia|إرسال|送る
+Phrases rapides|Quick phrases|Frases rápidas|Frasi rapide|عبارات سريعة|かんたんフレーズ
+Expressions|Expressions|Expresiones|Espressioni|التعابير|表情
+Gestes|Gestures|Gestos|Gesti|الحركات|しぐさ
+Danses|Dances|Bailes|Balli|الرقصات|ダンス
+Toujours courir|Always run|Correr siempre|Corri sempre|الجري دائمًا|いつも走る
+Tourner la vue à gauche|Turn the view left|Girar la vista a la izquierda|Ruota la vista a sinistra|تدوير المنظر يسارًا|視点を左へ
+Tourner la vue à droite|Turn the view right|Girar la vista a la derecha|Ruota la vista a destra|تدوير المنظر يمينًا|視点を右へ
+Zoomer|Zoom in|Acercar|Ingrandisci|تكبير|ズームイン
+Dézoomer|Zoom out|Alejar|Rimpicciolisci|تصغير|ズームアウト
+Recentrer la vue|Recentre the view|Centrar la vista|Ricentra la vista|توسيط المنظر|視点を戻す
+Changer de caméra|Change camera|Cambiar de cámara|Cambia telecamera|تغيير الكاميرا|カメラ切替
+Vue à la troisième personne|Third-person view|Vista en tercera persona|Vista in terza persona|منظر الشخص الثالث|三人称視点
+Vue isométrique|Isometric view|Vista isométrica|Vista isometrica|منظر متساوي القياس|見下ろし視点
+YAM Camera : prendre une photo|YAM Camera: take a photo|YAM Camera: hacer una foto|YAM Camera: scatta una foto|YAM Camera: التقاط صورة|YAM Camera：写真をとる
+Chat guidé actif|Guided chat on|Chat guiado activo|Chat guidata attiva|الدردشة الموجّهة مفعّلة|ガイドチャット中
+Votre partie de cet appareil : {0}, {1} YAMS et {2} IAMS. Elle peut devenir votre partie en ligne, une seule fois.|Your game on this device: {0}, {1} YAMS and {2} IAMS. It can become your online game, just once.|Tu partida de este dispositivo: {0}, {1} YAMS y {2} IAMS. Puede convertirse en tu partida en línea, una sola vez.|La tua partita su questo dispositivo: {0}, {1} YAMS e {2} IAMS. Può diventare la tua partita online, una sola volta.|لعبتك على هذا الجهاز: {0}، {1} YAMS و{2} IAMS. يمكن أن تصبح لعبتك على الإنترنت مرة واحدة فقط.|この端末のデータ：{0}、{1} YAMS、{2} IAMS。一度だけオンラインに引き継げます。
+Connecté : {0}. Tout est enregistré sur le serveur.|Connected: {0}. Everything is saved on the server.|Conectado: {0}. Todo se guarda en el servidor.|Connesso: {0}. Tutto è salvato sul server.|متصل: {0}. كل شيء محفوظ على الخادم.|接続中：{0}。すべてサーバーに保存されています。
+Un instant…|One moment…|Un momento…|Un attimo…|لحظة…|少々お待ちください…
+Réessayez.|Try again.|Inténtalo de nuevo.|Riprova.|أعد المحاولة.|もう一度どうぞ。
+Jouer en ligne|Play online|Jugar en línea|Gioca online|اللعب عبر الإنترنت|オンラインで遊ぶ
+Votre maison, vos YAMS, vos IAMS et votre inventaire vous suivent sur ordinateur, téléphone et tablette. Ni e-mail, ni mot de passe.|Your house, YAMS, IAMS and inventory follow you on computer, phone and tablet. No email, no password.|Tu casa, tus YAMS, tus IAMS y tu inventario te siguen en ordenador, teléfono y tableta. Sin correo ni contraseña.|La tua casa, i tuoi YAMS, IAMS e l'inventario ti seguono su computer, telefono e tablet. Né e-mail né password.|منزلك وYAMS وIAMS ومخزونك ترافقك على الحاسوب والهاتف والجهاز اللوحي. بلا بريد ولا كلمة مرور.|家、YAMS、IAMS、持ちものがPC・スマホ・タブレットで共通に。メールもパスワードも不要です。
+Créer mon compte|Create my account|Crear mi cuenta|Crea il mio account|إنشاء حسابي|アカウントを作る
+J'ai déjà un compte|I already have an account|Ya tengo una cuenta|Ho già un account|لدي حساب بالفعل|アカウントを持っています
+Jouer hors ligne|Play offline|Jugar sin conexión|Gioca offline|اللعب دون اتصال|オフラインで遊ぶ
+Rester hors ligne|Stay offline|Seguir sin conexión|Resta offline|البقاء دون اتصال|オフラインのまま
+Retrouver mon compte|Find my account|Recuperar mi cuenta|Ritrova il mio account|استعادة حسابي|アカウントを取り戻す
+Code ou clé de secours|Code or recovery key|Código o clave de recuperación|Codice o chiave di recupero|رمز أو مفتاح الاسترداد|コードか復元キー
+Sur l'autre appareil, ouvrez Réglages, Compte, puis « Relier un appareil ». Recopiez ici le code affiché, ou votre clé de secours.|On the other device, open Settings, Account, then “Link a device”. Copy the code shown here, or your recovery key.|En el otro dispositivo, abre Ajustes, Cuenta y «Vincular un dispositivo». Copia aquí el código que aparece o tu clave de recuperación.|Sull'altro dispositivo, apri Impostazioni, Account, poi «Collega un dispositivo». Copia qui il codice mostrato o la tua chiave di recupero.|على الجهاز الآخر افتح الإعدادات ثم الحساب ثم «ربط جهاز». انسخ هنا الرمز المعروض أو مفتاح الاسترداد.|もう一方の端末で設定→アカウント→「端末をつなぐ」を開き、表示されたコードか復元キーを入力してください。
+Valider|Confirm|Validar|Conferma|تأكيد|決定
+Votre clé de secours|Your recovery key|Tu clave de recuperación|La tua chiave di recupero|مفتاح الاسترداد الخاص بك|復元キー
+Elle rend votre compte si vous perdez cet appareil. Gardez-la dans un endroit sûr et ne la donnez à personne.|It gives your account back if you lose this device. Keep it somewhere safe and never give it to anyone.|Te devuelve tu cuenta si pierdes este dispositivo. Guárdala en un lugar seguro y no se la des a nadie.|Ti restituisce l'account se perdi questo dispositivo. Tienila in un posto sicuro e non darla a nessuno.|يعيد إليك حسابك إن فقدت هذا الجهاز. احفظه في مكان آمن ولا تعطه لأحد.|端末をなくしてもアカウントを取り戻せます。安全に保管し、だれにも教えないでください。
+Copier|Copy|Copiar|Copia|نسخ|コピー
+Clé copiée|Key copied|Clave copiada|Chiave copiata|نُسخ المفتاح|キーをコピーしました
+Je l'ai gardée|I've saved it|La he guardado|L'ho salvata|حفظته|保管しました
+Reprendre votre partie ?|Bring your game over?|¿Recuperar tu partida?|Riprendere la tua partita?|استعادة لعبتك؟|データを引き継ぎますか？
+Personne n'a pu vérifier une partie hors ligne : au-delà de 1 000 YAMS ou 10 000 IAMS, le reste n'est pas repris. Le YVIP et les objets YVIP ou de saison ne le sont pas non plus.|No one could verify an offline game: anything above 1,000 YAMS or 10,000 IAMS isn't carried over. YVIP and YVIP or seasonal items aren't either.|Nadie pudo verificar una partida sin conexión: lo que pase de 1000 YAMS o 10 000 IAMS no se recupera. Tampoco el YVIP ni los objetos YVIP o de temporada.|Nessuno ha potuto verificare una partita offline: oltre 1.000 YAMS o 10.000 IAMS, il resto non viene ripreso. Nemmeno lo YVIP e gli oggetti YVIP o stagionali.|لا يمكن التحقق من لعبة دون اتصال: ما يزيد على 1000 YAMS أو 10000 IAMS لا يُنقل، وكذلك YVIP وأغراض YVIP أو الأغراض الموسمية.|オフラインのデータは確認できないため、1,000 YAMSと10,000 IAMSを超える分、YVIP、YVIP・季節アイテムは引き継げません。
+Reprendre ma partie|Bring my game over|Recuperar mi partida|Riprendi la mia partita|استعادة لعبتي|引き継ぐ
+Commencer une nouvelle partie|Start a new game|Empezar una partida nueva|Inizia una nuova partita|بدء لعبة جديدة|新しく始める
+Connexion|Connection|Conexión|Connessione|الاتصال|接続
+Connexion au serveur…|Connecting to the server…|Conectando con el servidor…|Connessione al server…|جارٍ الاتصال بالخادم…|サーバーに接続中…
+Connexion perdue. Nouvel essai en cours…|Connection lost. Trying again…|Conexión perdida. Reintentando…|Connessione persa. Nuovo tentativo…|انقطع الاتصال. إعادة المحاولة…|接続が切れました。再接続中…
+Ouvert sur un autre appareil|Open on another device|Abierto en otro dispositivo|Aperto su un altro dispositivo|مفتوح على جهاز آخر|別の端末で開かれました
+Votre compte vient d'être ouvert ailleurs. Votre partie y continue, rien n'est perdu.|Your account has just been opened elsewhere. Your game continues there, nothing is lost.|Tu cuenta se acaba de abrir en otro lugar. Tu partida sigue allí, no se pierde nada.|Il tuo account è appena stato aperto altrove. La partita continua lì, niente è perso.|فُتح حسابك للتو في مكان آخر. تستمر لعبتك هناك ولم يضِع شيء.|別の端末で開かれました。ゲームはそちらで続き、何も失われません。
+Reprendre ici|Resume here|Continuar aquí|Riprendi qui|متابعة هنا|ここで続ける
+Appareil à relier|Device to link|Dispositivo por vincular|Dispositivo da collegare|جهاز بحاجة إلى ربط|端末をつないでください
+Cet appareil n'est plus relié à votre compte.|This device is no longer linked to your account.|Este dispositivo ya no está vinculado a tu cuenta.|Questo dispositivo non è più collegato al tuo account.|لم يعد هذا الجهاز مرتبطًا بحسابك.|この端末はアカウントにつながっていません。
+Compte suspendu|Account suspended|Cuenta suspendida|Account sospeso|الحساب معلّق|アカウント停止
+Demande envoyée. Une personne va la lire.|Request sent. A person will read it.|Solicitud enviada. Una persona la leerá.|Richiesta inviata. Una persona la leggerà.|أُرسل الطلب. سيقرؤه شخص.|送信しました。担当者が読みます。
+Expliquez votre situation|Explain your situation|Explica tu situación|Spiega la tua situazione|اشرح وضعك|状況を説明してください
+non précisée|not specified|sin especificar|non precisata|غير محدد|未記入
+Cette décision a été prise par une personne. Vous pouvez la contester.|This decision was made by a person. You can appeal.|Esta decisión la ha tomado una persona. Puedes recurrirla.|Questa decisione è stata presa da una persona. Puoi contestarla.|اتخذ هذا القرار شخص. يمكنك الاعتراض عليه.|この決定は人が行いました。異議を申し立てられます。
+Vous jouez hors ligne. Votre partie est enregistrée sur cet appareil.|You're playing offline. Your game is saved on this device.|Juegas sin conexión. Tu partida se guarda en este dispositivo.|Stai giocando offline. La partita è salvata su questo dispositivo.|أنت تلعب دون اتصال. لعبتك محفوظة على هذا الجهاز.|オフラインでプレイ中。データはこの端末に保存されます。
+Se connecter à mon compte|Sign in to my account|Conectarme a mi cuenta|Accedi al mio account|الدخول إلى حسابي|アカウントに接続
+Le jeu en ligne n'est pas encore ouvert dans cette version.|Online play isn't open yet in this version.|El juego en línea aún no está abierto en esta versión.|Il gioco online non è ancora aperto in questa versione.|اللعب عبر الإنترنت غير متاح بعد في هذا الإصدار.|このバージョンではまだオンラインで遊べません。
+Identifiant de compte|Account identifier|Identificador de cuenta|Identificativo dell'account|معرّف الحساب|アカウントID
+Copier l'identifiant|Copy the identifier|Copiar el identificador|Copia l'identificativo|نسخ المعرّف|IDをコピー
+Identifiant copié|Identifier copied|Identificador copiado|Identificativo copiato|نُسخ المعرّف|IDをコピーしました
+Relier un appareil|Link a device|Vincular un dispositivo|Collega un dispositivo|ربط جهاز|端末をつなぐ
+Sur l'autre appareil, choisissez « J'ai déjà un compte », puis recopiez ce code. Il sert une fois, pendant 10 minutes.|On the other device, choose “I already have an account”, then enter this code. It works once, for 10 minutes.|En el otro dispositivo, elige «Ya tengo una cuenta» y copia este código. Sirve una vez, durante 10 minutos.|Sull'altro dispositivo, scegli «Ho già un account», poi inserisci questo codice. Vale una volta, per 10 minuti.|على الجهاز الآخر اختر «لدي حساب بالفعل» ثم أدخل هذا الرمز. يصلح مرة واحدة خلال 10 دقائق.|もう一方の端末で「アカウントを持っています」を選び、このコードを入力。1回限り、10分間有効です。
+Nouvelle clé de secours|New recovery key|Nueva clave de recuperación|Nuova chiave di recupero|مفتاح استرداد جديد|新しい復元キー
+Déconnecter mes autres appareils|Disconnect my other devices|Desconectar mis otros dispositivos|Disconnetti gli altri miei dispositivi|فصل أجهزتي الأخرى|ほかの端末を切断
+Les autres appareils sont déconnectés.|The other devices are disconnected.|Los otros dispositivos están desconectados.|Gli altri dispositivi sono disconnessi.|تم فصل الأجهزة الأخرى.|ほかの端末を切断しました。
+Supprimer mon compte…|Delete my account…|Eliminar mi cuenta…|Elimina il mio account…|حذف حسابي…|アカウントを削除…
+Supprimer mon compte|Delete my account|Eliminar mi cuenta|Elimina il mio account|حذف حسابي|アカウントを削除
+Votre maison, vos YAMS, vos IAMS et votre inventaire en ligne seront effacés pour toujours. La partie hors ligne de cet appareil reste.|Your house, YAMS, IAMS and online inventory will be erased for ever. The offline game on this device stays.|Tu casa, tus YAMS, tus IAMS y tu inventario en línea se borrarán para siempre. La partida sin conexión de este dispositivo se queda.|La tua casa, YAMS, IAMS e l'inventario online saranno cancellati per sempre. La partita offline di questo dispositivo resta.|سيُمحى منزلك وYAMS وIAMS ومخزونك على الإنترنت نهائيًا. تبقى اللعبة دون اتصال على هذا الجهاز.|オンラインの家、YAMS、IAMS、持ちものは完全に消えます。この端末のオフラインデータは残ります。
+Supprimer pour toujours|Delete for ever|Eliminar para siempre|Elimina per sempre|حذف نهائي|完全に削除
+Compte supprimé|Account deleted|Cuenta eliminada|Account eliminato|حُذف الحساب|アカウントを削除しました
+Garder mon compte|Keep my account|Conservar mi cuenta|Tieni il mio account|الاحتفاظ بحسابي|削除しない
+{0}, {1} cases sur {2}.|{0}, {1} by {2} tiles.|{0}, {1} por {2} casillas.|{0}, {1} caselle per {2}.|{0}، {1} × {2} خانة.|{0}、{1}×{2}マス。
+Les YAMS se gagnent à la fontaine, avec le cadeau du jour de YAM Shop, dans les événements et en atteignant 2048 dans Fusion. Les IAMS se gagnent aux autres mini-jeux : {0} sur {1} aujourd'hui. Aucune des deux monnaies ne s'achète ni ne s'échange contre de l'argent.|YAMS are earned at the fountain, with YAM Shop's daily gift, in events and by reaching 2048 in Fusion. IAMS are earned in the other mini-games: {0} of {1} today. Neither currency can be bought or exchanged for money.|Los YAMS se ganan en la fuente, con el regalo del día de YAM Shop, en los eventos y al llegar a 2048 en Fusión. Los IAMS se ganan en los demás minijuegos: {0} de {1} hoy. Ninguna de las dos monedas se compra ni se cambia por dinero.|Gli YAMS si guadagnano alla fontana, con il regalo del giorno di YAM Shop, negli eventi e arrivando a 2048 in Fusione. Gli IAMS si guadagnano negli altri minigiochi: {0} su {1} oggi. Nessuna delle due monete si compra né si scambia con denaro.|تُكسب YAMS من النافورة وهدية YAM Shop اليومية والفعاليات وبلوغ 2048 في لعبة الدمج. وتُكسب IAMS من باقي الألعاب المصغّرة: {0} من {1} اليوم. لا تُشترى أي من العملتين ولا تُستبدل بالمال.|YAMSは噴水、YAM Shopの毎日のプレゼント、イベント、フュージョンの2048で手に入ります。IAMSはほかのミニゲームで（今日は{0}／{1}）。どちらも現金で買ったり換金したりできません。
+Gagné aujourd'hui dans les événements : {0} sur {1} YAMS.|Earned today in events: {0} of {1} YAMS.|Ganado hoy en los eventos: {0} de {1} YAMS.|Guadagnati oggi negli eventi: {0} su {1} YAMS.|المكتسب اليوم في الفعاليات: {0} من {1} YAMS.|今日のイベント獲得：{0}／{1} YAMS
+Gagné aujourd'hui : {0} sur {1} IAMS. Au-delà, vous pouvez continuer pour le plaisir.|Earned today: {0} of {1} IAMS. Beyond that, you can keep playing for fun.|Ganado hoy: {0} de {1} IAMS. A partir de ahí puedes seguir por diversión.|Guadagnati oggi: {0} su {1} IAMS. Oltre, puoi continuare per divertimento.|المكتسب اليوم: {0} من {1} IAMS. بعد ذلك يمكنك المتابعة للمتعة.|今日の獲得：{0}／{1} IAMS。上限後も楽しく遊べます。
+Vous avez atteint la limite de {0} IAMS du jour. Elle repart à zéro demain.|You've reached today's limit of {0} IAMS. It resets tomorrow.|Has llegado al límite de {0} IAMS de hoy. Mañana vuelve a cero.|Hai raggiunto il limite di {0} IAMS di oggi. Domani riparte da zero.|بلغت حد {0} IAMS لليوم. يبدأ من الصفر غدًا.|今日の上限{0} IAMSに達しました。明日リセットされます。
+Voulez-vous aussi bloquer {0!} ?|Do you also want to block {0!}?|¿Quieres también bloquear a {0!}?|Vuoi anche bloccare {0!}?|هل تريد أيضًا حظر {0!}؟|{0!}さんをブロックもしますか？
+Auto ({0})|Auto ({0})|Auto ({0})|Auto ({0})|تلقائي ({0})|自動（{0}）
+Développé par YAMWORLD, avec Unity {0}.|Developed by YAMWORLD, with Unity {0}.|Desarrollado por YAMWORLD, con Unity {0}.|Sviluppato da YAMWORLD, con Unity {0}.|من تطوير YAMWORLD باستخدام Unity {0}.|開発：YAMWORLD（Unity {0}）
+Carte graphique : {0} ({1})|Graphics card: {0} ({1})|Tarjeta gráfica: {0} ({1})|Scheda grafica: {0} ({1})|بطاقة الرسوميات: {0} ({1})|グラフィックス：{0}（{1}）
+Nouvelles dimensions : {0} sur {1}|New size: {0} by {1}|Nuevas dimensiones: {0} por {1}|Nuove dimensioni: {0} per {1}|الأبعاد الجديدة: {0} × {1}|新しい広さ：{0}×{1}
+De {0} à {1} cases. Les meubles qui dépasseraient doivent d'abord être rangés.|From {0} to {1} tiles. Furniture that would stick out must be put away first.|De {0} a {1} casillas. Los muebles que sobresalgan deben guardarse antes.|Da {0} a {1} caselle. I mobili che sporgerebbero vanno prima riposti.|من {0} إلى {1} خانة. يجب تخزين الأثاث المتجاوز أولًا.|{0}～{1}マス。はみ出す家具は先にしまってください。
+Dimensions : {0} x {1}|Size: {0} x {1}|Dimensiones: {0} x {1}|Dimensioni: {0} x {1}|الأبعاد: {0} × {1}|広さ：{0}×{1}
+Créez votre personnage|Create your character|Crea tu personaje|Crea il tuo personaggio|أنشئ شخصيتك|キャラクターを作ろう
+Votre cadeau de bienvenue|Your welcome gift|Tu regalo de bienvenida|Il tuo regalo di benvenuto|هدية الترحيب بك|ようこそプレゼント
+C'est parti|Let's go|¡Vamos!|Si parte|هيا بنا|はじめよう
+Glissez un doigt pour déplacer la vue, écartez ou tournez deux doigts pour zoomer et la faire tourner. Les mêmes commandes sont en bas à droite.|Slide one finger to move the view; spread or rotate two fingers to zoom and turn it. The same controls are at the bottom right.|Desliza un dedo para mover la vista; separa o gira dos dedos para acercarla y girarla. Los mismos mandos están en la parte inferior.|Scorri un dito per spostare la vista; allarga o ruota due dita per ingrandirla e girarla. Gli stessi comandi sono in basso.|اسحب بإصبع لتحريك المنظر، وباعد أو أدر إصبعين للتكبير والتدوير. تجد الأزرار نفسها في الأسفل.|1本指で視点を移動、2本指で拡大・回転。同じボタンが画面下にもあります。
+Glissez avec le bouton gauche pour déplacer la vue, avec le bouton droit pour la faire tourner. Les mêmes commandes sont en bas à droite.|Drag with the left button to move the view, with the right button to turn it. The same controls are at the bottom right.|Arrastra con el botón izquierdo para mover la vista y con el derecho para girarla. Los mismos mandos están en la parte inferior.|Trascina con il tasto sinistro per spostare la vista, con il destro per ruotarla. Gli stessi comandi sono in basso.|اسحب بالزر الأيسر لتحريك المنظر وبالأيمن لتدويره. تجد الأزرار نفسها في الأسفل.|左ドラッグで視点を移動、右ドラッグで回転。同じボタンが画面下にもあります。
+Les YAMS se gagnent à la fontaine, avec le cadeau quotidien de YAM Shop et dans les événements. Les IAMS se gagnent aux mini-jeux. Tout se gagne en jouant, il n'y a aucun achat en argent réel.|YAMS are earned at the fountain, with YAM Shop's daily gift and in events. IAMS are earned in mini-games. Everything is earned by playing; there are no real-money purchases.|Los YAMS se ganan en la fuente, con el regalo diario de YAM Shop y en los eventos. Los IAMS, en los minijuegos. Todo se gana jugando: no hay compras con dinero real.|Gli YAMS si guadagnano alla fontana, con il regalo quotidiano di YAM Shop e negli eventi. Gli IAMS nei minigiochi. Tutto si guadagna giocando, non ci sono acquisti con denaro reale.|تُكسب YAMS من النافورة وهدية YAM Shop اليومية والفعاليات، وتُكسب IAMS من الألعاب المصغّرة. كل شيء يُكسب باللعب ولا شراء بمال حقيقي.|YAMSは噴水、毎日のプレゼント、イベントで。IAMSはミニゲームで。すべて遊んで手に入り、現金の課金はありません。
+Vous jouez hors ligne : les habitants sont des personnages automatiques.|You're playing offline: the residents are automatic characters.|Juegas sin conexión: los habitantes son personajes automáticos.|Stai giocando offline: gli abitanti sono personaggi automatici.|أنت تلعب دون اتصال: السكان شخصيات آلية.|オフラインプレイ中です。住人は自動キャラクターです。
+Tenue enregistrée|Outfit saved|Conjunto guardado|Look salvato|حُفظت الإطلالة|コーデを保存しました
+Où aller ?|Where to?|¿Adónde ir?|Dove andare?|إلى أين؟|どこへ行く？
+Ma maison|My house|Mi casa|Casa mia|منزلي|わたしの家
+Votre intérieur, à aménager comme vous voulez.|Your own interior, to decorate as you like.|Tu interior, para decorarlo a tu gusto.|Il tuo interno, da arredare come vuoi.|بيتك، رتّبه كما تشاء.|自由に飾れるあなたの部屋。
+Découvrir d'autres lieux dans YAM Explorer|Discover other places in YAM Explorer|Descubrir otros lugares en YAM Explorer|Scopri altri luoghi in YAM Explorer|اكتشف أماكن أخرى في YAM Explorer|YAM Explorerでほかの場所をさがす
+Ici|Here|Aquí|Qui|هنا|ここ
+Participer|Join in|Participar|Partecipa|شارك|参加する
+Jouer|Play|Jugar|Gioca|العب|遊ぶ
+Partie terminée|Game over|Partida terminada|Partita finita|انتهت الجولة|ゲーム終了
+Atteignez la tuile 2048 pour gagner 5 YAMS.|Reach the 2048 tile to earn 5 YAMS.|Llega a la ficha 2048 para ganar 5 YAMS.|Raggiungi la tessera 2048 per vincere 5 YAMS.|ابلغ مربع 2048 لتكسب 5 YAMS.|2048のタイルで5 YAMSもらえます。
+Rejouer|Play again|Volver a jugar|Rigioca|إعادة اللعب|もう一回
+Saluer|Greet|Saludar|Saluta|إلقاء التحية|あいさつ
+Serrer la main|Shake hands|Dar la mano|Stringi la mano|مصافحة|あくしゅ
+Profil YAMIN|YAMIN profile|Perfil YAMIN|Profilo YAMIN|ملف YAMIN|YAMINプロフィール
+Visiter sa maison|Visit their house|Visitar su casa|Visita la sua casa|زيارة منزله|家を訪ねる
+Signaler|Report|Denunciar|Segnala|إبلاغ|通報する
+Bloquer|Block|Bloquear|Blocca|حظر|ブロック
+Personnage automatique du mode hors ligne.|Automatic character of the offline mode.|Personaje automático del modo sin conexión.|Personaggio automatico della modalità offline.|شخصية آلية في وضع عدم الاتصال.|オフラインモードの自動キャラクター。
+Non merci|No thanks|No, gracias|No, grazie|لا، شكرًا|やめておく
+Les derniers messages de la salle sont joints au signalement. La personne n'est pas prévenue.|The latest messages in the room are attached to the report. The person isn't notified.|Los últimos mensajes de la sala se adjuntan a la denuncia. No se avisa a la persona.|Gli ultimi messaggi della stanza sono allegati alla segnalazione. La persona non viene avvisata.|تُرفق آخر رسائل المكان بالبلاغ. لا يُبلَّغ الشخص بذلك.|直近のメッセージが通報に添付されます。相手には知らされません。
+Signalement enregistré|Report recorded|Denuncia registrada|Segnalazione registrata|سُجّل البلاغ|通報を受け付けました
+Hors ligne, il est seulement conservé sur cet appareil.|Offline, it is only kept on this device.|Sin conexión, solo se guarda en este dispositivo.|Offline, è conservata solo su questo dispositivo.|دون اتصال، يُحفظ على هذا الجهاز فقط.|オフラインではこの端末に保存されるだけです。
+Il est dans la file de l'équipe de modération.|It's in the moderation team's queue.|Está en la cola del equipo de moderación.|È nella coda dello staff di moderazione.|هو في قائمة فريق الإشراف.|モデレーションチームに届きました。
+Sécurité|Safety|Seguridad|Sicurezza|الأمان|安全
+Affichage|Display|Pantalla|Schermo|العرض|表示
+Interface|Interface|Interfaz|Interfaccia|الواجهة|画面デザイン
+Accessibilité|Accessibility|Accesibilidad|Accessibilità|إمكانية الوصول|アクセシビリティ
+Compte|Account|Cuenta|Account|الحساب|アカウント
+À propos|About|Acerca de|Informazioni|حول|このゲームについて
+Chat guidé|Guided chat|Chat guiado|Chat guidata|الدردشة الموجّهة|ガイドチャット
+Seulement des phrases prêtes à l'emploi, à l'envoi comme à la réception.|Only ready-made phrases, both sent and received.|Solo frases preparadas, tanto al enviar como al recibir.|Solo frasi pronte, in invio e in ricezione.|عبارات جاهزة فقط، في الإرسال والاستقبال.|送るのも受け取るのも、用意されたフレーズだけ。
+Maison ouverte aux visites|House open to visitors|Casa abierta a las visitas|Casa aperta alle visite|المنزل مفتوح للزوار|家を公開する
+les personnes bloquées ne peuvent jamais entrer.|blocked people can never come in.|las personas bloqueadas nunca pueden entrar.|le persone bloccate non possono mai entrare.|لا يمكن للمحظورين الدخول أبدًا.|ブロックした人は入れません。
+Personnes bloquées|Blocked people|Personas bloqueadas|Persone bloccate|المحظورون|ブロックした人
+Débloquer|Unblock|Desbloquear|Sblocca|إلغاء الحظر|ブロック解除
+Personne pour le moment. Cliquez sur quelqu'un pour le bloquer ou le signaler.|No one for now. Click on someone to block or report them.|Nadie por ahora. Haz clic en alguien para bloquear o denunciar.|Nessuno per ora. Clicca su qualcuno per bloccare o segnalare.|لا أحد حاليًا. انقر على شخص لحظره أو الإبلاغ عنه.|まだいません。人をクリックするとブロックや通報ができます。
+Thème|Theme|Tema|Tema|المظهر|テーマ
+Choisir un thème|Choose a theme|Elegir un tema|Scegli un tema|اختيار مظهر|テーマを選ぶ
+Caméra|Camera|Cámara|Telecamera|الكاميرا|カメラ
+Isométrique|Isometric|Isométrica|Isometrica|متساوي القياس|見下ろし
+Troisième personne|Third person|Tercera persona|Terza persona|الشخص الثالث|三人称
+Moment du jour|Time of day|Momento del día|Momento della giornata|وقت اليوم|時間帯
+Cycle lent|Slow cycle|Ciclo lento|Ciclo lento|دورة بطيئة|ゆっくり変化
+Jour|Day|Día|Giorno|نهار|昼
+Soir|Evening|Atardecer|Sera|مساء|夕方
+Qualité graphique|Graphics quality|Calidad gráfica|Qualità grafica|جودة الرسوميات|画質
+Images par seconde|Frames per second|Imágenes por segundo|Immagini al secondo|إطارات في الثانية|フレームレート
+Sans limite|Unlimited|Sin límite|Senza limite|بلا حد|無制限
+Économiser la batterie|Save battery|Ahorrar batería|Risparmia batteria|توفير البطارية|バッテリー節約
+Passe à 30 images par seconde quand il reste 20 % de batterie ou moins.|Drops to 30 frames per second when 20% battery or less remains.|Baja a 30 imágenes por segundo cuando queda un 20 % de batería o menos.|Passa a 30 immagini al secondo quando resta il 20% di batteria o meno.|ينخفض إلى 30 إطارًا في الثانية عند بقاء 20% من البطارية أو أقل.|残り20%以下で30fpsにします。
+Synchronisation verticale|Vertical sync|Sincronización vertical|Sincronizzazione verticale|المزامنة العمودية|垂直同期
+Évite les déchirures de l'image. Limite aussi les images par seconde à celles de l'écran.|Prevents screen tearing. Also limits frames per second to those of the screen.|Evita que la imagen se rompa. También limita las imágenes por segundo a las de la pantalla.|Evita gli strappi dell'immagine. Limita anche le immagini al secondo a quelle dello schermo.|تمنع تمزّق الصورة وتحدّ الإطارات بمعدل الشاشة.|画面のちらつきを防ぎ、フレームレートを画面に合わせます。
+Afficher les images par seconde|Show frames per second|Mostrar las imágenes por segundo|Mostra le immagini al secondo|إظهار الإطارات في الثانية|fpsを表示
+En haut à gauche de l'écran.|At the top of the screen.|En la parte superior de la pantalla.|In alto sullo schermo.|في أعلى الشاشة.|画面の上に表示。
+Taille des boutons et des textes|Size of buttons and text|Tamaño de botones y textos|Dimensione di pulsanti e testi|حجم الأزرار والنصوص|ボタンと文字の大きさ
+Normale|Normal|Normal|Normale|عادي|標準
+Grande|Big|Grande|Grande|كبير|大
+Très grande|Very large|Muy grande|Molto grande|كبير جدًا|特大
+Sans animations ni clignotements|No animations or flashing|Sin animaciones ni parpadeos|Senza animazioni né lampeggi|بلا حركات ولا وميض|アニメーションと点滅なし
+Coupe les mouvements du décor et des thèmes, les transitions et l'animation d'ouverture.|Turns off scenery and theme movement, transitions and the opening animation.|Quita los movimientos del decorado y de los temas, las transiciones y la animación inicial.|Disattiva i movimenti di scenario e temi, le transizioni e l'animazione iniziale.|يوقف حركة المشاهد والمظاهر والانتقالات وحركة الافتتاح.|背景やテーマの動き、切り替え、オープニングの動きを止めます。
+Interface opaque|Opaque interface|Interfaz opaca|Interfaccia opaca|واجهة معتمة|不透明な画面
+Remplace les effets de verre par un fond uni.|Replaces glass effects with a plain background.|Sustituye los efectos de cristal por un fondo liso.|Sostituisce gli effetti vetro con uno sfondo uniforme.|يستبدل تأثيرات الزجاج بخلفية موحّدة.|ガラス効果を無地の背景にします。
+Conduire sans maintenir|Drive without holding|Conducir sin mantener pulsado|Guidare senza tenere premuto|القيادة دون ضغط مستمر|押し続けずに運転
+Un clic accélère, un clic freine, et le volant reste où vous le laissez.|One click accelerates, one click brakes, and the wheel stays where you leave it.|Un clic acelera, un clic frena y el volante se queda donde lo dejes.|Un clic accelera, un clic frena e il volante resta dove lo lasci.|نقرة للتسارع ونقرة للفرملة، ويبقى المقود حيث تتركه.|1クリックで加速、1クリックでブレーキ。ハンドルは離した位置のまま。
+Un double-clic au sol fait aussi courir.|Double-clicking the ground also makes you run.|Un doble clic en el suelo también hace correr.|Anche un doppio clic a terra fa correre.|النقر المزدوج على الأرض يجعلك تجري أيضًا.|地面をダブルクリックしても走れます。
+Sons|Sounds|Sonidos|Suoni|الأصوات|効果音
+Petits effets sonores, contacts cartoon compris.|Small sound effects, cartoon bumps included.|Pequeños efectos de sonido, incluidos los choques de dibujos animados.|Piccoli effetti sonori, urti cartoon compresi.|مؤثرات صوتية صغيرة تشمل التصادمات الكرتونية.|小さな効果音（カートゥーン風の接触音を含む）。
+Island Discovery le jour, Cozy Night Loop la nuit, et les titres du lecteur musical.|Island Discovery by day, Cozy Night Loop by night, and the music player's tracks.|Island Discovery de día, Cozy Night Loop de noche y los temas del reproductor.|Island Discovery di giorno, Cozy Night Loop di notte e i brani del lettore.|Island Discovery نهارًا وCozy Night Loop ليلًا ومقطوعات المشغّل.|昼はIsland Discovery、夜はCozy Night Loop、プレイヤーの曲も。
+Ouvrir le lecteur musical|Open the music player|Abrir el reproductor de música|Apri il lettore musicale|فتح مشغّل الموسيقى|音楽プレイヤーを開く
+Volume musique|Music volume|Volumen de la música|Volume musica|مستوى الموسيقى|音楽の音量
+Jingle d'ouverture|Opening jingle|Sintonía de inicio|Jingle iniziale|نغمة الافتتاح|オープニング曲
+Tout le jeu se fait avec un seul doigt : chaque geste à deux doigts a son bouton. Gardez le doigt posé sur un bouton pour lire son nom. Pour écrire, touchez un champ : le clavier de votre appareil s'ouvre.|The whole game can be played with one finger: every two-finger gesture has its button. Hold a button to read its name. To write, tap a field: your device's keyboard opens.|Todo el juego se hace con un solo dedo: cada gesto de dos dedos tiene su botón. Mantén el dedo en un botón para leer su nombre. Para escribir, toca un campo: se abre el teclado de tu dispositivo.|Tutto il gioco si fa con un dito solo: ogni gesto a due dita ha il suo pulsante. Tieni il dito su un pulsante per leggerne il nome. Per scrivere, tocca un campo: si apre la tastiera del dispositivo.|يمكن لعب كل شيء بإصبع واحد: لكل حركة بإصبعين زرّها. أبقِ إصبعك على زر لقراءة اسمه. للكتابة اضغط حقلًا فتظهر لوحة مفاتيح جهازك.|すべて1本指で操作できます。2本指の操作にもボタンがあります。ボタンを長押しすると名前が出ます。文字は入力欄をタップすると端末のキーボードで入力できます。
+Tout le jeu se fait à la souris. Pour écrire sans clavier, utilisez le clavier visuel de votre système.|The whole game can be played with the mouse. To write without a keyboard, use your system's on-screen keyboard.|Todo el juego se hace con el ratón. Para escribir sin teclado, usa el teclado en pantalla de tu sistema.|Tutto il gioco si fa con il mouse. Per scrivere senza tastiera, usa la tastiera su schermo del sistema.|يمكن لعب كل شيء بالفأرة. للكتابة بلا لوحة مفاتيح استخدم لوحة المفاتيح المرئية في نظامك.|すべてマウスで操作できます。キーボードなしで書くには、スクリーンキーボードを使ってください。
+Ouvrir le clavier visuel de Windows|Open the Windows on-screen keyboard|Abrir el teclado en pantalla de Windows|Apri la tastiera su schermo di Windows|فتح لوحة مفاتيح Windows المرئية|Windowsのスクリーンキーボードを開く
+Ouvrez-le avec les touches Windows + Ctrl + O.|Open it with Windows + Ctrl + O.|Ábrelo con las teclas Windows + Ctrl + O.|Aprila con i tasti Windows + Ctrl + O.|افتحها بالمفاتيح Windows + Ctrl + O.|Windows + Ctrl + O で開けます。
+Modèles 3D : Bugatti Mistral par VTDAT23, Porsche 911 GT3 RS par TEJAZ_GTR et Mac Pro par Andrey 3D (CC BY 4.0), Volkswagen Taos par Ddiaz Design (CC BY-NC-SA 4.0). Modifiés par YAMWORLD. Liens dans docs/CREDITS.md.|3D models: Bugatti Mistral by VTDAT23, Porsche 911 GT3 RS by TEJAZ_GTR and Mac Pro by Andrey 3D (CC BY 4.0), Volkswagen Taos by Ddiaz Design (CC BY-NC-SA 4.0). Modified by YAMWORLD. Links in docs/CREDITS.md.|Modelos 3D: Bugatti Mistral de VTDAT23, Porsche 911 GT3 RS de TEJAZ_GTR y Mac Pro de Andrey 3D (CC BY 4.0), Volkswagen Taos de Ddiaz Design (CC BY-NC-SA 4.0). Modificados por YAMWORLD. Enlaces en docs/CREDITS.md.|Modelli 3D: Bugatti Mistral di VTDAT23, Porsche 911 GT3 RS di TEJAZ_GTR e Mac Pro di Andrey 3D (CC BY 4.0), Volkswagen Taos di Ddiaz Design (CC BY-NC-SA 4.0). Modificati da YAMWORLD. Link in docs/CREDITS.md.|النماذج ثلاثية الأبعاد: Bugatti Mistral من VTDAT23، وPorsche 911 GT3 RS من TEJAZ_GTR، وMac Pro من Andrey 3D (CC BY 4.0)، وVolkswagen Taos من Ddiaz Design (CC BY-NC-SA 4.0). عدّلها YAMWORLD. الروابط في docs/CREDITS.md.|3Dモデル：Bugatti Mistral（VTDAT23）、Porsche 911 GT3 RS（TEJAZ_GTR）、Mac Pro（Andrey 3D）はCC BY 4.0、Volkswagen Taos（Ddiaz Design）はCC BY-NC-SA 4.0。YAMWORLDが改変。リンクは docs/CREDITS.md。
+Tout se gagne en jouant : il n'y a aucun achat en argent réel.|Everything is earned by playing: there are no real-money purchases.|Todo se gana jugando: no hay compras con dinero real.|Tutto si guadagna giocando: non ci sono acquisti con denaro reale.|كل شيء يُكسب باللعب: لا شراء بمال حقيقي.|すべて遊んで手に入ります。現金の課金はありません。
+Appliquer|Apply|Aplicar|Applica|تطبيق|適用
+Largeur|Width|Ancho|Larghezza|العرض (بالخانات)|よこ
+Longueur|Length|Largo|Lunghezza|الطول|たて
+Agrandir ma maison|Extend my house|Ampliar mi casa|Ingrandisci casa mia|توسيع منزلي|家を広げる
+Nom et catégorie|Name and category|Nombre y categoría|Nome e categoria|الاسم والفئة|名前とカテゴリ
+Lieu enregistré|Place saved|Lugar guardado|Luogo salvato|حُفظ المكان|保存しました
+Le chat guidé est actif : choisissez un nom tout prêt.|Guided chat is on: choose a ready-made name.|El chat guiado está activo: elige un nombre preparado.|La chat guidata è attiva: scegli un nome già pronto.|الدردشة الموجّهة مفعّلة: اختر اسمًا جاهزًا.|ガイドチャット中です。用意された名前を選んでください。
+Nom du lieu|Place name|Nombre del lugar|Nome del luogo|اسم المكان|場所の名前
+Enregistrer|Save|Guardar|Salva|حفظ|保存
+Catégorie dans YAM Explorer|Category in YAM Explorer|Categoría en YAM Explorer|Categoria in YAM Explorer|الفئة في YAM Explorer|YAM Explorerのカテゴリ
+Ouvert aux visites|Open to visitors|Abierto a las visitas|Aperto alle visite|مفتوح للزوار|公開する
+Fermé, le lieu disparaît de YAM Explorer pour les autres.|When closed, the place disappears from YAM Explorer for others.|Si se cierra, el lugar desaparece de YAM Explorer para los demás.|Se chiuso, il luogo sparisce da YAM Explorer per gli altri.|عند إغلاقه يختفي المكان من YAM Explorer لدى الآخرين.|閉じると、ほかの人のYAM Explorerに表示されません。
+Terminer|Finish|Terminar|Fine|إنهاء|終了
+Acheter des meubles|Buy furniture|Comprar muebles|Compra mobili|شراء أثاث|家具を買う
+Cliquez sur un meuble de la pièce pour le déplacer.|Click on a piece of furniture in the room to move it.|Haz clic en un mueble de la habitación para moverlo.|Clicca su un mobile della stanza per spostarlo.|انقر على قطعة أثاث في الغرفة لتحريكها.|部屋の家具をクリックすると動かせます。
+Cliquez dans la pièce pour poser. Le bouton Tourner change l'orientation.|Click in the room to place it. The Rotate button changes its direction.|Haz clic en la habitación para colocarlo. El botón Girar cambia la orientación.|Clicca nella stanza per posarlo. Il pulsante Ruota cambia l'orientamento.|انقر في الغرفة للوضع. زر التدوير يغيّر الاتجاه.|部屋をクリックして置きます。「回す」で向きを変えられます。
+Tourner|Rotate|Girar|Ruota|تدوير|回す
+Remettre dans la réserve|Put back in storage|Devolver a la reserva|Rimetti in riserva|إعادة إلى المخزن|在庫に戻す
+Ranger|Put away|Guardar mueble|Riponi|تخزين|しまう
+{0} sur 10 Mo au plus|{0} of 10 MB at most|{0} de 10 MB como máximo|{0} su 10 MB al massimo|{0} من 10 م.ب كحد أقصى|{0}／最大10MB
+Lecture|Play|Reproducir|Riproduci|تشغيل المقطع|再生
+Lecture aléatoire|Shuffle|Reproducción aleatoria|Riproduzione casuale|تشغيل عشوائي|シャッフル再生
+Aléatoire|Shuffle|Aleatorio|Casuale|عشوائي|シャッフル
+Lecture en boucle|Loop playback|Reproducción en bucle|Riproduzione in loop|تشغيل متكرر|くり返し再生
+Ce titre|This track|Este tema|Questo brano|هذا المقطع|この曲
+La liste|The list|La lista|La lista|القائمة|リスト
+Une fois|Once|Una vez|Una volta|مرة واحدة|1回だけ
+Précédent|Previous|Anterior|Precedente|السابق|前へ
+Suivant|Next|Siguiente|Successivo|التالي|次へ
+Revenir à la musique d'ambiance|Back to ambient music|Volver a la música ambiental|Torna alla musica d'ambiente|العودة إلى الموسيقى المحيطة|BGMに戻す
+Vider le cache|Clear the cache|Vaciar la caché|Svuota la cache|مسح الذاكرة المؤقتة|キャッシュを消す
+Cache vidé.|Cache cleared.|Caché vaciada.|Cache svuotata.|مُسحت الذاكرة المؤقتة.|キャッシュを消しました。
+Un fichier est en cours de lecture. Réessayez à la fin du titre.|A file is playing. Try again when the track ends.|Hay un archivo en reproducción. Inténtalo al terminar el tema.|Un file è in riproduzione. Riprova a fine brano.|هناك ملف قيد التشغيل. أعد المحاولة بعد انتهاء المقطع.|再生中です。曲が終わってからもう一度どうぞ。
+Coupez-la pour ne rien télécharger : ni le lecteur, ni l'ambiance ne jouent.|Turn it off to download nothing: neither the player nor the ambient music plays.|Quítala para no descargar nada: ni el reproductor ni el ambiente suenan.|Disattivala per non scaricare nulla: né lettore né musica d'ambiente suonano.|أوقفها كي لا يُنزَّل شيء: لا المشغّل ولا الموسيقى المحيطة.|オフにすると何もダウンロードせず、プレイヤーもBGMも鳴りません。
+Musique en données mobiles|Music on mobile data|Música con datos móviles|Musica con dati mobili|الموسيقى عبر بيانات الهاتف|モバイル通信で音楽
+Un titre pèse de 1,5 à 3,9 Mo. Sans cette option, le lecteur attend le Wi-Fi.|A track weighs 1.5 to 3.9 MB. Without this option, the player waits for Wi-Fi.|Un tema pesa entre 1,5 y 3,9 MB. Sin esta opción, el reproductor espera al wifi.|Un brano pesa da 1,5 a 3,9 MB. Senza questa opzione, il lettore aspetta il Wi-Fi.|حجم المقطع من 1.5 إلى 3.9 م.ب. بدون هذا الخيار ينتظر المشغّل شبكة Wi-Fi.|1曲1.5～3.9MB。オフの場合はWi-Fiを待ちます。
+Cache temporaire|Temporary cache|Caché temporal|Cache temporanea|ذاكرة مؤقتة|一時キャッシュ
+Les titres sont lus sur Internet, un seul à la fois, quand vous lancez la lecture. Sans connexion, la musique d'ambiance continue.|Tracks are streamed from the Internet, one at a time, when you press play. Without a connection, the ambient music continues.|Los temas se leen de Internet, de uno en uno, cuando inicias la reproducción. Sin conexión, sigue la música ambiental.|I brani sono letti da Internet, uno alla volta, quando avvii la riproduzione. Senza connessione, continua la musica d'ambiente.|تُشغَّل المقاطع من الإنترنت واحدًا تلو الآخر عند بدء التشغيل. دون اتصال تستمر الموسيقى المحيطة.|再生すると1曲ずつインターネットから読みこみます。接続がないときはBGMが続きます。
+Pause|Pause|Pausa|Pausa|إيقاف مؤقت|一時停止
+Reprendre|Resume|Reanudar|Riprendi|استئناف|再開
+Gardé|Kept|Guardado|Conservato|محفوظ|保存済み
+Tous les thèmes|All themes|Todos los temas|Tutti i temi|كل المظاهر|すべてのテーマ
+Thèmes YVIP|YVIP themes|Temas YVIP|Temi YVIP|مظاهر YVIP|YVIPテーマ
+Fige les décors des thèmes et coupe les mouvements, les transitions et l'animation d'ouverture.|Freezes theme scenery and turns off movement, transitions and the opening animation.|Congela los fondos de los temas y quita movimientos, transiciones y la animación inicial.|Blocca gli sfondi dei temi e disattiva movimenti, transizioni e animazione iniziale.|يجمّد خلفيات المظاهر ويوقف الحركات والانتقالات وحركة الافتتاح.|テーマの背景を止め、動き、切り替え、オープニングの動きをなくします。
+Clair|Light|Claro|Chiaro|فاتح|ライト
+Sombre|Dark|Oscuro|Scuro|داكن|ダーク
+Comme l'appareil|Same as device|Como el dispositivo|Come il dispositivo|مثل الجهاز|端末に合わせる
+Le thème change toute l'interface et il est enregistré aussitôt.|The theme changes the whole interface and is saved right away.|El tema cambia toda la interfaz y se guarda al instante.|Il tema cambia tutta l'interfaccia ed è salvato subito.|يغيّر المظهر الواجهة كلها ويُحفظ فورًا.|テーマは画面全体を変え、すぐに保存されます。
+Passer|Skip|Saltar|Salta|تخطٍّ|スキップ
+Paires : {0} sur {1}, essais : {2}|Pairs: {0} of {1}, tries: {2}|Parejas: {0} de {1}, intentos: {2}|Coppie: {0} su {1}, tentativi: {2}|الأزواج: {0} من {1}، المحاولات: {2}|ペア：{0}／{1}　回数：{2}
+Atteignez 2048 pour gagner 5 YAMS.|Reach 2048 to earn 5 YAMS.|Llega a 2048 para ganar 5 YAMS.|Raggiungi 2048 per vincere 5 YAMS.|ابلغ 2048 لتكسب 5 YAMS.|2048で5 YAMSもらえます。
+Vers le haut|Up|Hacia arriba|Verso l'alto|إلى الأعلى|上へ
+Vers la gauche|Left|Hacia la izquierda|Verso sinistra|إلى اليسار|左へ
+Vers le bas|Down|Hacia abajo|Verso il basso|إلى الأسفل|下へ
+Vers la droite|Right|Hacia la derecha|Verso destra|إلى اليمين|右へ
+Score|Score|Puntuación|Punteggio|النتيجة|スコア
+2048 ! Continuez pour le plaisir.|2048! Keep going for fun.|¡2048! Sigue por diversión.|2048! Continua per divertimento.|2048! تابع للمتعة.|2048達成！このまま楽しもう。
+Kabyle|Kabyle|Cabilio|Cabila|قبائلي|カビル
+Raï|Raï|Raï|Raï|راي|ライ
+Lecture bloquée en données mobiles. Activez « Musique en données mobiles » pour l'autoriser.|Playback blocked on mobile data. Turn on “Music on mobile data” to allow it.|Reproducción bloqueada con datos móviles. Activa «Música con datos móviles» para permitirla.|Riproduzione bloccata con dati mobili. Attiva «Musica con dati mobili» per consentirla.|التشغيل محظور عبر بيانات الهاتف. فعّل «الموسيقى عبر بيانات الهاتف» للسماح به.|モバイル通信では再生できません。「モバイル通信で音楽」をオンにしてください。
+Pas de connexion Internet. La musique d'ambiance continue.|No Internet connection. The ambient music continues.|Sin conexión a Internet. La música ambiental continúa.|Nessuna connessione a Internet. La musica d'ambiente continua.|لا اتصال بالإنترنت. تستمر الموسيقى المحيطة.|インターネットに接続されていません。BGMは続きます。
+La connexion est trop lente ou coupée. La musique d'ambiance continue.|The connection is too slow or cut off. The ambient music continues.|La conexión es demasiado lenta o se ha cortado. La música ambiental continúa.|La connessione è troppo lenta o interrotta. La musica d'ambiente continua.|الاتصال بطيء جدًا أو مقطوع. تستمر الموسيقى المحيطة.|接続が遅いか切れています。BGMは続きます。
+Cette musique ne peut pas être lue. Videz le cache, puis réessayez.|This track can't be played. Clear the cache, then try again.|Esta música no se puede reproducir. Vacía la caché y vuelve a intentarlo.|Questo brano non può essere riprodotto. Svuota la cache, poi riprova.|تعذّر تشغيل هذه الموسيقى. امسح الذاكرة المؤقتة ثم أعد المحاولة.|再生できません。キャッシュを消してもう一度どうぞ。
+Cette musique est introuvable pour le moment. Réessayez plus tard.|This track can't be found for now. Try again later.|Esta música no se encuentra por ahora. Inténtalo más tarde.|Questo brano è introvabile per ora. Riprova più tardi.|هذه الموسيقى غير متوفرة حاليًا. أعد المحاولة لاحقًا.|この曲は今見つかりません。あとでどうぞ。

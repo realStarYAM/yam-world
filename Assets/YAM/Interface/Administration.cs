@@ -18,7 +18,7 @@ namespace Yam
             return r.B("ok") ? r.O("data") ?? new Obj() : null;
         }
 
-        static string When(int t) => DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+        static string When(int t) => DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().DateTime.Day(true);
 
         /// Bouton d'une action lourde : un deuxième appui la confirme.
         static Button Sure(string text, Action action)
@@ -27,10 +27,10 @@ namespace Yam
             Button b = null;
             b = Ui.Button(text, () =>
             {
-                if (sure) { sure = false; b.text = text; action(); return; }
+                if (sure) { sure = false; b.Words(text); action(); return; }
                 sure = true;
-                b.text = "Confirmer ?";
-                b.schedule.Execute(() => { sure = false; b.text = text; }).StartingIn(4000);
+                b.Words("Confirmer ?");
+                b.schedule.Execute(() => { sure = false; b.Words(text); }).StartingIn(4000);
             });
             b.name = text;
             return b;
@@ -69,7 +69,7 @@ namespace Yam
                     open.name = "Ouvrir " + x.S("nom");
                     var room = x.S("lieu");
                     var badge = x.S("role") != "normal" ? new Icone(x.S("role"), 24) : null;
-                    list.Put(Ui.Row(10, badge, Ui.Col(0, Ui.Label(x.S("nom"), 16, 700), Ui.Para((x.B("present") ? "En ligne" + (room != "" ? ", " + (Catalogue.Rooms.O(room)?.S("name") ?? "dans une maison") : "") : "Hors ligne") + " · " + id, 13)).Grow(), open).Class("fond"));
+                    list.Put(Ui.Row(10, badge, Ui.Col(0, Ui.Label(Langue.Brut(x.S("nom")), 16, 700), Ui.Para((x.B("present") ? "En ligne" + (room != "" ? ", " + (Catalogue.Rooms.O(room)?.S("name") ?? "dans une maison") : "") : "Hors ligne") + " · " + id, 13)).Grow(), open).Class("fond"));
                 }
                 if (d.L("joueurs").Count == 0) list.Put(Ui.Para("Personne ne correspond."));
             }
@@ -84,14 +84,14 @@ namespace Yam
             if (d == null) return;
             var p = d.O("joueur");
             var ban = d.O("suspension");
-            var w = ShowWindow(p.S("nom"), 780);
+            var w = ShowWindow(Langue.Brut(p.S("nom")), 780);
             bool chief = p.S("role") == "admin", out_ = ban.S("raison") != "";
             w.Body.Put(Ui.Row(12, p.S("role") != "normal" ? new Icone(p.S("role"), 40) : null, Ui.Col(2,
                 Ui.Label(chief ? "ADMIN" : p.S("role") == "yvip" ? $"Membre YVIP, encore {Yvip.Many(p.I("jours"), "jour")}" : "Joueur standard", 17, 700),
                 Ui.Para((p.B("present") ? "En ligne" : "Hors ligne") + " · " + id, 13)).Grow(),
                 chief ? Ui.Row(12, Roles.Purse("", 16, " YAMS"), Roles.Purse("iams", 16, " IAMS")) : Ui.Row(8, Ui.Price(p.I("coins")), Ui.Price(p.I("iams"), "iams"))).Class("fond"));
             if (p.I("muet") > 0) w.Body.Put(Ui.Label("Tchat coupé encore " + Yvip.Wait(p.I("muet")), 15, 700, "mal"));
-            if (out_) w.Body.Put(Ui.Label($"Compte suspendu : {ban.S("raison")}. " + (ban.I("fin") > 0 ? "Jusqu'au " + When(ban.I("fin")) + "." : "Sans date de fin."), 15, 700, "mal"));
+            if (out_) w.Body.Put(Ui.Label($"Compte suspendu : {Langue.Brut(ban.S("raison"))}. " + (ban.I("fin") > 0 ? "Jusqu'au " + When(ban.I("fin")) + "." : "Sans date de fin."), 15, 700, "mal"));
 
             // Récompenses : une même demande n'est jamais payée deux fois.
             var order = Guid.NewGuid().ToString("N");
@@ -104,7 +104,7 @@ namespace Yam
                 var words = Plain(e.newValue.Trim());
                 var all = Catalogue.Wear.Concat(Catalogue.Furniture).Concat(Catalogue.Moves);
                 item = words.Length < 2 ? "" : all.Where(a => Plain(((Obj)a.Value).S("name")).Contains(words)).OrderBy(a => ((Obj)a.Value).S("name").Length).Select(a => a.Key).FirstOrDefault() ?? "";
-                found.text = item != "" ? Catalogue.Article(item).S("name") : words == "" ? "" : "Aucun objet de ce nom";
+                found.Words(item != "" ? Catalogue.Article(item).S("name") : words == "" ? "" : "Aucun objet de ce nom");
             });
             Button give = null;
             give = Ui.Button("Donner", async () =>
@@ -135,7 +135,7 @@ namespace Yam
                 foreach (Obj x in d.L("pieces"))
                 {
                     var (source, piece) = (x.S("source"), x.I("id"));
-                    var row = Ui.Col(6, Ui.Label($"{(source == "preuve" ? "Trace" : "Signalement")} {piece} · {(source == "preuve" ? Trace(x.S("detail")) : x.S("detail"))} · {When(x.I("t"))}", 14, 700), x.S("texte") != "" ? Ui.Para("« " + x.S("texte") + " »", 14) : null,
+                    var row = Ui.Col(6, Ui.Label($"{(source == "preuve" ? "Trace" : "Signalement")} {piece} · {(source == "preuve" ? Trace(x.S("detail")) : x.S("detail"))} · {When(x.I("t"))}", 14, 700), x.S("texte") != "" ? Ui.Para("« " + Langue.Brut(x.S("texte")) + " »", 14) : null,
                         Ui.Flow(8, Sure("1 jour", () => Do("suspendre", 1, source, piece)), Sure("7 jours", () => Do("suspendre", 7, source, piece)), Sure("30 jours", () => Do("suspendre", 30, source, piece)), Sure("Définitif", () => Do("suspendre", 0, source, piece))));
                     w.Body.Put(row.Class("fond"));
                 }
@@ -152,14 +152,14 @@ namespace Yam
         {
             var d = await Admin("dossiers");
             if (d == null) return;
-            string Who(Obj x) => x.S("nom") != "" ? x.S("nom") : x.S("compte");
+            string Who(Obj x) => x.S("nom") != "" ? Langue.Brut(x.S("nom")) : x.S("compte");
             page.Put(Ui.Label($"Recours ({d.L("appels").Count})", 17, 700));
             foreach (Obj x in d.L("appels"))
             {
                 int id = x.I("id");
                 var say = Ui.Field("Réponse", 300, null).Grow();
                 async void Answer(bool yes) { if (await Admin("appel", ("id", id), ("accepter", yes), ("reponse", say.value.Trim())) != null) AdminWindow("dossiers"); }
-                page.Put(Ui.Col(6, Ui.Label($"{Who(x)} · {When(x.I("t"))}", 15, 700), Ui.Para("« " + x.S("texte") + " »", 14), Ui.Row(8, say, Sure("Accepter", () => Answer(true)), Sure("Refuser", () => Answer(false)))).Class("fond"));
+                page.Put(Ui.Col(6, Ui.Label($"{Who(x)} · {When(x.I("t"))}", 15, 700), Ui.Para("« " + Langue.Brut(x.S("texte")) + " »", 14), Ui.Row(8, say, Sure("Accepter", () => Answer(true)), Sure("Refuser", () => Answer(false)))).Class("fond"));
             }
             page.Put(Ui.Label($"Signalements à lire ({d.L("signalements").Count})", 17, 700));
             foreach (Obj x in d.L("signalements"))
@@ -224,8 +224,8 @@ namespace Yam
                 foreach (var (k, unit) in new[] { ("coins", "YAMS"), ("iams", "IAMS"), ("vip", "jours YVIP"), ("minutes", "min"), ("jours", "jours") }) if (d.I(k) > 0) bits.Add(Ui.Count(d.I(k)) + " " + unit);
                 if (d.S("item") != "") bits.Add(Catalogue.Article(d.S("item"))?.S("name") ?? d.S("item"));
                 if (d.S("evenement") != "") bits.Add(Catalogue.Events.Cast<Obj>().FirstOrDefault(e => e.S("id") == d.S("evenement"))?.S("name") ?? "");
-                if (d.S("raison") + d.S("texte") != "") bits.Add(d.S("raison") + d.S("texte"));
-                var name = d.S("nom") != "" ? d.S("nom") : x.S("cible");
+                if (d.S("raison") + d.S("texte") != "") bits.Add(Langue.Brut(d.S("raison")) + Langue.Brut(d.S("texte")));
+                var name = d.S("nom") != "" ? Langue.Brut(d.S("nom")) : x.S("cible");
                 body.Put(Ui.Col(0, Ui.Label($"{When(x.I("t"))} · {x.S("action")}{(name != "" ? " · " + name : "")}", 14, 700), bits.Count > 0 ? Ui.Para(string.Join(", ", bits), 13) : null).Class("fond"));
             }
         }
@@ -236,17 +236,17 @@ namespace Yam
             if (ev == "don")
             {
                 var w = ShowWindow("Une récompense pour vous !", 460);
-                w.Body.Put(Ui.Label(Yvip.Got(d), 19, 700, "centre"), Ui.Para(d.S("raison")), Ui.Button("Merci !", CloseWindow, true));
+                w.Body.Put(Ui.Label(Yvip.Got(d), 19, 700, "centre"), Ui.Para(Langue.Brut(d.S("raison"))), Ui.Button("Merci !", CloseWindow, true));
                 Sons.Play("win");
             }
             else if (ev == "avertissement")
             {
                 var w = ShowWindow("Message de l'administration", 480);
-                w.Body.Put(Ui.Para(d.S("raison"), 16, ""), d.I("minutes") > 0 ? Ui.Para($"Votre tchat est coupé pendant {Yvip.Wait(d.I("minutes") * 60)}.") : null, Ui.Button("J'ai compris", CloseWindow, true));
+                w.Body.Put(Ui.Para(Langue.Brut(d.S("raison")), 16, ""), d.I("minutes") > 0 ? Ui.Para($"Votre tchat est coupé pendant {Yvip.Wait(d.I("minutes") * 60)}.") : null, Ui.Button("J'ai compris", CloseWindow, true));
             }
             else if (ev == "annonce")
             {
-                Toast("Annonce YAM World : " + (d.S("texte").Length > 90 ? d.S("texte").Substring(0, 90) + "…" : d.S("texte")));
+                Toast("Annonce YAM World : " + Langue.Brut(d.S("texte").Length > 90 ? d.S("texte").Substring(0, 90) + "…" : d.S("texte")));
             }
         }
     }

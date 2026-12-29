@@ -156,7 +156,7 @@ namespace Yam
             if (s < 60) return "à l'instant";
             if (s < 3600) return $"il y a {(int)(s / 60)} min";
             if (s < 86400) return $"il y a {(int)(s / 3600)} h";
-            return s < 7 * 86400 ? $"il y a {(int)(s / 86400)} j" : DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().ToString("dd/MM/yyyy");
+            return s < 7 * 86400 ? $"il y a {(int)(s / 86400)} j" : DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().DateTime.Day();
         }
 
         VisualElement Face(Obj who, float px)
@@ -197,9 +197,9 @@ namespace Yam
             b.style.paddingLeft = b.style.paddingRight = 0;
             b.style.minHeight = 48;
             b.style.justifyContent = Justify.Center;
-            b.style.unityTextAlign = TextAnchor.MiddleLeft;
+            b.style.unityTextAlign = Ui.Aligned;
             b.Add(Ui.Row(10, Face(who, 44), text).Ghost());
-            return b.Hint(who.S("id") == "" ? who.S("nom") : "Profil de " + who.S("nom"));
+            return b.Hint(who.S("id") == "" ? Langue.Brut(who.S("nom")) : "Profil de " + Langue.Brut(who.S("nom")));
         }
 
         /// Bouton qui demande confirmation au deuxième appui, sans ouvrir de fenêtre.
@@ -211,8 +211,8 @@ namespace Yam
             {
                 if (sure) { action(); return; }
                 sure = true;
-                b.text = "Confirmer ?";
-                b.schedule.Execute(() => { sure = false; b.text = text; }).StartingIn(4000);
+                b.Words("Confirmer ?");
+                b.schedule.Execute(() => { sure = false; b.Words(text); }).StartingIn(4000);
             });
             b.name = text;
             return b;
@@ -281,11 +281,11 @@ namespace Yam
             if (!inside && p.B("moi")) top.Put(Twice("Effacer", async () => { if (await Ask("effacer", ("genre", "publication"), ("id", id)) != null) { card.RemoveFromHierarchy(); Partie.Say("Publication effacée"); } }));
             else if (!inside && !p.B("officiel")) top.Put(Ui.IconButton("shield", "Signaler cette publication", () => { var (tab, back) = (Tab, who.S("id")); Report("publication", id.ToString(), "cette publication", () => Go(tab, tab == "profil" ? back : "")); }, "", 20));
             card.Put(top);
-            if (p.S("texte") != "") card.Put(Ui.Label(p.S("texte"), 16));
+            if (p.S("texte") != "") card.Put(Ui.Label(Langue.Dit(p.S("texte")), 16));
             if (p.S("photo") != "")
             {
                 float k = Mathf.Min(Mathf.Min(620, Wide - 60) / Mathf.Max(1, p.I("large")), (Fenetre.Low ? 210 : 380f) / Mathf.Max(1, p.I("haut")));
-                card.Put(new Photo(p.S("photo"), p.I("large") * k, p.I("haut") * k) { name = "photo de " + who.S("nom") }, Ui.Row(6, new Icone("photo", 16, "doux"), Ui.Label("YAM Camera" + (p.S("lieu") != "" ? " · " + p.S("lieu") : ""), 13, 500, "doux")));
+                card.Put(new Photo(p.S("photo"), p.I("large") * k, p.I("haut") * k) { name = "photo de " + who.S("nom") }, Ui.Row(6, new Icone("photo", 16, "doux"), Ui.Label("YAM Camera" + (p.S("lieu") != "" ? " · " + Hud.Place(p.S("lieu")) : ""), 13, 500, "doux")));
             }
             if (p.O("origine") is Obj from) card.Put(Post(from, true));
             if (inside) return card;
@@ -334,7 +334,7 @@ namespace Yam
                 foreach (Obj c in d.L("commentaires"))
                 {
                     var a = c.O("auteur");
-                    var row = Ui.Row(8, Who(a, Ago(c.I("t"))), Ui.Label(c.S("texte"), 15).Grow());
+                    var row = Ui.Row(8, Who(a, Ago(c.I("t"))), Ui.Label(Langue.Dit(c.S("texte")), 15).Grow());
                     if (c.B("moi") || p.B("moi")) row.Put(Twice("Effacer", async () => { if (await Ask("effacer", ("genre", "commentaire"), ("id", c.I("id"))) != null) Comments(); }));
                     if (!c.B("moi")) row.Put(Ui.IconButton("shield", "Signaler ce commentaire", () => Report("commentaire", c.I("id").ToString(), "ce commentaire", () => Go("fil")), "", 18));
                     talk.Put(row);
@@ -387,7 +387,7 @@ namespace Yam
             if (Partie.Profile.B("guided"))
             {
                 var chosen = Ui.Label("Choisissez une phrase", 16, 600);
-                _page.Put(Ui.Para("Chat guidé actif : choisissez une phrase, ou publiez la photo seule."), chosen, Phrases(t => chosen.text = text = t));
+                _page.Put(Ui.Para("Chat guidé actif : choisissez une phrase, ou publiez la photo seule."), chosen, Phrases(t => { text = t; chosen.Words(t); }));
             }
             else
             {
@@ -477,14 +477,14 @@ namespace Yam
             foreach (var c in l)
             {
                 var id = c.S("id");
-                var text = c.S("dernier") == "" ? "Aucun message" : (c.B("de_moi") ? "Vous : " : "") + c.S("dernier");
+                var text = c.S("dernier") == "" ? "Aucun message" : (c.B("de_moi") ? "Vous : " : "") + Langue.Dit(c.S("dernier"));
                 var row = Ui.Row(10, Face(c, 44), Ui.Col(1, Ui.Row(8, Named(c, 16), State(c.S("presence"))), Ui.Label(text, 14, c.I("nouveaux") > 0 ? 700 : 500, "doux").Class("une-ligne")).Grow(), c.I("t") > 0 ? Ui.Label(Ago(c.I("t")), 13, 500, "doux") : null, c.I("nouveaux") > 0 ? Badge(c.I("nouveaux")) : null);
                 var b = Ui.Button("", () => Go("messages", id));
                 b.style.paddingTop = b.style.paddingBottom = 8;
                 b.style.alignItems = Align.Stretch;
-                b.style.unityTextAlign = TextAnchor.MiddleLeft;
+                b.style.unityTextAlign = Ui.Aligned;
                 b.Add(row.Ghost());
-                _page.Put(b.Hint("Conversation avec " + c.S("nom")));
+                _page.Put(b.Hint("Conversation avec " + Langue.Brut(c.S("nom"))));
             }
         }
 
@@ -501,7 +501,7 @@ namespace Yam
             VisualElement Bubble(Obj m)
             {
                 bool mine = m.B("moi");
-                var t = Ui.Label(m.S("texte"), 16).Class("mot", mine ? "mot-moi" : "");
+                var t = Ui.Label(Langue.Dit(m.S("texte")), 16).Class("mot", mine ? "mot-moi" : "");
                 var col = Ui.Col(2, t, Ui.Label(Ago(m.I("t")), 12, 500, "doux"));
                 col.style.alignItems = mine ? Align.FlexEnd : Align.FlexStart;
                 if (mine) return col;
@@ -615,7 +615,7 @@ namespace Yam
                 else if (d.S("demande") == "recue") acts.Put(Ui.Button("Accepter sa demande", () => Then("repondre", ("id", id), ("oui", true)), true));
                 else if (d.S("demande") == "envoyee") acts.Put(Ui.Button("Annuler ma demande", () => Then("retirer", ("id", id))));
                 else acts.Put(Ui.Button("Ajouter en ami", () => Then("demander", ("id", id)), true));
-                acts.Put(Ui.Button("Signaler", () => Report("profil", id, d.S("nom"), () => Go("profil", id))), Twice("Bloquer", async () => { if (await Ask("bloquer", ("id", id)) != null) { Partie.Say(d.S("nom") + " est bloqué. Vous ne vous voyez plus."); Go("amis"); } }));
+                acts.Put(Ui.Button("Signaler", () => Report("profil", id, Langue.Brut(d.S("nom")), () => Go("profil", id))), Twice("Bloquer", async () => { if (await Ask("bloquer", ("id", id)) != null) { Partie.Say(Langue.Brut(d.S("nom")) + " est bloqué. Vous ne vous voyez plus."); Go("amis"); } }));
             }
             VisualElement body;
             var path = Reglages.S("model");
@@ -625,9 +625,9 @@ namespace Yam
                 var s = new Scene(170, 220) { name = "mon avatar" };
                 s.Avatar.SetLook(Partie.Profile.O("look"));
                 if (path != "" && Modele.Exists(path)) { s.Avatar.SetStyle(Penderie.LoadStyle(path)); _ = s.Avatar.Use(path); }
-                body = Ui.Row(16, s, Ui.Col(10, text, d.S("bio") != "" ? Ui.Label(d.S("bio"), 16) : Ui.Para("Ajoutez quelques mots sur vous."), acts).Grow());
+                body = Ui.Row(16, s, Ui.Col(10, text, d.S("bio") != "" ? Ui.Label(Langue.Dit(d.S("bio")), 16) : Ui.Para("Ajoutez quelques mots sur vous."), acts).Grow());
             }
-            else body = Ui.Col(10, Ui.Row(12, Face(d, 64), text), d.S("bio") != "" ? Ui.Label(d.S("bio"), 16) : null, acts);
+            else body = Ui.Col(10, Ui.Row(12, Face(d, 64), text), d.S("bio") != "" ? Ui.Label(Langue.Dit(d.S("bio")), 16) : null, acts);
             var card = body.Class("fond");
             if (Modules.Vip("cards", d.S("carte")) is Obj paint) card = Painted(body, paint);
             _page.Put(top, card);
@@ -707,7 +707,7 @@ namespace Yam
             _page.Put(local, Ui.Para("Ces photos restent sur cet appareil et ne peuvent pas être publiées ensuite : YAMIN n'accepte que les photos envoyées juste après la prise.", 14));
         }
 
-        static string Day(int t) => DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+        static string Day(int t) => DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().DateTime.Day(true);
 
         static Button Tile(VisualElement pic, string name, Action go)
         {
@@ -877,7 +877,7 @@ namespace Yam
         {
             if (_news == null) return;
             int n = Yamin.Notes + Yamin.Mails + Yamin.Asks + Yamin.Ties;
-            _news.text = n > 99 ? "99+" : n.ToString();
+            _news.Words(n > 99 ? "99+" : n.ToString());
             _news.Show(n > 0);
         }
 
@@ -887,7 +887,7 @@ namespace Yam
             if (d.S("genre") == "invitation") { InviteWindow(d); return; }
             if (Window?.Q<Yamin>() is Yamin open) { if (open.Hear(d)) return; }
             else _ = Yamin.Count();
-            if (!d.B("calme")) Partie.Say(d.S("genre") == "message" ? $"{d.S("nom")} : {d.S("texte")}" : $"{d.S("nom")} {Yamin.Says(d.S("genre"))}");
+            if (!d.B("calme")) Partie.Say(d.S("genre") == "message" ? $"{Langue.Brut(d.S("nom"))} : {Langue.Dit(d.S("texte"))}" : $"{Langue.Brut(d.S("nom"))} {Yamin.Says(d.S("genre"))}");
         }
 
         /// Clair, sombre ou RGB, avec sa couleur. Le même choix vaut pour YAM World, YAMIN et YAM Shop.

@@ -1,0 +1,212 @@
+{0} jour|{0} day|{0} día|{0} giorno|{0} يوم|{0}日
+{0} jours|{0} days|{0} días|{0} giorni|{0} أيام|{0}日
+{0} jour YVIP|{0} YVIP day|{0} día YVIP|{0} giorno YVIP|{0} يوم YVIP|YVIP {0}日分
+{0} jours YVIP|{0} YVIP days|{0} días YVIP|{0} giorni YVIP|{0} أيام YVIP|YVIP {0}日分
+{0} j {1} h|{0} d {1} h|{0} d {1} h|{0} g {1} h|{0} ي {1} س|{0}日{1}時間
+{0} h {1}|{0} h {1}|{0} h {1}|{0} h {1}|{0} س {1} د|{0}時間{1}分
+{0} h|{0} h|{0} h|{0} h|{0} س|{0}時間
+{0} min {1}|{0} min {1}|{0} min {1}|{0} min {1}|{0} د {1} ث|{0}分{1}秒
+{0} s|{0} s|{0} s|{0} s|{0} ث|{0}秒
+encore {0}|{0} left|quedan {0}|ancora {0}|يتبقى {0}|残り{0}
+Encore {0}|{0} left|Quedan {0}|Ancora {0}|يتبقى {0}|残り{0}
+ et | and | y | e | و|と
+{0} personne en ligne.|{0} person online.|{0} persona en línea.|{0} persona online.|{0} شخص متصل.|{0}人オンライン。
+{0} personnes en ligne.|{0} people online.|{0} personas en línea.|{0} persone online.|{0} أشخاص متصلين.|{0}人オンライン。
+{0} personne en ce moment|{0} person right now|{0} persona en este momento|{0} persona in questo momento|{0} شخص الآن|今{0}人
+{0} personnes en ce moment|{0} people right now|{0} personas en este momento|{0} persone in questo momento|{0} أشخاص الآن|今{0}人
+{0} personne|{0} person|{0} persona|{0} persona|{0} شخص|{0}人
+{0} personnes|{0} people|{0} personas|{0} persone|{0} أشخاص|{0}人
+Une personne|One person|Una persona|Una persona|شخص واحد|1人
+{0} objet|{0} item|{0} objeto|{0} oggetto|{0} غرض|{0}個
+{0} objets|{0} items|{0} objetos|{0} oggetti|{0} أغراض|{0}個
+{0} visite|{0} visit|{0} visita|{0} visita|{0} زيارة|訪問{0}回
+{0} visites|{0} visits|{0} visitas|{0} visite|{0} زيارات|訪問{0}回
+{0} vote|{0} vote|{0} voto|{0} voto|{0} صوت|{0}票
+{0} votes|{0} votes|{0} votos|{0} voti|{0} أصوات|{0}票
+{0} ami|{0} friend|{0} amigo|{0} amico|{0} صديق|友だち{0}人
+{0} amis|{0} friends|{0} amigos|{0} amici|{0} أصدقاء|友だち{0}人
+{0} publication|{0} post|{0} publicación|{0} post|{0} منشور|投稿{0}件
+{0} publications|{0} posts|{0} publicaciones|{0} post|{0} منشورات|投稿{0}件
+{0} photos|{0} photos|{0} fotos|{0} foto|{0} صور|写真{0}枚
+{0} partie|{0} game|{0} partida|{0} partita|{0} جولة|{0}回
+{0} mission réussie|{0} mission completed|{0} misión superada|{0} missione riuscita|{0} مهمة ناجحة|{0}ミッション達成
+{0} missions réussies|{0} missions completed|{0} misiones superadas|{0} missioni riuscite|{0} مهام ناجحة|{0}ミッション達成
+{0} ignames|{0} yams|{0} ñames|{0} ignami|{0} يام|ヤムイモ{0}個
+{0} YAMS|{0} YAMS|{0} YAMS|{0} YAMS|{0} YAMS|{0} YAMS
+{0} IAMS|{0} IAMS|{0} IAMS|{0} IAMS|{0} IAMS|{0} IAMS
+illimités|unlimited|ilimitados|illimitati|غير محدود|無制限
+Membre YVIP, {0}|YVIP member, {0}|Miembro YVIP, {0}|Membro YVIP, {0}|عضو YVIP، {0}|YVIP会員（{0}）
+Membre YVIP|YVIP member|Miembro YVIP|Membro YVIP|عضو YVIP|YVIP会員
+YVIP, {0} jour|YVIP, {0} day|YVIP, {0} día|YVIP, {0} giorno|YVIP، {0} يوم|YVIP {0}日
+YVIP, {0} jours|YVIP, {0} days|YVIP, {0} días|YVIP, {0} giorni|YVIP، {0} أيام|YVIP {0}日
+YVIP activé : {0}|YVIP activated: {0}|YVIP activado: {0}|YVIP attivato: {0}|تم تفعيل YVIP: {0}|YVIP開始：{0}
+Reçu : {0}|Received: {0}|Recibido: {0}|Ricevuto: {0}|استلمت: {0}|受け取りました：{0}
+Gagné : {0}, bonus compris|Won: {0}, bonus included|Ganado: {0}, bonificación incluida|Vinto: {0}, bonus compreso|ربحت: {0}، مع المكافأة|当たり：{0}（ボーナス込み）
+Gagné : {0}|Won: {0}|Ganado: {0}|Vinto: {0}|ربحت: {0}|当たり：{0}
+YAM Wheel : {0}|YAM Wheel: {0}|YAM Wheel: {0}|YAM Wheel: {0}|YAM Wheel: {0}|YAM Wheel：{0}
+Prochaine case dans {0}|Next box in {0}|Próxima casilla en {0}|Prossima casella tra {0}|الخانة التالية بعد {0}|次のマスまで{0}
+Dernier jour, encore {0}|Last day, {0} left|Último día, quedan {0}|Ultimo giorno, ancora {0}|اليوم الأخير، يتبقى {0}|最終日、残り{0}
+Prochain tour dans {0}|Next spin in {0}|Próximo giro en {0}|Prossimo giro tra {0}|اللفة التالية بعد {0}|次のルーレットまで{0}
+{0} Le parcours est choisi pour ce calendrier.|{0} The path is chosen for this calendar.|{0} La ruta está elegida para este calendario.|{0} Il percorso è scelto per questo calendario.|{0} تم اختيار المسار لهذا التقويم.|{0}このカレンダーのコースは決まっています。
+{0} Vous pouvez en changer avant d'ouvrir la première case.|{0} You can change it before opening the first box.|{0} Puedes cambiarla antes de abrir la primera casilla.|{0} Puoi cambiarlo prima di aprire la prima casella.|{0} يمكنك تغييره قبل فتح أول خانة.|{0}最初のマスを開けるまで変更できます。
+Case {0}, ouverte|Box {0}, opened|Casilla {0}, abierta|Casella {0}, aperta|الخانة {0}، مفتوحة|{0}番、開封済み
+Case {0}, verrouillée|Box {0}, locked|Casilla {0}, bloqueada|Casella {0}, bloccata|الخانة {0}، مقفلة|{0}番、ロック中
+Case {0}|Box {0}|Casilla {0}|Casella {0}|الخانة {0}|{0}番
+{0} : en ce moment|{0}: right now|{0}: en este momento|{0}: in questo momento|{0}: الآن|{0}：開催中
+Abandonner : {0}|Give up: {0}|Abandonar: {0}|Abbandona: {0}|التخلي عن: {0}|やめる：{0}
+{0} au moins|at least {0}|al menos {0}|almeno {0}|{0} على الأقل|{0}以上
+Mission : {0}|Mission: {0}|Misión: {0}|Missione: {0}|مهمة: {0}|ミッション：{0}
+Achat : {0}|Purchase: {0}|Compra: {0}|Acquisto: {0}|شراء: {0}|購入：{0}
+Voir : {0}|View: {0}|Ver: {0}|Vedi: {0}|عرض: {0}|見る：{0}
+Objet reçu en cadeau : {0}. Il ne se vend pas.|Item received as a gift: {0}. It isn't for sale.|Objeto recibido como regalo: {0}. No se vende.|Oggetto ricevuto in regalo: {0}. Non è in vendita.|غرض يأتي كهدية: {0}. ليس للبيع.|プレゼント限定：{0}。販売していません。
+Vous portez : {0}|You're wearing: {0}|Llevas puesto: {0}|Indossi: {0}|ترتدي: {0}|着用中：{0}
+Acheté : {0}|Bought: {0}|Comprado: {0}|Acquistato: {0}|اشتريت: {0}|購入しました：{0}
+Dimensions : {0}|Size: {0}|Dimensiones: {0}|Dimensioni: {0}|الأبعاد: {0}|広さ：{0}
+{0} est à vous.|{0} is yours.|{0} es tuyo.|{0} è tuo.|{0} أصبح لك.|{0}があなたのものになりました。
+Aucun fichier {0} dans ce dossier.|No {0} file in this folder.|Ningún archivo {0} en esta carpeta.|Nessun file {0} in questa cartella.|لا ملف {0} في هذا المجلد.|このフォルダに{0}ファイルはありません。
+Choisissez un fichier {0}.|Choose a {0} file.|Elige un archivo {0}.|Scegli un file {0}.|اختر ملف {0}.|{0}ファイルを選んでください。
+Événement en cours : {0}|Event in progress: {0}|Evento en curso: {0}|Evento in corso: {0}|فعالية جارية: {0}|開催中のイベント：{0}
+Nouvel événement : {0}|New event: {0}|Nuevo evento: {0}|Nuovo evento: {0}|فعالية جديدة: {0}|新しいイベント：{0}
+Participation enregistrée : {0}|Entry recorded: {0}|Participación registrada: {0}|Partecipazione registrata: {0}|سُجّلت مشاركتك: {0}|参加しました：{0}
+Fin dans {0}|Ends in {0}|Termina en {0}|Finisce tra {0}|ينتهي بعد {0}|終了まで{0}
+par {0!}|by {0!}|de {0!}|di {0!}|من {0!}|作：{0!}
+Ouvrir {0}|Open {0}|Abrir {0}|Apri {0}|فتح {0}|{0}を開く
+Tchat coupé encore {0}|Chat muted for {0} more|Chat silenciado {0} más|Chat disattivata ancora per {0}|الدردشة مكتومة لمدة {0}|チャット停止中、残り{0}
+Récompense donnée : {0}|Reward given: {0}|Recompensa dada: {0}|Ricompensa data: {0}|مُنحت المكافأة: {0}|ごほうびを渡しました：{0}
+Annonce YAM World : {0!}|YAM World announcement: {0!}|Anuncio de YAM World: {0!}|Annuncio YAM World: {0!}|إعلان YAM World: {0!}|YAM Worldからのお知らせ：{0!}
+Raison : {0!}. {1}|Reason: {0!}. {1}|Motivo: {0!}. {1}|Motivo: {0!}. {1}|السبب: {0!}. {1}|理由：{0!}。{1}
+Jusqu'au {0}.|Until {0}.|Hasta el {0}.|Fino al {0}.|حتى {0}.|{0}まで。
+{0} à {1}|{0} at {1}|{0} a las {1}|{0} alle {1}|{0} الساعة {1}|{0} {1}
+Bienvenue, {0!}|Welcome, {0!}|Te damos la bienvenida, {0!}|Ti diamo il benvenuto, {0!}|مرحبًا بك، {0!}|ようこそ、{0!}さん
+Cliquez au sol pour marcher, deux fois pour courir, sur un banc pour vous asseoir et sur une personne pour interagir.|Click the ground to walk, twice to run, a bench to sit down and a person to interact.|Haz clic en el suelo para caminar, dos veces para correr, en un banco para sentarte y en una persona para interactuar.|Clicca a terra per camminare, due volte per correre, su una panchina per sederti e su una persona per interagire.|انقر على الأرض للمشي، ومرتين للجري، وعلى مقعد للجلوس، وعلى شخص للتفاعل.|地面をクリックで歩く、2回で走る。ベンチですわり、人をクリックで交流できます。
+Touchez le sol pour marcher, deux fois pour courir, un banc pour vous asseoir et une personne pour interagir.|Tap the ground to walk, twice to run, a bench to sit down and a person to interact.|Toca el suelo para caminar, dos veces para correr, un banco para sentarte y a una persona para interactuar.|Tocca il suolo per camminare, due volte per correre, una panchina per sederti e una persona per interagire.|اضغط على الأرض للمشي، ومرتين للجري، وعلى مقعد للجلوس، وعلى شخص للتفاعل.|地面をタップで歩く、2回で走る。ベンチですわり、人をタップで交流できます。
+Cliquez au sol pour marcher, deux fois pour courir.|Click the ground to walk, twice to run.|Haz clic en el suelo para caminar, dos veces para correr.|Clicca a terra per camminare, due volte per correre.|انقر على الأرض للمشي، ومرتين للجري.|地面をクリックで歩き、2回クリックで走ります。
+Touchez le sol pour marcher, deux fois pour courir.|Tap the ground to walk, twice to run.|Toca el suelo para caminar, dos veces para correr.|Tocca il suolo per camminare, due volte per correre.|اضغط على الأرض للمشي، ومرتين للجري.|地面をタップで歩き、2回タップで走ります。
+Glissez un doigt pour déplacer la vue, deux doigts pour zoomer et tourner.|Slide one finger to move the view, two fingers to zoom and turn.|Desliza un dedo para mover la vista, dos dedos para acercar y girar.|Scorri un dito per spostare la vista, due dita per ingrandire e ruotare.|اسحب بإصبع لتحريك المنظر، وبإصبعين للتكبير والتدوير.|1本指で視点を移動、2本指で拡大と回転。
+Glissez avec le bouton droit pour tourner la vue.|Drag with the right button to turn the view.|Arrastra con el botón derecho para girar la vista.|Trascina con il tasto destro per ruotare la vista.|اسحب بالزر الأيمن لتدوير المنظر.|右ドラッグで視点を回します。
+Les mêmes commandes sont en bas à droite.|The same controls are at the bottom of the screen.|Los mismos mandos están en la parte inferior.|Gli stessi comandi sono in basso.|تجد الأزرار نفسها في أسفل الشاشة.|同じボタンが画面の下にもあります。
+En cours, encore {0}|On now, {0} left|En curso, quedan {0}|In corso, ancora {0}|جارية الآن، يتبقى {0}|開催中、残り{0}
+Dans {0}|In {0}|Dentro de {0}|Tra {0}|بعد {0}|{0}後
+Score : {0}|Score: {0}|Puntuación: {0}|Punteggio: {0}|النتيجة: {0}|スコア：{0}
+{0!} est bloqué. Vous ne vous voyez plus.|{0!} is blocked. You no longer see each other.|{0!} está en tu lista de bloqueo. Ya no os veis.|{0!} è nella lista dei blocchi. Non vi vedete più.|تم حظر {0!}. لن يرى أحدكما الآخر.|{0!}さんをブロックしました。おたがいに見えなくなります。
+{0!} vous tend la main.|{0!} is holding out a hand to you.|{0!} te tiende la mano.|{0!} ti tende la mano.|{0!} يمد يده إليك.|{0!}さんが手をさしのべています。
+{0!} vous tend la main|{0!} is holding out a hand|{0!} te tiende la mano|{0!} ti tende la mano|{0!} يمد يده إليك|{0!}さんがあくしゅを求めています
+{0!} s'est éloigné.|{0!} has moved away.|{0!} se ha alejado.|{0!} si è allontanato.|ابتعد {0!}.|{0!}さんは離れてしまいました。
+Signaler {0!}|Report {0!}|Denunciar: {0!}|Segnala: {0!}|الإبلاغ عن {0!}|{0!}さんを通報
+Chez {0!}|{0!}'s place|Casa de {0!}|Da {0!}|عند {0!}|{0!}さんの家
+Réduire : {0}|Reduce: {0}|Reducir: {0}|Riduci: {0}|تقليل: {0}|小さく：{0}
+Agrandir : {0}|Increase: {0}|Ampliar: {0}|Aumenta: {0}|زيادة: {0}|大きく：{0}
+De 3 à 24 caractères, sans information personnelle. Vide : « Chez {0!} ».|3 to 24 characters, no personal information. Empty: “{0!}'s place”.|De 3 a 24 caracteres, sin datos personales. Vacío: «Casa de {0!}».|Da 3 a 24 caratteri, senza dati personali. Vuoto: «Da {0!}».|من 3 إلى 24 حرفًا، بلا معلومات شخصية. إذا تُرك فارغًا: «عند {0!}».|3～24文字、個人情報はなし。空欄なら「{0!}さんの家」。
+Sol : {0}|Floor: {0}|Suelo: {0}|Pavimento: {0}|الأرضية: {0}|床：{0}
+Mur : {0}|Wall: {0}|Pared: {0}|Parete: {0}|الجدار: {0}|壁：{0}
+Placer : {0}|Place: {0}|Colocar: {0}|Posa: {0}|وضع: {0}|置く：{0}
+Réserve vide.|Storage empty.|Reserva vacía.|Riserva vuota.|المخزن فارغ.|在庫は空です。
+Cliquez sur un meuble de la pièce pour le déplacer.|Click on a piece of furniture in the room to move it.|Haz clic en un mueble de la habitación para moverlo.|Clicca su un mobile della stanza per spostarlo.|انقر على قطعة أثاث في الغرفة لتحريكها.|部屋の家具をクリックすると動かせます。
+{0} Mo|{0} MB|{0} MB|{0} MB|{0} م.ب|{0} MB
+{0} · Chargement…|{0} · Loading…|{0} · Cargando…|{0} · Caricamento…|{0} · جارٍ التحميل…|{0}・読みこみ中…
+{0} · En pause|{0} · Paused|{0} · En pausa|{0} · In pausa|{0} · متوقف مؤقتًا|{0}・一時停止中
+{0} avatar non proposé : les conditions de l'auteur ou la limite d'âge ne permettent pas de les porter ici.|{0} avatar not offered: the author's conditions or the age limit don't allow it to be worn here.|{0} avatar no disponible: las condiciones del autor o el límite de edad no permiten usarlo aquí.|{0} avatar non proposto: le condizioni dell'autore o il limite d'età non permettono di indossarlo qui.|{0} أفاتار غير معروض: شروط صاحبه أو حد العمر لا تسمح باستخدامه هنا.|{0}体は表示していません。作者の条件か年齢制限により使えません。
+{0} avatars non proposés : les conditions de l'auteur ou la limite d'âge ne permettent pas de les porter ici.|{0} avatars not offered: the author's conditions or the age limit don't allow them to be worn here.|{0} avatares no disponibles: las condiciones del autor o el límite de edad no permiten usarlos aquí.|{0} avatar non proposti: le condizioni dell'autore o il limite d'età non permettono di indossarli qui.|{0} أفاتارات غير معروضة: شروط أصحابها أو حد العمر لا تسمح باستخدامها هنا.|{0}体は表示していません。作者の条件か年齢制限により使えません。
+{0}, {1} triangles|{0}, {1} triangles|{0}, {1} triángulos|{0}, {1} triangoli|{0}، {1} مثلث|{0}、三角形{1}
+{0!} est déjà dans la bibliothèque.|{0!} is already in the library.|{0!} ya está en la biblioteca.|{0!} è già nella libreria.|{0!} موجود في المكتبة بالفعل.|{0!}はすでにライブラリにあります。
+{0!} ajouté à la bibliothèque.|{0!} added to the library.|{0!} se ha añadido a la biblioteca.|{0!} aggiunto alla libreria.|أُضيف {0!} إلى المكتبة.|{0!}をライブラリに追加しました。
+{0!} est votre avatar|{0!} is your avatar|{0!} es tu avatar|{0!} è il tuo avatar|{0!} هو أفاتارك|{0!}があなたのアバターです
+{0!} supprimé de la bibliothèque.|{0!} deleted from the library.|{0!} se ha eliminado de la biblioteca.|{0!} eliminato dalla libreria.|حُذف {0!} من المكتبة.|{0!}をライブラリから削除しました。
+Compte : {0!}|Account: {0!}|Cuenta: {0!}|Account: {0!}|الحساب: {0!}|アカウント：{0!}
+Auteur : {0}|Author: {0}|Autor: {0}|Autore: {0}|صاحب العمل: {0}|作者：{0}
+{0} article : {1}. {2}|{0} item: {1}. {2}|{0} artículo: {1}. {2}|{0} articolo: {1}. {2}|غرض {0}: {1}. {2}|{0}点：{1}。{2}
+{0} articles : {1}. {2}|{0} items: {1}. {2}|{0} artículos: {1}. {2}|{0} articoli: {1}. {2}|{0} أغراض: {1}. {2}|{0}点：{1}。{2}
+Il manque {0} YAMS|{0} YAMS short|Faltan {0} YAMS|Mancano {0} YAMS|ينقص {0} YAMS|あと{0} YAMS
+{0!} enregistrée.|{0!} saved.|{0!}: guardado.|{0!} salvato.|حُفظت {0!}.|{0!}を保存しました。
+Tenue du {0}|Outfit from {0}|Conjunto del {0}|Look del {0}|إطلالة {0}|{0}のコーデ
+Tenue {0}|Outfit {0}|Conjunto {0}|Look {0}|إطلالة {0}|コーデ{0}
+Couleur {0}|Colour {0}|Color {0}|Colore {0}|اللون {0}|色{0}
+Robe, {0!}|Dress, {0!}|Vestido, {0!}|Vestito, {0!}|فستان، {0!}|ワンピース、{0!}
+Haut, {0!}|Top, {0!}|Parte de arriba, {0!}|Sopra, {0!}|علوي، {0!}|トップス、{0!}
+Bas, {0!}|Bottom, {0!}|Parte de abajo, {0!}|Sotto, {0!}|سفلي، {0!}|ボトムス、{0!}
+Veste, {0!}|Jacket, {0!}|Chaqueta, {0!}|Giacca, {0!}|سترة، {0!}|ジャケット、{0!}
+Chaussures, {0!}|Shoes, {0!}|Calzado, {0!}|Scarpe, {0!}|أحذية، {0!}|くつ、{0!}
+Cheveux, {0!}|Hair, {0!}|Pelo, {0!}|Capelli, {0!}|شعر، {0!}|髪、{0!}
+Désépingler : {0}|Unpin: {0}|Desanclar: {0}|Sblocca dalle scorciatoie: {0}|إلغاء تثبيت: {0}|ピンを外す：{0}
+Épingler : {0}|Pin: {0}|Anclar: {0}|Fissa: {0}|تثبيت: {0}|ピンでとめる：{0}
+Niveau {0}|Level {0}|Nivel {0}|Livello {0}|المستوى {0}|レベル{0}
+Profil de {0!}|{0!}'s profile|Perfil de {0!}|Profilo di {0!}|ملف {0!}|{0!}さんのプロフィール
+{0} · Officiel|{0} · Official|{0} · Oficial|{0} · Ufficiale|{0} · رسمي|{0}・公式
+{0} · Amis|{0} · Friends|{0} · Amigos|{0} · Amici|{0} · الأصدقاء|{0}・友だち
+Commenter ({0})|Comment ({0})|Comentar ({0})|Commenta ({0})|تعليق ({0})|コメント（{0}）
+Partager ({0})|Share ({0})|Compartir ({0})|Condividi ({0})|مشاركة ({0})|シェア（{0}）
+Vous : {0!}|You: {0!}|Tú: {0!}|Tu: {0!}|أنت: {0!}|あなた：{0!}
+Conversation avec {0!}|Conversation with {0!}|Conversación con {0!}|Conversazione con {0!}|محادثة مع {0!}|{0!}さんとの会話
+Photo du {0}|Photo from {0}|Foto del {0}|Foto del {0}|صورة {0}|{0}の写真
+Présents : {0!}|Present: {0!}|En la foto: {0!}|Presenti: {0!}|الحاضرون: {0!}|写っている人：{0!}
+{0}, en attente|{0}, pending|{0}, pendiente|{0}, in attesa|{0}، قيد الانتظار|{0}、返事待ち
+Proposition envoyée à {0!}|Proposal sent to {0!}|Propuesta enviada a {0!}|Proposta inviata a {0!}|أُرسل العرض إلى {0!}|{0!}さんに申しこみました
+Proposer un lien à {0!}|Offer {0!} a tie|Proponer un vínculo a {0!}|Proponi un legame a {0!}|عرض رابط على {0!}|{0!}さんにきずなを申しこむ
+{0!} devra accepter. Vous pourrez tous les deux retirer ce lien à tout moment.|{0!} will have to accept. Either of you can remove this tie at any time.|{0!} tendrá que aceptar. Los dos podréis quitar este vínculo en cualquier momento.|{0!} dovrà accettare. Entrambi potrete togliere questo legame in ogni momento.|على {0!} أن يوافق. يمكن لكل منكما إزالة هذا الرابط في أي وقت.|{0!}さんの承認が必要です。どちらからでもいつでも外せます。
+Invitation envoyée à {0!}|Invitation sent to {0!}|Invitación enviada a {0!}|Invito inviato a {0!}|أُرسلت الدعوة إلى {0!}|{0!}さんを招待しました
+{0!} vous invite|{0!} invites you|{0!} te invita|{0!} ti invita|{0!} يدعوك|{0!}さんからの招待
+Bannière {0}|Banner {0}|Portada {0}|Copertina {0}|الغلاف {0}|バナー{0}
+{0} Le véhicule vous attendra dans votre garage.|{0} The vehicle will be waiting in your garage.|{0} El vehículo te esperará en tu garaje.|{0} Il veicolo ti aspetterà nel tuo garage.|{0} ستنتظرك المركبة في مرآبك.|{0}のりものはガレージに届きます。
+{0} L'essai est gratuit et sans limite de temps.|{0} The test drive is free, with no time limit.|{0} La prueba es gratuita y sin límite de tiempo.|{0} La prova è gratuita e senza limiti di tempo.|{0} التجربة مجانية وبلا حد زمني.|{0}試乗は無料、時間制限もありません。
+{0} : dans votre garage|{0}: in your garage|{0}: en tu garaje|{0}: nel tuo garage|{0}: في مرآبك|{0}：ガレージに届きました
+{0} : prêt à rouler|{0}: ready to drive|{0}: listo para circular|{0}: pronto a partire|{0}: جاهزة للقيادة|{0}：走る準備ができました
+{0!} : les personnes bloquées ne peuvent jamais entrer.|{0!}: blocked people can never come in.|{0!}: las personas bloqueadas nunca pueden entrar.|{0!}: le persone bloccate non possono mai entrare.|{0!}: لا يمكن للمحظورين الدخول أبدًا.|{0!}：ブロックした人は入れません。
+{0} et {1} YAMS|{0} and {1} YAMS|{0} y {1} YAMS|{0} e {1} YAMS|{0} و{1} YAMS|{0}と{1} YAMS
+Ce modèle ne peut pas être lu. {0!}|This model can't be read. {0!}|Este modelo no se puede leer. {0!}|Questo modello non può essere letto. {0!}|لا يمكن قراءة هذا النموذج. {0!}|このモデルは読みこめません。{0!}
+VRoid Hub ne répond pas. Réessayez plus tard. ({0!})|VRoid Hub isn't responding. Try again later. ({0!})|VRoid Hub no responde. Inténtalo más tarde. ({0!})|VRoid Hub non risponde. Riprova più tardi. ({0!})|لا يستجيب VRoid Hub. أعد المحاولة لاحقًا. ({0!})|VRoid Hubが応答しません。あとでもう一度どうぞ。（{0!}）
+Émotion|Emotion|Emoción|Emozione|المشاعر|感情
+Langue|Language|Idioma|Lingua|اللغة|言語
+Langue de l'interface|Interface language|Idioma de la interfaz|Lingua dell'interfaccia|لغة الواجهة|画面の言語
+Choisir la langue|Choose the language|Elegir el idioma|Scegli la lingua|اختيار اللغة|言語を選ぶ
+Tout le jeu passe dans cette langue. Vos amis, votre maison, vos YAMS, vos IAMS et votre YVIP ne changent pas.|The whole game switches to this language. Your friends, house, YAMS, IAMS and YVIP don't change.|Todo el juego pasa a este idioma. Tus amigos, tu casa, tus YAMS, tus IAMS y tu YVIP no cambian.|Tutto il gioco passa a questa lingua. Amici, casa, YAMS, IAMS e YVIP non cambiano.|تنتقل اللعبة كلها إلى هذه اللغة. لا يتغير أصدقاؤك ومنزلك وYAMS وIAMS وYVIP.|ゲーム全体がこの言語になります。友だち、家、YAMS、IAMS、YVIPは変わりません。
+Monde de départ|Home world|Mundo de inicio|Mondo di partenza|عالم البداية|スタートする世界
+C'est là que vous arrivez en ouvrant le jeu. Vous pouvez visiter tous les autres mondes depuis la carte.|This is where you arrive when you open the game. You can visit every other world from the map.|Aquí llegas al abrir el juego. Puedes visitar todos los demás mundos desde el mapa.|È qui che arrivi aprendo il gioco. Puoi visitare tutti gli altri mondi dalla mappa.|إلى هنا تصل عند فتح اللعبة. يمكنك زيارة كل العوالم الأخرى من الخريطة.|ゲームを開くとここに着きます。ほかの世界にはマップから行けます。
+Monde français|French world|Mundo francés|Mondo francese|العالم الفرنسي|フランス語の世界
+Monde anglais|English world|Mundo inglés|Mondo inglese|العالم الإنجليزي|英語の世界
+Monde espagnol|Spanish world|Mundo español|Mondo spagnolo|العالم الإسباني|スペイン語の世界
+Monde italien|Italian world|Mundo italiano|Mondo italiano|العالم الإيطالي|イタリア語の世界
+Monde arabe|Arabic world|Mundo árabe|Mondo arabo|العالم العربي|アラビア語の世界
+Monde japonais|Japanese world|Mundo japonés|Mondo giapponese|العالم الياباني|日本語の世界
+Langue principale : {0!}|Main language: {0!}|Idioma principal: {0!}|Lingua principale: {0!}|اللغة الرئيسية: {0!}|主な言語：{0!}
+Chaque monde a sa ville, ses lieux et son tchat. Votre compte, vos amis et vos objets vous suivent partout.|Each world has its own city, places and chat. Your account, friends and items follow you everywhere.|Cada mundo tiene su ciudad, sus lugares y su chat. Tu cuenta, tus amigos y tus objetos te siguen a todas partes.|Ogni mondo ha la sua città, i suoi luoghi e la sua chat. Account, amici e oggetti ti seguono ovunque.|لكل عالم مدينته وأماكنه ودردشته. يرافقك حسابك وأصدقاؤك وأغراضك في كل مكان.|それぞれの世界に街と場所とチャットがあります。アカウント、友だち、アイテムはどこでも同じです。
+Vous êtes dans ce monde|You're in this world|Estás en este mundo|Sei in questo mondo|أنت في هذا العالم|今この世界にいます
+Mondes|Worlds|Mundos|Mondi|العوالم|世界一覧
+monde langue ville pays|world language city country|mundo idioma ciudad país|mondo lingua città paese|عالم لغة مدينة بلد|世界 言語 街 国
+La page va se recharger dans la nouvelle langue.|The game will reload in the new language.|El juego se recargará en el nuevo idioma.|Il gioco si ricaricherà nella nuova lingua.|ستُعاد تحميل اللعبة باللغة الجديدة.|新しい言語で読みこみ直します。
+Place aux Lanternes|Lantern Square|Plaza de los Faroles|Piazza delle Lanterne|ساحة الفوانيس|ランタン広場
+Une place boisée éclairée par ses lanternes.|A leafy square lit by its lanterns.|Una plaza arbolada iluminada por sus faroles.|Una piazza alberata illuminata dalle lanterne.|ساحة مشجّرة تضيئها الفوانيس.|ランタンが照らす緑の広場。
+Willow City|Willow City|Willow City|Willow City|مدينة ويلو|ウィローシティ
+Café de la Théière|Teapot Café|Café de la Tetera|Caffè della Teiera|مقهى الإبريق|ティーポットカフェ
+Jardin de la Prairie|Meadow Garden|Jardín de la Pradera|Giardino del Prato|حديقة المرج|草原の庭
+Place du Belvédère|Lookout Square|Plaza del Mirador|Piazza del Belvedere|ساحة الإطلالة|みはらし広場
+Une grande place ensoleillée, pleine de fleurs.|A large sunny square full of flowers.|Una gran plaza soleada, llena de flores.|Una grande piazza soleggiata, piena di fiori.|ساحة كبيرة مشمسة مليئة بالزهور.|花いっぱいの日当たりのよい広場。
+Villa Yamira|Villa Yamira|Villa Yamira|Villa Yamira|فيلا ياميرا|ビジャ・ヤミラ
+Café de la Guitare|Guitar Café|Café La Guitarra|Caffè della Chitarra|مقهى الغيتار|ギターカフェ
+Jardin des Orangers|Orange Tree Garden|Jardín de los Naranjos|Giardino degli Aranci|حديقة البرتقال|オレンジの庭
+Place du Soleil|Sun Square|Plaza del Sol|Piazza del Sole|ساحة الشمس|太陽の広場
+Une place ronde où l'on se retrouve au bord de l'eau.|A round square where people meet by the water.|Una plaza redonda donde la gente se reúne junto al agua.|Una piazza rotonda dove ci si ritrova vicino all'acqua.|ساحة مستديرة يلتقي فيها الناس قرب الماء.|水辺に人が集まるまるい広場。
+Yamora|Yamora|Yamora|Yamora|يامورا|ヤモーラ
+Café du Tournesol|Sunflower Café|Café del Girasol|Caffè Girasole|مقهى دوار الشمس|ひまわりカフェ
+Jardin des Citronniers|Lemon Tree Garden|Jardín de los Limoneros|Giardino dei Limoni|حديقة الليمون|レモンの庭
+Place des Palmiers|Palm Square|Plaza de las Palmeras|Piazza delle Palme|ساحة النخيل|ヤシの木広場
+Des palmiers, de l'ombre et une fontaine fraîche.|Palm trees, shade and a cool fountain.|Palmeras, sombra y una fuente fresca.|Palme, ombra e una fontana fresca.|نخيل وظلال ونافورة منعشة.|ヤシの木かげとすずしい噴水。
+Yaqout|Yaqout|Yaqout|Yaqout|مدينة الياقوت|ヤークート
+Café de la Menthe|Mint Café|Café de la Menta|Caffè della Menta|مقهى النعناع|ミントカフェ
+Jardin du Jasmin|Jasmine Garden|Jardín del Jazmín|Giardino del Gelsomino|حديقة الياسمين|ジャスミンの庭
+Place des Cerisiers|Cherry Tree Square|Plaza de los Cerezos|Piazza dei Ciliegi|ساحة الكرز|さくら広場
+Une place paisible entre les arbres roses et l'étang.|A peaceful square between pink trees and the pond.|Una plaza tranquila entre árboles rosados y el estanque.|Una piazza tranquilla tra alberi rosa e il laghetto.|ساحة هادئة بين الأشجار الوردية والبركة.|ピンクの木と池にかこまれた静かな広場。
+Yunagi|Yunagi|Yunagi|Yunagi|يوناغي|夕凪シティ
+Café des Lucioles|Firefly Café|Café de las Luciérnagas|Caffè delle Lucciole|مقهى اليراعات|喫茶ほたる
+Jardin des Érables|Maple Garden|Jardín de los Arces|Giardino degli Aceri|حديقة القيقب|もみじ庭園
+Cœur|Heart|Corazón|Cuore|قلب|ハート
+Cœurs|Hearts|Corazones|Cuori|قلوب|ハート柄
+Nœud|Bow|Lazo|Fiocco|عقدة|リボン
+T-shirt|T-shirt|Camiseta|T-shirt|تيشيرت|Tシャツ
+Un clic|One click|Un clic|Un clic|نقرة|ワンクリック
+Oriental|Oriental|Oriental|Orientale|شرقي|オリエンタル
+{0} (choisie)|{0} (chosen)|{0} (elegido)|{0} (scelta)|{0} (المختار)|{0}（選択中）
+{0} ({1})|{0} ({1})|{0} ({1})|{0} ({1})|{0} ({1})|{0}（{1}）
+YAM World v{0} — Unity Edition|YAM World v{0} — Unity Edition|YAM World v{0} — Unity Edition|YAM World v{0} — Unity Edition|YAM World v{0} — Unity Edition|YAM World v{0} — Unity Edition
+Carte graphique : {0!}|Graphics card: {0!}|Tarjeta gráfica: {0!}|Scheda grafica: {0!}|بطاقة الرسومات: {0!}|グラフィックカード：{0!}
+Développé par YAMWORLD, avec Unity {0!}.|Developed by YAMWORLD, with Unity {0!}.|Desarrollado por YAMWORLD, con Unity {0!}.|Sviluppato da YAMWORLD, con Unity {0!}.|طوّرته YAMWORLD باستخدام Unity {0!}.|開発：YAMWORLD（Unity {0!}使用）。
+{0} min|{0} min|{0} min|{0} min|{0} د|{0}分

@@ -13,7 +13,7 @@ namespace Yam
         static Label Countdown(Func<string> text, float size = 15)
         {
             var l = Ui.Label(text(), size, 600);
-            l.schedule.Execute(() => { var t = text(); if (l.text != t) l.text = t; }).Every(500);
+            l.schedule.Execute(() => { l.Words(text()); }).Every(500);
             return l;
         }
 
@@ -91,7 +91,7 @@ namespace Yam
             var next = Modules.Calendar.L("seasons").Cast<Obj>().Select(s => (s, at: Modules.NextStart(s, Partie.Now))).Where(x => x.at > 0).OrderBy(x => x.at).ToList();
             var soon = Ui.Flow(8);
             foreach (var (s, at) in next)
-                soon.Put(Ui.Row(8, new Icone("lock", 18), Ui.Col(0, Ui.Label(s.S("name"), 14, 700), Ui.Label($"dès le {DateTime.UnixEpoch.AddDays(at):dd/MM/yyyy}, dans {Yvip.Many(at - Modules.Today(Partie.Now), "jour")}", 12, 500, "doux"))).Class("fond"));
+                soon.Put(Ui.Row(8, new Icone("lock", 18), Ui.Col(0, Ui.Label(s.S("name"), 14, 700), Ui.Label($"dès le {DateTime.UnixEpoch.AddDays(at).Day()}, dans {Yvip.Many(at - Modules.Today(Partie.Now), "jour")}", 12, 500, "doux"))).Class("fond"));
             w.Body.Put(Ui.Label("Bientôt", 17, 700), soon, Ui.Para("Les jours changent à minuit, heure universelle. Les dates du Ramadan et de l'Aïd sont prévues à l'avance et peuvent varier d'un jour.", 13));
         }
 
@@ -114,7 +114,7 @@ namespace Yam
             var left = Countdown(() => WheelReady ? "Votre tour gratuit est prêt." : "Prochain tour dans " + Yvip.Wait(Tomorrow));
             left.name = "compte à rebours";
             Button go = null;
-            void State() { go.SetEnabled(WheelReady && !wheel.Turning); go.text = WheelReady ? "Tourner gratuitement" : "Tour du jour déjà fait"; }
+            void State() { go.SetEnabled(WheelReady && !wheel.Turning); go.Words(WheelReady ? "Tourner gratuitement" : "Tour du jour déjà fait"); }
             go = Ui.Button("Tourner gratuitement", async () =>
             {
                 go.SetEnabled(false);
@@ -125,7 +125,7 @@ namespace Yam
                 {
                     Sons.Play("win");
                     var got = Yvip.Got(d.O("got"));
-                    say.text = "Gagné : " + got + (d.B("bonus") ? ", bonus compris" : "");
+                    say.Words("Gagné : " + got + (d.B("bonus") ? ", bonus compris" : ""));
                     if (Window == w) State(); else Toast("YAM Wheel : " + got, "coin");
                 });
             }, true);

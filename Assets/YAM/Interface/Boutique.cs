@@ -100,7 +100,8 @@ namespace Yam
             {
                 var badge = new Icone("yvip", 20);
                 badge.style.position = Position.Absolute;
-                (badge.style.top, badge.style.right) = (6, 6);
+                badge.style.top = 6;
+                badge.End(6);
                 b.Add(badge);
             }
             return b;

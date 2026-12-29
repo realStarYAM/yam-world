@@ -295,8 +295,10 @@ namespace Yam
             _auto = Ui.IconButton("cruise", "Allure automatique : garde la vitesse choisie sans rien maintenir", () => Auto(!_cruise), "30 km/h");
             _auto.style.width = 90;
             Button Small(string icon, string hint, float by) { var b = Ui.IconButton(icon, hint, () => Change(by), "", 18); b.style.width = b.style.minWidth = 43; b.style.height = 44; return b; }
+            Ui.Straight = true;
             var pace = Ui.Col(6, _auto, Ui.Row(4, Small("minus", "Allure automatique : moins vite", -Pace), Small("plus", "Allure automatique : plus vite", Pace)));
             _bar = Put(new Verre(Ui.Row(10, Wheel, pace, Brake.B, Go.B), 34, 12, 0.6f));
+            Ui.Straight = false;
             _pointer = Ui.IconButton("pointer", "La voiture suit le pointeur. Clic gauche : accélérer, clic droit : freiner", () => { Reglages.Put("drive_pointer", !Reglages.B("drive_pointer")); }, "Pointeur");
             _reverse = Ui.IconButton("reverse", "Marche arrière", () => _reverse.Pressed(_back = !_back), "Reculer");
             _latch = Ui.IconButton("latch", "Sans maintenir : un clic accélère, un clic freine, et le volant reste où vous le laissez", () => Reglages.Put("drive_latch", !Reglages.B("drive_latch")), "Un clic");
@@ -312,7 +314,9 @@ namespace Yam
                 _grid.Put(b);
             }
             _side = Put(new Verre(_grid, 30, 10));
+            Ui.Straight = true;
             var row = Ui.Row(6);
+            Ui.Straight = false;
             Button Lamp(string icon, string hint, int side)
             {
                 // Un second clic éteint. Le clignotant s'éteint aussi tout seul à la fin du virage.
@@ -501,7 +505,7 @@ if (lx < at.x + dial + 6 && ly + 74 > at.y) at.x = Mathf.Max(between ? left + 2 
             _doors.Pressed(_car.Data.B("door"));
             foreach (var b in _blink) b.Pressed(_speedo.Blink == (int)b.userData);
             var beam = new[] { "Auto", "Allumés", "Éteints" }[Mathf.Clamp(_car.Data.I("beam"), 0, 2)];
-            if (_beam.Q<Label>().text != beam) _beam.Q<Label>().text = beam;
+            _beam.Q<Label>().Words(beam);
         }
 
         /// Écart du pointeur au milieu de l'écran, avec une zone neutre.

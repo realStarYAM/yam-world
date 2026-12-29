@@ -64,7 +64,7 @@ function lot(fichiers) {
 
 const liste = fs.readdirSync(source, { recursive: true }).map((f) => f.replaceAll("\\", "/")).filter((f) => !f.endsWith(".meta") && fs.statSync(path.join(source, f)).isFile()).sort();
 const range = (f) => {
-  if (/^avatars\/.*\.vrm$|^fashion\/.*\.vrm$|^vehicules\/.*\.glb$|^salles\/.*\.glb$/.test(f)) return ""; // à la demande
+  if (/^avatars\/.*\.vrm$|^fashion\/.*\.vrm$|^vehicules\/.*\.glb$|^salles\/.*\.glb$|^langues\/|^polices\//.test(f)) return ""; // à la demande
   if (f.startsWith("meubles/")) return "meubles";
   if (f.startsWith("fashion/vignettes/") || /^avatars\/.*\.png$/.test(f)) return "vignettes";
   return "socle";
@@ -106,7 +106,7 @@ fs.writeFileSync(path.join(sortie, "donnees/liste.json"), JSON.stringify({ versi
 fs.cpSync(path.join(racine, "web/page"), sortie, { recursive: true });
 const js = path.join(sortie, "page.js"), sw = path.join(sortie, "sw.js");
 fs.writeFileSync(js, fs.readFileSync(js, "utf8").replace("/*JEU*/null", JSON.stringify({ version, loader: loader.nom, framework: framework.nom, data: data.nom, code: code.nom })));
-fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace("/*VERSION*/", empreinte(Buffer.concat([Buffer.from(tous.join()), ...["index.html", "page.css", "page.js"].map((f) => fs.readFileSync(path.join(sortie, f)))]))));
+fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace("/*VERSION*/", empreinte(Buffer.concat([Buffer.from(tous.join()), ...["index.html", "page.css", "langue.js", "page.js"].map((f) => fs.readFileSync(path.join(sortie, f)))]))));
 
 const mo = (n) => (n / 1e6).toFixed(1) + " Mo";
 const depart = loader.taille + framework.taille + data.taille + code.taille + tailles.socle + tailles.meubles;

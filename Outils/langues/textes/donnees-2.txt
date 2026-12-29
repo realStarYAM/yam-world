@@ -1,0 +1,255 @@
+Session expirée. Relancez le jeu.|Session expired. Restart the game.|Sesión caducada. Reinicia el juego.|Sessione scaduta. Riavvia il gioco.|انتهت الجلسة. أعد تشغيل اللعبة.|セッションが切れました。ゲームを再起動してください。
+Action impossible.|This action isn't possible.|Acción imposible.|Azione impossibile.|هذا الإجراء غير ممكن.|この操作はできません。
+Doucement ! Réessayez dans un instant.|Easy! Try again in a moment.|¡Más despacio! Inténtalo de nuevo en un momento.|Piano! Riprova tra un attimo.|على مهلك! أعد المحاولة بعد لحظة.|ゆっくり！少し待ってからもう一度。
+Le pseudo doit faire entre 3 et 16 caractères.|The nickname must be 3 to 16 characters long.|El apodo debe tener entre 3 y 16 caracteres.|Il nickname deve avere da 3 a 16 caratteri.|يجب أن يتكوّن الاسم المستعار من 3 إلى 16 حرفًا.|名前は3～16文字にしてください。
+Utilisez des lettres, chiffres, espaces, - ou _.|Use letters, digits, spaces, - or _.|Usa letras, números, espacios, - o _.|Usa lettere, cifre, spazi, - o _.|استخدم الحروف والأرقام والمسافات و - أو _.|文字、数字、スペース、- か _ を使ってください。
+Ce pseudo est réservé à l'équipe.|This nickname is reserved for the team.|Este apodo está reservado al equipo.|Questo nickname è riservato allo staff.|هذا الاسم محجوز للفريق.|この名前は運営用です。
+Ce pseudo n'est pas autorisé.|This nickname isn't allowed.|Este apodo no está permitido.|Questo nickname non è consentito.|هذا الاسم غير مسموح به.|この名前は使えません。
+Cette tenue contient un objet que vous n'avez pas.|This outfit contains an item you don't own.|Este conjunto contiene un objeto que no tienes.|Questo look contiene un oggetto che non hai.|تتضمن هذه الإطلالة غرضًا لا تملكه.|持っていないアイテムが含まれています。
+Cet objet n'est pas en vente.|This item isn't for sale.|Este objeto no está en venta.|Questo oggetto non è in vendita.|هذا الغرض ليس للبيع.|このアイテムは販売していません。
+Vous l'avez déjà.|You already have it.|Ya lo tienes.|Ce l'hai già.|لديك هذا بالفعل.|すでに持っています。
+Il vous manque des yams. Jouez ou passez à la fontaine.|You need more yams. Play or drop by the fountain.|Te faltan yams. Juega o pasa por la fuente.|Ti mancano degli yams. Gioca o passa dalla fontana.|ينقصك بعض YAMS. العب أو مُرّ بالنافورة.|YAMSが足りません。遊ぶか噴水へどうぞ。
+Cette maison est fermée pour le moment.|This house is closed for now.|Esta casa está cerrada por ahora.|Questa casa è chiusa per ora.|هذا المنزل مغلق حاليًا.|この家は今は閉まっています。
+Ce lieu est complet.|This place is full.|Este lugar está completo.|Questo luogo è al completo.|هذا المكان ممتلئ.|この場所は満員です。
+Impossible d'aller là.|You can't go there.|No se puede ir ahí.|Impossibile andare lì.|لا يمكن الذهاب إلى هناك.|そこへは行けません。
+Rapprochez-vous un peu.|Come a little closer.|Acércate un poco.|Avvicinati un po'.|اقترب قليلًا.|もう少し近づいてください。
+La place est prise.|That seat is taken.|El sitio está ocupado.|Il posto è occupato.|المكان محجوز.|その席は使われています。
+Vœu déjà fait aujourd'hui. Revenez demain !|Wish already made today. Come back tomorrow!|Deseo ya pedido hoy. ¡Vuelve mañana!|Desiderio già espresso oggi. Torna domani!|تمنّيت اليوم بالفعل. عد غدًا!|今日の願いごとは済みました。また明日！
+Trop tard, il n'est plus là.|Too late, it's gone.|Demasiado tarde, ya no está.|Troppo tardi, non c'è più.|فات الأوان، لم يعد هنا.|おそかった、もうありません。
+Vous avez atteint le maximum de l'événement pour aujourd'hui.|You've reached today's event limit.|Has llegado al máximo del evento por hoy.|Hai raggiunto il massimo dell'evento per oggi.|بلغت الحد الأقصى للفعالية اليوم.|今日のイベント上限に達しました。
+Le chat guidé est actif : choisissez une phrase.|Guided chat is on: choose a phrase.|El chat guiado está activo: elige una frase.|La chat guidata è attiva: scegli una frase.|الدردشة الموجّهة مفعّلة: اختر عبارة.|ガイドチャット中です。フレーズを選んでください。
+Chat suspendu 5 minutes après plusieurs messages refusés.|Chat suspended for 5 minutes after several refused messages.|Chat suspendido 5 minutos tras varios mensajes rechazados.|Chat sospesa per 5 minuti dopo vari messaggi rifiutati.|عُلّقت الدردشة 5 دقائق بعد رفض عدة رسائل.|拒否が続いたため、チャットを5分間停止しました。
+Message non envoyé : ne partagez jamais d'informations personnelles.|Message not sent: never share personal information.|Mensaje no enviado: nunca compartas datos personales.|Messaggio non inviato: non condividere mai dati personali.|لم تُرسل الرسالة: لا تشارك معلوماتك الشخصية أبدًا.|送信できません。個人情報は決して教えないでください。
+Message non envoyé : restons respectueux.|Message not sent: let's stay respectful.|Mensaje no enviado: mantengamos el respeto.|Messaggio non inviato: restiamo rispettosi.|لم تُرسل الرسالة: لنحافظ على الاحترام.|送信できません。思いやりのある言葉を使いましょう。
+Vous n'avez plus cet objet en réserve.|You have none of these left in storage.|Ya no te queda este objeto en reserva.|Non hai più questo oggetto in riserva.|لم يبقَ لديك هذا الغرض في المخزن.|このアイテムの在庫がありません。
+Il n'y a pas la place ici.|There isn't enough room here.|Aquí no hay sitio.|Qui non c'è spazio.|لا توجد مساحة هنا.|ここには置けません。
+Cette personne est occupée pour le moment.|This person is busy right now.|Esta persona está ocupada en este momento.|Questa persona è occupata al momento.|هذا الشخص مشغول الآن.|この人は今いそがしいようです。
+Descendez d'abord de voiture.|Get out of the car first.|Primero baja del coche.|Prima scendi dall'auto.|انزل من السيارة أولًا.|先に車から降りてください。
+Descendez d'abord du bus.|Get off the bus first.|Primero baja del autobús.|Prima scendi dall'autobus.|انزل من الحافلة أولًا.|先にバスから降りてください。
+Le bus roule. Attendez l'arrêt.|The bus is moving. Wait for the stop.|El autobús está en marcha. Espera a la parada.|L'autobus è in movimento. Aspetta la fermata.|الحافلة تسير. انتظر التوقف.|バスは走行中です。停車をお待ちください。
+Les portes sont fermées.|The doors are closed.|Las puertas están cerradas.|Le porte sono chiuse.|الأبواب مغلقة.|ドアが閉まっています。
+Plus de place libre dans ce bus.|No free space on this bus.|No quedan plazas en este autobús.|Non ci sono più posti su questo autobus.|لا مكان شاغر في هذه الحافلة.|このバスは満員です。
+Rapprochez la voiture du garage pour la réparer.|Bring the car closer to the garage to repair it.|Acerca el coche al garaje para repararlo.|Avvicina l'auto al garage per ripararla.|قرّب السيارة من المرآب لإصلاحها.|修理するにはガレージに近づけてください。
+Votre voiture n'est pas ici.|Your car isn't here.|Tu coche no está aquí.|La tua auto non è qui.|سيارتك ليست هنا.|あなたの車はここにありません。
+Pas la place d'ouvrir la portière. Avancez un peu.|No room to open the door. Move forward a little.|No hay sitio para abrir la puerta. Avanza un poco.|Non c'è spazio per aprire la portiera. Vai un po' avanti.|لا مساحة لفتح الباب. تقدّم قليلًا.|ドアを開けられません。少し前へ進んでください。
+La place d'essai est occupée. Réessayez dans un instant.|The test-drive spot is taken. Try again in a moment.|La plaza de prueba está ocupada. Inténtalo en un momento.|Il posto di prova è occupato. Riprova tra un attimo.|موقف التجربة مشغول. أعد المحاولة بعد لحظة.|試乗スペースは使用中です。少し待ってください。
+Position corrigée.|Position corrected.|Posición corregida.|Posizione corretta.|تم تصحيح الموضع.|位置を修正しました。
+Limite atteinte.|Limit reached.|Límite alcanzado.|Limite raggiunto.|تم بلوغ الحد.|上限に達しました。
+Partie non validée.|Game not validated.|Partida no validada.|Partita non convalidata.|لم تُعتمد الجولة.|ゲーム結果が認められませんでした。
+Connexion perdue.|Connection lost.|Conexión perdida.|Connessione persa.|انقطع الاتصال.|接続が切れました。
+Le serveur ne répond pas.|The server isn't responding.|El servidor no responde.|Il server non risponde.|الخادم لا يستجيب.|サーバーが応答しません。
+Il vous manque des IAMS. Ils se gagnent aux mini-jeux.|You need more IAMS. Earn them in mini-games.|Te faltan IAMS. Se ganan en los minijuegos.|Ti mancano degli IAMS. Si guadagnano nei minigiochi.|ينقصك بعض IAMS. تُكسب من الألعاب المصغّرة.|IAMSが足りません。ミニゲームで集められます。
+Le prix a changé. Vérifiez-le avant de confirmer.|The price has changed. Check it before confirming.|El precio ha cambiado. Compruébalo antes de confirmar.|Il prezzo è cambiato. Controllalo prima di confermare.|تغيّر السعر. تحقق منه قبل التأكيد.|価格が変わりました。確認してください。
+Cadeau du jour déjà reçu. Revenez demain !|Today's gift already received. Come back tomorrow!|Regalo del día ya recibido. ¡Vuelve mañana!|Regalo del giorno già ricevuto. Torna domani!|استلمت هدية اليوم بالفعل. عد غدًا!|今日のプレゼントは受け取り済み。また明日！
+Ce geste s'obtient dans YAM Shop.|This gesture is available in YAM Shop.|Este gesto se consigue en YAM Shop.|Questo gesto si ottiene in YAM Shop.|هذه الحركة متوفرة في YAM Shop.|このしぐさはYAM Shopで手に入ります。
+Le solde a été corrigé d'après vos comptes. Réessayez.|Your balance was corrected from your records. Try again.|El saldo se ha corregido según tus cuentas. Inténtalo de nuevo.|Il saldo è stato corretto in base ai tuoi conti. Riprova.|صُحّح الرصيد وفق حساباتك. أعد المحاولة.|記録に基づき残高を修正しました。もう一度どうぞ。
+Cette personne est introuvable.|This person can't be found.|No se encuentra a esta persona.|Questa persona è introvabile.|تعذّر العثور على هذا الشخص.|この人は見つかりません。
+Écrivez au moins 3 lettres.|Type at least 3 letters.|Escribe al menos 3 letras.|Scrivi almeno 3 lettere.|اكتب 3 أحرف على الأقل.|3文字以上入力してください。
+Vous êtes déjà amis.|You're already friends.|Ya sois amigos.|Siete già amici.|أنتما صديقان بالفعل.|すでに友だちです。
+Cette personne n'accepte pas de demandes.|This person doesn't accept requests.|Esta persona no acepta solicitudes.|Questa persona non accetta richieste.|هذا الشخص لا يقبل الطلبات.|この人は申請を受け付けていません。
+Impossible de rejoindre cette personne pour le moment.|You can't join this person right now.|No puedes unirte a esta persona por ahora.|Impossibile raggiungere questa persona per ora.|لا يمكن الانضمام إلى هذا الشخص حاليًا.|今はこの人のところへ行けません。
+Vous venez d'envoyer le même texte.|You've just sent the same text.|Acabas de enviar el mismo texto.|Hai appena inviato lo stesso testo.|أرسلت النص نفسه للتو.|同じ文を送ったばかりです。
+Cette publication ne peut pas être partagée.|This post can't be shared.|Esta publicación no se puede compartir.|Questo post non può essere condiviso.|لا يمكن مشاركة هذا المنشور.|この投稿はシェアできません。
+Les messages privés sont réservés aux amis.|Private messages are for friends only.|Los mensajes privados son solo para amigos.|I messaggi privati sono riservati agli amici.|الرسائل الخاصة للأصدقاء فقط.|プライベートメッセージは友だち限定です。
+Cette personne utilise le chat guidé : choisissez une phrase.|This person uses guided chat: choose a phrase.|Esta persona usa el chat guiado: elige una frase.|Questa persona usa la chat guidata: scegli una frase.|يستخدم هذا الشخص الدردشة الموجّهة: اختر عبارة.|相手はガイドチャット中です。フレーズを選んでください。
+Vos albums sont pleins : 60 photos au plus. Effacez-en une.|Your albums are full: 60 photos at most. Delete one.|Tus álbumes están llenos: 60 fotos como máximo. Borra una.|I tuoi album sono pieni: massimo 60 foto. Cancellane una.|ألبوماتك ممتلئة: 60 صورة كحد أقصى. احذف واحدة.|アルバムがいっぱいです（最大60枚）。1枚消してください。
+YAMIN demande un compte en ligne.|YAMIN requires an online account.|YAMIN necesita una cuenta en línea.|YAMIN richiede un account online.|يتطلب YAMIN حسابًا على الإنترنت.|YAMINにはオンラインアカウントが必要です。
+Réservé au compte administrateur.|Administrator account only.|Reservado a la cuenta de administración.|Riservato all'account amministratore.|مخصص لحساب المشرف.|管理者アカウント専用です。
+Le compte administrateur ne peut pas être sanctionné.|The administrator account can't be sanctioned.|La cuenta de administración no puede ser sancionada.|L'account amministratore non può essere sanzionato.|لا يمكن معاقبة حساب المشرف.|管理者アカウントは処分できません。
+Écrivez d’abord la raison.|Write the reason first.|Escribe primero el motivo.|Scrivi prima il motivo.|اكتب السبب أولًا.|先に理由を書いてください。
+Une suspension demande une preuve enregistrée pour ce compte.|A suspension requires recorded evidence for this account.|Una suspensión requiere una prueba registrada para esta cuenta.|Una sospensione richiede una prova registrata per questo account.|يتطلب التعليق دليلًا مسجلًا لهذا الحساب.|停止にはこのアカウントの証拠記録が必要です。
+Réservé aux membres YVIP actifs.|For active YVIP members only.|Solo para miembros YVIP activos.|Riservato ai membri YVIP attivi.|لأعضاء YVIP النشطين فقط.|有効なYVIP会員限定です。
+Votre YVIP est déjà prolongé au maximum.|Your YVIP is already extended to the maximum.|Tu YVIP ya está ampliado al máximo.|Il tuo YVIP è già prolungato al massimo.|تم تمديد YVIP إلى الحد الأقصى.|YVIPはすでに最大まで延長されています。
+Cette case s’ouvre plus tard.|This box opens later.|Esta casilla se abre más tarde.|Questa casella si apre più tardi.|تُفتح هذه الخانة لاحقًا.|このマスはまだ開けられません。
+Case déjà ouverte.|Box already opened.|Casilla ya abierta.|Casella già aperta.|فُتحت الخانة بالفعل.|このマスは開封済みです。
+Ce calendrier est fermé.|This calendar is closed.|Este calendario está cerrado.|Questo calendario è chiuso.|هذا التقويم مغلق.|このカレンダーは終了しました。
+Le parcours est déjà choisi pour ce calendrier.|The path is already chosen for this calendar.|La ruta ya está elegida para este calendario.|Il percorso è già scelto per questo calendario.|تم اختيار المسار لهذا التقويم بالفعل.|このカレンダーのコースは選択済みです。
+Tour du jour déjà fait. Revenez demain !|Today's spin is done. Come back tomorrow!|Giro del día ya hecho. ¡Vuelve mañana!|Giro del giorno già fatto. Torna domani!|تمت لفة اليوم. عد غدًا!|今日のルーレットは終わりました。また明日！
+Trois missions sont déjà en cours.|Three missions are already in progress.|Ya hay tres misiones en curso.|Tre missioni sono già in corso.|ثلاث مهام قيد التنفيذ بالفعل.|すでに3つのミッションが進行中です。
+Mission déjà faite aujourd’hui. Revenez demain !|Mission already done today. Come back tomorrow!|Misión ya hecha hoy. ¡Vuelve mañana!|Missione già fatta oggi. Torna domani!|أُنجزت المهمة اليوم. عد غدًا!|今日はクリア済みのミッションです。また明日！
+La mission n’est pas encore terminée.|The mission isn't finished yet.|La misión aún no ha terminado.|La missione non è ancora finita.|لم تنتهِ المهمة بعد.|ミッションはまだ終わっていません。
+Rangez d’abord les meubles qui dépassent.|First put away the furniture that sticks out.|Guarda primero los muebles que sobresalen.|Prima riponi i mobili che sporgono.|خزّن أولًا الأثاث الذي يتجاوز الحدود.|先に、はみ出す家具をしまってください。
+Vous avez déjà six lieux.|You already have six places.|Ya tienes seis lugares.|Hai già sei luoghi.|لديك ستة أماكن بالفعل.|すでに6つの場所を持っています。
+Choisissez un nom de 3 à 24 caractères.|Choose a name of 3 to 24 characters.|Elige un nombre de 3 a 24 caracteres.|Scegli un nome da 3 a 24 caratteri.|اختر اسمًا من 3 إلى 24 حرفًا.|3～24文字の名前にしてください。
+Il faut être chez soi pour changer cela.|You need to be at home to change this.|Tienes que estar en tu casa para cambiar esto.|Devi essere a casa tua per cambiarlo.|يجب أن تكون في منزلك لتغيير هذا.|変更するには自分の家にいる必要があります。
+Posez au moins 8 objets et ouvrez ce lieu pour participer.|Place at least 8 items and open this place to take part.|Coloca al menos 8 objetos y abre este lugar para participar.|Metti almeno 8 oggetti e apri questo luogo per partecipare.|ضع 8 أغراض على الأقل وافتح المكان للمشاركة.|参加するには8個以上置いて、場所を公開してください。
+Vous participez déjà cette semaine.|You're already taking part this week.|Ya participas esta semana.|Partecipi già questa settimana.|أنت مشارك هذا الأسبوع بالفعل.|今週はすでに参加しています。
+Vous avez déjà donné vos votes de la semaine.|You've already used your votes this week.|Ya has dado tus votos de la semana.|Hai già usato i tuoi voti della settimana.|استخدمت أصواتك لهذا الأسبوع.|今週の票は使い切りました。
+Vous avez déjà voté pour ce lieu.|You've already voted for this place.|Ya has votado por este lugar.|Hai già votato questo luogo.|صوّتَّ لهذا المكان بالفعل.|この場所には投票済みです。
+Ce lien se propose entre amis YAMIN.|This tie is offered between YAMIN friends.|Este vínculo se propone entre amigos de YAMIN.|Questo legame si propone tra amici YAMIN.|يُعرض هذا الرابط بين أصدقاء YAMIN.|このきずなはYAMINの友だち同士だけです。
+Vous avez déjà un lien avec cette personne.|You already have a tie with this person.|Ya tienes un vínculo con esta persona.|Hai già un legame con questa persona.|لديك رابط مع هذا الشخص بالفعل.|この人とはすでにきずながあります。
+Vous ou cette personne avez déjà le nombre maximum de liens de ce type.|You or this person already have the maximum number of ties of this kind.|Tú o esta persona ya tenéis el máximo de vínculos de este tipo.|Tu o questa persona avete già il numero massimo di legami di questo tipo.|بلغت أنت أو هذا الشخص الحد الأقصى من هذا النوع من الروابط.|どちらかがこの種類のきずなの上限に達しています。
+Ce lien reste fermé : il est réservé aux adultes, et l’âge ne peut pas encore être vérifié.|This tie stays closed: it's for adults only, and age can't be verified yet.|Este vínculo sigue cerrado: es solo para adultos y aún no se puede verificar la edad.|Questo legame resta chiuso: è riservato agli adulti e l'età non può ancora essere verificata.|يبقى هذا الرابط مغلقًا: فهو للبالغين فقط ولا يمكن التحقق من العمر بعد.|このきずなは大人専用で、年齢確認ができないため閉じています。
+Cette pièce ne couvre pas les mêmes endroits que l'originale sur cet avatar.|This piece doesn't cover the same areas as the original on this avatar.|Esta prenda no cubre las mismas zonas que la original en este avatar.|Questo capo non copre le stesse zone dell'originale su questo avatar.|لا تغطي هذه القطعة المواضع نفسها كالأصلية على هذا الأفاتار.|このアバターでは元の服と覆う範囲がちがいます。
+Coucou|Hello|Hola|Ciao ciao|مرحبا|やっほー
+Grand salut|Big wave|Gran saludo|Grande saluto|تحية كبيرة|大きく手をふる
+Montrer|Point|Señalar|Indicare|إشارة|指さし
+Swing|Swing|Swing|Swing|سوينغ|スウィング
+Hip-hop|Hip-hop|Hip-hop|Hip-hop|هيب هوب|ヒップホップ
+Gangnam|Gangnam|Gangnam|Gangnam|غانغنام|カンナム
+Break debout|Standing breakdance|Break de pie|Break in piedi|بريك واقفًا|ブレイク（立ち）
+Break au sol|Floor breakdance|Break en el suelo|Break a terra|بريك أرضي|ブレイク（フロア）
+Break figure|Breakdance freeze|Break figura|Break figura|بريك ثبات|ブレイク（フリーズ）
+Break final|Breakdance finale|Break final|Break finale|بريك ختامي|ブレイク（フィニッシュ）
+VRoid Hub demande un compte YAM World en ligne. Ouvrez Réglages, Compte, puis « Jouer en ligne ».|VRoid Hub requires an online YAM World account. Open Settings, Account, then “Play online”.|VRoid Hub necesita una cuenta en línea de YAM World. Abre Ajustes, Cuenta y «Jugar en línea».|VRoid Hub richiede un account online YAM World. Apri Impostazioni, Account, poi «Gioca online».|يتطلب VRoid Hub حساب YAM World على الإنترنت. افتح الإعدادات ثم الحساب ثم «اللعب عبر الإنترنت».|VRoid HubにはYAM Worldのオンラインアカウントが必要です。設定→アカウント→「オンラインで遊ぶ」を開いてください。
+VRoid Hub demande un compte YAM World en ligne.|VRoid Hub requires an online YAM World account.|VRoid Hub necesita una cuenta en línea de YAM World.|VRoid Hub richiede un account online YAM World.|يتطلب VRoid Hub حساب YAM World على الإنترنت.|VRoid HubにはYAM Worldのオンラインアカウントが必要です。
+VRoid Hub ne répond pas. Réessayez plus tard.|VRoid Hub isn't responding. Try again later.|VRoid Hub no responde. Inténtalo más tarde.|VRoid Hub non risponde. Riprova più tardi.|لا يستجيب VRoid Hub. أعد المحاولة لاحقًا.|VRoid Hubが応答しません。あとでもう一度どうぞ。
+Connexion annulée.|Sign-in cancelled.|Conexión cancelada.|Accesso annullato.|أُلغي الاتصال.|接続をキャンセルしました。
+Ce code n'est pas valable. Recommencez.|This code isn't valid. Start again.|Este código no es válido. Vuelve a empezar.|Questo codice non è valido. Ricomincia.|هذا الرمز غير صالح. ابدأ من جديد.|このコードは無効です。やり直してください。
+La connexion à VRoid Hub n'a pas abouti. Recommencez.|The VRoid Hub sign-in didn't complete. Start again.|La conexión con VRoid Hub no se completó. Vuelve a empezar.|L'accesso a VRoid Hub non è riuscito. Ricomincia.|لم يكتمل الاتصال بـ VRoid Hub. ابدأ من جديد.|VRoid Hubに接続できませんでした。やり直してください。
+Cet avatar est trop lourd (150 Mo maximum).|This avatar is too heavy (150 MB maximum).|Este avatar pesa demasiado (150 MB como máximo).|Questo avatar è troppo pesante (massimo 150 MB).|هذا الأفاتار ثقيل جدًا (150 ميغابايت كحد أقصى).|アバターが重すぎます（最大150MB）。
+Pas de connexion Internet.|No Internet connection.|Sin conexión a Internet.|Nessuna connessione a Internet.|لا يوجد اتصال بالإنترنت.|インターネットに接続されていません。
+Le téléchargement de l'avatar a échoué. Réessayez.|The avatar download failed. Try again.|La descarga del avatar ha fallado. Inténtalo de nuevo.|Il download dell'avatar non è riuscito. Riprova.|فشل تنزيل الأفاتار. أعد المحاولة.|アバターのダウンロードに失敗しました。もう一度どうぞ。
+Image tronquée|Truncated image|Imagen incompleta|Immagine troncata|صورة ناقصة|画像が途中で切れています
+Téléchargement impossible. Vérifiez la connexion.|Download failed. Check your connection.|Descarga imposible. Comprueba la conexión.|Download impossibile. Controlla la connessione.|تعذّر التنزيل. تحقق من الاتصال.|ダウンロードできません。接続を確認してください。
+Fichier introuvable.|File not found.|Archivo no encontrado.|File non trovato.|الملف غير موجود.|ファイルが見つかりません。
+Format non pris en charge. Choisissez un fichier VRM, GLB ou glTF.|Unsupported format. Choose a VRM, GLB or glTF file.|Formato no compatible. Elige un archivo VRM, GLB o glTF.|Formato non supportato. Scegli un file VRM, GLB o glTF.|تنسيق غير مدعوم. اختر ملف VRM أو GLB أو glTF.|未対応の形式です。VRM、GLB、glTFを選んでください。
+Fichier illisible ou trop lourd (150 Mo maximum).|Unreadable or oversized file (150 MB maximum).|Archivo ilegible o demasiado pesado (150 MB como máximo).|File illeggibile o troppo pesante (massimo 150 MB).|ملف غير مقروء أو ثقيل جدًا (150 ميغابايت كحد أقصى).|読めないか重すぎるファイルです（最大150MB）。
+Ce modèle ne peut pas être lu.|This model can't be read.|Este modelo no se puede leer.|Questo modello non può essere letto.|لا يمكن قراءة هذا النموذج.|このモデルは読みこめません。
+Un os a deux parents.|A bone has two parents.|Un hueso tiene dos padres.|Un osso ha due genitori.|لعظمة أصلان.|ボーンに親が2つあります。
+Peau invalide.|Invalid skin.|Piel no válida.|Pelle non valida.|جلد غير صالح.|スキンが無効です。
+Peau incomplète.|Incomplete skin.|Piel incompleta.|Pelle incompleta.|جلد غير مكتمل.|スキンが不完全です。
+Ce modèle est vide.|This model is empty.|Este modelo está vacío.|Questo modello è vuoto.|هذا النموذج فارغ.|このモデルは空です。
+Ce modèle n'a pas de squelette.|This model has no skeleton.|Este modelo no tiene esqueleto.|Questo modello non ha scheletro.|لا هيكل عظمي لهذا النموذج.|このモデルにはボーンがありません。
+Squelette en boucle.|Looping skeleton.|Esqueleto en bucle.|Scheletro ciclico.|هيكل عظمي دائري.|ボーンが循環しています。
+Maillage incomplet.|Incomplete mesh.|Malla incompleta.|Mesh incompleta.|شبكة غير مكتملة.|メッシュが不完全です。
+Maillage sans sommets.|Mesh without vertices.|Malla sin vértices.|Mesh senza vertici.|شبكة بلا رؤوس.|頂点のないメッシュです。
+Triangle hors limites.|Triangle out of range.|Triángulo fuera de los límites.|Triangolo fuori dai limiti.|مثلث خارج الحدود.|三角形が範囲外です。
+Os hors limites.|Bone out of range.|Hueso fuera de los límites.|Osso fuori dai limiti.|عظمة خارج الحدود.|ボーンが範囲外です。
+Tête|Head|Cabeza|Testa|الرأس|頭
+Dos|Back|Espalda|Schiena|الظهر|背中
+Taille|Size|Tamaño|Dimensione|الحجم|サイズ
+Main droite|Right hand|Mano derecha|Mano destra|اليد اليمنى|右手
+Main gauche|Left hand|Mano izquierda|Mano sinistra|اليد اليسرى|左手
+Haut|Top|Parte de arriba|Sopra|الجزء العلوي|トップス
+Bas|Bottom|Parte de abajo|Sotto|الجزء السفلي|ボトムス
+Chaussures|Shoes|Calzado|Scarpe|الأحذية|くつ
+Veste|Jacket|Chaqueta|Giacca|السترة|ジャケット
+Cheveux|Hair|Pelo|Capelli|الشعر|髪
+Cou|Neck|Cuello|Collo|الرقبة|首
+Robe ou combinaison|Dress or jumpsuit|Vestido o mono|Vestito o tuta|فستان أو بدلة|ワンピース・つなぎ
+Accessoire|Accessory|Accesorio|Accessorio|إكسسوار|アクセサリー
+Peau|Skin|Piel|Pelle|البشرة|肌
+Visage|Face|Cara|Viso|الوجه|顔
+Yeux|Eyes|Ojos|Occhi|العينان|目
+Autre|Other|Otro|Altro|أخرى|その他
+Choisissez un fichier VRM ou GLB : un glTF séparé en plusieurs fichiers ne convient pas ici.|Choose a VRM or GLB file: a glTF split into several files doesn't work here.|Elige un archivo VRM o GLB: un glTF dividido en varios archivos no sirve aquí.|Scegli un file VRM o GLB: un glTF diviso in più file qui non va bene.|اختر ملف VRM أو GLB: لا يصلح هنا glTF المقسّم إلى عدة ملفات.|VRMかGLBを選んでください。分割されたglTFは使えません。
+La copie a échoué. Vérifiez l'espace disque.|The copy failed. Check the disk space.|La copia ha fallado. Comprueba el espacio en disco.|La copia non è riuscita. Controlla lo spazio su disco.|فشل النسخ. تحقق من مساحة القرص.|コピーに失敗しました。空き容量を確認してください。
+L'auteur de ce modèle interdit les modifications : ses vêtements ne peuvent pas être séparés.|This model's author forbids changes: its clothes can't be separated.|El autor de este modelo prohíbe los cambios: su ropa no se puede separar.|L'autore di questo modello vieta le modifiche: i vestiti non possono essere separati.|يمنع صاحب هذا النموذج التعديل: لا يمكن فصل ملابسه.|作者が改変を禁止しているため、服を分けられません。
+Squelette non humanoïde : ces vêtements ne peuvent pas suivre un avatar.|Non-humanoid skeleton: these clothes can't follow an avatar.|Esqueleto no humanoide: esta ropa no puede seguir a un avatar.|Scheletro non umanoide: questi vestiti non possono seguire un avatar.|هيكل غير بشري: لا يمكن لهذه الملابس أن تتبع أفاتارًا.|人型ではないため、この服はアバターに合いません。
+Aucun vêtement séparé trouvé : ils sont fusionnés avec le corps. Vous pouvez porter cet avatar en entier.|No separate clothing found: it's merged with the body. You can wear this avatar as a whole.|No se ha encontrado ropa separada: está unida al cuerpo. Puedes llevar este avatar entero.|Nessun vestito separato trovato: sono fusi con il corpo. Puoi indossare questo avatar intero.|لا ملابس منفصلة: فهي مدمجة بالجسم. يمكنك استخدام هذا الأفاتار كاملًا.|服が体と一体になっています。アバター全体としては使えます。
+Ces vêtements ne couvrent pas assez le corps pour être portés seuls.|These clothes don't cover the body enough to be worn alone.|Esta ropa no cubre bastante el cuerpo para llevarse sola.|Questi vestiti non coprono abbastanza il corpo per essere indossati da soli.|لا تغطي هذه الملابس الجسم بما يكفي لارتدائها وحدها.|この服だけでは体を十分に覆えません。
+Accessoire trop lourd (30 Mo maximum).|Accessory too heavy (30 MB maximum).|Accesorio demasiado pesado (30 MB como máximo).|Accessorio troppo pesante (massimo 30 MB).|الإكسسوار ثقيل جدًا (30 ميغابايت كحد أقصى).|アクセサリーが重すぎます（最大30MB）。
+Exemple YAMWORLD|YAMWORLD example|Ejemplo YAMWORLD|Esempio YAMWORLD|مثال من YAMWORLD|YAMWORLDの見本
+Fichier lié hors du dossier.|Linked file outside the folder.|Archivo vinculado fuera de la carpeta.|File collegato fuori dalla cartella.|ملف مرتبط خارج المجلد.|リンク先のファイルがフォルダの外です。
+Ma tenue|My outfit|Mi conjunto|Il mio look|إطلالتي|マイコーデ
+Garde-robe|Wardrobe|Armario|Guardaroba|خزانة الملابس|ワードローブ
+Avatar VRoid Hub|VRoid Hub avatar|Avatar de VRoid Hub|Avatar VRoid Hub|أفاتار VRoid Hub|VRoid Hubのアバター
+Squelette humanoïde incomplet : il manque l'os {0}.|Incomplete humanoid skeleton: the {0} bone is missing.|Esqueleto humanoide incompleto: falta el hueso {0}.|Scheletro umanoide incompleto: manca l'osso {0}.|هيكل بشري غير مكتمل: تنقص العظمة {0}.|人型ボーンが不完全です：{0}がありません。
+Cette tenue ne convient pas à cet avatar.|This outfit doesn't suit this avatar.|Este conjunto no le va a este avatar.|Questo look non va bene per questo avatar.|لا تناسب هذه الإطلالة هذا الأفاتار.|この服はこのアバターに合いません。
+l'auteur seulement|the author only|solo el autor|solo l'autore|صاحبه فقط|作者のみ
+les personnes autorisées|authorised people|las personas autorizadas|le persone autorizzate|الأشخاص المصرّح لهم|許可された人
+tout le monde|everyone|todo el mundo|tutti|الجميع|全員
+personnel, sans but lucratif|personal, non-profit|personal, sin ánimo de lucro|personale, senza scopo di lucro|شخصي وغير ربحي|個人・非営利
+personnel, lucratif permis|personal, profit allowed|personal, con lucro permitido|personale, a scopo di lucro consentito|شخصي والربح مسموح|個人・営利可
+entreprises comprises|companies included|empresas incluidas|aziende comprese|يشمل الشركات|法人も可
+à mentionner|must be credited|hay que mencionarlo|da citare|يجب ذكره|表記が必要
+permises, partage compris|allowed, sharing included|permitidas, también compartir|consentite, condivisione compresa|مسموحة وتشمل المشاركة|可（共有も可）
+Peut l'utiliser|Who can use it|Puede usarlo|Può usarlo|من يمكنه استخدامه|使える人
+Usage commercial|Commercial use|Uso comercial|Uso commerciale|الاستخدام التجاري|商用利用
+Modifications|Changes|Modificaciones|Modifiche|التعديلات|改変
+Redistribution|Redistribution|Redistribución|Ridistribuzione|إعادة التوزيع|再配布
+Crédit de l'auteur|Author credit|Crédito del autor|Credito all'autore|ذكر صاحب العمل|作者表記
+Licence|Licence|Licencia|Licenza|الترخيص|ライセンス
+Autre licence|Other licence|Otra licencia|Altra licenza|ترخيص آخر|その他のライセンス
+Cet avatar est réservé à un public plus âgé. YAM World ne l'utilise pas.|This avatar is for an older audience. YAM World doesn't use it.|Este avatar es para un público mayor. YAM World no lo usa.|Questo avatar è riservato a un pubblico più grande. YAM World non lo usa.|هذا الأفاتار مخصص لجمهور أكبر سنًا. لا يستخدمه YAM World.|年齢制限のあるアバターのため、YAM Worldでは使えません。
+Son auteur ne le partage pas avec les applications.|Its author doesn't share it with apps.|Su autor no lo comparte con las aplicaciones.|Il suo autore non lo condivide con le app.|لا يشاركه صاحبه مع التطبيقات.|作者がアプリでの利用を許可していません。
+Son auteur n'autorise pas les autres personnes à le porter comme avatar.|Its author doesn't let other people wear it as an avatar.|Su autor no permite que otras personas lo usen como avatar.|Il suo autore non permette ad altri di indossarlo come avatar.|لا يسمح صاحبه للآخرين باستخدامه كأفاتار.|作者が他の人のアバター利用を許可していません。
+Conditions d'utilisation des données du modèle|Conditions of use of the model data|Condiciones de uso de los datos del modelo|Condizioni d'uso dei dati del modello|شروط استخدام بيانات النموذج|モデルデータの利用条件
+VRoid Hub n'est pas configuré dans cette version de YAM World.|VRoid Hub isn't set up in this version of YAM World.|VRoid Hub no está configurado en esta versión de YAM World.|VRoid Hub non è configurato in questa versione di YAM World.|لم يُضبط VRoid Hub في هذا الإصدار من YAM World.|このバージョンではVRoid Hubが設定されていません。
+Compte pixiv|pixiv account|Cuenta de pixiv|Account pixiv|حساب pixiv|pixivアカウント
+Autorisé|Allowed|Permitido|Consentito|مسموح|許可
+Interdit|Forbidden|Prohibido|Vietato|ممنوع|禁止
+Autorisé sans but lucratif seulement|Allowed for non-profit use only|Permitido solo sin ánimo de lucro|Consentito solo senza scopo di lucro|مسموح لغير الربح فقط|非営利のみ許可
+Obligatoire|Required|Obligatorio|Obbligatorio|إلزامي|必要
+Facultatif|Optional|Opcional|Facoltativo|اختياري|任意
+Non précisé (affichée par YAM World)|Not specified (shown by YAM World)|Sin especificar (mostrado por YAM World)|Non precisato (mostrato da YAM World)|غير محدد (يعرضه YAM World)|未指定（YAM Worldが表示）
+Non précisé|Not specified|Sin especificar|Non precisato|غير محدد|未指定
+Cet avatar vient de VRoid Hub. Il revient quand vous jouez en ligne.|This avatar comes from VRoid Hub. It returns when you play online.|Este avatar viene de VRoid Hub. Vuelve cuando juegas en línea.|Questo avatar viene da VRoid Hub. Torna quando giochi online.|هذا الأفاتار من VRoid Hub. يعود عندما تلعب عبر الإنترنت.|VRoid Hubのアバターです。オンラインで遊ぶと戻ります。
+Cet avatar vient de VRoid Hub, absent de cette version de YAM World.|This avatar comes from VRoid Hub, which isn't in this version of YAM World.|Este avatar viene de VRoid Hub, ausente en esta versión de YAM World.|Questo avatar viene da VRoid Hub, assente in questa versione di YAM World.|هذا الأفاتار من VRoid Hub غير المتوفر في هذا الإصدار.|VRoid Hubのアバターですが、このバージョンでは使えません。
+Connectez-vous à VRoid Hub pour retrouver votre avatar.|Sign in to VRoid Hub to get your avatar back.|Conéctate a VRoid Hub para recuperar tu avatar.|Accedi a VRoid Hub per ritrovare il tuo avatar.|اتصل بـ VRoid Hub لاستعادة أفاتارك.|VRoid Hubに接続するとアバターが戻ります。
+Compte suspendu : {0}. |Account suspended: {0}.|Cuenta suspendida: {0}.|Account sospeso: {0}.|الحساب معلّق: {0}.|アカウント停止中：{0}。
+Trace|Trace|Rastro|Traccia|أثر|記録
+Signalement|Report|Denuncia|Segnalazione|بلاغ|通報
+Recours ({0})|Appeals ({0})|Recursos ({0})|Ricorsi ({0})|الاعتراضات ({0})|異議申し立て（{0}）
+Signalements à lire ({0})|Reports to read ({0})|Denuncias por leer ({0})|Segnalazioni da leggere ({0})|بلاغات للقراءة ({0})|未読の通報（{0}）
+Traces techniques ({0})|Technical traces ({0})|Rastros técnicos ({0})|Tracce tecniche ({0})|آثار تقنية ({0})|技術記録（{0}）
+En cours : {0}, jusqu'au {1}.|In progress: {0}, until {1}.|En curso: {0}, hasta el {1}.|In corso: {0}, fino al {1}.|جارٍ الآن: {0}، حتى {1}.|開催中：{0}（{1}まで）
+Votre tchat est coupé pendant {0}.|Your chat is muted for {0}.|Tu chat está silenciado durante {0}.|La tua chat è disattivata per {0}.|تم كتم دردشتك لمدة {0}.|チャットは{0}停止されています。
+Confirmer ?|Confirm?|¿Confirmar?|Confermi?|تأكيد؟|本当に？
+Administration|Administration|Administración|Amministrazione|الإدارة|管理
+Joueurs|Players|Jugadores|Giocatori|اللاعبون|プレイヤー
+Dossiers|Cases|Casos|Fascicoli|الملفات|案件
+Événements|Events|Eventos|Eventi|الفعاليات|イベント
+Journal|Log|Registro|Registro|السجل|記録簿
+Ouvrir|Open|Abrir|Apri|فتح|開く
+En ligne|Online|En línea|Online|متصل|オンライン
+dans une maison|in a house|en una casa|in una casa|في منزل|家の中
+Hors ligne|Offline|Sin conexión|Offline|غير متصل|オフライン
+Personne ne correspond.|No one matches.|Nadie coincide.|Nessuno corrisponde.|لا أحد يطابق.|該当者がいません。
+Nom ou identifiant|Name or identifier|Nombre o identificador|Nome o identificativo|الاسم أو المعرّف|名前かID
+Chercher|Search|Buscar|Cerca|بحث|検索
+Joueur standard|Standard player|Jugador estándar|Giocatore standard|لاعب عادي|一般プレイヤー
+Sans date de fin.|No end date.|Sin fecha de fin.|Senza data di fine.|بلا تاريخ انتهاء.|期限なし。
+Jours YVIP|YVIP days|Días YVIP|Giorni YVIP|أيام YVIP|YVIP日数
+Objet, par son nom|Item, by name|Objeto, por su nombre|Oggetto, per nome|الغرض باسمه|アイテム名
+Raison de la récompense|Reason for the reward|Motivo de la recompensa|Motivo della ricompensa|سبب المكافأة|ごほうびの理由
+Aucun objet de ce nom|No item with that name|Ningún objeto con ese nombre|Nessun oggetto con questo nome|لا غرض بهذا الاسم|その名前のアイテムはありません
+Donner|Give|Dar|Dai|منح|わたす
+Récompense|Reward|Recompensa|Ricompensa|مكافأة|ごほうび
+Raison, montrée à la personne|Reason, shown to the person|Motivo, visible para la persona|Motivo, mostrato alla persona|السبب، ويظهر للشخص|理由（本人に表示）
+C'est fait, et inscrit au journal.|Done, and written in the log.|Hecho y anotado en el registro.|Fatto, e scritto nel registro.|تم وسُجّل.|完了し、記録しました。
+Sanctions|Sanctions|Sanciones|Sanzioni|العقوبات|処分
+Avertir|Warn|Advertir|Avvisa|تنبيه|警告する
+Tchat coupé 10 min|Mute chat 10 min|Silenciar chat 10 min|Chat disattivata 10 min|كتم الدردشة 10 د|チャット停止10分
+Tchat coupé 1 h|Mute chat 1 h|Silenciar chat 1 h|Chat disattivata 1 h|كتم الدردشة 1 س|チャット停止1時間
+Tchat coupé 24 h|Mute chat 24 h|Silenciar chat 24 h|Chat disattivata 24 h|كتم الدردشة 24 س|チャット停止24時間
+Renvoyer sur la place|Send back to the square|Devolver a la plaza|Rimanda in piazza|إعادة إلى الساحة|広場へ戻す
+Lever les sanctions|Lift sanctions|Levantar las sanciones|Revoca le sanzioni|رفع العقوبات|処分を解除
+Suspendre, avec une preuve|Suspend, with evidence|Suspender, con una prueba|Sospendi, con una prova|تعليق مع دليل|証拠を付けて停止
+Aucun signalement ni aucune trace pour ce compte : une suspension n'est pas possible.|No report or trace for this account: a suspension isn't possible.|Ninguna denuncia ni rastro para esta cuenta: no es posible suspenderla.|Nessuna segnalazione né traccia per questo account: la sospensione non è possibile.|لا بلاغ ولا أثر لهذا الحساب: التعليق غير ممكن.|通報も記録もないため、停止できません。
+1 jour|1 day|1 día|1 giorno|يوم واحد|1日
+7 jours|7 days|7 días|7 giorni|7 أيام|7日
+30 jours|30 days|30 días|30 giorni|30 يومًا|30日
+Définitif|Permanent|Definitivo|Definitivo|نهائي|無期限
+La personne lit la raison et peut toujours contester.|The person reads the reason and can always appeal.|La persona lee el motivo y siempre puede recurrir.|La persona legge il motivo e può sempre contestare.|يقرأ الشخص السبب ويمكنه الاعتراض دائمًا.|本人は理由を読み、いつでも異議を申し立てられます。
+Journal de ce compte|This account's log|Registro de esta cuenta|Registro di questo account|سجل هذا الحساب|このアカウントの記録
+Retour aux joueurs|Back to players|Volver a los jugadores|Torna ai giocatori|العودة إلى اللاعبين|プレイヤー一覧へ
+solde modifié|balance altered|saldo modificado|saldo modificato|رصيد معدّل|残高の改変
+score impossible|impossible score|puntuación imposible|punteggio impossibile|نتيجة مستحيلة|ありえないスコア
+vitesse impossible|impossible speed|velocidad imposible|velocità impossibile|سرعة مستحيلة|ありえない速度
+partie importée au-dessus du plafond|imported game above the cap|partida importada por encima del límite|partita importata oltre il limite|جولة مستوردة فوق الحد|上限を超えた引き継ぎ
+essai d'action ADMIN|attempted ADMIN action|intento de acción ADMIN|tentativo di azione ADMIN|محاولة إجراء ADMIN|ADMIN操作の試み
+Réponse|Reply|Respuesta|Risposta|رد|返答
+Accepter|Accept|Aceptar|Accetta|قبول|承認
+Refuser|Refuse|Rechazar|Rifiuta|رفض|拒否
+Lu|Read|Leído|Letto|مقروء|既読
+30 min|30 min|30 min|30 min|30 د|30分
+1 heure|1 hour|1 hora|1 ora|ساعة واحدة|1時間
+2 heures|2 hours|2 horas|2 ore|ساعتان|2時間
+24 heures|24 hours|24 horas|24 ore|24 ساعة|24時間
+Lancer|Start|Iniciar|Avvia|تشغيل|開始
+Revenir au programme habituel|Return to the usual schedule|Volver al programa habitual|Torna al programma abituale|العودة إلى البرنامج المعتاد|通常の予定に戻す
+Annonce envoyée à tout le monde.|Announcement sent to everyone.|Anuncio enviado a todo el mundo.|Annuncio inviato a tutti.|أُرسل الإعلان إلى الجميع.|全員にお知らせを送りました。
+Annonce officielle|Official announcement|Anuncio oficial|Annuncio ufficiale|إعلان رسمي|公式のお知らせ
+Annonce|Announcement|Anuncio|Annuncio|إعلان|お知らせ
+Annoncer|Announce|Anunciar|Annuncia|إعلان الآن|知らせる
+Elle s'affiche chez les personnes en ligne et reste dans les Actualités de YAMIN.|It is shown to people online and stays in YAMIN News.|Se muestra a las personas en línea y queda en las Novedades de YAMIN.|Appare alle persone online e resta nelle Novità di YAMIN.|يظهر للمتصلين ويبقى في أخبار YAMIN.|オンラインの人に表示され、YAMINのニュースに残ります。
+Chaque action est inscrite ici par le serveur. Personne ne peut l'effacer depuis le jeu.|Every action is recorded here by the server. No one can erase it from the game.|El servidor registra aquí cada acción. Nadie puede borrarla desde el juego.|Ogni azione è registrata qui dal server. Nessuno può cancellarla dal gioco.|يسجّل الخادم كل إجراء هنا. لا يمكن لأحد حذفه من اللعبة.|操作はすべてサーバーが記録し、ゲーム内では消せません。
+Plus ancien|Older|Más antiguo|Più vecchi|الأقدم|もっと前
+Rien pour l'instant.|Nothing for now.|Nada por ahora.|Niente per ora.|لا شيء حاليًا.|今はありません。
+jours YVIP|YVIP days|días YVIP|giorni YVIP|أيام YVIP|YVIP日数
+Une récompense pour vous !|A reward for you!|¡Una recompensa para ti!|Una ricompensa per te!|مكافأة لك!|あなたにごほうび！
+Merci !|Thank you!|¡Gracias!|Grazie!|شكرًا!|ありがとう！
+Message de l'administration|Message from the administration|Mensaje de la administración|Messaggio dell'amministrazione|رسالة من الإدارة|運営からのメッセージ
+J'ai compris|I understand|Entendido|Ho capito|فهمت|わかりました

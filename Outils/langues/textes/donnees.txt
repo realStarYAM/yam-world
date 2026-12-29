@@ -1,0 +1,385 @@
+Ronds|Round|Redondos|Rotondi|مستديرة|まるい
+En amande|Almond|Almendrados|A mandorla|لوزية|アーモンド形
+Rêveurs|Dreamy|Soñadores|Sognanti|حالمة|ゆめみがち
+Malicieux|Mischievous|Traviesos|Birichini|مشاكسة|いたずらっぽい
+Sourire|Smile|Sonrisa|Sorriso|ابتسامة|ほほえみ
+Grand sourire|Big smile|Gran sonrisa|Gran sorriso|ابتسامة عريضة|満面の笑み
+Neutre|Neutral|Neutra|Neutra|محايد|ふつう
+Petite moue|Little pout|Pequeño puchero|Piccolo broncio|عبوس لطيف|すねた口
+D'origine|Original|De origen|Originale|أصلي|元のまま
+Tissu|Fabric|Tela|Tessuto|قماش|布
+Satin|Satin|Satén|Raso|ساتان|サテン
+Cuir|Leather|Cuero|Pelle|جلد|レザー
+Métal|Metal|Metal|Metallo|معدن|メタル
+Miroir|Mirror|Espejo|Specchio|مرآة|ミラー
+Holographique|Holographic|Holográfico|Olografico|هولوغرافي|ホログラム
+Uni|Plain|Liso|Tinta unita|سادة|無地
+Marinière|Breton stripes|Marinero|Marinara|خطوط بحرية|マリン
+Rayures|Stripes|Rayas|Righe|خطوط|ストライプ
+Carreaux|Checks|Cuadros|Quadretti|مربعات|チェック
+Pois|Dots|Lunares|Pois|نقاط|水玉
+Étoiles|Stars|Estrellas|Stelle|نجوم|星
+Camouflage|Camouflage|Camuflaje|Mimetico|تمويه|カモフラージュ
+Dégradé|Gradient|Degradado|Sfumato|تدرّج|グラデーション
+Fleurs|Flowers|Flores|Fiori|زهور|花
+Ignames|Yams|Ñames|Ignami|يام|ヤムイモ
+Rond|Round|Redondo|Rotondo|دائري|丸型
+Ovale|Oval|Ovalado|Ovale|بيضاوي|卵型
+Carré|Square|Cuadrado|Quadrato|مربع|四角型
+Petit|Small|Pequeño|Piccolo|صغير|小さめ
+Fin|Thin|Fino|Sottile|رفيع|細め
+Large|Wide|Ancho|Largo|عريض|広め
+Doux|Soft|Suave|Morbido|ناعم|やわらかい
+Épais|Thick|Gruesas|Folte|كثيف|太め
+Droits|Straight|Rectas|Dritte|مستقيمة|まっすぐ
+Fins|Thin|Finas|Sottili|رفيعة|細い
+Classiques|Classic|Clásicas|Classiche|كلاسيكية|クラシック
+Rayons colorés|Coloured spokes|Radios de colores|Raggi colorati|أسلاك ملوّنة|カラースポーク
+Pleines|Solid|Macizas|Piene|مصمتة|ディスク
+Court|Short hair|Corto|Corti|قصير|ショート
+Long|Long|Largo|Lunghi|طويل|ロング
+Boucles|Curls|Rizos|Ricci|مجعّد|カール
+Afro|Afro|Afro|Afro|أفرو|アフロ
+Tresses|Braids|Trenzas|Trecce|ضفائر|三つ編み
+Rasé|Shaved|Rapado|Rasati|حليق|坊主
+Queue haute|High ponytail|Coleta alta|Coda alta|ذيل حصان مرتفع|高めのポニーテール
+Crête|Mohawk|Cresta|Cresta|موهوك|モヒカン
+Sweat|Sweatshirt|Sudadera|Felpa|سترة قطنية|スウェット
+Chemise|Shirt|Camisa|Camicia|قميص|シャツ
+Blouson|Jacket|Cazadora|Giubbotto|جاكيت|ブルゾン
+Robe|Dress|Vestido|Vestito|فستان|ワンピース
+Pantalon|Trousers|Pantalón|Pantaloni|بنطال|パンツ
+Short|Shorts|Pantalón corto|Pantaloncini|شورت|ショートパンツ
+Jupe|Skirt|Falda|Gonna|تنورة|スカート
+Pantalon large|Wide trousers|Pantalón ancho|Pantaloni larghi|بنطال واسع|ワイドパンツ
+Baskets|Trainers|Zapatillas|Scarpe da ginnastica|حذاء رياضي|スニーカー
+Sandales|Sandals|Sandalias|Sandali|صندل|サンダル
+Bottes|Boots|Botas|Stivali|جزمة|ブーツ
+Foulard|Scarf|Pañuelo|Foulard|وشاح|スカーフ
+Bonnet|Beanie|Gorro|Berretto|قبعة صوفية|ニット帽
+Chapeau de paille|Straw hat|Sombrero de paja|Cappello di paglia|قبعة قش|麦わら帽子
+Casque audio|Headphones|Auriculares|Cuffie|سماعات رأس|ヘッドホン
+Couronne de feuilles|Leaf crown|Corona de hojas|Corona di foglie|تاج من الأوراق|葉っぱの冠
+Lunettes rondes|Round glasses|Gafas redondas|Occhiali tondi|نظارات دائرية|丸めがね
+Lunettes de soleil|Sunglasses|Gafas de sol|Occhiali da sole|نظارات شمسية|サングラス
+Taches de rousseur|Freckles|Pecas|Lentiggini|نمش|そばかす
+Sac à dos|Backpack|Mochila|Zaino|حقيبة ظهر|リュック
+Cape|Cape|Capa|Mantello|عباءة|マント
+Ailes de feuilles|Leaf wings|Alas de hojas|Ali di foglie|أجنحة من الأوراق|葉っぱの羽
+Ombre|Shadow|Sombra|Ombra|ظل|シャドウ
+Long et lisse|Long and sleek|Largo y liso|Lunghi e lisci|طويل وأملس|ロングストレート
+Macarons|Hair buns|Moños|Chignon laterali|كعكتان|おだんご
+Couettes|Bunches|Coletas|Codini|ذيلان|ツインテール
+Neige|Snow|Nieve|Neve|ثلج|スノー
+Carré perle|Pearl bob|Melena perla|Caschetto perla|قصة لؤلؤية|パールボブ
+Court bicolore|Two-tone short|Corto bicolor|Corti bicolore|قصير بلونين|ツートンショート
+Gilet et chemise|Waistcoat and shirt|Chaleco y camisa|Gilet e camicia|صدرية وقميص|ベストとシャツ
+Robe à manches|Dress with sleeves|Vestido con mangas|Vestito con maniche|فستان بأكمام|袖付きワンピース
+Robe champêtre|Country dress|Vestido campestre|Vestito campestre|فستان ريفي|カントリードレス
+Robe bonbon|Candy dress|Vestido caramelo|Vestito caramella|فستان الحلوى|キャンディドレス
+Manteau d'ombre|Shadow coat|Abrigo de sombra|Cappotto d'ombra|معطف الظل|影のコート
+Tunique néon|Neon tunic|Túnica neón|Tunica neon|سترة نيون|ネオンチュニック
+Legging|Leggings|Mallas|Leggings|ليغنغ|レギンス
+Mocassins|Loafers|Mocasines|Mocassini|حذاء موكاسان|ローファー
+Bottines à lacets|Lace-up ankle boots|Botines de cordones|Stivaletti con lacci|جزمة قصيرة برباط|編み上げブーツ
+Compensées d'ombre|Shadow platforms|Plataformas de sombra|Zeppe d'ombra|حذاء الظل المرتفع|影の厚底靴
+Bottines néon|Neon ankle boots|Botines neón|Stivaletti neon|جزمة نيون قصيرة|ネオンブーツ
+Veste ouverte|Open jacket|Chaqueta abierta|Giacca aperta|سترة مفتوحة|オープンジャケット
+Gilet sans manches|Sleeveless waistcoat|Chaleco sin mangas|Gilet senza maniche|صدرية بلا أكمام|ノースリーブベスト
+Chaussettes hautes|Knee socks|Calcetines altos|Calze alte|جوارب طويلة|ハイソックス
+Chaussettes à dentelle|Lace socks|Calcetines de encaje|Calze di pizzo|جوارب دانتيل|レースソックス
+Collant|Tights|Medias|Collant|جوارب نايلون|タイツ
+Combinaison néon|Neon jumpsuit|Mono neón|Tuta neon|بدلة نيون|ネオンスーツ
+Cravate|Tie|Corbata|Cravatta|ربطة عنق|ネクタイ
+Oreilles de chat|Cat ears|Orejas de gato|Orecchie da gatto|أذنا قطة|ねこ耳
+Fauteuil de ville|City wheelchair|Silla urbana|Carrozzina da città|كرسي المدينة|シティ車いす
+Fauteuil sport|Sports wheelchair|Silla deportiva|Carrozzina sportiva|كرسي رياضي|スポーツ車いす
+Fauteuil électrique|Power wheelchair|Silla eléctrica|Carrozzina elettrica|كرسي كهربائي|電動車いす
+Électrique six roues|Six-wheel power chair|Eléctrica de seis ruedas|Elettrica a sei ruote|كهربائي بست عجلات|六輪電動車いす
+Manuel et e-pilot|Manual with e-pilot|Manual y e-pilot|Manuale con e-pilot|يدوي مع e-pilot|手動＋e-pilot
+T-shirt Streetwear|Streetwear T-shirt|Camiseta Streetwear|T-shirt Streetwear|تيشيرت Streetwear|Streetwear Tシャツ
+Sweat Streetwear|Streetwear sweatshirt|Sudadera Streetwear|Felpa Streetwear|سترة قطنية Streetwear|Streetwear スウェット
+Blouson Streetwear|Streetwear bomber|Cazadora Streetwear|Giubbotto Streetwear|جاكيت Streetwear|Streetwear ブルゾン
+Veste Streetwear|Streetwear jacket|Chaqueta Streetwear|Giacca Streetwear|سترة Streetwear|Streetwear ジャケット
+Pantalon Streetwear|Streetwear trousers|Pantalón Streetwear|Pantaloni Streetwear|بنطال Streetwear|Streetwear パンツ
+Short Streetwear|Streetwear shorts|Pantalón corto Streetwear|Pantaloncini Streetwear|شورت Streetwear|Streetwear ショートパンツ
+Baskets Streetwear|Streetwear trainers|Zapatillas Streetwear|Scarpe Streetwear|حذاء Streetwear|Streetwear スニーカー
+Casquette Streetwear|Streetwear cap|Gorra Streetwear|Cappellino Streetwear|قبعة Streetwear|Streetwear キャップ
+Béret|Beret|Boina|Basco|بيريه|ベレー帽
+Couronne de fleurs|Flower crown|Corona de flores|Corona di fiori|تاج من الزهور|花かんむり
+Lunettes étoiles|Star glasses|Gafas de estrella|Occhiali a stella|نظارات نجوم|星のめがね
+Ailes de papillon|Butterfly wings|Alas de mariposa|Ali di farfalla|أجنحة فراشة|ちょうの羽
+T-shirt Potager|Veggie patch T-shirt|Camiseta Huerto|T-shirt Orto|تيشيرت البستان|菜園Tシャツ
+Veste Potager|Veggie patch jacket|Chaqueta Huerto|Giacca Orto|سترة البستان|菜園ジャケット
+Sweat Nuit étoilée|Starry night sweatshirt|Sudadera Noche estrellada|Felpa Notte stellata|سترة ليلة النجوم|星空スウェット
+Pantalon Nuit étoilée|Starry night trousers|Pantalón Noche estrellada|Pantaloni Notte stellata|بنطال ليلة النجوم|星空パンツ
+Couronne dorée|Golden crown|Corona dorada|Corona dorata|تاج ذهبي|金の冠
+Ailes d'or|Golden wings|Alas de oro|Ali d'oro|أجنحة ذهبية|金の羽
+Lunettes dorées|Golden glasses|Gafas doradas|Occhiali dorati|نظارات ذهبية|金のめがね
+Sweat YVIP|YVIP sweatshirt|Sudadera YVIP|Felpa YVIP|سترة قطنية YVIP|YVIP スウェット
+Veste YVIP|YVIP jacket|Chaqueta YVIP|Giacca YVIP|سترة YVIP|YVIP ジャケット
+Pantalon YVIP|YVIP trousers|Pantalón YVIP|Pantaloni YVIP|بنطال YVIP|YVIP パンツ
+Baskets YVIP|YVIP trainers|Zapatillas YVIP|Scarpe YVIP|حذاء YVIP|YVIP スニーカー
+Couronne de givre|Frost crown|Corona de escarcha|Corona di brina|تاج الصقيع|霜の冠
+Calendrier d’hiver|Winter calendar|Calendario de invierno|Calendario d'inverno|تقويم الشتاء|冬のカレンダー
+Chapeau de fête|Party hat|Gorro de fiesta|Cappellino da festa|قبعة الحفلة|パーティーハット
+Anniversaire de YAM World|YAM World's birthday|Cumpleaños de YAM World|Compleanno di YAM World|عيد ميلاد YAM World|YAM Worldの誕生日
+Chaise|Chair|Silla|Sedia|كرسي|いす
+Fauteuil|Armchair|Sillón|Poltrona|أريكة فردية|ひとり掛けソファ
+Canapé|Sofa|Sofá|Divano|أريكة|ソファ
+Table basse|Coffee table|Mesa baja|Tavolino|طاولة قهوة|ローテーブル
+Bureau|Desk|Escritorio|Scrivania|مكتب|デスク
+Bureau et Mac Pro|Desk with Mac Pro|Escritorio con Mac Pro|Scrivania con Mac Pro|مكتب مع Mac Pro|Mac Pro付きデスク
+Lit|Bed|Cama|Letto|سرير|ベッド
+Tapis|Rug|Alfombra|Tappeto|سجادة|ラグ
+Plante|Plant|Planta|Pianta|نبتة|観葉植物
+Lampadaire|Floor lamp|Lámpara de pie|Lampada da terra|مصباح أرضي|フロアランプ
+Bibliothèque|Bookcase|Biblioteca|Libreria|مكتبة|本棚
+Télévision|Television|Televisión|Televisore|تلفاز|テレビ
+Aquarium|Aquarium|Acuario|Acquario|حوض أسماك|水そう
+Juke-box|Jukebox|Gramola|Jukebox|جهاز موسيقى|ジュークボックス
+Borne d'arcade|Arcade cabinet|Máquina recreativa|Cabinato arcade|جهاز ألعاب|アーケード筐体
+Fontaine aux vœux|Wishing fountain|Fuente de los deseos|Fontana dei desideri|نافورة الأمنيات|願いの噴水
+Banc|Bench|Banco|Panchina|مقعد|ベンチ
+Arbre|Tree|Árbol|Albero|شجرة|木
+Buisson|Bush|Arbusto|Cespuglio|شجيرة|しげみ
+Réverbère|Street lamp|Farola|Lampione|عمود إنارة|街灯
+Étal de la boutique|Shop stall|Puesto de la tienda|Bancarella del negozio|كشك المتجر|ショップの屋台
+Panneau des événements|Events board|Panel de eventos|Bacheca eventi|لوحة الفعاليات|イベント掲示板
+Comptoir|Counter|Mostrador|Bancone|منضدة|カウンター
+Rang d'ignames|Row of yams|Hilera de ñames|Filare di ignami|صف من اليام|ヤムイモの畝
+Mare|Pond|Estanque|Laghetto|بركة|池
+Concession YAM Motors|YAM Motors dealership|Concesionario YAM Motors|Concessionaria YAM Motors|معرض YAM Motors|YAM Motors ショールーム
+BMW M8 exposée|BMW M8 on display|BMW M8 en exposición|BMW M8 in esposizione|BMW M8 معروضة|BMW M8 展示車
+Yamini exposée|Yamini on display|Yamini en exposición|Yamini in esposizione|Yamini معروضة|Yamini 展示車
+Garage personnel|Personal garage|Garaje personal|Garage personale|مرآب شخصي|マイガレージ
+Immeuble|Building|Edificio|Palazzo|مبنى|ビル
+Magasin de meubles|Furniture shop|Tienda de muebles|Negozio di mobili|متجر أثاث|家具店
+Arche de voyage|Travel arch|Arco de viaje|Arco di viaggio|بوابة السفر|旅のアーチ
+Barrière fleurie|Flowered fence|Valla florida|Recinto fiorito|سياج مزهر|花のさく
+Grand palmier|Tall palm tree|Palmera grande|Grande palma|نخلة كبيرة|大きなヤシの木
+Tapis rond|Round rug|Alfombra redonda|Tappeto rotondo|سجادة دائرية|丸いラグ
+Paravent|Folding screen|Biombo|Paravento|حاجز قابل للطي|ついたて
+Table de fête|Party table|Mesa de fiesta|Tavolo da festa|طاولة حفلة|パーティーテーブル
+Fauteuil coque|Shell armchair|Sillón concha|Poltrona a conchiglia|أريكة صدفية|シェルチェア
+Banquette|Banquette|Banqueta|Panca imbottita|مقعد طويل|長いす
+Petit bassin|Small pool|Pequeño estanque|Piccola vasca|حوض صغير|小さな水盤
+Cuisine|Kitchen|Cocina|Cucina|مطبخ|キッチン
+Piano du potager|Veggie patch piano|Piano del huerto|Pianoforte dell'orto|بيانو البستان|菜園のピアノ
+Tapis doré|Golden rug|Alfombra dorada|Tappeto dorato|سجادة ذهبية|金のラグ
+Lampe dorée|Golden lamp|Lámpara dorada|Lampada dorata|مصباح ذهبي|金のランプ
+Igname d'or|Golden yam|Ñame de oro|Igname d'oro|يام ذهبي|金のヤムイモ
+Trône doré|Golden throne|Trono dorado|Trono dorato|عرش ذهبي|金の玉座
+Lanterne de givre|Frost lantern|Farol de escarcha|Lanterna di brina|فانوس الصقيع|霜のランタン
+Arche de fleurs|Flower arch|Arco de flores|Arco di fiori|قوس الزهور|花のアーチ
+Calendrier de printemps|Spring calendar|Calendario de primavera|Calendario di primavera|تقويم الربيع|春のカレンダー
+Parasol|Parasol|Sombrilla|Ombrellone|مظلة شمسية|パラソル
+Calendrier d’été|Summer calendar|Calendario de verano|Calendario d'estate|تقويم الصيف|夏のカレンダー
+Courge rieuse|Laughing pumpkin|Calabaza risueña|Zucca ridente|يقطينة ضاحكة|笑うかぼちゃ
+Calendrier d’Halloween|Halloween calendar|Calendario de Halloween|Calendario di Halloween|تقويم هالووين|ハロウィンカレンダー
+Lanternes étoilées|Starry lanterns|Farolillos estrellados|Lanterne stellate|فوانيس مرصعة بالنجوم|星のランタン
+Calendrier de Ramadan|Ramadan calendar|Calendario de Ramadán|Calendario del Ramadan|تقويم رمضان|ラマダンカレンダー
+Table des douceurs|Table of sweets|Mesa de dulces|Tavola dei dolci|طاولة الحلويات|お菓子のテーブル
+Calendrier de l’Aïd|Eid calendar|Calendario del Eid|Calendario dell'Eid|تقويم العيد|イードカレンダー
+Grand gâteau d’igname|Big yam cake|Gran pastel de ñame|Grande torta di igname|كعكة اليام الكبيرة|大きなヤムイモケーキ
+Objet surprise|Mystery item|Objeto sorpresa|Oggetto a sorpresa|غرض مفاجئ|びっくりアイテム
+Lieu surprise|Mystery place|Lugar sorpresa|Luogo a sorpresa|مكان مفاجئ|びっくりスポット
+Ce lieu n'a pas encore de description.|This place has no description yet.|Este lugar aún no tiene descripción.|Questo luogo non ha ancora una descrizione.|لا يوجد وصف لهذا المكان بعد.|この場所の説明はまだありません。
+Parquet miel|Honey parquet|Parqué miel|Parquet miele|باركيه عسلي|はちみつ色の床
+Parquet sombre|Dark parquet|Parqué oscuro|Parquet scuro|باركيه داكن|濃い色の床
+Damier crème|Cream checkerboard|Damero crema|Scacchiera crema|رقعة كريمية|クリームの市松
+Moquette prune|Plum carpet|Moqueta ciruela|Moquette prugna|موكيت برقوقي|プラム色のカーペット
+Carreaux verts|Green tiles|Azulejos verdes|Piastrelle verdi|بلاط أخضر|緑のタイル
+Dalles claires|Light slabs|Losas claras|Lastre chiare|بلاط فاتح|明るい石だたみ
+Pelouse|Lawn|Césped|Prato|عشب|芝生
+Marbre doré|Golden marble|Mármol dorado|Marmo dorato|رخام ذهبي|金の大理石
+Pêche|Peach|Melocotón|Pesca|خوخي|ピーチ
+Crème|Cream|Crema|Crema|كريمي|クリーム
+Lilas|Lilac|Lila|Lilla|ليلكي|ライラック
+Sauge|Sage|Salvia|Salvia|أخضر مريمية|セージ
+Bleu nuit|Midnight blue|Azul noche|Blu notte|أزرق ليلي|ミッドナイトブルー
+Corail|Coral|Coral|Corallo|مرجاني|コーラル
+Menthe|Mint|Menta|Menta|نعناعي|ミント
+Champagne doré|Golden champagne|Champán dorado|Champagne dorato|شمبانيا ذهبي|シャンパンゴールド
+Place de l'Igname|Yam Square|Plaza del Ñame|Piazza dell'Igname|ساحة اليام|ヤムイモ広場
+Le cœur de la ville : fontaine, boutique et rencontres.|The heart of the city: fountain, shop and new friends.|El corazón de la ciudad: fuente, tienda y encuentros.|Il cuore della città: fontana, negozio e incontri.|قلب المدينة: نافورة ومتجر ولقاءات.|街の中心。噴水とお店、出会いの場所。
+Routes, parkings, garage personnel et concession automobile.|Roads, car parks, personal garage and car dealership.|Calles, aparcamientos, garaje personal y concesionario.|Strade, parcheggi, garage personale e concessionaria.|طرق ومواقف ومرآب شخصي ومعرض سيارات.|道路、駐車場、マイガレージ、カーショップ。
+Café du Tubercule|Tuber Café|Café del Tubérculo|Caffè del Tubero|مقهى الدرنة|おいもカフェ
+Canapés, juke-box et piste de danse.|Sofas, jukebox and dance floor.|Sofás, gramola y pista de baile.|Divani, jukebox e pista da ballo.|أرائك وجهاز موسيقى وساحة رقص.|ソファとジュークボックス、ダンスフロア。
+Jardin des Récoltes|Harvest Garden|Jardín de las Cosechas|Giardino dei Raccolti|حديقة الحصاد|収穫の庭
+Une mare, des cultures et le mini-jeu de récolte.|A pond, crops and the harvest mini-game.|Un estanque, cultivos y el minijuego de cosecha.|Un laghetto, coltivazioni e il minigioco del raccolto.|بركة ومزروعات ولعبة الحصاد المصغّرة.|池と畑、収穫ミニゲーム。
+Salut|Hi|Saludo|Ciao|تحية|やあ
+Danser|Dance|Bailar|Ballare|رقص|おどる
+Rire|Laugh|Reír|Ridere|ضحك|わらう
+Bravo|Bravo|Bravo|Bravo|أحسنت|拍手
+Sauter|Jump|Saltar|Saltare|قفز|ジャンプ
+Triste|Sad|Triste|Triste|حزين|かなしい
+Dodo|Sleep|Dormir|Nanna|نوم|おやすみ
+Salut tout le monde !|Hi everyone!|¡Hola a todo el mundo!|Ciao a tutti!|مرحبًا بالجميع!|みんな、こんにちは！
+Comment ça va ?|How are you?|¿Qué tal?|Come va?|كيف الحال؟|元気？
+Très bien, merci !|Very well, thanks!|¡Muy bien, gracias!|Benissimo, grazie!|بخير، شكرًا!|元気だよ、ありがとう！
+J'adore ta tenue !|I love your outfit!|¡Me encanta tu ropa!|Adoro il tuo look!|تعجبني إطلالتك!|その服、すてき！
+On danse ?|Shall we dance?|¿Bailamos?|Balliamo?|هل نرقص؟|おどらない？
+On fait un mini-jeu ?|Shall we play a mini-game?|¿Jugamos a un minijuego?|Facciamo un minigioco?|هل نلعب لعبة مصغّرة؟|ミニゲームしない？
+Tu veux visiter ma maison ?|Do you want to visit my house?|¿Quieres visitar mi casa?|Vuoi visitare casa mia?|هل تريد زيارة منزلي؟|うちに遊びに来る？
+Bien joué !|Well played!|¡Bien jugado!|Ben fatto!|لعب رائع!|ナイスプレー！
+Merci beaucoup !|Thank you so much!|¡Muchas gracias!|Grazie mille!|شكرًا جزيلًا!|どうもありがとう！
+Oui !|Yes!|¡Sí!|Sì!|نعم!|うん！
+Non merci.|No, thanks.|No, gracias.|No, grazie.|لا، شكرًا.|ううん、大丈夫。
+Rendez-vous à la fontaine !|Meet me at the fountain!|¡Nos vemos en la fuente!|Ci vediamo alla fontana!|نلتقي عند النافورة!|噴水で会おう！
+Je reviens vite.|I'll be right back.|Vuelvo enseguida.|Torno subito.|سأعود سريعًا.|すぐ戻るね。
+À bientôt !|See you soon!|¡Hasta pronto!|A presto!|إلى اللقاء!|またね！
+Insultes ou harcèlement|Insults or harassment|Insultos o acoso|Insulti o molestie|إهانات أو مضايقة|暴言・いやがらせ
+Demande d'infos personnelles|Asking for personal information|Petición de datos personales|Richiesta di dati personali|طلب معلومات شخصية|個人情報を聞かれた
+Propos inappropriés|Inappropriate remarks|Comentarios inapropiados|Commenti inappropriati|كلام غير لائق|不適切な発言
+Pseudo inapproprié|Inappropriate nickname|Apodo inapropiado|Nickname inappropriato|اسم مستعار غير لائق|不適切な名前
+Triche ou arnaque|Cheating or scam|Trampa o estafa|Imbroglio o truffa|غش أو احتيال|不正・詐欺
+Récolte express|Express harvest|Cosecha exprés|Raccolto express|الحصاد السريع|スピード収穫
+Attrapez les ignames, évitez les cailloux. 30 secondes.|Catch the yams, avoid the pebbles. 30 seconds.|Atrapa los ñames y evita las piedras. 30 segundos.|Prendi gli ignami, evita i sassi. 30 secondi.|التقط اليام وتجنّب الحصى. 30 ثانية.|ヤムイモを取って、石はよけよう。30秒。
+Mémo des ignames|Yam memory|Memoria de ñames|Memory degli ignami|ذاكرة اليام|ヤムイモ神経衰弱
+Retrouvez les huit paires avec le moins d'essais possible.|Find the eight pairs in as few tries as possible.|Encuentra las ocho parejas con los menos intentos posibles.|Trova le otto coppie con meno tentativi possibile.|اعثر على الأزواج الثمانية بأقل عدد من المحاولات.|できるだけ少ない回数で8組をそろえよう。
+Fusion 2048|Fusion 2048|Fusión 2048|Fusione 2048|دمج 2048|フュージョン2048
+Glissez les tuiles, fusionnez les nombres égaux. Atteindre 2048 rapporte 5 YAMS.|Slide the tiles and merge equal numbers. Reaching 2048 earns 5 YAMS.|Desliza las fichas y une los números iguales. Llegar a 2048 da 5 YAMS.|Sposta le tessere e unisci i numeri uguali. Arrivare a 2048 vale 5 YAMS.|حرّك المربعات وادمج الأرقام المتساوية. الوصول إلى 2048 يمنحك 5 YAMS.|タイルを動かして同じ数を合体。2048で5 YAMS。
+Chasse aux ignames dorées|Golden yam hunt|Caza de ñames dorados|Caccia agli ignami dorati|البحث عن اليام الذهبي|金のヤムイモさがし
+Ramassez les ignames dorées dans les lieux extérieurs : 5 YAMS chacune.|Pick up golden yams in outdoor places: 5 YAMS each.|Recoge ñames dorados en los lugares al aire libre: 5 YAMS cada uno.|Raccogli gli ignami dorati nei luoghi all'aperto: 5 YAMS ciascuno.|اجمع اليام الذهبي في الأماكن الخارجية: 5 YAMS لكل واحدة.|屋外で金のヤムイモを拾おう。1個5 YAMS。
+Soirée dansante|Dance night|Noche de baile|Serata danzante|سهرة رقص|ダンスナイト
+Dansez sur la piste du café : 3 YAMS toutes les 10 secondes.|Dance on the café floor: 3 YAMS every 10 seconds.|Baila en la pista del café: 3 YAMS cada 10 segundos.|Balla sulla pista del caffè: 3 YAMS ogni 10 secondi.|ارقص في ساحة المقهى: 3 YAMS كل 10 ثوانٍ.|カフェのフロアでおどると10秒ごとに3 YAMS。
+Récolte double|Double harvest|Cosecha doble|Raccolto doppio|حصاد مضاعف|収穫2倍
+Les IAMS des mini-jeux sont doublés, dans la limite de 200 par jour.|Mini-game IAMS are doubled, up to 200 per day.|Los IAMS de los minijuegos se duplican, hasta 200 al día.|Gli IAMS dei minigiochi sono raddoppiati, fino a 200 al giorno.|تتضاعف IAMS الألعاب المصغّرة، بحد أقصى 200 يوميًا.|ミニゲームのIAMSが2倍。1日200まで。
+Victoire|Victory|Victoria|Vittoria|انتصار|勝利
+Révérence|Bow|Reverencia|Inchino|انحناءة|おじぎ
+Robot|Robot|Robot|Robot|روبوت|ロボット
+Vague|Wave|Ola|Onda|موجة|ウェーブ
+Pas chassé|Side step|Paso lateral|Passo laterale|خطوة جانبية|サイドステップ
+Salut royal|Royal wave|Saludo real|Saluto reale|تحية ملكية|ロイヤルあいさつ
+Danse royale|Royal dance|Baile real|Danza reale|رقصة ملكية|ロイヤルダンス
+Liquid Glass Or|Liquid Glass Gold|Liquid Glass Oro|Liquid Glass Oro|Liquid Glass ذهبي|Liquid Glass ゴールド
+RGB Or|RGB Gold|RGB Oro|RGB Oro|RGB ذهبي|RGB ゴールド
+Or|Gold|Oro|Oro|ذهبي|ゴールド
+Nuit|Night|Noche|Notte|ليل|夜
+Galaxie|Galaxy|Galaxia|Galassia|مجرّة|銀河
+Aurore|Aurora|Aurora|Aurora|شفق|オーロラ
+Jardin|Garden|Jardín|Giardino|حديقة|庭
+Lagon|Lagoon|Laguna|Laguna|بحيرة|ラグーン
+Calendrier du mois|Calendar of the month|Calendario del mes|Calendario del mese|تقويم الشهر|今月のカレンダー
+Parcours YAMS|YAMS path|Ruta YAMS|Percorso YAMS|مسار YAMS|YAMSコース
+Surtout des YAMS.|Mostly YAMS.|Sobre todo YAMS.|Soprattutto YAMS.|معظمها YAMS.|YAMSが中心。
+Parcours IAMS|IAMS path|Ruta IAMS|Percorso IAMS|مسار IAMS|IAMSコース
+Surtout des IAMS.|Mostly IAMS.|Sobre todo IAMS.|Soprattutto IAMS.|معظمها IAMS.|IAMSが中心。
+Parcours Déco et style|Decor and style path|Ruta Decoración y estilo|Percorso Arredo e stile|مسار الديكور والأناقة|インテリア＆スタイルコース
+Meubles, accessoires et quelques IAMS.|Furniture, accessories and a few IAMS.|Muebles, accesorios y algunos IAMS.|Mobili, accessori e qualche IAMS.|أثاث وإكسسوارات وبعض IAMS.|家具とアクセサリー、少しのIAMS。
+Lanternes, givre et chocolat chaud au potager.|Lanterns, frost and hot chocolate in the veggie patch.|Farolillos, escarcha y chocolate caliente en el huerto.|Lanterne, brina e cioccolata calda nell'orto.|فوانيس وصقيع وشوكولاتة ساخنة في البستان.|菜園にランタンと霜とホットチョコレート。
+Les ignames fleurissent.|The yams are in bloom.|Los ñames florecen.|Gli ignami fioriscono.|اليام يُزهر.|ヤムイモの花が咲きました。
+Soleil, ombre et grandes récoltes.|Sun, shade and big harvests.|Sol, sombra y grandes cosechas.|Sole, ombra e grandi raccolti.|شمس وظل وحصاد وفير.|太陽と木かげと大収穫。
+Des courges qui sourient, rien qui fait peur.|Smiling pumpkins, nothing scary.|Calabazas que sonríen, nada que dé miedo.|Zucche che sorridono, niente di pauroso.|يقطينات مبتسمة ولا شيء مخيف.|にっこりかぼちゃ。こわいものはなし。
+Trente soirs de lanternes et d’étoiles.|Thirty evenings of lanterns and stars.|Treinta noches de farolillos y estrellas.|Trenta sere di lanterne e stelle.|ثلاثون ليلة من الفوانيس والنجوم.|ランタンと星の30夜。
+Douceurs à partager entre amis.|Sweets to share with friends.|Dulces para compartir con amigos.|Dolci da condividere con gli amici.|حلويات نتقاسمها مع الأصدقاء.|友だちと分け合うお菓子。
+Le potager souffle ses bougies.|The veggie patch blows out its candles.|El huerto sopla las velas.|L'orto soffia sulle candeline.|البستان يطفئ شموعه.|菜園がろうそくを吹き消します。
+Week-end doré|Golden weekend|Fin de semana dorado|Weekend dorato|عطلة ذهبية|ゴールデンウィークエンド
+Le samedi et le dimanche, les YAMS et les IAMS de la roue sont doublés.|On Saturdays and Sundays, YAMS and IAMS from the wheel are doubled.|Los sábados y domingos, los YAMS e IAMS de la rueda se duplican.|Il sabato e la domenica, YAMS e IAMS della ruota sono raddoppiati.|يومي السبت والأحد تتضاعف YAMS وIAMS العجلة.|土日はルーレットのYAMSとIAMSが2倍。
+Promenade de Yamou|Walking Yamou|Paseo de Yamou|Passeggiata di Yamou|نزهة Yamou|Yamouのおさんぽ
+Promenez Yamou, la petite boule de feuilles du potager : 60 cases à pied ou en fauteuil.|Walk Yamou, the veggie patch's little ball of leaves: 60 tiles on foot or by wheelchair.|Pasea a Yamou, la bolita de hojas del huerto: 60 casillas a pie o en silla.|Porta a spasso Yamou, la pallina di foglie dell'orto: 60 caselle a piedi o in carrozzina.|تنزّه مع Yamou، كرة الأوراق الصغيرة: 60 خانة سيرًا أو بالكرسي المتحرك.|葉っぱの小さなボールYamouとおさんぽ。徒歩か車いすで60マス。
+Reporter du potager|Veggie patch reporter|Reportaje del huerto|Reporter dell'orto|مراسل البستان|菜園レポーター
+Prenez une photo avec YAM Camera dans un lieu où un événement est en cours.|Take a photo with YAM Camera in a place where an event is on.|Haz una foto con YAM Camera en un lugar con un evento en curso.|Scatta una foto con YAM Camera in un luogo con un evento in corso.|التقط صورة بـ YAM Camera في مكان تقام فيه فعالية.|イベント開催中の場所でYAM Cameraで写真をとろう。
+Tournée des mini-jeux|Mini-game tour|Ronda de minijuegos|Tour dei minigiochi|جولة الألعاب المصغّرة|ミニゲームめぐり
+Terminez trois mini-jeux avec au moins un point.|Finish three mini-games with at least one point.|Termina tres minijuegos con al menos un punto.|Finisci tre minigiochi con almeno un punto.|أكمل ثلاث ألعاب مصغّرة بنقطة واحدة على الأقل.|1点以上でミニゲームを3回クリア。
+Grande récolte|Big harvest|Gran cosecha|Grande raccolto|حصاد كبير|大収穫
+Récoltez 60 ignames en jouant à Récolte express.|Harvest 60 yams by playing Express harvest.|Cosecha 60 ñames jugando a Cosecha exprés.|Raccogli 60 ignami giocando a Raccolto express.|احصد 60 يامًا في لعبة الحصاد السريع.|スピード収穫でヤムイモを60個集めよう。
+Fête à la maison|House party|Fiesta en casa|Festa in casa|حفلة في المنزل|おうちパーティー
+Posez un juke-box ou un piano chez vous, ouvrez votre maison et dansez-y trois minutes.|Place a jukebox or piano at home, open your house and dance there for three minutes.|Pon una gramola o un piano en casa, ábrela y baila allí tres minutos.|Metti un jukebox o un pianoforte a casa, aprila e balla per tre minuti.|ضع جهاز موسيقى أو بيانو في منزلك، وافتحه وارقص فيه ثلاث دقائق.|家にジュークボックスかピアノを置き、家を公開して3分おどろう。
+Styliste du jour|Stylist of the day|Estilista del día|Stilista del giorno|منسّق أزياء اليوم|今日のスタイリスト
+Créez une tenue : changez au moins quatre éléments de votre apparence.|Create an outfit: change at least four parts of your look.|Crea un conjunto: cambia al menos cuatro elementos de tu aspecto.|Crea un look: cambia almeno quattro elementi del tuo aspetto.|صمّم إطلالة: غيّر أربعة عناصر على الأقل من مظهرك.|見た目を4か所以上変えてコーデを作ろう。
+Bonjour, voisins !|Hello, neighbours!|¡Hola, vecindario!|Ciao, vicini!|مرحبًا أيها الجيران!|こんにちは、ご近所さん！
+Saluez les habitants sur la place, au café, au jardin et en ville.|Greet the residents in the square, the café, the garden and the city.|Saluda a los habitantes en la plaza, el café, el jardín y la ciudad.|Saluta gli abitanti in piazza, al caffè, in giardino e in città.|حيِّ السكان في الساحة والمقهى والحديقة والمدينة.|広場、カフェ、庭、街で住人にあいさつしよう。
+Tour du monde des ignames|Yam world tour|Vuelta al mundo de los ñames|Giro del mondo degli ignami|جولة اليام حول العالم|ヤムイモ世界一周
+Visitez quatre lieux différents. La récompense arrive au bout de quatre heures.|Visit four different places. The reward arrives after four hours.|Visita cuatro lugares distintos. La recompensa llega al cabo de cuatro horas.|Visita quattro luoghi diversi. La ricompensa arriva dopo quattro ore.|زر أربعة أماكن مختلفة. تصل المكافأة بعد أربع ساعات.|4つの場所を訪れよう。ごほうびは4時間後。
+Veille du potager|Veggie patch watch|Guardia del huerto|Veglia dell'orto|سهرة البستان|菜園の見守り
+Récoltez 30 ignames, puis laissez pousser pendant huit heures.|Harvest 30 yams, then let them grow for eight hours.|Cosecha 30 ñames y déjalos crecer ocho horas.|Raccogli 30 ignami, poi lascia crescere per otto ore.|احصد 30 يامًا ثم دعها تنمو ثماني ساعات.|ヤムイモを30個収穫し、8時間育てよう。
+Soirée de gala|Gala evening|Noche de gala|Serata di gala|سهرة غالا|ガラパーティー
+Dansez cinq minutes, où vous voulez.|Dance for five minutes, wherever you like.|Baila cinco minutos, donde quieras.|Balla cinque minuti, dove vuoi.|ارقص خمس دقائق أينما تشاء.|好きな場所で5分おどろう。
+Sentier doré|Golden trail|Sendero dorado|Sentiero dorato|الدرب الذهبي|黄金の小道
+Parcourez 150 cases avec Yamou.|Cover 150 tiles with Yamou.|Recorre 150 casillas con Yamou.|Percorri 150 caselle con Yamou.|اقطع 150 خانة مع Yamou.|Yamouと150マス歩こう。
+Agrandissement de la maison|House extension|Ampliación de la casa|Ampliamento della casa|توسعة المنزل|家の増築
+Votre maison peut aller jusqu’à 12 cases sur 12.|Your house can grow up to 12 by 12 tiles.|Tu casa puede llegar a 12 por 12 casillas.|La tua casa può arrivare a 12 caselle per 12.|يمكن أن يصل منزلك إلى 12 × 12 خانة.|家を最大12×12マスまで広げられます。
+Terrain Studio|Studio plot|Terreno Estudio|Terreno Studio|أرض استوديو|スタジオ用地
+Un petit lieu de 8 cases sur 8.|A small place of 8 by 8 tiles.|Un lugar pequeño de 8 por 8 casillas.|Un piccolo luogo di 8 caselle per 8.|مكان صغير من 8 × 8 خانات.|8×8マスの小さな場所。
+Terrain Jardin|Garden plot|Terreno Jardín|Terreno Giardino|أرض حديقة|ガーデン用地
+Un lieu en plein air, jusqu’à 12 cases sur 12.|An open-air place, up to 12 by 12 tiles.|Un lugar al aire libre, de hasta 12 por 12 casillas.|Un luogo all'aperto, fino a 12 caselle per 12.|مكان في الهواء الطلق حتى 12 × 12 خانة.|屋外の場所。最大12×12マス。
+Terrain Villa|Villa plot|Terreno Villa|Terreno Villa|أرض فيلا|ヴィラ用地
+Une grande maison, jusqu’à 14 cases sur 14.|A big house, up to 14 by 14 tiles.|Una casa grande, de hasta 14 por 14 casillas.|Una grande casa, fino a 14 caselle per 14.|منزل كبير حتى 14 × 14 خانة.|大きな家。最大14×14マス。
+Domaine en plein air|Open-air estate|Finca al aire libre|Tenuta all'aperto|ضيعة في الهواء الطلق|屋外の大庭園
+Un grand parc, jusqu’à 16 cases sur 16.|A large park, up to 16 by 16 tiles.|Un gran parque, de hasta 16 por 16 casillas.|Un grande parco, fino a 16 caselle per 16.|حديقة واسعة حتى 16 × 16 خانة.|広い公園。最大16×16マス。
+Maison|House|Casa|Casa|منزل|家
+Fête|Party|Fiesta|Festa|حفلة|パーティー
+Jeux|Games|Juegos|Giochi|ألعاب|ゲーム
+Galerie|Gallery|Galería|Galleria|معرض|ギャラリー
+Café|Café|Café|Caffè|مقهى|カフェ
+Mon petit coin|My little corner|Mi rinconcito|Il mio angolino|ركني الصغير|わたしの小さな場所
+Le potager|The veggie patch|El huerto|L'orto|البستان|菜園
+Chez les amis|At the friends' place|Casa de los amigos|Dagli amici|عند الأصدقاء|友だちの家
+La grande salle|The great hall|La gran sala|Il salone grande|القاعة الكبرى|大広間
+Le salon des ignames|The yam lounge|El salón de los ñames|Il salotto degli ignami|صالون اليام|ヤムイモのラウンジ
+Le jardin secret|The secret garden|El jardín secreto|Il giardino segreto|الحديقة السرية|秘密の庭
+La piste de danse|The dance floor|La pista de baile|La pista da ballo|ساحة الرقص|ダンスフロア
+Le café du coin|The corner café|El café de la esquina|Il caffè all'angolo|مقهى الحي|街角のカフェ
+Concours de lieux|Places contest|Concurso de lugares|Concorso dei luoghi|مسابقة الأماكن|スポットコンテスト
+Le plus beau jardin|The most beautiful garden|El jardín más bonito|Il giardino più bello|أجمل حديقة|いちばんきれいな庭
+Une fête réussie|A great party|Una fiesta genial|Una festa riuscita|حفلة ناجحة|最高のパーティー
+Un salon douillet|A cosy living room|Un salón acogedor|Un salotto accogliente|صالون دافئ|くつろぎのリビング
+Une galerie étonnante|A surprising gallery|Una galería sorprendente|Una galleria sorprendente|معرض مدهش|おどろきのギャラリー
+Un café accueillant|A welcoming café|Un café acogedor|Un caffè ospitale|مقهى مرحِّب|あたたかいカフェ
+Couleurs du potager|Colours of the veggie patch|Colores del huerto|I colori dell'orto|ألوان البستان|菜園の彩り
+Meilleur ami ou meilleure amie|Best friend|Mejor amistad|Migliore amico o amica|أفضل صديق أو صديقة|親友
+Amitié pour la vie|Friends for life|Amistad para toda la vida|Amicizia per la vita|صداقة مدى الحياة|一生の友だち
+Frère ou sœur de cœur|Sibling at heart|Hermandad del corazón|Fratello o sorella di cuore|أخ أو أخت من القلب|心のきょうだい
+Jumeau ou jumelle|Twin|Gemelo o gemela|Gemello o gemella|توأم|ふたご
+Famille virtuelle|Virtual family|Familia virtual|Famiglia virtuale|عائلة افتراضية|バーチャル家族
+Couple virtuel|Virtual couple|Pareja virtual|Coppia virtuale|ثنائي افتراضي|バーチャルカップル
+La petite citadine de YAMWORLD, offerte à tout le monde.|YAMWORLD's little city car, free for everyone.|El pequeño utilitario de YAMWORLD, gratis para todo el mundo.|La piccola citycar di YAMWORLD, in regalo a tutti.|سيارة YAMWORLD الصغيرة، هدية للجميع.|YAMWORLDの小さなシティカー。みんなに無料。
+Accès fauteuil : rampe et plancher plat. On conduit depuis son fauteuil, commandes au volant.|Wheelchair access: ramp and flat floor. Drive from your own chair, hand controls on the wheel.|Acceso en silla: rampa y suelo plano. Se conduce desde la propia silla, con mandos en el volante.|Accesso in carrozzina: rampa e pianale piatto. Si guida dalla propria carrozzina, comandi al volante.|دخول بالكرسي المتحرك: منحدر وأرضية مستوية. القيادة من كرسيك والتحكم على المقود.|車いす対応：スロープと平らな床。車いすのまま、手元の操作で運転。
+Un grand coupé, nettement plus rapide.|A large coupé, much faster.|Un gran cupé, mucho más rápido.|Una grande coupé, decisamente più veloce.|كوبيه كبيرة وأسرع بكثير.|ぐっと速い大型クーペ。
+Accès fauteuil : on passe sur le siège, le fauteuil se range à bord. Commandes au volant.|Wheelchair access: transfer to the seat, the chair is stowed on board. Hand controls on the wheel.|Acceso en silla: se pasa al asiento y la silla se guarda a bordo. Mandos en el volante.|Accesso in carrozzina: si passa sul sedile, la carrozzina viaggia a bordo. Comandi al volante.|دخول بالكرسي المتحرك: تنتقل إلى المقعد ويُحفظ الكرسي في السيارة. التحكم على المقود.|車いす対応：座席に移り、車いすは車内に収納。手元で操作。
+Coupé de patrouille aux couleurs de la police. Livrée redessinée, rampe bleue fixe.|Patrol coupé in police colours. Redrawn livery, steady blue light bar.|Cupé de patrulla con los colores de la policía. Diseño propio, barra azul fija.|Coupé di pattuglia nei colori della polizia. Livrea ridisegnata, barra blu fissa.|كوبيه دورية بألوان الشرطة. تصميم معاد رسمه وشريط أزرق ثابت.|警察カラーのパトロールクーペ。青いライトは点滅しません。
+Mercedes holographique|Holographic Mercedes|Mercedes holográfico|Mercedes olografica|مرسيدس هولوغرافية|ホログラムメルセデス
+Coupé à la peinture arc-en-ciel. Les reflets sont fixes, sans clignotement.|Coupé with rainbow paint. The reflections are steady, with no flashing.|Cupé con pintura arcoíris. Los reflejos son fijos, sin parpadeos.|Coupé con vernice arcobaleno. I riflessi sono fissi, senza lampeggi.|كوبيه بطلاء قوس قزح. الانعكاسات ثابتة بلا وميض.|虹色塗装のクーペ。反射は点滅しません。
+Très rapide. Peinture verre liquide bleue, rose et rouge, sans clignotement.|Very fast. Blue, pink and red liquid glass paint, with no flashing.|Muy rápido. Pintura de cristal líquido azul, rosa y roja, sin parpadeos.|Molto veloce. Vernice vetro liquido blu, rosa e rossa, senza lampeggi.|سريعة جدًا. طلاء زجاج سائل أزرق ووردي وأحمر بلا وميض.|とても速い。青・ピンク・赤のリキッドガラス塗装、点滅なし。
+SUV familial, toit vitré et assise haute.|Family SUV with a glass roof and high seating.|SUV familiar, techo de cristal y asientos altos.|SUV familiare, tetto in vetro e seduta alta.|سيارة عائلية بسقف زجاجي وجلسة مرتفعة.|ガラスルーフで座席の高いファミリーSUV。
+Coupé de circuit à grand aileron, vif et précis.|Track coupé with a big wing, lively and precise.|Cupé de circuito con gran alerón, ágil y preciso.|Coupé da pista con grande alettone, vivace e precisa.|كوبيه حلبات بجناح كبير، رشيقة ودقيقة.|大きなウイングのサーキットクーペ。俊敏で正確。
+Roadster sans toit, la plus rapide du garage.|Roofless roadster, the fastest in the garage.|Roadster sin techo, el más rápido del garaje.|Roadster senza tetto, la più veloce del garage.|رودستر بلا سقف، الأسرع في المرآب.|屋根のないロードスター。ガレージ最速。
+Moto sportive noire|Black sports motorbike|Moto deportiva negra|Moto sportiva nera|دراجة نارية رياضية سوداء|黒いスポーツバイク
+Vive et étroite. Elle penche dans les virages et ne tombe jamais.|Lively and narrow. It leans into bends and never falls over.|Ágil y estrecha. Se inclina en las curvas y nunca se cae.|Vivace e stretta. Si piega in curva e non cade mai.|رشيقة وضيقة. تميل في المنعطفات ولا تسقط أبدًا.|軽快でスリム。カーブで傾いても絶対に倒れません。
+Accès fauteuil : on passe sur la selle, le fauteuil vous attend à l'arrivée. Équilibre automatique et commandes au guidon.|Wheelchair access: transfer to the saddle, your chair waits for you on arrival. Automatic balance and controls on the handlebars.|Acceso en silla: se pasa al sillín y la silla te espera al llegar. Equilibrio automático y mandos en el manillar.|Accesso in carrozzina: si passa sulla sella, la carrozzina ti aspetta all'arrivo. Equilibrio automatico e comandi sul manubrio.|دخول بالكرسي المتحرك: تنتقل إلى السرج وينتظرك كرسيك عند الوصول. توازن تلقائي وتحكم على المقود.|車いす対応：サドルに移り、車いすは到着地で待っています。自動バランス、手元で操作。
+Fauteuil à six roues, conduit au joystick. Il va partout : trottoirs, parc et bus.|Six-wheel chair driven with a joystick. It goes everywhere: pavements, park and bus.|Silla de seis ruedas con joystick. Va a todas partes: aceras, parque y autobús.|Carrozzina a sei ruote con joystick. Va ovunque: marciapiedi, parco e autobus.|كرسي بست عجلات يُقاد بعصا التحكم. يذهب إلى كل مكان: الأرصفة والحديقة والحافلة.|ジョイスティックで動く六輪車いす。歩道も公園もバスもOK。
+Gratuit. Roues, tissu, peinture et lumières réglables. Il ne s'abîme jamais.|Free. Adjustable wheels, fabric, paint and lights. It never gets damaged.|Gratis. Ruedas, tela, pintura y luces ajustables. Nunca se estropea.|Gratis. Ruote, tessuto, vernice e luci regolabili. Non si rovina mai.|مجاني. عجلات وقماش وطلاء وأضواء قابلة للتغيير. لا يتلف أبدًا.|無料。車輪、布、色、ライトを変更可能。傷つきません。
+Fauteuil et roue motrice e-pilot|Wheelchair with e-pilot drive wheel|Silla con rueda motriz e-pilot|Carrozzina con ruota motrice e-pilot|كرسي مع عجلة دفع e-pilot|e-pilot駆動輪付き車いす
+Un fauteuil manuel tiré par une roue électrique, avec guidon et phare.|A manual chair pulled by an electric wheel, with handlebars and headlight.|Una silla manual tirada por una rueda eléctrica, con manillar y faro.|Una carrozzina manuale trainata da una ruota elettrica, con manubrio e faro.|كرسي يدوي تجرّه عجلة كهربائية مع مقود ومصباح.|電動輪が引く手動車いす。ハンドルとライト付き。
+Gratuit. Tissu, peinture et lumières réglables. Il ne s'abîme jamais.|Free. Adjustable fabric, paint and lights. It never gets damaged.|Gratis. Tela, pintura y luces ajustables. Nunca se estropea.|Gratis. Tessuto, vernice e luci regolabili. Non si rovina mai.|مجاني. قماش وطلاء وأضواء قابلة للتغيير. لا يتلف أبدًا.|無料。布、色、ライトを変更可能。傷つきません。
+Un vrai fauteuil de salon sur roues : haut dossier capitonné et accoudoirs épais.|A real lounge armchair on wheels: high padded back and thick armrests.|Un auténtico sillón con ruedas: respaldo alto acolchado y reposabrazos gruesos.|Una vera poltrona su ruote: schienale alto imbottito e braccioli spessi.|أريكة صالون حقيقية على عجلات: ظهر مرتفع مبطّن ومساند سميكة.|車輪付きの本格ソファ。高い背もたれと厚いひじ掛け。
+Siège baquet enveloppant sur un châssis léger. Bandes lumineuses sur le dossier.|Snug bucket seat on a light frame. Light strips on the backrest.|Asiento envolvente sobre un chasis ligero. Tiras de luz en el respaldo.|Sedile avvolgente su telaio leggero. Strisce luminose sullo schienale.|مقعد محيط على هيكل خفيف. أشرطة ضوئية على الظهر.|軽いフレームに包みこむシート。背もたれに光のライン。
+Léger et précis, avec ses trois objectifs sur les flancs. Joystick et assistance électrique.|Light and precise, with three lenses on its sides. Joystick and electric assistance.|Ligera y precisa, con tres objetivos en los laterales. Joystick y asistencia eléctrica.|Leggera e precisa, con tre obiettivi sui fianchi. Joystick e assistenza elettrica.|خفيف ودقيق بثلاث عدسات على الجانبين. عصا تحكم ومساعدة كهربائية.|側面に3つのレンズ。軽くて正確、ジョイスティックと電動アシスト。
+Fauteuil tout-terrain à coque sportive, appuie-tête et phares.|All-terrain chair with a sporty shell, headrest and headlights.|Silla todoterreno con carcasa deportiva, reposacabezas y faros.|Carrozzina fuoristrada con scocca sportiva, poggiatesta e fari.|كرسي لكل التضاريس بهيكل رياضي ومسند رأس ومصابيح.|スポーツシェル、ヘッドレスト、ライト付きの全地形車いす。
+Bus CL1M02|Bus CL1M02|Autobús CL1M02|Autobus CL1M02|حافلة CL1M02|バス CL1M02
+Dix sièges et deux places fauteuil. Les portes et la rampe s'ouvrent toutes seules à l'arrêt.|Ten seats and two wheelchair spaces. The doors and ramp open by themselves at the stop.|Diez asientos y dos plazas para silla de ruedas. Las puertas y la rampa se abren solas en la parada.|Dieci sedili e due posti carrozzina. Porte e rampa si aprono da sole alla fermata.|عشرة مقاعد ومكانان للكراسي المتحركة. الأبواب والمنحدر تُفتح تلقائيًا عند التوقف.|10席と車いす2台分。停車するとドアとスロープが自動で開きます。
+Gratuit. Plancher plat, rampe automatique, deux places fauteuil face à la porte.|Free. Flat floor, automatic ramp, two wheelchair spaces facing the door.|Gratis. Suelo plano, rampa automática, dos plazas para silla frente a la puerta.|Gratis. Pianale piatto, rampa automatica, due posti carrozzina di fronte alla porta.|مجاني. أرضية مستوية ومنحدر آلي ومكانان للكراسي أمام الباب.|無料。平らな床、自動スロープ、ドア前に車いす2台分。
+Noir saphir|Sapphire black|Negro zafiro|Nero zaffiro|أسود ياقوتي|サファイアブラック
+Rouge igname|Yam red|Rojo ñame|Rosso igname|أحمر يام|ヤムレッド
+Blanc nacré|Pearl white|Blanco nacarado|Bianco perla|أبيض لؤلؤي|パールホワイト
+Vert sauge|Sage green|Verde salvia|Verde salvia|أخضر مريمي|セージグリーン
+Violet prune|Plum purple|Violeta ciruela|Viola prugna|بنفسجي برقوقي|プラムパープル
+Orange|Orange|Naranja|Arancione|برتقالي|オレンジ
+Gris argent|Silver grey|Gris plata|Grigio argento|رمادي فضي|シルバーグレー
+Anthracite|Anthracite|Antracita|Antracite|فحمي|チャコール
+Bleu|Blue|Azul|Blu|أزرق|青
+Prune|Plum|Ciruela|Prugna|برقوقي|プラム
+Vert sapin|Fir green|Verde abeto|Verde abete|أخضر صنوبري|モミの緑
+Rouge|Red|Rojo|Rosso|أحمر|赤
+Rose|Pink|Rosa|Rosa|وردي|ピンク
+Éteintes|Off|Apagadas|Spente|مطفأة|オフ
+Violet|Purple|Violeta|Viola|بنفسجي|紫
+Turquoise|Turquoise|Turquesa|Turchese|فيروزي|ターコイズ
+Vert|Green|Verde|Verde|أخضر|緑
+Jaune|Yellow|Amarillo|Giallo|أصفر|黄
+Blanc|White|Blanco|Bianco|أبيض|白
+Fixe|Steady|Fija|Fissa|ثابتة|点灯
+Respiration lente|Slow breathing|Respiración lenta|Respiro lento|تنفس بطيء|ゆっくり明滅
+Arc-en-ciel lent|Slow rainbow|Arcoíris lento|Arcobaleno lento|قوس قزح بطيء|ゆっくり虹色

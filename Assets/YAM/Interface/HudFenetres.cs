@@ -86,7 +86,7 @@ namespace Yam
         /// `gift` n'existe que si l'autorité vient de créditer le cadeau.
         void WelcomeWindow(Obj gift)
         {
-            var w = ShowWindow("Bienvenue, " + Partie.Profile.S("name"), 520);
+            var w = ShowWindow("Bienvenue, " + Langue.Brut(Partie.Profile.S("name")), 520);
             if (gift != null)
                 w.Body.Put(Ui.Label("Votre cadeau de bienvenue", 18, 700, "centre"), Ui.Row(12, Offered("yams", gift.I("coins"), "YAMS"), Offered("iams", gift.I("iams"), "IAMS")));
             var go = Ui.Button("C'est parti", CloseWindow, true);
@@ -291,7 +291,7 @@ namespace Yam
         void PersonWindow(string pid)
         {
             if (!World.People.TryGetValue(pid, out var p)) return;
-            var who = p.Name;
+            var who = Langue.Brut(p.Name);
             var w = ShowWindow(who, 460);
             var acts = Ui.Col(8,
                 Ui.Button("Saluer", () => { CloseWindow(); _ = Partie.Act("emote", new Obj { ["id"] = "wave" }); }, true),
@@ -317,6 +317,7 @@ namespace Yam
         /// Quelqu'un tend la main. On accepte, ou on laisse passer.
         void HandWindow(string pid, string who)
         {
+            who = Langue.Brut(who);
             if (Window != null) { Toast(who + " vous tend la main."); return; }
             var w = ShowWindow(who + " vous tend la main", 420);
             w.Body.Put(Ui.Row(10, Ui.Button("Serrer la main", () => { CloseWindow(); World.ShakeHands(pid); }, true), Ui.Button("Non merci", CloseWindow)));
@@ -341,14 +342,30 @@ namespace Yam
         public void SettingsWindow(int tab = 0, bool vip = false)
         {
             var w = ShowWindow("Sécurité et réglages", 640);
-            w.Body.Put(Ui.Segments(new[] { (0, "Sécurité"), (1, "Affichage"), (4, "Interface"), (2, "Accessibilité"), (6, "YAM Camera"), (5, "Compte"), (3, "À propos") }, tab, i => SettingsWindow(i)));
+            w.Body.Put(Ui.Segments(new[] { (0, "Sécurité"), (1, "Affichage"), (4, "Interface"), (7, "Langue"), (2, "Accessibilité"), (6, "YAM Camera"), (5, "Compte"), (3, "À propos") }, tab, i => SettingsWindow(i)));
             if (tab == 0) SafetyTab(w.Body);
             else if (tab == 1) DisplayTab(w.Body);
             else if (tab == 2) AccessTab(w.Body);
             else if (tab == 4) ThemeTab(w.Body, vip);
             else if (tab == 5) AccountTab(w.Body);
             else if (tab == 6) CameraTab(w.Body);
+            else if (tab == 7) LanguageTab(w.Body);
             else AboutTab(w.Body);
+        }
+
+        /// Chaque langue est écrite dans sa propre écriture, pour être reconnue par ceux qui la lisent.
+        static Pile Languages(Action after)
+        {
+            foreach (var l in Langue.All) Polices.Need(l.name);
+            var row = Ui.Segments(Langue.All.Select(l => (l.id, Langue.Brut(l.name))), Langue.Id, async id => { await Jeu.Speak(id); after(); }, 44, width: 96);
+            row.name = "langues";
+            return row;
+        }
+
+        void LanguageTab(Pile body)
+        {
+            body.Put(Ui.Label("Langue de l'interface", 16, 700), Languages(() => Jeu.Ecran.SettingsWindow(7)),
+                Ui.Para("Tout le jeu passe dans cette langue. Vos amis, votre maison, vos YAMS, vos IAMS et votre YVIP ne changent pas.", 14));
         }
 
         void SafetyTab(Pile body)
@@ -390,9 +407,6 @@ namespace Yam
                 Pref("Musique", "Island Discovery le jour, Cozy Night Loop la nuit, et les titres du lecteur musical.", "music"),
                 Ui.Button("Ouvrir le lecteur musical", MusicWindow),
                 Ui.Slider("Volume musique", 0, 1, (float)Reglages.F("music_volume"), v => Reglages.Put("music_volume", System.Math.Round(v, 2))),
-                Pref("Réactions vocales", "Les avatars préviennent devant un obstacle et sursautent quand un fauteuil roulant les frôle, avec sous-titres.", "voices"),
-                Ui.Slider("Volume des voix", 0, 1, (float)Reglages.F("voice_volume"), v => Reglages.Put("voice_volume", System.Math.Round(v, 2))),
-                Ui.Col(4, Ui.Label("Voix de mon avatar", 16, 700), VoiceChoice(Partie.Profile.O("look"))),
                 Ui.Slider("Jingle d'ouverture", 0, 1, (float)Reglages.F("jingle"), v => Reglages.Put("jingle", System.Math.Round(v, 2))),
                 Ui.Para(Appareil.Mobile ? "Tout le jeu se fait avec un seul doigt : chaque geste à deux doigts a son bouton. Gardez le doigt posé sur un bouton pour lire son nom. Pour écrire, touchez un champ : le clavier de votre appareil s'ouvre." : "Tout le jeu se fait à la souris. Pour écrire sans clavier, utilisez le clavier visuel de votre système.", 14));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -403,13 +417,6 @@ namespace Yam
             }));
 #endif
         }
-
-        /// Profil vocal de notre avatar, que l'on entend en le choisissant.
-        public static VisualElement VoiceChoice(Obj look) => Ui.Segments(new[] { ("auto", "Selon l'avatar"), ("F", "Féminine"), ("M", "Masculine") }, Reglages.S("voice"), v =>
-        {
-            Reglages.Put("voice", v);
-            Jeu.Voix.Sample(v == "auto" ? Tenues.Voice(look) : v);
-        }, 36);
 
         void AboutTab(Pile body)
         {
@@ -465,7 +472,7 @@ namespace Yam
 
         /// Le lieu que l'on aménage : celui où l'on se trouve s'il est à soi, sinon la maison.
         static Obj HomeNow { get { var (owner, n) = Modules.ReadPlace(Partie.Room.S("id")); return owner == Partie.Me && Modules.LotOf(Partie.Profile, n) is Obj lot ? lot : Partie.Profile.O("home"); } }
-        static string PlaceName(Obj h) => h.S("name") != "" ? h.S("name") : "Chez " + Partie.Profile.S("name");
+        static string PlaceName(Obj h) => h.S("name") != "" ? Langue.Brut(h.S("name")) : "Chez " + Langue.Brut(Partie.Profile.S("name"));
 
         /// Le lieu est redessiné après un changement de dimensions : l'aménagement reprend ensuite.
         bool _goOn;
@@ -503,7 +510,7 @@ namespace Yam
         }
 
         /// Le titre du lieu suit son nouveau nom.
-        void Rename() { if (Partie.AtHome) _place.text = PlaceName(HomeNow); }
+        void Rename() { if (Partie.AtHome) _place.Words(PlaceName(HomeNow)); }
 
         /// Nom, catégorie et ouverture du lieu, tels que YAM Explorer les montre.
         void NameWindow()
@@ -513,12 +520,12 @@ namespace Yam
             var w = ShowWindow("Nom et catégorie", 600);
             async void Save(string t, string k) { if ((await Partie.Act("home_name", new Obj { ["name"] = t, ["kind"] = k })).B("ok")) { (name, kind) = (t, k); Rename(); Toast("Lieu enregistré"); if (Window == w) NameWindow(); } }
             w.Body.Put(Ui.Label(PlaceName(home), 20, 700));
-            if (Partie.Profile.B("guided")) w.Body.Put(Ui.Para("Le chat guidé est actif : choisissez un nom tout prêt."), Ui.Segments(Modules.M.L("PLACE_NAMES").Cast<string>().Select(t => (t, t)).Prepend(("", "Chez " + Partie.Profile.S("name"))), name, t => Save(t, kind), 38));
+            if (Partie.Profile.B("guided")) w.Body.Put(Ui.Para("Le chat guidé est actif : choisissez un nom tout prêt."), Ui.Segments(Modules.M.L("PLACE_NAMES").Cast<string>().Select(t => (t, t)).Prepend(("", "Chez " + Langue.Brut(Partie.Profile.S("name")))), name, t => Save(t, kind), 38));
             else
             {
                 var f = Ui.Field("Nom du lieu", 24, null).Grow();
                 f.value = name;
-                w.Body.Put(Ui.Row(6, f, Ui.Button("Enregistrer", () => Save(f.value.Trim(), kind), true)), Ui.Para("De 3 à 24 caractères, sans information personnelle. Vide : « Chez " + Partie.Profile.S("name") + " ».", 14));
+                w.Body.Put(Ui.Row(6, f, Ui.Button("Enregistrer", () => Save(f.value.Trim(), kind), true)), Ui.Para("De 3 à 24 caractères, sans information personnelle. Vide : « Chez " + Langue.Brut(Partie.Profile.S("name")) + " ».", 14));
             }
             w.Body.Put(Ui.Label("Catégorie dans YAM Explorer", 16, 700), Ui.Segments(Modules.M.O("PLACE_KINDS").Select(e => (e.Key, (string)e.Value)), kind, k => Save(name, k), 38),
                 Switch("Ouvert aux visites", "Fermé, le lieu disparaît de YAM Explorer pour les autres.", home.B("open"), on => _ = Partie.Act("home_open", new Obj { ["open"] = on })));

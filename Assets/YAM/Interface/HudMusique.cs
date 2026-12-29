@@ -31,7 +31,7 @@ namespace Yam
             void Loop()
             {
                 var mode = Reglages.S("repeat");
-                again.Q<Label>().text = mode == "titre" ? "Ce titre" : mode == "liste" ? "La liste" : "Une fois";
+                again.Q<Label>().Words(mode == "titre" ? "Ce titre" : mode == "liste" ? "La liste" : "Une fois");
                 again.Pressed(mode != "non");
             }
             again.style.width = 104;
@@ -49,7 +49,7 @@ namespace Yam
                 b.name = t.Name;
                 var icon = new Icone("play", 20);
                 var here = Ui.Label("", 12, 600, "doux");
-                b.Add(Ui.Row(10, icon, Ui.Col(0, Ui.Label(t.Name, 15, 700).Class("une-ligne"), Ui.Label(t.Genre, 13, 500, "doux")).Grow(), here, Ui.Label(Titre.Clock(t.Seconds), 13, 600, "doux")).Ghost());
+                b.Add(Ui.Row(10, icon, Ui.Col(0, Ui.Label(Langue.Brut(t.Name), 15, 700).Class("une-ligne"), Ui.Label(t.Genre, 13, 500, "doux")).Grow(), here, Ui.Label(Titre.Clock(t.Seconds), 13, 600, "doux")).Ghost());
                 rows.Add((t, b, icon, here));
                 list.Put(b);
             }
@@ -66,9 +66,9 @@ namespace Yam
             int version = -1;
             void Show()
             {
-                name.text = r.Now.Name;
-                genre.text = r.Now.Genre + (r.State == Radio.Etat.Chargement ? " · Chargement…" : r.State == Radio.Etat.Pause ? " · En pause" : "");
-                said.text = r.Message;
+                name.Words(Langue.Brut(r.Now.Name));
+                genre.Words(r.Now.Genre + (r.State == Radio.Etat.Chargement ? " · Chargement…" : r.State == Radio.Etat.Pause ? " · En pause" : ""));
+                said.Words(r.Message);
                 said.Show(r.Message != "");
                 bool on = r.State == Radio.Etat.Lecture || r.State == Radio.Etat.Chargement;
                 play.Q<Icone>().Kind = on ? "pause" : r.State == Radio.Etat.Erreur ? "rotate" : "play";
@@ -78,16 +78,16 @@ namespace Yam
                     bool now = t == r.Now && Radio.Holds;
                     b.Pressed(now);
                     i.Kind = now && r.State == Radio.Etat.Lecture ? "pause" : "play";
-                    here.text = CacheMusique.Has(t) ? "Gardé" : "";
+                    here.Words(CacheMusique.Has(t) ? "Gardé" : "");
                 }
                 calm.SetEnabled(r.State != Radio.Etat.Arret);
-                kept.text = $"{Mo(CacheMusique.Size)} sur 10 Mo au plus";
+                kept.Words($"{Mo(CacheMusique.Size)} sur 10 Mo au plus");
                 version = CacheMusique.Version;
                 w.Query<Bascule>("Musique").First().Follow(Reglages.B("music")); // lancer un titre rallume la musique
             }
             void Tick()
             {
-                time.text = $"{Titre.Clock(r.Position)} / {Titre.Clock(r.Now.Seconds)}";
+                time.Words($"{Titre.Clock(r.Position)} / {Titre.Clock(r.Now.Seconds)}");
                 read.style.width = Length.Percent(100 * r.Position / r.Now.Seconds);
                 if (version != CacheMusique.Version) Show();
             }
@@ -168,7 +168,7 @@ namespace Yam
                     p.Stroke();
                 }
             };
-            var name = Ui.Label(t.Name, 14, 700);
+            var name = Ui.Label(Langue.Brut(t.Name), 14, 700);
             name.style.color = t.Ink;
             VisualElement Chip(Color k, float wide, string text = "", Color ink = default)
             {

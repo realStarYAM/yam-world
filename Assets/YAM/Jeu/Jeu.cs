@@ -10,7 +10,7 @@ namespace Yam
         public static Hud Ecran { get; private set; }
         public static Intro Ouverture { get; private set; }
         public static Musique Ambiance { get; private set; }
-        public static Reactions Voix { get; private set; }
+        public static Contacts Contacts { get; private set; }
 
         async void Start()
         {
@@ -20,6 +20,7 @@ namespace Yam
             if (Fond.Web) await rest; // les données arrivent du réseau
             Catalogue.Load();
             Reglages.Load();
+            await Langue.Load(Langue.Wanted());
             if (Fond.Web) await Arrive();
             // Les essais automatiques la sautent, sauf celui qui la vérifie.
             bool intro = !Options.Has("essai") || Options.Get("ui") == "intro";
@@ -38,8 +39,7 @@ namespace Yam
             if (intro) await Awaitable.NextFrameAsync();
             Ecran = new GameObject("Interface").AddComponent<Hud>();
             Ecran.Setup(Vue);
-            Voix = new GameObject("Voix").AddComponent<Reactions>();
-            Voix.Spoken += Ecran.Subtitle;
+            Contacts = new GameObject("Contacts").AddComponent<Contacts>();
             Ambiance = new GameObject("Musique").AddComponent<Musique>();
             new GameObject("Lecteur").AddComponent<Radio>();
             if (intro) await Awaitable.NextFrameAsync();
@@ -51,6 +51,20 @@ namespace Yam
             if (!far && Compte.Has && !Compte.Away) Partie.Say("Le serveur ne répond pas : vous jouez hors ligne. Réglages, Compte pour réessayer.");
             if (intro) Ouverture.Shown = true;
             if (Options.Has("essai") && !intro) gameObject.AddComponent<Essai>();
+        }
+
+        /// Change la langue pendant le jeu : l'interface est refaite, le monde et la partie ne bougent pas.
+        public static async System.Threading.Tasks.Task Speak(string id)
+        {
+
+            Reglages.Put("langue", id);
+            Navigateur.Speak(id);
+            if (id == Langue.Id) return;
+            await Langue.Load(id);
+            DestroyImmediate(Ecran.gameObject);
+            Ecran = new GameObject("Interface").AddComponent<Hud>();
+            Ecran.Setup(Vue);
+            Ecran.Resume();
         }
 
         /// Dans un navigateur : le décor d'arrivée est reçu derrière la page d'accueil, puis la personne entre d'un geste, qui autorise aussi le son.

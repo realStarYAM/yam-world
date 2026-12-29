@@ -49,13 +49,13 @@ namespace Yam
             _creating = creating;
             RegisterCallback<DetachFromPanelEvent>(_ => _gone = true);
             Look = (Partie.Profile.O("look") ?? Catalogue.DefaultLook()).Copy();
-            style.flexDirection = FlexDirection.Row;
+            style.flexDirection = Ui.Across;
             Stage = new Scene(Fenetre.Low ? 340 : 360, Fenetre.Low ? Hud.View.y - (creating ? 216 : 210) : Mathf.Clamp(Hud.View.y - (creating ? 400 : 330), 200, 440));
             var frame = new VisualElement().Class("fond");
             frame.style.paddingLeft = frame.style.paddingRight = frame.style.paddingTop = frame.style.paddingBottom = 6;
             frame.Add(Stage);
             var left = Ui.Col(8, _who, frame, Tools(Stage, true, Shuffle));
-            left.style.marginRight = 20;
+            if (Langue.Rtl) left.style.marginLeft = 20; else left.style.marginRight = 20;
             if (creating)
             {
                 _who.Show(false);
@@ -95,7 +95,7 @@ namespace Yam
 
         void Say(string text, bool bad = false)
         {
-            _status.text = text;
+            _status.Words(text);
             _status.EnableInClassList("mal", bad);
             _status.EnableInClassList("doux", !bad);
         }
@@ -263,9 +263,9 @@ namespace Yam
             var miss = Missing();
             _sure = false;
             _confirm.SetEnabled(!_busy);
-            if (miss.Count == 0) { _confirm.text = _creating ? "Entrer dans YAM World" : "Porter cette tenue"; return; }
+            if (miss.Count == 0) { _confirm.Words(_creating ? "Entrer dans YAM World" : "Porter cette tenue"); return; }
             int total = miss.Sum(id => Catalogue.Wear.O(id).I("price")), coins = Roles.Have("");
-            _confirm.text = total > coins ? $"Il manque {total - coins} YAMS" : $"Acheter et porter : {total} YAMS";
+            _confirm.Words(total > coins ? $"Il manque {total - coins} YAMS" : $"Acheter et porter : {total} YAMS");
             if (total > coins) _confirm.SetEnabled(false);
         }
 
@@ -289,8 +289,6 @@ namespace Yam
                 _body.Put(Ui.Swatches(Colors("SKINS"), Look.I("skin"), i => Put("skin", i)));
                 Title("Yeux");
                 _body.Put(Ui.Swatches(Colors("EYE_COLORS"), Look.I("eye_color"), i => Put("eye_color", i)));
-                Title("Voix");
-                _body.Put(Hud.VoiceChoice(Look));
                 if (!_creating) _body.Put(Ui.Button("Avatars importés : YAM Avatar Studio", Hud.Me.StudioWindow));
                 return;
             }
@@ -483,13 +481,13 @@ namespace Yam
                 var e = Bibliotheque.AddLook(Look, "Tenue " + (Bibliotheque.Entries().Count(x => x.Look != null) + 1));
                 if (e == null) { Say("Enregistrement impossible.", true); return; }
                 File.WriteAllBytes(Bibliotheque.ThumbPath(e), Stage.Photo());
-                Say(e.Name + " enregistrée.");
+                Say(Langue.Brut(e.Name) + " enregistrée.");
                 Refresh();
             }, true));
             var saved = Bibliotheque.Entries().Where(e => e.Look != null).ToList();
             if (saved.Count == 0) _body.Put(Ui.Para("Aucune tenue enregistrée pour l'instant.", 15));
             foreach (var e in saved)
-                _body.Put(Removable(Ui.Row(8, Ui.Picture(Apercu.Saved(Bibliotheque.ThumbPath(e)), 56, 64), Ui.Label(e.Name, 15, 700).Class("une-ligne").Grow()), e.Id, "Essayer", () =>
+                _body.Put(Removable(Ui.Row(8, Ui.Picture(Apercu.Saved(Bibliotheque.ThumbPath(e)), 56, 64), Ui.Label(Langue.Brut(e.Name), 15, 700).Class("une-ligne").Grow()), e.Id, "Essayer", () =>
                 {
                     Look = e.Look.Copy();
                     Style = Penderie.Empty();
@@ -592,7 +590,7 @@ namespace Yam
             {
                 _sure = true;
                 int total = miss.Sum(id => Catalogue.Price(id));
-                _confirm.text = $"Confirmer l'achat : {total} YAMS";
+                _confirm.Words($"Confirmer l'achat : {total} YAMS");
                 Say($"{miss.Count} article{(miss.Count > 1 ? "s" : "")} : {string.Join(", ", miss.Select(id => Catalogue.Article(id).S("name")))}. {(Roles.Admin ? "Vos YAMS sont illimités." : $"Il vous restera {Partie.Profile.I("coins") - total} YAMS.")}");
                 return;
             }

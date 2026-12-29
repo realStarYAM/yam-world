@@ -97,13 +97,20 @@ namespace Yam
             Load();
         }
 
+        /// Un lieu du jeu est traduit ; le nom choisi par une personne reste tel quel.
+        static string Named(Obj e) => e.B("official") ? e.S("name") : Title(e.S("name"));
+        static string Title(string name) => name.StartsWith("Chez ") ? "Chez " + Langue.Brut(name.Substring(5)) : Langue.Brut(name);
+        /// Lieu cité par une publication ou une invitation.
+        public static string Place(string name) => Catalogue.Rooms.Any(r => (r.Value as Obj)?.S("name") == name) ? name : Title(name);
+        static string RoomTitle => Partie.Room.S("owner") == "" ? Partie.RoomName : Title(Partie.RoomName);
+
         static Button PlaceCard(Obj e, Action open)
         {
-            var b = Ui.Button("", open).Class("carte").Size(196, 176).Hint("Voir : " + e.S("name"));
+            var b = Ui.Button("", open).Class("carte").Size(196, 176).Hint("Voir : " + Named(e));
             var pic = Map(e).Size(170, 88);
             pic.style.alignSelf = Align.Center;
             var tags = Ui.Row(6, new Icone("friends", 16), Ui.Label(e.I("count").ToString(), 13, 700), Ui.Spacer(), e.B("event") ? new Icone("star", 16, "prune") : null, e.B("contest") ? Ui.Row(3, new Icone("cup", 16, "prune"), Ui.Label(e.I("votes").ToString(), 13, 700)) : null, e.B("fav") ? new Icone("heart", 15) : null, Ui.Label(KindName(e.S("kind")), 12, 600, "doux"));
-            b.Add(Ui.Col(3, pic, Ui.Label(e.S("name"), 15, 700).Class("une-ligne"), Ui.Label("par " + e.S("by"), 12, 500, "doux").Class("une-ligne"), tags).Ghost());
+            b.Add(Ui.Col(3, pic, Ui.Label(Named(e), 15, 700).Class("une-ligne"), Ui.Label("par " + Langue.Brut(e.S("by")), 12, 500, "doux").Class("une-ligne"), tags).Ghost());
             return b;
         }
 
@@ -114,7 +121,7 @@ namespace Yam
             if (!r.B("ok")) return;
             var d = r.O("data");
             var e = d.O("place");
-            var w = ShowWindow(e.S("name"), 720);
+            var w = ShowWindow(Named(e), 720);
             float wide = Fenetre.Low ? 270 : 370, high = Fenetre.Low ? 180 : 260;
             VisualElement pic;
             if (d.O("home") is Obj home) pic = Apercu.Place(e.S("id") + e.I("items") + home.I("w") + home.I("h") + home.I("floor") + home.I("wall") + Json.Write(d.L("items")).GetHashCode(), home, d.L("items"), wide, high);
@@ -127,7 +134,7 @@ namespace Yam
             var go = Ui.Button(here ? "Vous y êtes" : "Y aller", () => Travel(id), true);
             go.SetEnabled(!here);
             go.style.minHeight = 46;
-            var side = Ui.Col(8, Ui.Label("par " + e.S("by"), 15, 600, "doux"), Ui.Row(6, new Icone("friends", 20), Ui.Label(e.I("count") == 0 ? "Personne en ce moment" : Yvip.Many(e.I("count"), "personne") + " en ce moment", 15, 700))).Grow();
+            var side = Ui.Col(8, Ui.Label("par " + Langue.Brut(e.S("by")), 15, 600, "doux"), Ui.Row(6, new Icone("friends", 20), Ui.Label(e.I("count") == 0 ? "Personne en ce moment" : Yvip.Many(e.I("count"), "personne") + " en ce moment", 15, 700))).Grow();
             if (e.S("about") != "") side.Put(Ui.Para(e.S("about")));
             if (!e.B("official")) side.Put(Ui.Para($"{KindName(e.S("kind"))} · {e.I("w")} cases sur {e.I("h")} · {Yvip.Many(e.I("items"), "objet")} · {Yvip.Many(e.I("visits"), "visite")}", 14));
             if (e.B("event")) side.Put(Ui.Row(6, new Icone("star", 20, "prune"), Ui.Label("Événement en cours : " + Partie.WorldEvent.S("name"), 14, 700)));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Retour à YAM World</title>
+<title data-t>Retour à YAM World</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b14">
 <link rel="icon" href="/icones/icone-32.png" type="image/png">
@@ -14,14 +14,15 @@
 <main id="accueil">
   <img src="/icones/icone-page.webp" alt="" width="180" height="180">
   <h1>VRoid Hub</h1>
-  <p id="etat" aria-live="polite">Un instant…</p>
+  <p id="etat" data-t aria-live="polite">Un instant…</p>
   <div id="boutons">
-    <button id="ouvrir" hidden>Revenir dans YAM World</button>
-    <button id="copier" class="doux" hidden>Copier le code</button>
+    <button id="ouvrir" data-t hidden>Revenir dans YAM World</button>
+    <button id="copier" data-t class="doux" hidden>Copier le code</button>
   </div>
   <p id="aide" hidden></p>
   <noscript><p>Cette page a besoin de JavaScript.</p></noscript>
 </main>
+<script src="/langue.js" defer></script>
 <script src="/vroid.js" defer></script>
 </body>
 </html>

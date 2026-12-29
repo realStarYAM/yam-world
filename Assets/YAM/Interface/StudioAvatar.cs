@@ -34,13 +34,13 @@ namespace Yam
             _window = window;
             RegisterCallback<DetachFromPanelEvent>(_ => { _gone = true; VroidHub.Changed -= HubChanged; });
             VroidHub.Changed += HubChanged;
-            style.flexDirection = FlexDirection.Row;
+            style.flexDirection = Ui.Across;
             Stage = new Scene(Fenetre.Low ? 330 : 370, Fenetre.Low ? Hud.View.y - 210 : Mathf.Clamp(Hud.View.y - 300, 240, 420));
             var frame = new VisualElement().Class("fond");
             frame.style.paddingLeft = frame.style.paddingRight = frame.style.paddingTop = frame.style.paddingBottom = 6;
             frame.Add(Stage);
             var left = Ui.Col(8, frame, _title, StudioMode.Tools(Stage, false));
-            left.style.marginRight = 20;
+            if (Langue.Rtl) left.style.marginLeft = 20; else left.style.marginRight = 20;
             Add(left);
             _use = Ui.Button("", WearIt, true);
             _use.style.minHeight = 48;
@@ -72,7 +72,7 @@ namespace Yam
 
         void Say(string text, bool bad = false)
         {
-            _status.text = text;
+            _status.Words(text);
             _status.EnableInClassList("mal", bad);
             _status.EnableInClassList("doux", !bad);
         }
@@ -89,13 +89,13 @@ namespace Yam
             }
             _body.Clear();
             new Action[] { Library, Faces, Gestures, Sheet, HubTab }[_tab]();
-            _title.text = Chosen.Name;
+            _title.Words(Bibliotheque.Called(Chosen));
             _use.SetEnabled(!Busy && !Worn(Chosen));
             // Petit écran : quand le bouton ne sert pas, sa place revient à la liste.
             bool wide = Fenetre.Low && _tab == 4 && !Busy && Worn(Chosen);
             _use.Show(!wide);
             if (Fenetre.Low) _scroll.style.height = _tall + (wide ? 58 : 0);
-            _use.text = Busy ? VroidHub.Progress > 0 ? $"Téléchargement {VroidHub.Progress * 100:0} %" : "Chargement…" : Worn(Chosen) ? "Avatar porté" : "Porter cet avatar";
+            _use.Words(Busy ? VroidHub.Progress > 0 ? $"Téléchargement {VroidHub.Progress * 100:0} %" : "Chargement…" : Worn(Chosen) ? "Avatar porté" : "Porter cet avatar");
         }
 
         // --- Bibliothèque --------------------------------------------------------------------------------
@@ -120,7 +120,7 @@ namespace Yam
 
         Button Card(Bibliotheque.Fiche e)
         {
-            var b = Ui.Button("", () => Select(e)).Class("carte").Size(112, 128).Pressed(e.Id == Chosen.Id).Hint(e.Name);
+            var b = Ui.Button("", () => Select(e)).Class("carte").Size(112, 128).Pressed(e.Id == Chosen.Id).Hint(Bibliotheque.Called(e));
             b.userData = e.Id;
             VisualElement pic;
             if (e.Look != null) pic = Apercu.Person(e.Look, 96, 76, 0.95f, 78, true);
@@ -131,7 +131,7 @@ namespace Yam
                 pic.style.height = 76;
                 pic.style.alignSelf = Align.Center;
             }
-            b.Add(Ui.Col(1, pic, Ui.Label(e.Name, 12, 600, "centre").Class("une-ligne"), Ui.Label(Worn(e) ? "Porté" : e.Kind, 11, 600, Worn(e) ? "bon" : "doux").Class("centre")).Ghost());
+            b.Add(Ui.Col(1, pic, Ui.Label(Bibliotheque.Called(e), 12, 600, "centre").Class("une-ligne"), Ui.Label(Worn(e) ? "Porté" : e.Kind, 11, 600, Worn(e) ? "bon" : "doux").Class("centre")).Ghost());
             return b;
         }
 
@@ -158,7 +158,7 @@ namespace Yam
                 Select(Chosen);
                 return;
             }
-            Say(e.Known ? e.Name + " est déjà dans la bibliothèque." : e.Name + " ajouté à la bibliothèque.");
+            Say(e.Known ? Bibliotheque.Called(e) + " est déjà dans la bibliothèque." : Bibliotheque.Called(e) + " ajouté à la bibliothèque.");
             if (worn) Reglages.Put("model", e.File_);
             Select(e);
         }
@@ -179,7 +179,7 @@ namespace Yam
             }
             Busy = true;
             Refresh();
-            var steps = schedule.Execute(() => { if (Busy && VroidHub.Progress > 0) _use.text = $"Téléchargement {VroidHub.Progress * 100:0} %"; }).Every(100);
+            var steps = schedule.Execute(() => { if (Busy && VroidHub.Progress > 0) _use.Words($"Téléchargement {VroidHub.Progress * 100:0} %"); }).Every(100);
             var bad = await Stage.Avatar.Use(e.File_);
             steps.Pause();
             Busy = false;
@@ -205,7 +205,7 @@ namespace Yam
             {
                 Reglages.Put("model", Chosen.File_);
                 VroidHub.Worn(Chosen.File_);
-                Finished?.Invoke(Chosen.Name + " est votre avatar");
+                Finished?.Invoke(Bibliotheque.Called(Chosen) + " est votre avatar");
                 return;
             }
             if (!Obj.Same(Chosen.Look, Partie.Profile.O("look")) && !(await Partie.Act("set_look", new Obj { ["look"] = Chosen.Look })).B("ok"))
@@ -272,7 +272,7 @@ namespace Yam
             }
             if (Chosen.Demo) return;
             if (_asked == Chosen.Id)
-                _body.Put(Ui.Para($"Supprimer « {Chosen.Name} » de la bibliothèque ? Cette copie sera effacée, votre fichier d'origine ne sera pas touché.", 14, "mal"),
+                _body.Put(Ui.Para($"Supprimer « {Bibliotheque.Called(Chosen)} » de la bibliothèque ? Cette copie sera effacée, votre fichier d'origine ne sera pas touché.", 14, "mal"),
                     Ui.Row(8, Ui.Button("Oui, supprimer", Delete), Ui.Button("Garder", () => { _asked = ""; Refresh(); })));
             else _body.Put(Ui.Button("Supprimer de la bibliothèque", () =>
             {
@@ -288,7 +288,7 @@ namespace Yam
             var e = Chosen;
             if (Worn(e) && e.File_ != "") Reglages.Put("model", "");
             Bibliotheque.Remove(e);
-            Say(e.Name + " supprimé de la bibliothèque.");
+            Say(Bibliotheque.Called(e) + " supprimé de la bibliothèque.");
             Select(Mine());
             ShowTab(0);
         }
@@ -388,11 +388,11 @@ namespace Yam
 
         Button HubCard(ModeleHub m)
         {
-            var b = Ui.Button("", () => { _look = m; Say(""); Refresh(); _scroll.scrollOffset = Vector2.zero; }).Class("carte").Size(112, 146).Pressed(VroidHub.PathOf(m) == Chosen.File_).Hint(m.Name);
+            var b = Ui.Button("", () => { _look = m; Say(""); Refresh(); _scroll.scrollOffset = Vector2.zero; }).Class("carte").Size(112, 146).Pressed(VroidHub.PathOf(m) == Chosen.File_).Hint(Langue.Brut(m.Name));
             b.userData = m.Id;
             var pic = Ui.Picture(null, 96, 76);
             Fill(pic, m.Thumb);
-            b.Add(Ui.Col(1, pic, Ui.Label(m.Name, 12, 600, "centre").Class("une-ligne"), Ui.Label(m.Author, 11, 500, "doux").Class("centre", "une-ligne"), Ui.Label(VroidHub.PathOf(m) == Reglages.S("model") ? "Porté" : m.Format, 11, 600, VroidHub.PathOf(m) == Reglages.S("model") ? "bon" : "doux").Class("centre")).Ghost());
+            b.Add(Ui.Col(1, pic, Ui.Label(Langue.Brut(m.Name), 12, 600, "centre").Class("une-ligne"), Ui.Label(Langue.Brut(m.Author), 11, 500, "doux").Class("centre", "une-ligne"), Ui.Label(VroidHub.PathOf(m) == Reglages.S("model") ? "Porté" : m.Format, 11, 600, VroidHub.PathOf(m) == Reglages.S("model") ? "bon" : "doux").Class("centre")).Ghost());
             return b;
         }
 
@@ -408,7 +408,7 @@ namespace Yam
             bool shown = Chosen.File_ == VroidHub.PathOf(m);
             var pic = Ui.Picture(null, 84, 84);
             Fill(pic, m.Thumb);
-            _body.Put(Ui.Row(12, pic, Ui.Col(3, Ui.Label(m.Name, 18, 700), Ui.Label("Auteur : " + (m.Author != "" ? m.Author : "non précisé"), 14, 600), Ui.Label(m.Format + (m.Weight > 0 ? $", {m.Weight / 1048576f:0.0} Mo" : "") + (m.Triangles > 0 ? $", {Ui.Count(m.Triangles)} triangles" : ""), 13, 500, "doux")).Grow()));
+            _body.Put(Ui.Row(12, pic, Ui.Col(3, Ui.Label(Langue.Brut(m.Name), 18, 700), Ui.Label("Auteur : " + (m.Author != "" ? Langue.Brut(m.Author) : "non précisé"), 14, 600), Ui.Label(m.Format + (m.Weight > 0 ? $", {m.Weight / 1048576f:0.0} Mo" : "") + (m.Triangles > 0 ? $", {Ui.Count(m.Triangles)} triangles" : ""), 13, 500, "doux")).Grow()));
             if (m.Heavy) _body.Put(Ui.Para("Cet avatar est lourd pour cet appareil : le jeu peut ralentir.", 14, "mal"));
             Terms(m);
             var load = Ui.Button(shown ? "Avatar chargé" : "J'accepte, charger l'avatar", () => { _look = null; Select(Bibliotheque.Hub(VroidHub.PathOf(m))); }, true);

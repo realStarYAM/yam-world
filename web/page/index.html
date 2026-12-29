@@ -20,16 +20,18 @@
 <main id="accueil">
   <img src="icones/icone-page.webp" alt="" width="180" height="180">
   <h1>YAM World</h1>
-  <div id="barre" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-  <p id="etat" aria-live="polite">Chargement…</p>
+  <div id="barre" role="progressbar" aria-label="Chargement" data-fr-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <p id="etat" data-t aria-live="polite">Chargement…</p>
   <div id="boutons">
-    <button id="entrer" hidden>Entrer</button>
-    <button id="installer" class="doux" hidden>Installer l'application</button>
+    <button id="entrer" data-t hidden>Entrer</button>
+    <button id="installer" data-t class="doux" hidden>Installer l'application</button>
   </div>
   <p id="aide" hidden></p>
+  <select id="langue" aria-label="Langue" data-fr-label="Langue"></select>
   <noscript><p>YAM World a besoin de JavaScript pour fonctionner.</p></noscript>
 </main>
-<div id="tourner"><p>Tournez votre appareil : YAM World se joue en paysage.</p></div>
+<div id="tourner"><p data-t>Tournez votre appareil : YAM World se joue en paysage.</p></div>
+<script src="langue.js" defer></script>
 <script src="page.js" defer></script>
 </body>
 </html>

@@ -38,6 +38,11 @@ mergeInto(LibraryManager.library, {
     return YamWeb.texte(r);
   },
 
+  // --- Langue : la même pour la page et pour le jeu ---
+  YamLangue__deps: ["$YamWeb"],
+  YamLangue: function () { return YamWeb.texte(window.yamLangue ? window.yamLangue.id : ""); },
+  YamParler: function (id) { if (window.yamLangue) window.yamLangue.choisir(UTF8ToString(id)); },
+
   YamCopier: function (t) { if (navigator.clipboard) navigator.clipboard.writeText(UTF8ToString(t)).catch(function () {}); },
 
   YamTelecharger: function (nom, p, n) {

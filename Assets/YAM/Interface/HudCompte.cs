@@ -15,12 +15,12 @@ namespace Yam
         {
             if (_busy) return null;
             _busy = true;
-            say.text = "Un instant…";
+            say.Words("Un instant…");
             w.Body.SetEnabled(false);
             Obj r;
             try { r = await job(); }
             finally { _busy = false; w.Body.SetEnabled(true); }
-            say.text = r.B("ok") ? "" : r.S("erreur", "Réessayez.");
+            say.Words(r.B("ok") ? "" : r.S("erreur", "Réessayez."));
             return r.B("ok") ? r : null;
         }
 
@@ -30,6 +30,7 @@ namespace Yam
             if (first) World.Decor();
             var w = ShowWindow("Jouer en ligne", 560, !first);
             var say = Ui.Para("", 15, "mal");
+            if (first) w.Body.Put(Languages(() => Jeu.Ecran.OnlineWindow(true)));
             w.Body.Put(Ui.Para("Votre maison, vos YAMS, vos IAMS et votre inventaire vous suivent sur ordinateur, téléphone et tablette. Ni e-mail, ni mot de passe.", 16, ""));
             w.Body.Put(Ui.Button("Créer mon compte", async () =>
             {
@@ -69,7 +70,7 @@ namespace Yam
             if (!(Partie.Link is LienLocal local) || Partie.Profile.S("name") == "") { Online(); return; }
             var w = ShowWindow("Reprendre votre partie ?", 520, false);
             var say = Ui.Para("", 15, "mal");
-            w.Body.Put(Ui.Para($"Votre partie de cet appareil : {Partie.Profile.S("name")}, {Ui.Count(Partie.Profile.I("coins"))} YAMS et {Ui.Count(Partie.Profile.I("iams"))} IAMS. Elle peut devenir votre partie en ligne, une seule fois.", 16, ""),
+            w.Body.Put(Ui.Para($"Votre partie de cet appareil : {Langue.Brut(Partie.Profile.S("name"))}, {Ui.Count(Partie.Profile.I("coins"))} YAMS et {Ui.Count(Partie.Profile.I("iams"))} IAMS. Elle peut devenir votre partie en ligne, une seule fois.", 16, ""),
                 Ui.Para("Personne n'a pu vérifier une partie hors ligne : au-delà de 1 000 YAMS ou 10 000 IAMS, le reste n'est pas repris. Le YVIP et les objets YVIP ou de saison ne le sont pas non plus.", 14),
                 Ui.Button("Reprendre ma partie", async () =>
                 {
@@ -112,9 +113,9 @@ namespace Yam
         {
             var w = ShowWindow("Compte suspendu", 520, false);
             var say = Ui.Para("", 15, "mal");
-            string until = ban.I("fin") > 0 ? "Jusqu'au " + DateTimeOffset.FromUnixTimeSeconds(ban.I("fin")).ToLocalTime().ToString("dd/MM/yyyy") + "." : "Sans date de fin.";
+            string until = ban.I("fin") > 0 ? "Jusqu'au " + DateTimeOffset.FromUnixTimeSeconds(ban.I("fin")).ToLocalTime().DateTime.Day() + "." : "Sans date de fin.";
             TextField text = null;
-            async void Send() { if (await Wait(w, say, () => Compte.Ask("appel", new Obj { ["texte"] = text.value })) != null) say.text = "Demande envoyée. Une personne va la lire."; }
+            async void Send() { if (await Wait(w, say, () => Compte.Ask("appel", new Obj { ["texte"] = text.value })) != null) say.Words("Demande envoyée. Une personne va la lire."); }
             text = Ui.Field("Expliquez votre situation", 1000, Send).Grow();
             w.Body.Put(Ui.Para("Raison : " + ban.S("raison", "non précisée") + ". " + until, 16, ""), Ui.Para("Cette décision a été prise par une personne. Vous pouvez la contester."), Ui.Row(6, text, Ui.Button("Envoyer", Send, true)), say, Offline());
         }
@@ -130,7 +131,7 @@ namespace Yam
                 return;
             }
             var say = Ui.Para("", 15, "mal");
-            body.Put(Ui.Para($"Connecté : {Partie.Profile.S("name")}. Tout est enregistré sur le serveur.", 16, ""),
+            body.Put(Ui.Para($"Connecté : {Langue.Brut(Partie.Profile.S("name"))}. Tout est enregistré sur le serveur.", 16, ""),
                 Ui.Row(8, Ui.Col(0, Ui.Label("Identifiant de compte", 14, 700), Ui.Label(Partie.Me, 16, 600)).Grow(), Ui.Button("Copier l'identifiant", () => { Navigateur.Copy(Partie.Me); Toast("Identifiant copié"); })),
                 Ui.Button("Relier un appareil", async () =>
                 {
@@ -139,7 +140,7 @@ namespace Yam
                     w.Body.Put(Ui.Para("Sur l'autre appareil, choisissez « J'ai déjà un compte », puis recopiez ce code. Il sert une fois, pendant 10 minutes.", 16, ""), Ui.Label(r.S("code"), 34, 700, "centre"));
                 }, true),
                 Ui.Button("Nouvelle clé de secours", async () => { if (await Wait(Window, say, () => Compte.Ask("cle")) is Obj r) KeyWindow(r.S("cle"), () => SettingsWindow(5)); }),
-                Ui.Button("Déconnecter mes autres appareils", async () => { if (await Wait(Window, say, () => Compte.Ask("deconnecter")) != null) say.text = "Les autres appareils sont déconnectés."; }),
+                Ui.Button("Déconnecter mes autres appareils", async () => { if (await Wait(Window, say, () => Compte.Ask("deconnecter")) != null) say.Words("Les autres appareils sont déconnectés."); }),
                 Ui.Button("Jouer hors ligne", async () => { await Partie.GoLocal(); CloseWindow(); if (Partie.Profile.S("name") == "") CreatorWindow(); }),
                 Ui.Button("Supprimer mon compte…", DeleteWindow), say);
         }

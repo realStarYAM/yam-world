@@ -121,7 +121,7 @@ namespace Yam
             if (Sound.Source.isPlaying && _leave < 0) At += Mathf.Clamp(Sound.Source.time - (At - First) - 0.05f, 0, 0.01f);
             if (AnyKey() && (Application.isFocused || Options.Has("essai"))) Leave();
             if (_leave < 0 && ready && (Skipped || At >= First + Play + Hold || Age >= Longest - Fade && At >= First + Play)) { _leave = 0; _short = Skipped; Sound.Stop(Exit); _root.pickingMode = PickingMode.Ignore; Skip.SetEnabled(false); }
-            if (Skipped && !ready && Skip.enabledSelf) { Skip.text = "Chargement…"; Skip.SetEnabled(false); }
+            if (Skipped && !ready && Skip.enabledSelf) { Skip.Words("Chargement…"); Skip.SetEnabled(false); }
             if (_leave >= 0)
             {
                 _leave += dt;

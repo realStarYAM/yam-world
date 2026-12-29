@@ -47,7 +47,7 @@ namespace Yam
                 ("compte", "Mon compte", new[]
                 {
                     E("profil", "person", "Mon profil", () => YaminWindow("profil"), "yamin bannière biographie"), E("notifications", "bell", "Notifications", () => YaminWindow("avis")), E("aide", "help", "Aide et assistance", HelpWindow, "comment jouer"),
-                    E("confidentialite", "shield", "Confidentialité", () => SettingsWindow(0), "sécurité bloquer chat guidé"), E("accessibilite", "access", "Accessibilité", () => SettingsWindow(2), "taille animations sons"), E("themes", "palette", "Thèmes", () => SettingsWindow(4), "interface rgb couleurs liquid glass sombre clair or yvip"),
+                    E("confidentialite", "shield", "Confidentialité", () => SettingsWindow(0), "sécurité bloquer chat guidé"), E("langue", "chat", "Langue", () => SettingsWindow(7), "monde langue ville pays"), E("accessibilite", "access", "Accessibilité", () => SettingsWindow(2), "taille animations sons"), E("themes", "palette", "Thèmes", () => SettingsWindow(4), "interface rgb couleurs liquid glass sombre clair or yvip"),
                     E("musique", "note", "Lecteur musical", () => Open("music"), "radio sons"), E("reglages", "gear", "Réglages", () => SettingsWindow(1), "affichage qualité caméra"), E("deconnexion", "exit", "Déconnexion", LeaveWindow, "quitter compte"),
                 }.Concat(Roles.Admin ? new[] { E("admin", "admin", "Administration", () => AdminWindow(), "joueurs sanctions événements récompenses journal modération") } : new Entry[0]).ToArray()),
             };
@@ -75,7 +75,7 @@ namespace Yam
                 b.style.flexBasis = 0;
                 b.style.justifyContent = Justify.Center;
                 b.style.paddingRight = 6;
-                b.style.unityTextAlign = TextAnchor.MiddleLeft;
+                b.style.unityTextAlign = Ui.Aligned;
                 var name = Ui.Label(e.Name, 14, 600);
                 b.Add(Ui.Row(8, new Icone(e.Icon, 24, soon ? "" : "prune"), Ui.Col(0, name, soon ? Ui.Label("Bientôt", 12, 700, "doux") : null).Grow()).Ghost());
                 b.name = e.Name;
@@ -253,7 +253,7 @@ namespace Yam
             Button forget = null;
             forget = Ui.Button("Oublier ce compte sur cet appareil", async () =>
             {
-                if (!sure) { sure = true; forget.text = "J'ai ma clé de secours, continuer"; return; }
+                if (!sure) { sure = true; forget.Words("J'ai ma clé de secours, continuer"); return; }
                 await Partie.GoLocal();
                 Compte.Forget();
                 CloseWindow();

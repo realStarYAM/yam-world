@@ -11,16 +11,18 @@ namespace Yam
     public class Pile : VisualElement
     {
         readonly float _gap;
-        readonly bool _row, _wrap;
+        readonly bool _row, _wrap, _back;
 
         public Pile(bool row, float gap, bool wrap = false)
         {
             (_row, _gap, _wrap) = (row, gap, wrap);
-            style.flexDirection = row ? FlexDirection.Row : FlexDirection.Column;
+            _back = row && Langue.Rtl && !Ui.Straight;
+            style.flexDirection = !row ? FlexDirection.Column : _back ? FlexDirection.RowReverse : FlexDirection.Row;
             if (row) style.alignItems = wrap ? Align.FlexStart : Align.Center;
             if (!wrap) return;
             style.flexWrap = Wrap.Wrap;
-            style.marginRight = style.marginBottom = -gap;
+            if (_back) style.marginLeft = -gap; else style.marginRight = -gap;
+            style.marginBottom = -gap;
         }
 
         public Pile Put(params VisualElement[] items)
@@ -28,7 +30,12 @@ namespace Yam
             foreach (var i in items)
             {
                 if (i == null) continue;
-                if (_wrap) i.style.marginRight = i.style.marginBottom = _gap;
+                if (_wrap)
+                {
+                    if (_back) i.style.marginLeft = _gap; else i.style.marginRight = _gap;
+                    i.style.marginBottom = _gap;
+                }
+                else if (childCount > 0 && _back) i.style.marginRight = _gap;
                 else if (childCount > 0 && _row) i.style.marginLeft = _gap;
                 else if (childCount > 0) i.style.marginTop = _gap;
                 Add(i);
@@ -114,10 +121,32 @@ namespace Yam
 
         public static Label Label(string text, float size = 16, int weight = 500, string tone = "")
         {
-            var l = new Label(text) { enableRichText = false, pickingMode = PickingMode.Ignore };
+            var l = new Label { enableRichText = false, pickingMode = PickingMode.Ignore };
+            l.Words(text);
             l.style.fontSize = size;
             return l.Weight(weight).Class(tone);
         }
+
+        /// Écrit un texte de l'interface dans la langue choisie. Un texte arabe demande le moteur de texte avancé : lettres liées, droite à gauche.
+        public static T Words<T>(this T e, string text) where T : UnityEngine.UIElements.TextElement
+        {
+            var t = Langue.T(text);
+            if (e.text == t) return e;
+            e.text = t;
+            // En arabe, un texte court mesuré au plus juste passait parfois à la ligne.
+            if (Langue.Rtl) e.style.whiteSpace = t.Length < 26 ? WhiteSpace.NoWrap : StyleKeyword.Null;
+            Polices.Need(t);
+            if (!Langue.Rtl && Polices.Arab(t)) e.style.unityTextGenerator = TextGeneratorType.Advanced;
+            return e;
+        }
+
+        /// Plateaux de jeu et commandes dont la gauche et la droite ont un sens : jamais retournés.
+        public static bool Straight;
+        /// Côté où commence la lecture : la gauche, ou la droite en arabe.
+        public static void Start(this VisualElement e, float v) { if (Langue.Rtl) e.style.right = v; else e.style.left = v; }
+        public static void End(this VisualElement e, float v) { if (Langue.Rtl) e.style.left = v; else e.style.right = v; }
+        public static TextAnchor Aligned => Langue.Rtl ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+        public static FlexDirection Across => Langue.Rtl ? FlexDirection.RowReverse : FlexDirection.Row;
 
         public static Label Para(string text, float size = 15, string tone = "doux") => Label(Appareil.Mobile ? Finger(text) : text, size, 500, tone);
 
@@ -126,7 +155,8 @@ namespace Yam
 
         public static Button Button(string text, Action action, bool primary = false)
         {
-            var b = new Button { text = text, enableRichText = false };
+            var b = new Button { enableRichText = false };
+            b.Words(text);
             b.ClearClassList();
             b.Class("bouton", primary ? "principal" : "").Weight(600);
             b.clicked += () => Sons.Play("tap");
@@ -146,7 +176,7 @@ namespace Yam
         /// Aide au survol, lue aussi par les tests et les outils d'accessibilité.
         public static T Hint<T>(this T e, string text, Aide.Cote side = Aide.Cote.Dessus) where T : VisualElement
         {
-            e.name = text;
+            e.name = Langue.Strip(text);
             Aide.Attach(e, text, side);
             return e;
         }
@@ -227,7 +257,12 @@ namespace Yam
         public static TextField Field(string hint, int max, Action submit)
         {
             var f = new TextField { maxLength = max }.Class("champ").Weight(500);
-            f.textEdition.placeholder = hint;
+            f.textEdition.placeholder = Langue.T(hint);
+            f.RegisterValueChangedCallback(e =>
+            {
+                Polices.Need(e.newValue);
+                if (!Langue.Rtl && Polices.Arab(e.newValue)) f.style.unityTextGenerator = TextGeneratorType.Advanced;
+            });
             f.textEdition.hidePlaceholderOnFocus = false;
             // Clavier du système, avec sa barre de saisie : suggestions, emojis, copier-coller et langues restent ceux de l'appareil.
             f.textEdition.keyboardType = TouchScreenKeyboardType.Default;
@@ -364,7 +399,7 @@ namespace Yam
                     // À gauche de toute la barre : sur deux colonnes, le bouton voisin reste visible aussi.
                     VisualElement bar = b;
                     while (bar != null && !(bar is Verre)) bar = bar.parent;
-                    at = new Vector2((bar ?? b).worldBound.xMin - size.x - 8, r.center.y - size.y * 0.5f);
+                    at = new Vector2(Langue.Rtl ? (bar ?? b).worldBound.xMax + 8 : (bar ?? b).worldBound.xMin - size.x - 8, r.center.y - size.y * 0.5f);
                 }
                 at -= new Vector2(Hud.Marge.x, Hud.Marge.z);
                 t.style.left = Mathf.Clamp(at.x, 8, Mathf.Max(8, Hud.View.x - size.x - 8));

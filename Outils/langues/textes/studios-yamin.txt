@@ -1,0 +1,440 @@
+Téléchargement {0} %|Downloading {0}%|Descargando {0} %|Download {0}%|التنزيل {0}%|ダウンロード中 {0}%
+Lecture de {0}…|Reading {0}…|Leyendo {0}…|Lettura di {0}…|قراءة {0}…|{0}を読みこみ中…
+{0} matériaux MToon, {1} chaînes Spring Bones, {2} expressions|{0} MToon materials, {1} Spring Bones chains, {2} expressions|{0} materiales MToon, {1} cadenas Spring Bones, {2} expresiones|{0} materiali MToon, {1} catene Spring Bones, {2} espressioni|{0} مادة MToon، {1} سلسلة Spring Bones، {2} تعبير|MToonマテリアル{0}、Spring Bones {1}、表情{2}
+Supprimer « {0!} » de la bibliothèque ? Cette copie sera effacée, votre fichier d'origine ne sera pas touché.|Delete “{0!}” from the library? This copy will be erased; your original file won't be touched.|¿Eliminar «{0!}» de la biblioteca? Se borrará esta copia; tu archivo original no se toca.|Eliminare «{0!}» dalla libreria? Questa copia sarà cancellata, il file originale non verrà toccato.|حذف «{0!}» من المكتبة؟ ستُمحى هذه النسخة ولن يُمس ملفك الأصلي.|「{0!}」をライブラリから削除しますか？このコピーだけが消え、元のファイルはそのままです。
+Un avatar n'est téléchargé que si vous le chargez. L'appareil garde les {0} derniers, sous forme chiffrée.|An avatar is only downloaded if you load it. The device keeps the last {0}, encrypted.|Un avatar solo se descarga si lo cargas. El dispositivo guarda los últimos {0}, cifrados.|Un avatar è scaricato solo se lo carichi. Il dispositivo conserva gli ultimi {0}, cifrati.|لا يُنزَّل الأفاتار إلا إذا حمّلته. يحتفظ الجهاز بآخر {0} مشفّرة.|アバターは読みこんだときだけダウンロードされます。端末には最新{0}件を暗号化して保存します。
+Fiche|Details|Ficha|Scheda|البطاقة|くわしく
+Joie|Joy|Alegría|Gioia|فرح|よろこび
+Détente|Relaxed|Relajación|Relax|استرخاء|リラックス
+Surprise|Surprise|Sorpresa|Sorpresa|مفاجأة|おどろき
+Tristesse|Sadness|Tristeza|Tristezza|حزن|かなしみ
+Colère|Anger|Enfado|Rabbia|غضب|いかり
+Yeux fermés|Eyes closed|Ojos cerrados|Occhi chiusi|عينان مغمضتان|目をとじる
+Repos|Rest|Reposo|Riposo|راحة|休む
+Marche|Walk|Caminar|Camminata|مشي|歩く
+Course|Run|Correr|Corsa|جري|走る
+Danse|Dance|Baile|Ballo|رقصة|ダンス
+Assis|Sitting|Sentado|Seduta|جلوس|すわる
+Saut|Jump|Salto|Salto|قفزة|とぶ
+Sommeil|Sleep|Sueño|Sonno|نعاس|ねむる
+Mon personnage YAM|My YAM character|Mi personaje YAM|Il mio personaggio YAM|شخصيتي YAM|わたしのYAMキャラクター
+Avatar porté|Avatar in use|Avatar en uso|Avatar indossato|الأفاتار مستخدم|使用中のアバター
+Porter cet avatar|Wear this avatar|Usar este avatar|Indossa questo avatar|استخدام هذا الأفاتار|このアバターを使う
+Importer un avatar|Import an avatar|Importar un avatar|Importa un avatar|استيراد أفاتار|アバターを読みこむ
+Importer un VRM, GLB ou glTF|Import a VRM, GLB or glTF|Importar un VRM, GLB o glTF|Importa un VRM, GLB o glTF|استيراد VRM أو GLB أو glTF|VRM・GLB・glTFを読みこむ
+Enregistrer ma tenue|Save my outfit|Guardar mi conjunto|Salva il mio look|حفظ إطلالتي|コーデを保存
+Enregistrement impossible.|Couldn't save.|No se ha podido guardar.|Salvataggio impossibile.|تعذّر الحفظ.|保存できません。
+Tenue enregistrée dans la bibliothèque.|Outfit saved in the library.|Conjunto guardado en la biblioteca.|Look salvato nella libreria.|حُفظت الإطلالة في المكتبة.|コーデをライブラリに保存しました。
+Porté|Worn|En uso|In uso|مستخدم|使用中
+Cette tenue ne peut plus être portée.|This outfit can no longer be worn.|Este conjunto ya no se puede llevar.|Questo look non può più essere indossato.|لم يعد ممكنًا ارتداء هذه الإطلالة.|このコーデはもう使えません。
+Personnage YAM porté|YAM character in use|Personaje YAM en uso|Personaggio YAM in uso|شخصية YAM مستخدمة|YAMキャラクターを使用中
+Votre avatar YAM change d'expression avec vos gestes. Les avatars importés peuvent en proposer davantage.|Your YAM avatar changes expression with your gestures. Imported avatars may offer more.|Tu avatar YAM cambia de expresión con tus gestos. Los avatares importados pueden ofrecer más.|Il tuo avatar YAM cambia espressione con i tuoi gesti. Gli avatar importati possono offrirne di più.|يغيّر أفاتار YAM تعابيره مع حركاتك. قد توفر الأفاتارات المستوردة المزيد.|YAMアバターはしぐさに合わせて表情が変わります。読みこんだアバターにはもっとあることも。
+Faire parler|Make it talk|Hacer hablar|Fai parlare|اجعله يتكلم|しゃべらせる
+En jeu, l'avatar cligne des yeux naturellement, remue les lèvres quand vous parlez et change d'expression avec vos gestes. Les boutons grisés sont absents de ce modèle.|In the game, the avatar blinks naturally, moves its lips when you talk and changes expression with your gestures. Greyed-out buttons are missing from this model.|En el juego, el avatar parpadea con naturalidad, mueve los labios cuando hablas y cambia de expresión con tus gestos. Los botones grises no existen en este modelo.|In gioco, l'avatar sbatte le palpebre naturalmente, muove le labbra quando parli e cambia espressione con i tuoi gesti. I pulsanti grigi mancano in questo modello.|في اللعبة يرمش الأفاتار طبيعيًا ويحرّك شفتيه حين تتكلم ويغيّر تعبيره مع حركاتك. الأزرار الرمادية غير موجودة في هذا النموذج.|ゲーム中は自然にまばたきし、話すと口が動き、しぐさで表情が変わります。灰色のボタンはこのモデルにありません。
+Les mouvements s'adaptent à la taille et au squelette de chaque avatar.|Movements adapt to each avatar's size and skeleton.|Los movimientos se adaptan al tamaño y al esqueleto de cada avatar.|I movimenti si adattano alla taglia e allo scheletro di ogni avatar.|تتكيّف الحركات مع حجم كل أفاتار وهيكله.|動きは各アバターの大きさとボーンに合わせて調整されます。
+Nom enregistré.|Name saved.|Nombre guardado.|Nome salvato.|حُفظ الاسم.|名前を保存しました。
+Nom|Name|Nombre|Nome|الاسم|名前
+Renommer|Rename|Renombrar|Rinomina|إعادة التسمية|名前を変える
+Avatar YAM en 3D, personnalisable dans le YAM Fashion Studio (bouton Tenue).|3D YAM avatar, customisable in YAM Fashion Studio (Outfit button).|Avatar YAM en 3D, personalizable en YAM Fashion Studio (botón Ropa).|Avatar YAM in 3D, personalizzabile in YAM Fashion Studio (pulsante Look).|أفاتار YAM ثلاثي الأبعاد قابل للتخصيص في YAM Fashion Studio (زر الإطلالة).|3DのYAMアバター。YAM Fashion Studio（コーデボタン）で変えられます。
+Format|Format|Formato|Formato|التنسيق|形式
+Auteur|Author|Autor|Autore|صاحب العمل|作者
+Auteur sur VRoid Hub|Author on VRoid Hub|Autor en VRoid Hub|Autore su VRoid Hub|صاحب العمل على VRoid Hub|VRoid Hubの作者
+Ce format ne contient pas de licence. Vérifiez vos droits auprès de l'auteur.|This format contains no licence. Check your rights with the author.|Este formato no contiene licencia. Comprueba tus derechos con el autor.|Questo formato non contiene licenza. Verifica i tuoi diritti con l'autore.|لا يتضمن هذا التنسيق ترخيصًا. تحقق من حقوقك مع صاحب العمل.|この形式にはライセンス情報がありません。作者に権利を確認してください。
+L'auteur limite l'usage de cet avatar. Portez-le seulement si vous en êtes l'auteur ou si vous avez son accord.|The author limits the use of this avatar. Wear it only if you are the author or have their agreement.|El autor limita el uso de este avatar. Úsalo solo si eres el autor o tienes su permiso.|L'autore limita l'uso di questo avatar. Indossalo solo se sei l'autore o hai il suo consenso.|يقيّد صاحب العمل استخدام هذا الأفاتار. استخدمه فقط إن كنت صاحبه أو لديك موافقته.|作者が利用を制限しています。作者本人か、許可を得た場合だけ使ってください。
+Contenu|Content|Contenido|Contenuto|المحتوى|内容
+Oui, supprimer|Yes, delete|Sí, eliminar|Sì, elimina|نعم، احذف|はい、削除
+Garder|Keep|Conservar|Tieni|احتفاظ|残す
+Supprimer de la bibliothèque|Delete from the library|Eliminar de la biblioteca|Elimina dalla libreria|حذف من المكتبة|ライブラリから削除
+La connexion directe à VRoid Hub n'est pas encore ouverte.|Direct sign-in to VRoid Hub isn't open yet.|La conexión directa con VRoid Hub aún no está abierta.|L'accesso diretto a VRoid Hub non è ancora aperto.|الاتصال المباشر بـ VRoid Hub غير متاح بعد.|VRoid Hubへの直接接続はまだ利用できません。
+Vous pouvez ouvrir VRoid Hub, télécharger un avatar au format VRM quand son auteur l'autorise, puis importer le fichier dans la bibliothèque. Un avatar créé avec VRoid Studio s'exporte aussi en VRM.|You can open VRoid Hub, download an avatar in VRM format when its author allows it, then import the file into the library. An avatar made with VRoid Studio can also be exported as VRM.|Puedes abrir VRoid Hub, descargar un avatar en formato VRM cuando su autor lo permita e importar el archivo en la biblioteca. Un avatar creado con VRoid Studio también se exporta en VRM.|Puoi aprire VRoid Hub, scaricare un avatar in formato VRM quando l'autore lo consente, poi importare il file nella libreria. Anche un avatar creato con VRoid Studio si esporta in VRM.|يمكنك فتح VRoid Hub وتنزيل أفاتار بتنسيق VRM إذا سمح صاحبه ثم استيراد الملف إلى المكتبة. كما يمكن تصدير أفاتار VRoid Studio بتنسيق VRM.|VRoid Hubを開き、作者が許可しているアバターをVRMでダウンロードして、ライブラリに読みこめます。VRoid Studioで作ったアバターもVRMで書き出せます。
+Importer le fichier VRM|Import the VRM file|Importar el archivo VRM|Importa il file VRM|استيراد ملف VRM|VRMファイルを読みこむ
+Ouvrir VRoid Hub dans le navigateur|Open VRoid Hub in the browser|Abrir VRoid Hub en el navegador|Apri VRoid Hub nel browser|فتح VRoid Hub في المتصفح|ブラウザでVRoid Hubを開く
+Portez vos avatars VRoid Hub sans les télécharger à la main.|Wear your VRoid Hub avatars without downloading them by hand.|Usa tus avatares de VRoid Hub sin descargarlos a mano.|Indossa i tuoi avatar VRoid Hub senza scaricarli a mano.|استخدم أفاتارات VRoid Hub دون تنزيلها يدويًا.|手動でダウンロードせずにVRoid Hubのアバターを使えます。
+La connexion se fait sur le site de pixiv, dans votre navigateur. YAM World ne voit jamais votre mot de passe.|You sign in on pixiv's site, in your browser. YAM World never sees your password.|La conexión se hace en el sitio de pixiv, en tu navegador. YAM World nunca ve tu contraseña.|L'accesso avviene sul sito di pixiv, nel tuo browser. YAM World non vede mai la tua password.|يتم الاتصال على موقع pixiv في متصفحك. لا يرى YAM World كلمة مرورك أبدًا.|接続はブラウザのpixivサイトで行います。YAM Worldがパスワードを見ることはありません。
+Se connecter avec pixiv|Sign in with pixiv|Conectarse con pixiv|Accedi con pixiv|الاتصال عبر pixiv|pixivで接続
+Connecté à VRoid Hub.|Connected to VRoid Hub.|Conectado a VRoid Hub.|Connesso a VRoid Hub.|متصل بـ VRoid Hub.|VRoid Hubに接続しました。
+Terminez la connexion dans votre navigateur, puis revenez dans YAM World.|Finish signing in in your browser, then come back to YAM World.|Termina la conexión en tu navegador y vuelve a YAM World.|Completa l'accesso nel browser, poi torna in YAM World.|أكمل الاتصال في متصفحك ثم عد إلى YAM World.|ブラウザで接続を終えたら、YAM Worldに戻ってください。
+Code affiché par la page|Code shown on the page|Código que muestra la página|Codice mostrato dalla pagina|الرمز الظاهر في الصفحة|ページに表示されたコード
+Rouvrir la page de connexion|Reopen the sign-in page|Volver a abrir la página de conexión|Riapri la pagina di accesso|إعادة فتح صفحة الاتصال|接続ページをもう一度開く
+Ne plus attendre|Stop waiting|Dejar de esperar|Non aspettare più|إيقاف الانتظار|待つのをやめる
+Se déconnecter|Sign out|Desconectarse|Esci|تسجيل الخروج|接続を切る
+Compte déconnecté. Les avatars gardés sur cet appareil sont effacés.|Signed out. The avatars kept on this device have been erased.|Cuenta desconectada. Se han borrado los avatares guardados en este dispositivo.|Account disconnesso. Gli avatar conservati su questo dispositivo sono cancellati.|تم فصل الحساب. مُحيت الأفاتارات المحفوظة على هذا الجهاز.|切断しました。端末に保存したアバターも消しました。
+Compte déconnecté. L'autorisation donnée à YAM World est retirée.|Signed out. The permission given to YAM World has been withdrawn.|Cuenta desconectada. Se ha retirado el permiso dado a YAM World.|Account disconnesso. L'autorizzazione data a YAM World è revocata.|تم فصل الحساب وسُحب الإذن الممنوح لـ YAM World.|切断し、YAM Worldへの許可を取り消しました。
+Mes avatars|My avatars|Mis avatares|I miei avatar|أفاتاراتي|マイアバター
+Avatars aimés|Liked avatars|Avatares favoritos|Avatar preferiti|أفاتارات أعجبتني|いいねしたアバター
+Chargement de la liste…|Loading the list…|Cargando la lista…|Caricamento della lista…|تحميل القائمة…|リストを読みこみ中…
+Aucun avatar sur ce compte. Publiez-en un avec VRoid Studio, même en privé, et il apparaîtra ici.|No avatar on this account. Publish one with VRoid Studio, even privately, and it will appear here.|Ningún avatar en esta cuenta. Publica uno con VRoid Studio, aunque sea en privado, y aparecerá aquí.|Nessun avatar su questo account. Pubblicane uno con VRoid Studio, anche in privato, e apparirà qui.|لا أفاتار في هذا الحساب. انشر واحدًا من VRoid Studio، ولو بشكل خاص، وسيظهر هنا.|アバターがありません。VRoid Studioから（非公開でも）投稿すると、ここに表示されます。
+Aucun avatar aimé que YAM World puisse utiliser.|No liked avatar that YAM World can use.|Ningún avatar favorito que YAM World pueda usar.|Nessun avatar preferito che YAM World possa usare.|لا أفاتار معجب به يمكن لـ YAM World استخدامه.|YAM Worldで使える「いいね」したアバターはありません。
+Voir plus|See more|Ver más|Mostra altro|عرض المزيد|もっと見る
+Un avatar n'est téléchargé que si vous le chargez. Il n'est pas enregistré sur cet appareil. Votre choix vous suit sur vos autres appareils.|An avatar is only downloaded if you load it. It isn't saved on this device. Your choice follows you on your other devices.|Un avatar solo se descarga si lo cargas. No se guarda en este dispositivo. Tu elección te sigue en tus otros dispositivos.|Un avatar è scaricato solo se lo carichi. Non viene salvato su questo dispositivo. La tua scelta ti segue sugli altri dispositivi.|لا يُنزَّل الأفاتار إلا إذا حمّلته، ولا يُحفظ على هذا الجهاز. يرافقك اختيارك على أجهزتك الأخرى.|アバターは読みこんだときだけダウンロードされ、この端末には保存されません。選んだアバターはほかの端末でも使えます。
+Libérer l'espace|Free up space|Liberar espacio|Libera spazio|تحرير المساحة|容量を空ける
+Avatars VRoid Hub effacés de cet appareil. Ils seront téléchargés de nouveau au besoin.|VRoid Hub avatars erased from this device. They'll be downloaded again when needed.|Avatares de VRoid Hub borrados de este dispositivo. Se volverán a descargar si hace falta.|Avatar VRoid Hub cancellati da questo dispositivo. Saranno riscaricati se serve.|مُحيت أفاتارات VRoid Hub من هذا الجهاز. ستُنزَّل مجددًا عند الحاجة.|VRoid Hubのアバターを端末から消しました。必要なときに再ダウンロードします。
+non précisé|not specified|sin especificar|non precisato|غير مذكور|不明
+Cet avatar est lourd pour cet appareil : le jeu peut ralentir.|This avatar is heavy for this device: the game may slow down.|Este avatar es pesado para este dispositivo: el juego puede ir más lento.|Questo avatar è pesante per questo dispositivo: il gioco può rallentare.|هذا الأفاتار ثقيل على جهازك: قد تتباطأ اللعبة.|この端末には重いアバターです。動作が遅くなることがあります。
+Avatar chargé|Avatar loaded|Avatar cargado|Avatar caricato|تم تحميل الأفاتار|読みこみ済み
+J'accepte, charger l'avatar|I accept, load the avatar|Acepto, cargar el avatar|Accetto, carica l'avatar|أوافق، حمّل الأفاتار|同意して読みこむ
+Retour à la liste|Back to the list|Volver a la lista|Torna alla lista|العودة إلى القائمة|リストへ戻る
+Voir sur VRoid Hub|View on VRoid Hub|Ver en VRoid Hub|Vedi su VRoid Hub|عرض على VRoid Hub|VRoid Hubで見る
+YAM World porte cet avatar sans le modifier, le partager ni l'exporter, et sans violence ni contenu sexuel. Il n'est visible que par vous : les autres joueurs voient votre avatar YAM.|YAM World wears this avatar without changing, sharing or exporting it, and with no violence or sexual content. Only you can see it: other players see your YAM avatar.|YAM World usa este avatar sin modificarlo, compartirlo ni exportarlo, y sin violencia ni contenido sexual. Solo tú lo ves: los demás ven tu avatar YAM.|YAM World usa questo avatar senza modificarlo, condividerlo né esportarlo, e senza violenza né contenuti sessuali. Lo vedi solo tu: gli altri vedono il tuo avatar YAM.|يستخدم YAM World هذا الأفاتار دون تعديله أو مشاركته أو تصديره، وبلا عنف أو محتوى جنسي. أنت وحدك تراه: يرى الآخرون أفاتار YAM.|YAM Worldはこのアバターを改変・共有・書き出しせず、暴力・性的表現にも使いません。見えるのはあなただけで、ほかの人にはYAMアバターが見えます。
+Il manque {0} YAMS|{0} YAMS short|Faltan {0} YAMS|Mancano {0} YAMS|ينقص {0} YAMS|あと{0} YAMS
+Acheter et porter : {0} YAMS|Buy and wear: {0} YAMS|Comprar y ponérselo: {0} YAMS|Compra e indossa: {0} YAMS|شراء وارتداء: {0} YAMS|買って着る：{0} YAMS
+Ajouté : {0}.|Added: {0}.|Añadido: {0}.|Aggiunto: {0}.|أُضيف: {0}.|追加：{0}
+Confirmer l'achat : {0} YAMS|Confirm purchase: {0} YAMS|Confirmar la compra: {0} YAMS|Conferma l'acquisto: {0} YAMS|تأكيد الشراء: {0} YAMS|購入を確定：{0} YAMS
+Vos YAMS sont illimités.|Your YAMS are unlimited.|Tus YAMS son ilimitados.|I tuoi YAMS sono illimitati.|رصيدك من YAMS غير محدود.|YAMSは無制限です。
+Avatar|Avatar|Avatar|Avatar|أفاتار|アバター
+Matériaux|Materials|Materiales|Materiali|المواد|素材
+Mes tenues|My outfits|Mis conjuntos|I miei look|إطلالاتي|マイコーデ一覧
+Importer|Import|Importar|Importa|استيراد|読みこむ
+Jambes|Legs|Piernas|Gambe|الساقان|足元
+Cadre|Frame|Chasis|Telaio|الهيكل|フレーム
+Assise|Seat|Asiento|Seduta|المقعد|シート
+Roues|Wheels|Ruedas|Ruote|العجلات|車輪
+Lumières|Lights|Luces|Luci|الأضواء|ライト
+Animation des lumières|Light animation|Animación de las luces|Animazione delle luci|حركة الأضواء|ライトの動き
+Gauche, droite|Left, right|Izquierda, derecha|Sinistra, destra|يسار، يمين|左右
+Hauteur|Height|Altura|Altezza|الارتفاع|高さ
+Avant, arrière|Forward, back|Delante, detrás|Avanti, indietro|أمام، خلف|前後
+Rotation|Rotation|Rotación|Rotazione|الدوران|回転
+Inclinaison|Tilt|Inclinación|Inclinazione|الميل|かたむき
+Votre pseudo|Your nickname|Tu apodo|Il tuo nickname|اسمك المستعار|あなたの名前
+Pseudo au hasard|Random nickname|Apodo al azar|Nickname a caso|اسم عشوائي|ランダムな名前
+N'utilisez pas votre vrai nom.|Don't use your real name.|No uses tu nombre real.|Non usare il tuo vero nome.|لا تستخدم اسمك الحقيقي.|本名は使わないでください。
+Rotation automatique|Automatic rotation|Rotación automática|Rotazione automatica|دوران تلقائي|自動回転
+Tourner à gauche|Turn left|Girar a la izquierda|Ruota a sinistra|تدوير يسارًا|左に回す
+Tourner à droite|Turn right|Girar a la derecha|Ruota a destra|تدوير يمينًا|右に回す
+Zoom avant|Zoom in|Acercar|Ingrandisci|تقريب|近づく
+Zoom arrière|Zoom out|Alejar|Rimpicciolisci|إبعاد|遠ざかる
+Recentrer|Recentre|Centrar|Ricentra|توسيط|中央に戻す
+Voir assis|View sitting|Ver sentado|Vedi seduto|عرض جالسًا|すわった姿を見る
+Tenue au hasard|Random outfit|Conjunto al azar|Look a caso|إطلالة عشوائية|ランダムコーデ
+Le hasard s'applique à l'avatar YAM.|Random applies to the YAM avatar.|El azar se aplica al avatar YAM.|Il caso vale per l'avatar YAM.|يُطبَّق الاختيار العشوائي على أفاتار YAM.|ランダムはYAMアバターだけです。
+Avatar YAM|YAM avatar|Avatar YAM|Avatar YAM|أفاتار YAM|YAMアバター
+Préparation…|Getting ready…|Preparando…|Preparazione…|جارٍ التحضير…|準備中…
+Entrer dans YAM World|Enter YAM World|Entrar en YAM World|Entra in YAM World|دخول YAM World|YAM Worldに入る
+Porter cette tenue|Wear this outfit|Ponerme este conjunto|Indossa questo look|ارتداء هذه الإطلالة|このコーデを着る
+Onze avatars 3D gratuits. Vêtements et coiffures s'adaptent à chacun.|Eleven free 3D avatars. Clothes and hairstyles adapt to each one.|Once avatares 3D gratis. La ropa y los peinados se adaptan a cada uno.|Undici avatar 3D gratuiti. Vestiti e acconciature si adattano a ciascuno.|أحد عشر أفاتارًا مجانيًا. تتكيّف الملابس وتسريحات الشعر مع كل منها.|無料の3Dアバター11体。服も髪型もそれぞれに合います。
+Gratuit et modifiable à tout moment. Toutes les activités restent accessibles, danse comprise.|Free and changeable at any time. Every activity stays accessible, dancing included.|Gratis y modificable en cualquier momento. Todas las actividades siguen siendo accesibles, baile incluido.|Gratis e modificabile in ogni momento. Tutte le attività restano accessibili, ballo compreso.|مجاني وقابل للتغيير في أي وقت. تبقى كل الأنشطة متاحة، ومنها الرقص.|無料でいつでも変更できます。ダンスも含め、すべての遊びができます。
+Tout|All|Todo|Tutto|الجميع معًا|ぜんぶ
+Avatars importés : YAM Avatar Studio|Imported avatars: YAM Avatar Studio|Avatares importados: YAM Avatar Studio|Avatar importati: YAM Avatar Studio|الأفاتارات المستوردة: YAM Avatar Studio|読みこんだアバター：YAM Avatar Studio
+Matière|Material|Material|Materiale|المادة|素材感
+Couleurs d'origine. Choisissez une matière pour teindre la pièce.|Original colours. Choose a material to dye this piece.|Colores de origen. Elige un material para teñir la prenda.|Colori originali. Scegli un materiale per tingere il capo.|الألوان الأصلية. اختر مادة لصبغ القطعة.|元の色です。素材感を選ぶと染められます。
+Couleur|Colour|Color|Colore|اللون|色
+Motif|Pattern|Estampado|Motivo|النقشة|もよう
+Couleur du motif|Pattern colour|Color del estampado|Colore del motivo|لون النقشة|もようの色
+Aucun|None|Ninguno|Nessuno|بدون|なし
+Vous avez déjà tout ce rayon.|You already have everything in this section.|Ya tienes todo lo de esta sección.|Hai già tutto di questo reparto.|لديك كل ما في هذا القسم.|この売り場のものは全部持っています。
+Mon image|My picture|Mi imagen|La mia immagine|صورتي|わたしの画像
+Choisir une image|Choose a picture|Elegir una imagen|Scegli un'immagine|اختيار صورة|画像を選ぶ
+Retirer|Remove|Quitar|Togli|إزالة|外す
+Répétition|Repeat|Repetición|Ripetizione|التكرار|くり返し
+Visible seulement sur cet appareil : les autres joueurs voient la couleur choisie.|Visible only on this device: other players see the chosen colour.|Visible solo en este dispositivo: los demás ven el color elegido.|Visibile solo su questo dispositivo: gli altri vedono il colore scelto.|مرئي على هذا الجهاز فقط: يرى الآخرون اللون المختار.|この端末だけの表示です。ほかの人には選んだ色が見えます。
+Cette image ne peut pas être lue.|This picture can't be read.|Esta imagen no se puede leer.|Questa immagine non può essere letta.|لا يمكن قراءة هذه الصورة.|この画像は読みこめません。
+Un avatar VRoid Hub se porte tel que son auteur l'a créé : YAM World ne le modifie pas. Le fauteuil, les gestes et les expressions fonctionnent normalement.|A VRoid Hub avatar is worn just as its author made it: YAM World doesn't change it. The wheelchair, gestures and expressions work normally.|Un avatar de VRoid Hub se usa tal como lo creó su autor: YAM World no lo modifica. La silla, los gestos y las expresiones funcionan con normalidad.|Un avatar VRoid Hub si indossa così come l'autore l'ha creato: YAM World non lo modifica. Carrozzina, gesti ed espressioni funzionano normalmente.|يُستخدم أفاتار VRoid Hub كما صنعه صاحبه: لا يعدّله YAM World. يعمل الكرسي والحركات والتعابير بشكل طبيعي.|VRoid Hubのアバターは作者が作ったまま使い、改変しません。車いす、しぐさ、表情は普段どおり使えます。
+Choisir un autre avatar|Choose another avatar|Elegir otro avatar|Scegli un altro avatar|اختيار أفاتار آخر|ほかのアバターを選ぶ
+L'auteur de cet avatar interdit les modifications. Vous pouvez le porter tel quel ou choisir un autre avatar.|This avatar's author forbids changes. You can wear it as is or choose another avatar.|El autor de este avatar prohíbe los cambios. Puedes usarlo tal cual o elegir otro.|L'autore di questo avatar vieta le modifiche. Puoi indossarlo così com'è o sceglierne un altro.|يمنع صاحب هذا الأفاتار التعديل. يمكنك استخدامه كما هو أو اختيار غيره.|作者が改変を禁止しています。そのまま使うか、別のアバターを選んでください。
+Je suis l'auteur ou j'ai son accord|I'm the author or have their agreement|Soy el autor o tengo su permiso|Sono l'autore o ho il suo consenso|أنا صاحبه أو لدي موافقته|作者本人、または許可を得ています
+Remplacer l'avatar|Replace the avatar|Sustituir el avatar|Sostituisci l'avatar|استبدال الأفاتار|アバターを替える
+Les vêtements de cet avatar sont fusionnés avec le corps : ils ne peuvent pas être échangés sans déformer le modèle. Couleurs, matières et accessoires restent possibles.|This avatar's clothes are merged with the body: they can't be swapped without distorting the model. Colours, materials and accessories remain possible.|La ropa de este avatar está unida al cuerpo: no se puede cambiar sin deformar el modelo. Colores, materiales y accesorios siguen disponibles.|I vestiti di questo avatar sono fusi con il corpo: non si possono cambiare senza deformare il modello. Colori, materiali e accessori restano possibili.|ملابس هذا الأفاتار مدمجة بالجسم: لا يمكن تبديلها دون تشويه النموذج. تبقى الألوان والمواد والإكسسوارات ممكنة.|服が体と一体のため、着せ替えはできません。色、素材感、アクセサリーは変えられます。
+Vêtements séparés trouvés : ils peuvent être échangés dans les autres onglets. Les retouches ne sont visibles que sur cet appareil.|Separate clothes found: they can be swapped in the other tabs. Changes are only visible on this device.|Ropa separada encontrada: se puede cambiar en las otras pestañas. Los retoques solo se ven en este dispositivo.|Vestiti separati trovati: si possono cambiare nelle altre schede. I ritocchi sono visibili solo su questo dispositivo.|عُثر على ملابس منفصلة: يمكن تبديلها في الألسنة الأخرى. تظهر التعديلات على هذا الجهاز فقط.|服が分かれているので、ほかのタブで着せ替えできます。変更はこの端末だけに表示されます。
+Matériaux détectés|Materials detected|Materiales detectados|Materiali rilevati|المواد المكتشفة|見つかった素材
+Ce modèle n'a qu'une matière, mêlée à la peau : la teindre changerait aussi le visage. Vous pouvez ajouter des accessoires ou remplacer l'avatar.|This model has a single material, mixed with the skin: dyeing it would change the face too. You can add accessories or replace the avatar.|Este modelo tiene un solo material, mezclado con la piel: teñirlo cambiaría también la cara. Puedes añadir accesorios o sustituir el avatar.|Questo modello ha un solo materiale, unito alla pelle: tingerlo cambierebbe anche il viso. Puoi aggiungere accessori o sostituire l'avatar.|لهذا النموذج مادة واحدة ممزوجة بالبشرة: صبغها يغيّر الوجه أيضًا. يمكنك إضافة إكسسوارات أو استبدال الأفاتار.|素材が1つで肌と一体のため、染めると顔も変わります。アクセサリーの追加かアバターの変更ができます。
+Rendre l'aspect d'origine|Restore the original look|Restaurar el aspecto original|Ripristina l'aspetto originale|استعادة المظهر الأصلي|元の見た目に戻す
+Supprimer|Delete|Eliminar|Elimina|حذف|削除
+Enregistrer la tenue affichée|Save the outfit shown|Guardar el conjunto mostrado|Salva il look mostrato|حفظ الإطلالة المعروضة|表示中のコーデを保存
+Aucune tenue enregistrée pour l'instant.|No saved outfit for now.|Ningún conjunto guardado por ahora.|Nessun look salvato per ora.|لا إطلالة محفوظة حاليًا.|保存したコーデはまだありません。
+Essayer|Try|Probar|Prova|تجربة|ためす
+Ce fichier ne peut pas être importé.|This file can't be imported.|Este archivo no se puede importar.|Questo file non può essere importato.|لا يمكن استيراد هذا الملف.|このファイルは読みこめません。
+Cet avatar n'a pas de vêtement séparé à cet endroit.|This avatar has no separate clothing there.|Este avatar no tiene ropa separada en ese lugar.|Questo avatar non ha vestiti separati in quel punto.|لا ملابس منفصلة لهذا الأفاتار في هذا الموضع.|このアバターのその部分には分かれた服がありません。
+Vêtements portés par un personnage VRM ou GLB à squelette humanoïde, ou accessoires GLB simples. Importez seulement des modèles que vous avez le droit d'utiliser. Tout reste sur cet appareil.|Clothes worn by a VRM or GLB character with a humanoid skeleton, or simple GLB accessories. Only import models you're allowed to use. Everything stays on this device.|Ropa de un personaje VRM o GLB con esqueleto humanoide, o accesorios GLB sencillos. Importa solo modelos que tengas derecho a usar. Todo queda en este dispositivo.|Vestiti indossati da un personaggio VRM o GLB con scheletro umanoide, o semplici accessori GLB. Importa solo modelli che hai il diritto di usare. Tutto resta su questo dispositivo.|ملابس شخصية VRM أو GLB بهيكل بشري، أو إكسسوارات GLB بسيطة. استورد فقط نماذج يحق لك استخدامها. يبقى كل شيء على هذا الجهاز.|人型ボーンのVRM・GLBキャラクターの服、または単体のGLBアクセサリー。使う権利のあるモデルだけを読みこんでください。すべてこの端末に残ります。
+Importer des vêtements|Import clothes|Importar ropa|Importa vestiti|استيراد ملابس|服を読みこむ
+Importer un accessoire|Import an accessory|Importar un accesorio|Importa un accessorio|استيراد إكسسوار|アクセサリーを読みこむ
+Réglage de l'accessoire|Adjust the accessory|Ajuste del accesorio|Regolazione dell'accessorio|ضبط الإكسسوار|アクセサリーの調整
+L'album de cet appareil est plein : {0} photos au plus. Effacez-en une.|This device's album is full: {0} photos at most. Delete one.|El álbum de este dispositivo está lleno: {0} fotos como máximo. Borra una.|L'album di questo dispositivo è pieno: massimo {0} foto. Cancellane una.|ألبوم هذا الجهاز ممتلئ: {0} صورة كحد أقصى. احذف واحدة.|端末のアルバムがいっぱいです（最大{0}枚）。1枚消してください。
+Photo non enregistrée.|Photo not saved.|Foto no guardada.|Foto non salvata.|لم تُحفظ الصورة.|写真を保存できませんでした。
+Le serveur ne répond pas. Votre photo est toujours là : réessayez.|The server isn't responding. Your photo is still here: try again.|El servidor no responde. Tu foto sigue aquí: inténtalo de nuevo.|Il server non risponde. La tua foto è ancora qui: riprova.|الخادم لا يستجيب. صورتك ما زالت هنا: أعد المحاولة.|サーバーが応答しません。写真は残っているので、もう一度どうぞ。
+La photo n'a pas pu être enregistrée sur cet appareil.|The photo couldn't be saved on this device.|No se ha podido guardar la foto en este dispositivo.|Impossibile salvare la foto su questo dispositivo.|تعذّر حفظ الصورة على هذا الجهاز.|この端末に写真を保存できませんでした。
+Cette photo n'a pas pu être effacée.|This photo couldn't be deleted.|No se ha podido borrar esta foto.|Impossibile cancellare questa foto.|تعذّر حذف هذه الصورة.|この写真を消せませんでした。
+Photo indisponible|Photo unavailable|Foto no disponible|Foto non disponibile|الصورة غير متاحة|写真がありません
+Descendez du véhicule pour prendre une photo.|Get out of the vehicle to take a photo.|Baja del vehículo para hacer una foto.|Scendi dal veicolo per scattare una foto.|انزل من المركبة لالتقاط صورة.|写真をとるには、のりものから降りてください。
+Prendre une photo|Take a photo|Hacer una foto|Scatta una foto|التقاط صورة|写真をとる
+Vue plus haute|Higher view|Vista más alta|Vista più alta|منظر أعلى|視点を上げる
+Vue plus basse|Lower view|Vista más baja|Vista più bassa|منظر أخفض|視点を下げる
+Réglages de YAM Camera|YAM Camera settings|Ajustes de YAM Camera|Impostazioni di YAM Camera|إعدادات YAM Camera|YAM Cameraの設定
+Quitter YAM Camera|Leave YAM Camera|Salir de YAM Camera|Esci da YAM Camera|الخروج من YAM Camera|YAM Cameraを終える
+Libre|Free|Libre|Libero|حر|自由
+Réduire le cadre|Shrink the frame|Reducir el marco|Riduci la cornice|تصغير الإطار|枠を小さく
+Agrandir le cadre|Enlarge the frame|Ampliar el marco|Ingrandisci la cornice|تكبير الإطار|枠を大きく
+Votre photo|Your photo|Tu foto|La tua foto|صورتك|あなたの写真
+Mes albums|My albums|Mis álbumes|I miei album|ألبوماتي|マイアルバム
+Photo rangée dans l'album de cet appareil.|Photo stored in this device's album.|Foto guardada en el álbum de este dispositivo.|Foto riposta nell'album di questo dispositivo.|وُضعت الصورة في ألبوم هذا الجهاز.|端末のアルバムに入れました。
+Photo rangée dans vos albums YAMIN.|Photo stored in your YAMIN albums.|Foto guardada en tus álbumes de YAMIN.|Foto riposta nei tuoi album YAMIN.|وُضعت الصورة في ألبومات YAMIN.|YAMINのアルバムに入れました。
+Mon appareil|My device|Mi dispositivo|Il mio dispositivo|جهازي|この端末
+Publier|Post|Publicar|Pubblica|نشر|投稿する
+Publier demande un compte en ligne. Hors ligne, gardez la photo dans vos albums ou sur votre appareil.|Posting requires an online account. Offline, keep the photo in your albums or on your device.|Publicar necesita una cuenta en línea. Sin conexión, guarda la foto en tus álbumes o en tu dispositivo.|Per pubblicare serve un account online. Offline, tieni la foto negli album o sul dispositivo.|يتطلب النشر حسابًا على الإنترنت. دون اتصال احفظ الصورة في ألبوماتك أو جهازك.|投稿にはオンラインアカウントが必要です。オフラインではアルバムか端末に保存してください。
+Activé : « Prendre une photo » capture aussitôt toute la scène 3D. Désactivé : un cadre apparaît, vous le déplacez et changez sa taille, et seule la zone du cadre est photographiée. L'interface du jeu n'apparaît jamais sur la photo.|On: “Take a photo” captures the whole 3D scene right away. Off: a frame appears, you move and resize it, and only that area is photographed. The game's interface never appears in the photo.|Activado: «Hacer una foto» captura al instante toda la escena 3D. Desactivado: aparece un marco que mueves y ajustas, y solo se fotografía esa zona. La interfaz nunca sale en la foto.|Attivo: «Scatta una foto» cattura subito tutta la scena 3D. Disattivo: appare una cornice da spostare e ridimensionare, e solo quella zona viene fotografata. L'interfaccia non appare mai nella foto.|مفعّل: «التقاط صورة» يلتقط المشهد كله فورًا. غير مفعّل: يظهر إطار تحرّكه وتغيّر حجمه، ولا تُصوَّر إلا منطقته. لا تظهر واجهة اللعبة في الصورة أبدًا.|オン：「写真をとる」で3Dシーン全体をすぐ撮影。オフ：動かせる枠が出て、枠の中だけを撮影。ゲームの画面表示は写りません。
+Photo en plein écran|Full-screen photo|Foto a pantalla completa|Foto a schermo intero|صورة بملء الشاشة|全画面写真
+Aide : Photo en plein écran|Help: Full-screen photo|Ayuda: Foto a pantalla completa|Aiuto: Foto a schermo intero|مساعدة: صورة بملء الشاشة|ヘルプ：全画面写真
+Après chaque photo : « Mes albums » la range dans YAMIN, « Mon appareil » l'enregistre au format PNG, « Publier » la partage sur le fil YAMIN.|After each photo: “My albums” stores it in YAMIN, “My device” saves it as PNG, “Post” shares it on the YAMIN feed.|Después de cada foto: «Mis álbumes» la guarda en YAMIN, «Mi dispositivo» la guarda en PNG y «Publicar» la comparte en YAMIN.|Dopo ogni foto: «I miei album» la ripone in YAMIN, «Il mio dispositivo» la salva in PNG, «Pubblica» la condivide sul feed YAMIN.|بعد كل صورة: «ألبوماتي» تحفظها في YAMIN، و«جهازي» يحفظها بصيغة PNG، و«نشر» يشاركها في YAMIN.|撮影後：「マイアルバム」でYAMINに保存、「この端末」でPNG保存、「投稿する」でYAMINに投稿。
+Seules les photos prises ici, dans YAM World, entrent dans vos albums et vos publications. Aucune image extérieure ne peut être importée.|Only photos taken here, in YAM World, go into your albums and posts. No outside picture can be imported.|Solo las fotos hechas aquí, en YAM World, entran en tus álbumes y publicaciones. No se puede importar ninguna imagen externa.|Solo le foto scattate qui, in YAM World, entrano nei tuoi album e post. Nessuna immagine esterna può essere importata.|لا تدخل ألبوماتك ومنشوراتك إلا الصور الملتقطة هنا في YAM World. لا يمكن استيراد أي صورة خارجية.|アルバムと投稿に使えるのは、YAM Worldでとった写真だけです。外部の画像は使えません。
+Ouvrir YAM Camera|Open YAM Camera|Abrir YAM Camera|Apri YAM Camera|فتح YAM Camera|YAM Cameraを開く
+Recevoir {0} YAMS|Receive {0} YAMS|Recibir {0} YAMS|Ricevi {0} YAMS|استلام {0} YAMS|{0} YAMSを受け取る
+Prochain cadeau dans {0} h {1}.|Next gift in {0} h {1}.|Próximo regalo en {0} h {1}.|Prossimo regalo tra {0} h {1}.|الهدية التالية بعد {0} س {1} د.|次のプレゼントまで{0}時間{1}分。
+{0} en cours.|{0} in progress.|{0} en curso.|{0} in corso.|{0} قيد التنفيذ.|{0}件進行中。
+{0} sur {1} IAMS gagnés aujourd'hui.|{0} of {1} IAMS earned today.|{0} de {1} IAMS ganados hoy.|{0} su {1} IAMS guadagnati oggi.|{0} من {1} IAMS اليوم.|今日の獲得 {0}／{1} IAMS
+{0} sur {1} YAMS gagnés aujourd'hui.|{0} of {1} YAMS earned today.|{0} de {1} YAMS ganados hoy.|{0} su {1} YAMS guadagnati oggi.|{0} من {1} YAMS اليوم.|今日の獲得 {0}／{1} YAMS
+{0} : {1} sur {2}|{0}: {1} of {2}|{0}: {1} de {2}|{0}: {1} su {2}|{0}: {1} من {2}|{0}：{1}／{2}
+Mes affaires|My things|Mis cosas|Le mie cose|أغراضي|わたしのもの
+Dressing|Dressing room|Vestidor|Camerino|غرفة الملابس|クローゼット
+tenue vêtements habits studio fashion|outfit clothes dressing studio fashion wardrobe|ropa conjunto vestidor moda estudio|look vestiti abiti studio moda|إطلالة ملابس أزياء استوديو|コーデ 服 着替え ファッション
+achats objets|purchases items|compras objetos|acquisti oggetti|مشتريات أغراض|購入 アイテム
+Atelier de fabrication|Crafting workshop|Taller de fabricación|Laboratorio di creazione|ورشة الصنع|ものづくり工房
+créer objets|create craft items|crear objetos|creare oggetti|صنع أغراض|作る アイテム
+Animaux de compagnie|Pets|Mascotas|Animali da compagnia|حيوانات أليفة|ペット
+chien chat|dog cat|perro gato|cane gatto|كلب قطة|犬 猫
+lieux terrains visiter|places plots visit|lugares terrenos visitar|luoghi terreni visitare|أماكن أراضٍ زيارة|場所 土地 訪問
+meubles décorer sol murs dimensions|furniture decorate floor walls size|muebles decorar suelo paredes dimensiones|mobili arredare pavimento pareti dimensioni|أثاث تزيين أرضية جدران أبعاد|家具 飾る 床 壁 広さ
+vrm glb importer vroid|vrm glb import vroid|vrm glb importar vroid|vrm glb importare vroid|vrm glb استيراد vroid|vrm glb 読みこみ vroid
+Garage|Garage|Garaje|Garage|المرآب|ガレージ
+voiture fauteuil roulant véhicules|car wheelchair vehicles|coche silla de ruedas vehículos|auto carrozzina veicoli|سيارة كرسي متحرك مركبات|車 車いす のりもの
+Social|Social|Social|Social|اجتماعي|ソーシャル
+Amis et meilleurs amis|Friends and best friends|Amigos y mejores amigos|Amici e migliori amici|الأصدقاء والأصدقاء المقربون|友だちと親友
+Historique du chat|Chat history|Historial del chat|Cronologia chat|سجل الدردشة|チャット履歴
+famille jumeau frère sœur lien amitié|family twin brother sister tie friendship|familia gemelo hermano hermana vínculo amistad|famiglia gemello fratello sorella legame amicizia|عائلة توأم أخ أخت رابط صداقة|家族 ふたご きょうだい きずな 友情
+Chat privé|Private chat|Chat privado|Chat privata|دردشة خاصة|プライベートチャット
+Chat rapide|Quick chat|Chat rápido|Chat rapida|دردشة سريعة|クイックチャット
+Messagerie|Messaging|Mensajería|Messaggi privati|المراسلات|メッセージボックス
+messages courrier|messages mail|mensajes correo|messaggi posta|رسائل بريد|メッセージ 手紙
+réseau social fil publications|social network feed posts|red social publicaciones|social feed post|شبكة اجتماعية منشورات|SNS 投稿 フィード
+Explorer|Explore|Explorar|Esplora|استكشاف|さがす
+lieux maisons populaires nouveautés favoris historique recherche|places houses popular new favourites history search|lugares casas populares novedades favoritos historial buscar|luoghi case popolari novità preferiti cronologia ricerca|أماكن منازل شائعة جديدة مفضلة بحث|場所 家 人気 新着 お気に入り 履歴 検索
+Carte du monde|World map|Mapa del mundo|Mappa del mondo|خريطة العالم|世界地図
+voyager lieux|travel places|viajar lugares|viaggiare luoghi|سفر أماكن|旅行 場所
+Destination aléatoire|Random destination|Destino al azar|Destinazione casuale|وجهة عشوائية|ランダムな行き先
+voyager surprise|travel surprise|viajar sorpresa|viaggiare sorpresa|سفر مفاجأة|旅行 びっくり
+Lieu précédent|Previous place|Lugar anterior|Luogo precedente|المكان السابق|前の場所
+votes lieux semaine|votes places week|votos lugares semana|voti luoghi settimana|تصويت أماكن أسبوع|投票 場所 今週
+Classements|Rankings|Clasificaciones|Classifiche|الترتيب|ランキング
+Collections|Collections|Colecciones|Collezioni|المجموعات|コレクション
+vêtements meubles objets de saison|clothes furniture seasonal items|ropa muebles objetos de temporada|vestiti mobili oggetti stagionali|ملابس أثاث أغراض موسمية|服 家具 季節アイテム
+Actualités|News|Novedades del juego|Notizie|الأخبار|ニュース
+annonces nouvelles|announcements news|anuncios noticias|annunci notizie|إعلانات أخبار|お知らせ ニュース
+Journal des quêtes|Quest log|Diario de misiones|Diario delle missioni|سجل المهام|クエスト手帳
+missions en cours|missions in progress|misiones en curso|missioni in corso|مهام جارية|進行中 ミッション
+Défis quotidiens|Daily challenges|Desafíos diarios|Sfide quotidiane|تحديات يومية|デイリーチャレンジ
+missions du jour|missions of the day|misiones del día|missioni del giorno|مهام اليوم|今日の ミッション
+photo appareil capture|photo camera capture|foto cámara captura|foto fotocamera cattura|صورة كاميرا التقاط|写真 カメラ 撮影
+Boutique et récompenses|Shop and rewards|Tienda y recompensas|Negozio e ricompense|المتجر والمكافآت|ショップとごほうび
+acheter boutique|buy shop|comprar tienda|comprare negozio|شراء متجر|買う ショップ
+Marché entre joueurs|Player market|Mercado entre jugadores|Mercato tra giocatori|سوق اللاعبين|プレイヤー市場
+Terrains et maisons|Plots and houses|Terrenos y casas|Terreni e case|الأراضي والمنازل|土地と家
+acheter agrandir|buy extend|comprar ampliar|comprare ingrandire|شراء توسيع|買う 広げる
+Récompense quotidienne|Daily reward|Recompensa diaria|Ricompensa quotidiana|المكافأة اليومية|毎日のごほうび
+Centre de missions IAMS|IAMS mission centre|Centro de misiones IAMS|Centro missioni IAMS|مركز مهام IAMS|IAMSミッションセンター
+yam missions quêtes|yam missions quests|yam misiones|yam missioni|yam مهام|yam ミッション クエスト
+premium membre avantages thèmes or|premium member perks themes gold|premium miembro ventajas temas oro|premium membro vantaggi temi oro|عضوية مزايا مظاهر ذهب|プレミアム 会員 特典 テーマ ゴールド
+cadeaux quotidiens saison hiver ramadan|daily gifts season winter ramadan|regalos diarios temporada invierno ramadán|regali quotidiani stagione inverno ramadan|هدايا يومية موسم شتاء رمضان|毎日 プレゼント 季節 冬 ラマダン
+tour gratuit|free spin|giro gratis|giro gratuito|لفة مجانية|無料 ルーレット
+50 YAMS gratuits par jour|50 free YAMS a day|50 YAMS gratis al día|50 YAMS gratis al giorno|50 YAMS مجانًا يوميًا|毎日50 YAMS無料
+cadeau pièces|gift coins|regalo monedas|regalo monete|هدية عملات|プレゼント コイン
+Demandes d'échanges|Trade requests|Solicitudes de intercambio|Richieste di scambio|طلبات التبادل|交換リクエスト
+2048 fusion mémoire récolte|2048 fusion memory harvest|2048 fusión memoria cosecha|2048 fusione memory raccolto|2048 دمج ذاكرة حصاد|2048 フュージョン 神経衰弱 収穫
+Mon compte|My account|Mi cuenta|Il mio account|حسابي|マイアカウント
+Mon profil|My profile|Mi perfil|Il mio profilo|ملفي الشخصي|マイプロフィール
+yamin bannière biographie|yamin banner biography|yamin portada biografía|yamin copertina biografia|yamin غلاف سيرة|yamin バナー 自己紹介
+Notifications|Notifications|Notificaciones|Notifiche|الإشعارات|通知
+Aide et assistance|Help and support|Ayuda y asistencia|Aiuto e assistenza|المساعدة والدعم|ヘルプとサポート
+comment jouer|how to play|cómo jugar|come giocare|كيفية اللعب|遊び方
+Confidentialité|Privacy|Privacidad|Privacy|الخصوصية|プライバシー
+sécurité bloquer chat guidé|safety block guided chat|seguridad bloquear chat guiado|sicurezza bloccare chat guidata|أمان حظر دردشة موجهة|安全 ブロック ガイドチャット
+taille animations sons|size animations sounds|tamaño animaciones sonidos|dimensione animazioni suoni|حجم حركات أصوات|大きさ アニメーション 音
+Thèmes|Themes|Temas|Temi|المظاهر|テーマ一覧
+interface rgb couleurs liquid glass sombre clair or yvip|interface rgb colours liquid glass dark light gold yvip|interfaz rgb colores liquid glass oscuro claro oro yvip|interfaccia rgb colori liquid glass scuro chiaro oro yvip|واجهة rgb ألوان liquid glass داكن فاتح ذهبي yvip|画面 rgb 色 liquid glass ダーク ライト ゴールド yvip
+radio sons|radio sounds|radio sonidos|radio suoni|راديو أصوات|ラジオ 音
+affichage qualité caméra|display quality camera|pantalla calidad cámara|schermo qualità telecamera|عرض جودة كاميرا|表示 画質 カメラ
+Déconnexion|Sign-out|Desconexión|Disconnessione|الخروج من الحساب|ログアウト
+quitter compte|leave account|salir cuenta|uscire account|خروج حساب|アカウント 終了
+joueurs sanctions événements récompenses journal modération|players sanctions events rewards log moderation|jugadores sanciones eventos recompensas registro moderación|giocatori sanzioni eventi ricompense registro moderazione|لاعبون عقوبات فعاليات مكافآت سجل إشراف|プレイヤー 処分 イベント ごほうび 記録 モデレーション
+Aucune fonction ne porte ce nom.|No feature has that name.|Ninguna función tiene ese nombre.|Nessuna funzione ha questo nome.|لا وظيفة بهذا الاسم.|その名前の機能はありません。
+Mes raccourcis|My shortcuts|Mis atajos|Le mie scorciatoie|اختصاراتي|ショートカット
+Rechercher une fonction|Search for a feature|Buscar una función|Cerca una funzione|ابحث عن وظيفة|機能をさがす
+Vous n'avez pas encore changé de lieu.|You haven't changed place yet.|Aún no has cambiado de lugar.|Non hai ancora cambiato luogo.|لم تغيّر مكانك بعد.|まだ移動していません。
+Personne n'a encore parlé depuis l'ouverture du jeu.|No one has spoken since the game opened.|Nadie ha hablado desde que se abrió el juego.|Nessuno ha ancora parlato dall'apertura del gioco.|لم يتكلم أحد منذ فتح اللعبة.|ゲームを開いてから、まだだれも話していません。
+Les 100 derniers messages, effacés quand vous fermez le jeu.|The last 100 messages, erased when you close the game.|Los últimos 100 mensajes, borrados al cerrar el juego.|Gli ultimi 100 messaggi, cancellati quando chiudi il gioco.|آخر 100 رسالة، تُمحى عند إغلاق اللعبة.|最新100件。ゲームを閉じると消えます。
+Cadeau déjà reçu aujourd'hui. Revenez demain.|Gift already received today. Come back tomorrow.|Regalo ya recibido hoy. Vuelve mañana.|Regalo già ricevuto oggi. Torna domani.|استلمت الهدية اليوم. عد غدًا.|今日は受け取り済みです。また明日。
+Reçu aujourd'hui|Received today|Recibido hoy|Ricevuto oggi|استُلمت اليوم|今日は受け取り済み
+Votre cadeau du jour est prêt.|Your gift of the day is ready.|Tu regalo del día está listo.|Il tuo regalo del giorno è pronto.|هدية يومك جاهزة.|今日のプレゼントが届いています。
+Une case à ouvrir chaque jour.|One box to open each day.|Una casilla para abrir cada día.|Una casella da aprire ogni giorno.|خانة تفتحها كل يوم.|毎日1マス開けよう。
+Tour du jour déjà fait.|Today's spin is done.|Giro del día ya hecho.|Giro del giorno già fatto.|تمت لفة اليوم بالفعل.|今日は回し終わりました。
+Voir|View|Ver|Vedi|عرض|見る
+Objets de saison|Seasonal items|Objetos de temporada|Oggetti stagionali|أغراض موسمية|季節アイテム
+Dernière case des calendriers saisonniers.|Last box of the seasonal calendars.|Última casilla de los calendarios de temporada.|Ultima casella dei calendari stagionali.|آخر خانة في التقاويم الموسمية.|季節カレンダーの最後のマス。
+Calendriers|Calendars|Calendarios|Calendari|التقاويم|カレンダー
+Collection YVIP|YVIP collection|Colección YVIP|Collezione YVIP|مجموعة YVIP|YVIPコレクション
+Rayon YVIP de la boutique.|The shop's YVIP section.|Sección YVIP de la tienda.|Reparto YVIP del negozio.|قسم YVIP في المتجر.|ショップのYVIP売り場。
+Rayon YVIP|YVIP section|Sección YVIP|Reparto YVIP|قسم YVIP|YVIP売り場
+Rayon YAM Streetwear.|YAM Streetwear section.|Sección YAM Streetwear.|Reparto YAM Streetwear.|قسم YAM Streetwear.|YAM Streetwear売り場。
+Se déplacer|Moving around|Moverse|Muoversi|التنقل|移動する
+Rencontrer|Meeting people|Conocer gente|Incontrare|لقاء الآخرين|出会う
+Touchez une personne pour la saluer, voir son profil, la bloquer ou la signaler.|Tap a person to greet them, see their profile, block or report them.|Toca a una persona para saludarla, ver su perfil, bloquearla o denunciarla.|Tocca una persona per salutarla, vedere il suo profilo, bloccarla o segnalarla.|اضغط على شخص لتحيته أو رؤية ملفه أو حظره أو الإبلاغ عنه.|人をタップすると、あいさつ、プロフィール、ブロック、通報ができます。
+Gagner des YAMS et des IAMS|Earning YAMS and IAMS|Ganar YAMS e IAMS|Guadagnare YAMS e IAMS|كسب YAMS وIAMS|YAMSとIAMSを集める
+Cadeau du jour, calendriers, roue gratuite, missions, événements, fontaine et mini-jeux. Rien ne s'achète avec de l'argent réel.|Gift of the day, calendars, free wheel, missions, events, fountain and mini-games. Nothing is bought with real money.|Regalo del día, calendarios, rueda gratis, misiones, eventos, fuente y minijuegos. Nada se compra con dinero real.|Regalo del giorno, calendari, ruota gratuita, missioni, eventi, fontana e minigiochi. Niente si compra con denaro reale.|هدية اليوم والتقاويم والعجلة المجانية والمهام والفعاليات والنافورة والألعاب المصغّرة. لا شيء يُشترى بمال حقيقي.|毎日のプレゼント、カレンダー、無料ルーレット、ミッション、イベント、噴水、ミニゲーム。現金で買うものはありません。
+Trouver un lieu|Finding a place|Encontrar un lugar|Trovare un luogo|العثور على مكان|場所を見つける
+YAM Explorer range les maisons ouvertes, les lieux officiels, vos favoris et le concours de la semaine.|YAM Explorer lists open houses, official places, your favourites and the contest of the week.|YAM Explorer reúne las casas abiertas, los lugares oficiales, tus favoritos y el concurso de la semana.|YAM Explorer raccoglie le case aperte, i luoghi ufficiali, i tuoi preferiti e il concorso della settimana.|يجمع YAM Explorer المنازل المفتوحة والأماكن الرسمية ومفضلاتك ومسابقة الأسبوع.|YAM Explorerには公開中の家、公式の場所、お気に入り、今週のコンテストがあります。
+Photographier|Taking photos|Hacer fotos|Fotografare|التصوير|写真をとろう
+Le bouton appareil photo ouvre YAM Camera. L'interface n'apparaît jamais sur la photo.|The camera button opens YAM Camera. The interface never appears in the photo.|El botón de la cámara abre YAM Camera. La interfaz nunca sale en la foto.|Il pulsante della fotocamera apre YAM Camera. L'interfaccia non appare mai nella foto.|يفتح زر الكاميرا YAM Camera. لا تظهر الواجهة في الصورة أبدًا.|カメラボタンでYAM Cameraが開きます。画面表示は写真に写りません。
+Un problème avec quelqu'un|A problem with someone|Un problema con alguien|Un problema con qualcuno|مشكلة مع شخص ما|だれかとトラブルになったら
+Bloquez et signalez depuis sa fiche. En danger ou harcelé, parlez-en à un adulte de confiance.|Block and report from their page. If you're in danger or being harassed, talk to an adult you trust.|Bloquea y denuncia desde su ficha. Si estás en peligro o sufres acoso, habla con un adulto de confianza.|Blocca e segnala dalla sua scheda. Se sei in pericolo o subisci molestie, parlane con un adulto di fiducia.|احظر وأبلغ من صفحته. إن كنت في خطر أو تتعرض للمضايقة فتحدث إلى شخص بالغ تثق به.|相手のページからブロックや通報ができます。危険やいやがらせを感じたら、信頼できる大人に相談してください。
+Vous jouez hors ligne : aucun compte n'est connecté. Votre partie est enregistrée sur cet appareil.|You're playing offline: no account is connected. Your game is saved on this device.|Juegas sin conexión: no hay ninguna cuenta conectada. Tu partida se guarda en este dispositivo.|Stai giocando offline: nessun account connesso. La partita è salvata su questo dispositivo.|أنت تلعب دون اتصال: لا حساب متصل. لعبتك محفوظة على هذا الجهاز.|オフラインプレイ中で、アカウントは接続されていません。データはこの端末に保存されます。
+Oublier ce compte sur cet appareil|Forget this account on this device|Olvidar esta cuenta en este dispositivo|Dimentica questo account su questo dispositivo|نسيان هذا الحساب على هذا الجهاز|この端末からアカウントを外す
+J'ai ma clé de secours, continuer|I have my recovery key, continue|Tengo mi clave de recuperación, continuar|Ho la mia chiave di recupero, continua|لدي مفتاح الاسترداد، متابعة|復元キーがあるので続ける
+Votre partie est enregistrée sur le serveur. Se déconnecter garde votre compte prêt sur cet appareil.|Your game is saved on the server. Signing out keeps your account ready on this device.|Tu partida se guarda en el servidor. Al desconectarte, tu cuenta queda lista en este dispositivo.|La partita è salvata sul server. Uscendo, il tuo account resta pronto su questo dispositivo.|لعبتك محفوظة على الخادم. تسجيل الخروج يُبقي حسابك جاهزًا على هذا الجهاز.|データはサーバーにあります。ログアウトしても、この端末ですぐ戻れます。
+Sur un appareil partagé, oubliez le compte. Sans votre clé de secours ni un autre appareil relié, vous ne pourriez plus le retrouver.|On a shared device, forget the account. Without your recovery key or another linked device, you could never get it back.|En un dispositivo compartido, olvida la cuenta. Sin tu clave de recuperación ni otro dispositivo vinculado, no podrías recuperarla.|Su un dispositivo condiviso, dimentica l'account. Senza chiave di recupero né un altro dispositivo collegato, non potresti più ritrovarlo.|على جهاز مشترك انسَ الحساب. بلا مفتاح الاسترداد أو جهاز آخر مرتبط لن تتمكن من استعادته.|共用の端末ではアカウントを外してください。復元キーもほかの端末もないと、二度と戻せません。
+Rester connecté|Stay signed in|Seguir conectado|Resta connesso|البقاء متصلًا|接続したままにする
+il y a {0} min|{0} min ago|hace {0} min|{0} min fa|قبل {0} د|{0}分前
+il y a {0} h|{0} h ago|hace {0} h|{0} h fa|قبل {0} س|{0}時間前
+il y a {0} j|{0} d ago|hace {0} d|{0} g fa|قبل {0} ي|{0}日前
+Demandes reçues ({0})|Requests received ({0})|Solicitudes recibidas ({0})|Richieste ricevute ({0})|الطلبات الواردة ({0})|届いた申請（{0}）
+YVIP : encore {0}|YVIP: {0} left|YVIP: quedan {0}|YVIP: ancora {0}|YVIP: يتبقى {0}|YVIP：残り{0}
+{0} sur {1} photos|{0} of {1} photos|{0} de {1} fotos|{0} su {1} foto|{0} من {1} صورة|写真{0}／{1}枚
+Vos albums YAMIN : {0} sur {1} photos. Elles restent privées tant qu'elles ne sont pas publiées.|Your YAMIN albums: {0} of {1} photos. They stay private until you post them.|Tus álbumes de YAMIN: {0} de {1} fotos. Son privadas mientras no las publiques.|I tuoi album YAMIN: {0} su {1} foto. Restano private finché non le pubblichi.|ألبومات YAMIN: {0} من {1} صورة. تبقى خاصة ما لم تنشرها.|YAMINアルバム：{0}／{1}枚。投稿するまで非公開です。
+En cours, encore {0} min|On now, {0} min left|En curso, quedan {0} min|In corso, ancora {0} min|جارية الآن، يتبقى {0} د|開催中、残り{0}分
+Dans {0} min|In {0} min|Dentro de {0} min|Tra {0} min|بعد {0} د|{0}分後
+Fil|Feed|Inicio|Feed|المنشورات|フィード
+Amis|Friends|Amigos|Amici|الأصدقاء|友だち
+Liens|Ties|Vínculos|Legami|الروابط|きずな
+Messages|Messages|Mensajes|Messaggi|الرسائل|メッセージ
+Profil|Profile|Perfil|Profilo|الملف الشخصي|プロフィール
+Albums|Albums|Álbumes|Album|الألبومات|アルバム
+J'adore|Love it|Me encanta|Lo adoro|أحببته|大好き
+Drôle|Funny|Divertido|Divertente|مضحك|おもしろい
+Waouh|Wow|Guau|Wow|واو|すごい
+Soutien|Support|Apoyo|Sostegno|دعم|応援
+Absent|Away|Ausente|Assente|بعيد|退席中
+Occupé|Busy|Ocupado|Occupato|مشغول|取りこみ中
+Invisible|Invisible|Invisible|Invisibile|غير مرئي|非表示
+YAMIN relie les personnes qui jouent en ligne|YAMIN connects people playing online|YAMIN conecta a las personas que juegan en línea|YAMIN unisce le persone che giocano online|يربط YAMIN بين اللاعبين على الإنترنت|YAMINはオンラインの人をつなぎます
+Amis, messages, publications et profils sont gardés par le serveur, avec le même compte que YAM World. Hors ligne, YAM Camera et l'album de cet appareil restent disponibles.|Friends, messages, posts and profiles are kept by the server, with the same account as YAM World. Offline, YAM Camera and this device's album stay available.|El servidor guarda amigos, mensajes, publicaciones y perfiles, con la misma cuenta de YAM World. Sin conexión, siguen disponibles YAM Camera y el álbum de este dispositivo.|Amici, messaggi, post e profili sono conservati dal server, con lo stesso account di YAM World. Offline, YAM Camera e l'album di questo dispositivo restano disponibili.|يحفظ الخادم الأصدقاء والرسائل والمنشورات والملفات بحساب YAM World نفسه. دون اتصال تبقى YAM Camera وألبوم الجهاز متاحين.|友だち、メッセージ、投稿、プロフィールはYAM Worldと同じアカウントでサーバーに保存されます。オフラインでもYAM Cameraと端末のアルバムは使えます。
+Cette page n'a pas pu s'afficher.|This page couldn't be shown.|No se ha podido mostrar esta página.|Impossibile mostrare questa pagina.|تعذّر عرض هذه الصفحة.|このページを表示できませんでした。
+à l'instant|just now|ahora mismo|adesso|الآن|たった今
+Une personne de l'équipe de modération lira le contenu exact. L'auteur n'est pas prévenu.|A person from the moderation team will read the exact content. The author isn't notified.|Una persona del equipo de moderación leerá el contenido exacto. No se avisa al autor.|Una persona dello staff di moderazione leggerà il contenuto esatto. L'autore non viene avvisato.|سيقرأ شخص من فريق الإشراف المحتوى نفسه. لا يُبلَّغ صاحبه.|モデレーション担当者が内容を確認します。投稿者には知らされません。
+Signalement envoyé|Report sent|Denuncia enviada|Segnalazione inviata|أُرسل البلاغ|通報を送りました
+Tout le monde|Everyone|Todo el mundo|Tutti|الجميع|みんな
+Mes amis|My friends|Mis amigos|I miei amici|أصدقائي|わたしの友だち
+Vos amis n'ont encore rien publié.|Your friends haven't posted anything yet.|Tus amigos aún no han publicado nada.|I tuoi amici non hanno ancora pubblicato nulla.|لم ينشر أصدقاؤك شيئًا بعد.|友だちの投稿はまだありません。
+Aucune annonce pour le moment.|No announcements for now.|Ningún anuncio por ahora.|Nessun annuncio per ora.|لا إعلانات حاليًا.|お知らせはまだありません。
+Voir la suite|See more|Ver más publicaciones|Continua a leggere|المزيد|つづきを見る
+Cette publication n'est plus disponible.|This post is no longer available.|Esta publicación ya no está disponible.|Questo post non è più disponibile.|لم يعد هذا المنشور متاحًا.|この投稿はもう見られません。
+Effacer|Delete|Borrar|Cancella|مسح|消す
+Publication effacée|Post deleted|Publicación borrada|Post cancellato|حُذف المنشور|投稿を消しました
+Signaler cette publication|Report this post|Denunciar esta publicación|Segnala questo post|الإبلاغ عن هذا المنشور|この投稿を通報
+cette publication|this post|esta publicación|questo post|هذا المنشور|この投稿
+Réagir|React|Reaccionar|Reagisci|تفاعل|リアクション
+Commenter|Comment|Comentar|Commenta|تعليق|コメント
+Partager|Share|Compartir|Condividi|مشاركة|シェア
+Partagé sur votre profil|Shared on your profile|Compartido en tu perfil|Condiviso sul tuo profilo|تمت المشاركة في ملفك|プロフィールでシェアしました
+Signaler ce commentaire|Report this comment|Denunciar este comentario|Segnala questo commento|الإبلاغ عن هذا التعليق|このコメントを通報
+ce commentaire|this comment|este comentario|questo commento|هذا التعليق|このコメント
+Écrire un commentaire|Write a comment|Escribir un comentario|Scrivi un commento|اكتب تعليقًا|コメントを書く
+Envoyer le commentaire|Send the comment|Enviar el comentario|Invia il commento|إرسال التعليق|コメントを送る
+Nouvelle publication|New post|Nueva publicación|Nuovo post|منشور جديد|新しい投稿
+Écrivez quelques mots ou ajoutez une photo.|Write a few words or add a photo.|Escribe unas palabras o añade una foto.|Scrivi qualche parola o aggiungi una foto.|اكتب بضع كلمات أو أضف صورة.|ひとこと書くか、写真を追加してください。
+Publié sur YAMIN|Posted on YAMIN|Publicado en YAMIN|Pubblicato su YAMIN|نُشر على YAMIN|YAMINに投稿しました
+Choisissez une phrase|Choose a phrase|Elige una frase|Scegli una frase|اختر عبارة|フレーズを選ぶ
+Chat guidé actif : choisissez une phrase, ou publiez la photo seule.|Guided chat on: choose a phrase, or post the photo on its own.|Chat guiado activo: elige una frase o publica solo la foto.|Chat guidata attiva: scegli una frase o pubblica solo la foto.|الدردشة الموجّهة مفعّلة: اختر عبارة أو انشر الصورة وحدها.|ガイドチャット中：フレーズを選ぶか、写真だけ投稿してください。
+Que se passe-t-il dans votre monde ?|What's happening in your world?|¿Qué pasa en tu mundo?|Che succede nel tuo mondo?|ماذا يحدث في عالمك؟|あなたの世界で何が起きてる？
+Visible par|Visible to|Visible para|Visibile a|مرئي لـ|公開範囲
+Ajouter une photo|Add a photo|Añadir una foto|Aggiungi una foto|إضافة صورة|写真を追加
+Choisir une autre photo|Choose another photo|Elegir otra foto|Scegli un'altra foto|اختيار صورة أخرى|別の写真を選ぶ
+Seules les photos prises avec YAM Camera peuvent être publiées. N'écrivez ni adresse, ni numéro, ni nom d'école.|Only photos taken with YAM Camera can be posted. Don't write any address, number or school name.|Solo se pueden publicar fotos hechas con YAM Camera. No escribas direcciones, números ni nombres de escuela.|Si possono pubblicare solo foto fatte con YAM Camera. Non scrivere indirizzi, numeri né nomi di scuole.|لا تُنشر إلا الصور الملتقطة بـ YAM Camera. لا تكتب عنوانًا ولا رقمًا ولا اسم مدرسة.|投稿できるのはYAM Cameraの写真だけです。住所、電話番号、学校名は書かないでください。
+Voir le profil|View profile|Ver el perfil|Vedi il profilo|عرض الملف|プロフィールを見る
+Personne ne porte ce nom, ou cette personne ne veut pas être trouvée.|No one has that name, or this person doesn't want to be found.|Nadie tiene ese nombre, o esa persona no quiere que la encuentren.|Nessuno ha questo nome, o la persona non vuole essere trovata.|لا أحد بهذا الاسم، أو أن هذا الشخص لا يريد أن يُعثر عليه.|その名前の人はいないか、検索に出ない設定です。
+Chercher un nom|Search for a name|Buscar un nombre|Cerca un nome|ابحث عن اسم|名前をさがす
+Meilleurs amis|Best friends|Mejores amigos|Migliori amici|الأصدقاء المقربون|親友リスト
+Amis en ligne|Friends online|Amigos en línea|Amici online|أصدقاء متصلون|オンラインの友だち
+Amis hors ligne|Friends offline|Amigos sin conexión|Amici offline|أصدقاء غير متصلين|オフラインの友だち
+Cherchez un nom ci-dessus, ou touchez une personne dans le monde 3D puis « Profil YAMIN ».|Search for a name above, or tap a person in the 3D world, then “YAMIN profile”.|Busca un nombre arriba o toca a una persona en el mundo 3D y luego «Perfil YAMIN».|Cerca un nome qui sopra, o tocca una persona nel mondo 3D e poi «Profilo YAMIN».|ابحث عن اسم أعلاه، أو اضغط على شخص في العالم ثم «ملف YAMIN».|上で名前をさがすか、3Dの世界で人をタップして「YAMINプロフィール」を開いてください。
+Demandes envoyées|Requests sent|Solicitudes enviadas|Richieste inviate|الطلبات المرسلة|送った申請
+En attente|Pending|Pendiente|In attesa|قيد الانتظار|返事待ち
+Annuler la demande|Cancel the request|Cancelar la solicitud|Annulla la richiesta|إلغاء الطلب|申請を取り消す
+Rejoindre|Join|Unirse|Raggiungi|انضمام|会いに行く
+Inviter ici|Invite here|Invitar aquí|Invita qui|دعوة إلى هنا|ここに招待
+Message|Message|Mensaje|Messaggio|رسالة|ひとこと
+Retirer des meilleurs amis|Remove from best friends|Quitar de mejores amigos|Togli dai migliori amici|إزالة من المقربين|親友から外す
+Mettre dans mes meilleurs amis|Add to my best friends|Poner entre mis mejores amigos|Metti tra i migliori amici|إضافة إلى المقربين|親友にする
+Vous êtes déjà au même endroit.|You're already in the same place.|Ya estáis en el mismo lugar.|Siete già nello stesso posto.|أنتما في المكان نفسه بالفعل.|すでに同じ場所にいます。
+Les messages privés s'échangent entre amis. Ajoutez d'abord une personne.|Private messages are between friends. Add someone first.|Los mensajes privados son entre amigos. Añade primero a alguien.|I messaggi privati si scambiano tra amici. Aggiungi prima una persona.|الرسائل الخاصة بين الأصدقاء. أضف شخصًا أولًا.|プライベートメッセージは友だち同士だけです。先に友だちを追加してください。
+Voir mes amis|See my friends|Ver mis amigos|Vedi i miei amici|عرض أصدقائي|友だちを見る
+Aucun message|No messages|Ningún mensaje|Nessun messaggio|لا رسائل|メッセージはありません
+Signaler ce message|Report this message|Denunciar este mensaje|Segnala questo messaggio|الإبلاغ عن هذه الرسالة|このメッセージを通報
+ce message|this message|este mensaje|questo messaggio|هذه الرسالة|このメッセージ
+Messages plus anciens|Older messages|Mensajes más antiguos|Messaggi più vecchi|رسائل أقدم|前のメッセージ
+Dites bonjour !|Say hello!|¡Di hola!|Di' ciao!|ألقِ التحية!|あいさつしよう！
+Toutes les conversations|All conversations|Todas las conversaciones|Tutte le conversazioni|كل المحادثات|会話一覧
+Écrire un message privé|Write a private message|Escribir un mensaje privado|Scrivi un messaggio privato|اكتب رسالة خاصة|プライベートメッセージを書く
+Envoyer le message privé|Send the private message|Enviar el mensaje privado|Invia il messaggio privato|إرسال الرسالة الخاصة|プライベートメッセージを送る
+Aucune notification pour le moment.|No notifications for now.|Ninguna notificación por ahora.|Nessuna notifica per ora.|لا إشعارات حاليًا.|通知はまだありません。
+Nouveau|New|Nuevo|Nuovo|جديد|新着あり
+Répondre|Reply|Responder|Rispondi|الرد|返信
+Écrire|Write|Escribir|Scrivi|كتابة|書く
+vous demande en ami|wants to be your friend|quiere ser tu amigo o amiga|ti chiede l'amicizia|يطلب صداقتك|さんから友だち申請
+a accepté votre demande|accepted your request|ha aceptado tu solicitud|ha accettato la tua richiesta|قبل طلبك|さんが申請を承認しました
+a réagi à votre publication|reacted to your post|ha reaccionado a tu publicación|ha reagito al tuo post|تفاعل مع منشورك|さんがあなたの投稿にリアクションしました
+a commenté votre publication|commented on your post|ha comentado tu publicación|ha commentato il tuo post|علّق على منشورك|さんがあなたの投稿にコメントしました
+a partagé votre publication|shared your post|ha compartido tu publicación|ha condiviso il tuo post|شارك منشورك|さんがあなたの投稿をシェアしました
+vous propose un lien|offers you a tie|te propone un vínculo|ti propone un legame|يعرض عليك رابطًا|さんからきずなの申しこみ
+a accepté votre lien|accepted your tie|ha aceptado tu vínculo|ha accettato il tuo legame|قبل رابطك|さんがきずなを受け入れました
+vous invite|invites you|te invita|ti invita|يدعوك|さんから招待
+vous a écrit|wrote to you|te ha escrito|ti ha scritto|كتب إليك|さんからメッセージ
+Retour aux notifications|Back to notifications|Volver a las notificaciones|Torna alle notifiche|العودة إلى الإشعارات|通知へ戻る
+ADMIN · YVIP permanent|ADMIN · Permanent YVIP|ADMIN · YVIP permanente|ADMIN · YVIP permanente|ADMIN · YVIP دائم|ADMIN・永久YVIP
+Modifier mon profil|Edit my profile|Modificar mi perfil|Modifica il mio profilo|تعديل ملفي|プロフィールを編集
+Changer d'avatar|Change avatar|Cambiar de avatar|Cambia avatar|تغيير الأفاتار|アバターを変える
+Mes liens|My ties|Mis vínculos|I miei legami|روابطي|わたしのきずな
+Proposer un lien|Offer a tie|Proponer un vínculo|Proponi un legame|عرض رابط|きずなを申しこむ
+Retirer de mes amis|Remove from my friends|Quitar de mis amigos|Togli dai miei amici|إزالة من أصدقائي|友だちから外す
+Accepter sa demande|Accept their request|Aceptar su solicitud|Accetta la sua richiesta|قبول طلبه|申請を承認する
+Annuler ma demande|Cancel my request|Cancelar mi solicitud|Annulla la mia richiesta|إلغاء طلبي|自分の申請を取り消す
+Ajouter en ami|Add as a friend|Añadir como amigo|Aggiungi agli amici|إضافة صديق|友だちになる
+Ajoutez quelques mots sur vous.|Add a few words about yourself.|Añade unas palabras sobre ti.|Aggiungi qualche parola su di te.|أضف بضع كلمات عنك.|自己紹介を書いてみよう。
+Ce profil est réservé à ses amis.|This profile is for friends only.|Este perfil es solo para sus amigos.|Questo profilo è riservato agli amici.|هذا الملف لأصدقائه فقط.|このプロフィールは友だち限定です。
+Publications|Posts|Publicaciones|Post|المنشورات الشخصية|投稿一覧
+Profil enregistré|Profile saved|Perfil guardado|Profilo salvato|حُفظ الملف|プロフィールを保存しました
+Retour à mon profil|Back to my profile|Volver a mi perfil|Torna al mio profilo|العودة إلى ملفي|プロフィールへ戻る
+Statut|Status|Estado|Stato|الحالة|ステータス
+Occupé : les nouvelles arrivent sans message à l'écran. Invisible : vos amis vous voient hors ligne.|Busy: news arrives without on-screen messages. Invisible: your friends see you as offline.|Ocupado: las novedades llegan sin mensajes en pantalla. Invisible: tus amigos te ven sin conexión.|Occupato: le novità arrivano senza messaggi sullo schermo. Invisibile: gli amici ti vedono offline.|مشغول: تصل المستجدات بلا رسائل على الشاشة. غير مرئي: يراك أصدقاؤك غير متصل.|取りこみ中：画面にお知らせを出しません。非表示：友だちにはオフラインに見えます。
+Biographie|Biography|Biografía|Biografia|السيرة|自己紹介
+Le chat guidé est actif : la biographie se choisit parmi les phrases prêtes.|Guided chat is on: choose your biography from the ready-made phrases.|El chat guiado está activo: elige la biografía entre las frases preparadas.|La chat guidata è attiva: la biografia si sceglie tra le frasi pronte.|الدردشة الموجّهة مفعّلة: اختر سيرتك من العبارات الجاهزة.|ガイドチャット中です。自己紹介は用意されたフレーズから選んでください。
+Quelques mots sur vous|A few words about you|Unas palabras sobre ti|Qualche parola su di te|بضع كلمات عنك|あなたについてひとこと
+Enregistrer la biographie|Save the biography|Guardar la biografía|Salva la biografia|حفظ السيرة|自己紹介を保存
+Bannière|Banner|Portada|Copertina|الغلاف|バナー
+Qui voit mon profil et mes publications|Who sees my profile and posts|Quién ve mi perfil y mis publicaciones|Chi vede il mio profilo e i miei post|من يرى ملفي ومنشوراتي|プロフィールと投稿の公開範囲
+Mes amis seulement|My friends only|Solo mis amigos|Solo i miei amici|أصدقائي فقط|友だちだけ
+On peut me trouver par mon nom|People can find me by name|Me pueden encontrar por mi nombre|Mi si può trovare per nome|يمكن العثور عليّ باسمي|名前で見つけられるようにする
+Dans la recherche de YAMIN.|In YAMIN search.|En la búsqueda de YAMIN.|Nella ricerca di YAMIN.|في بحث YAMIN.|YAMINの検索に出ます。
+Accepter les demandes d'amis|Accept friend requests|Aceptar solicitudes de amistad|Accetta richieste di amicizia|قبول طلبات الصداقة|友だち申請を受け付ける
+Personne d'autre ne peut vous écrire en privé.|No one else can write to you privately.|Nadie más puede escribirte en privado.|Nessun altro può scriverti in privato.|لا أحد غيرهم يمكنه مراسلتك على الخاص.|ほかの人はプライベートメッセージを送れません。
+Mes amis peuvent me rejoindre|My friends can join me|Mis amigos pueden unirse a mí|I miei amici possono raggiungermi|يمكن لأصدقائي الانضمام إليّ|友だちが会いに来られる
+Ils arrivent dans le lieu où vous êtes, si vous êtes en ligne ou absent.|They arrive where you are, if you're online or away.|Llegan al lugar donde estás, si estás en línea o ausente.|Arrivano dove sei tu, se sei online o assente.|يصلون إلى مكانك إن كنت متصلًا أو بعيدًا.|オンラインか退席中のとき、あなたのいる場所に来ます。
+Apparence|Appearance|Apariencia|Aspetto|المظهر العام|見た目
+Mes photos|My photos|Mis fotos|Le mie foto|صوري|わたしの写真
+Vos photos YAM Camera apparaîtront ici.|Your YAM Camera photos will appear here.|Tus fotos de YAM Camera aparecerán aquí.|Le tue foto YAM Camera appariranno qui.|ستظهر صور YAM Camera هنا.|YAM Cameraの写真がここに表示されます。
+Album de cet appareil|This device's album|Álbum de este dispositivo|Album di questo dispositivo|ألبوم هذا الجهاز|この端末のアルバム
+L'album de cet appareil est vide. Prenez une photo, puis choisissez « Mes albums ».|This device's album is empty. Take a photo, then choose “My albums”.|El álbum de este dispositivo está vacío. Haz una foto y elige «Mis álbumes».|L'album di questo dispositivo è vuoto. Scatta una foto, poi scegli «I miei album».|ألبوم هذا الجهاز فارغ. التقط صورة ثم اختر «ألبوماتي».|アルバムは空です。写真をとって「マイアルバム」を選んでください。
+Photo de l'appareil|Photo from the device|Foto del dispositivo|Foto del dispositivo|صورة من الجهاز|端末の写真
+Ces photos restent sur cet appareil et ne peuvent pas être publiées ensuite : YAMIN n'accepte que les photos envoyées juste après la prise.|These photos stay on this device and can't be posted later: YAMIN only accepts photos sent right after they're taken.|Estas fotos se quedan en este dispositivo y no se pueden publicar después: YAMIN solo acepta fotos enviadas justo tras hacerlas.|Queste foto restano su questo dispositivo e non si possono pubblicare dopo: YAMIN accetta solo foto inviate subito dopo lo scatto.|تبقى هذه الصور على هذا الجهاز ولا يمكن نشرها لاحقًا: لا يقبل YAMIN إلا الصور المرسلة فور التقاطها.|この写真は端末に残り、あとから投稿はできません。YAMINに送れるのは撮影直後の写真だけです。
+Photo indisponible.|Photo unavailable.|Foto no disponible.|Foto non disponibile.|الصورة غير متاحة.|写真がありません。
+Nom de l'album|Album name|Nombre del álbum|Nome dell'album|اسم الألبوم|アルバム名
+Retour aux albums|Back to albums|Volver a los álbumes|Torna agli album|العودة إلى الألبومات|アルバム一覧へ
+Ranger dans cet album|Put in this album|Guardar en este álbum|Riponi in questo album|وضعها في هذا الألبوم|このアルバムに入れる
+Photo rangée|Photo stored|Foto guardada|Foto riposta|وُضعت الصورة|写真を入れました
+Effacer une photo efface aussi vos publications qui la montrent.|Deleting a photo also deletes your posts that show it.|Al borrar una foto también se borran tus publicaciones que la muestran.|Cancellare una foto cancella anche i tuoi post che la mostrano.|حذف صورة يحذف أيضًا منشوراتك التي تعرضها.|写真を消すと、その写真の投稿も消えます。
+Événements YAM World|YAM World events|Eventos de YAM World|Eventi di YAM World|فعاليات YAM World|YAM Worldのイベント
+Voir l'agenda|See the agenda|Ver la agenda|Vedi l'agenda|عرض الجدول|予定を見る
+Annonces officielles|Official announcements|Anuncios oficiales|Annunci ufficiali|الإعلانات الرسمية|公式のお知らせ一覧
+Les annonces s'affichent en ligne.|Announcements are shown online.|Los anuncios se muestran en línea.|Gli annunci si vedono online.|تظهر الإعلانات عند الاتصال.|お知らせはオンラインで表示されます。
+Liquid Glass clair|Light Liquid Glass|Liquid Glass claro|Liquid Glass chiaro|Liquid Glass فاتح|Liquid Glass ライト
+Liquid Glass sombre|Dark Liquid Glass|Liquid Glass oscuro|Liquid Glass scuro|Liquid Glass داكن|Liquid Glass ダーク
+RGB personnalisé|Custom RGB|RGB personalizado|RGB personalizzato|RGB مخصص|RGBカスタム
+Coupe les mouvements du décor et des thèmes, et les transitions.|Turns off scenery and theme movement, and transitions.|Quita los movimientos del decorado y de los temas, y las transiciones.|Disattiva i movimenti di scenario e temi, e le transizioni.|يوقف حركة المشاهد والمظاهر والانتقالات.|背景とテーマの動き、切り替えを止めます。
+Arc-en-ciel|Rainbow|Arcoíris|Arcobaleno|قوس قزح|虹色
+Les contours changent lentement de couleur. Désactivé, vous choisissez la vôtre.|The outlines slowly change colour. When off, you choose your own.|Los contornos cambian de color lentamente. Si se desactiva, eliges el tuyo.|I contorni cambiano colore lentamente. Se disattivato, scegli il tuo.|تغيّر الحواف لونها ببطء. عند الإيقاف تختار لونك.|ふちの色がゆっくり変わります。オフにすると好きな色を選べます。

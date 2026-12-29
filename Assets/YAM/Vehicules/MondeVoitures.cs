@@ -84,7 +84,7 @@ namespace Yam
         public void CrashAt(Vehicule c, int zone, float force)
         {
             Crashed?.Invoke(c, zone, force);
-            Jeu.Voix?.Crash(c.Data.S("id"), c.transform.TransformPoint(c.Nose(zone)));
+            Jeu.Contacts?.Crash(c.Data.S("id"), c.transform.TransformPoint(c.Nose(zone)));
             if (force > 0.55f) c.Airbag();
         }
 

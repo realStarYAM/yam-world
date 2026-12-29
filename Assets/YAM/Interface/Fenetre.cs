@@ -21,7 +21,7 @@ namespace Yam
         public Fenetre(string title, float width, bool closable)
         {
             CanClose = closable;
-            Title = title;
+            Title = Langue.Strip(title);
             _width = width;
             this.Stretch();
             // Le voile couvre tout l'écran, encoches comprises.

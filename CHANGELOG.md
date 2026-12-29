@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.7.2 — International Update (en cours)
+
+### Retiré
+
+- **Toutes les voix** : les six fichiers audio, leur code, le choix de la voix de l'avatar, son volume et l'interrupteur des réactions vocales, dans toutes les langues et sur toutes les plateformes. Il n'y avait pas de synthèse vocale.
+- **Toutes les réactions automatiques de collision** : plus aucune phrase ni bulle quand un personnage ou un fauteuil roulant touche quelqu'un ou un obstacle, dans aucune langue. Musiques, effets sonores, fauteuils roulants et autres options d'accessibilité ne changent pas.
+
 ## v0.7.1 — VRoid Hub
 
 ### Ajouté

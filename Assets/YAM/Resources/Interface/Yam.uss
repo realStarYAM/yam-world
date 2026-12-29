@@ -141,7 +141,6 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .bulle { background-color: var(--bulle); border-radius: var(--rayon); padding: 6px 10px; color: var(--sur-bulle); position: absolute; font-size: 14px; }
 .parole { background-color: var(--sur-bulle); border-radius: var(--rayon); padding: 7px 12px; color: var(--bulle); position: absolute; font-size: 15px; max-width: 234px; -unity-text-align: middle-center; }
 .tchat { background-color: rgba(24, 19, 38, 0.86); border-radius: 12px; padding: 8px 10px; }
-.sous-titre { border-width: 2px; border-color: var(--accent); }
 .nom { background-color: var(--bulle); opacity: 0.88; border-radius: 9px; padding: 2px 8px; color: var(--sur-bulle); position: absolute; font-size: 13px; white-space: nowrap; }
 .nom-moi { background-color: var(--accent); color: var(--sur-accent); }
 
@@ -153,4 +152,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .piste { height: 8px; border-radius: 4px; background-color: var(--poignee); overflow: hidden; }
 .piste-lue { height: 8px; border-radius: 4px; background-color: var(--accent); }
 .titre:hover, .titre:active { scale: 1; }
+.rtl .unity-base-text-field__input { -unity-text-align: middle-right; }
+.rtl .champ-long > .unity-base-text-field__input { -unity-text-align: upper-right; }
+.rtl .titre Label { -unity-text-align: middle-right; }
 .titre Label { -unity-text-align: middle-left; }

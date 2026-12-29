@@ -112,7 +112,7 @@ namespace Yam
             if (_drive == null) return;
             float side = Appareil.Mobile ? 8 : 16;
             float dock = _dock.Shown() ? _dockScroll.style.width.value.value + 20 + side + 10 : side;
-            foreach (var b in new[] { _carBar, _busBar }) { b.style.right = dock; b.style.bottom = 88; }
+            foreach (var b in new[] { _carBar, _busBar }) { b.End(dock); b.style.bottom = 88; }
             if (!_drive.Shown()) return;
             _input.style.width = View.x < 1240 ? 90 : 240;
             float chat = (View.x < 1240 ? 90 : 240) + 3 * (Appareil.Mobile ? 48 : 52) + 18;
@@ -287,7 +287,7 @@ namespace Yam
             foreach (var e in Remise.Entries())
             {
                 bool worn = e.File == custom;
-                w.Body.Put(Line(new Icone("car", 30), e.Name, $"Prêt : {e.Notes}.", Ui.Row(6, Ui.Button(worn ? "Retirer" : "Utiliser", () => UseVehicle(worn ? "" : e.File), !worn),
+                w.Body.Put(Line(new Icone("car", 30), Langue.Brut(e.Name), $"Prêt : {e.Notes}.", Ui.Row(6, Ui.Button(worn ? "Retirer" : "Utiliser", () => UseVehicle(worn ? "" : e.File), !worn),
                     Ui.Button("Avant / arrière", async () =>
                     {
                         Toast("Préparation du véhicule…");
@@ -304,13 +304,13 @@ namespace Yam
             Toast("Préparation du véhicule…");
             var res = await Remise.Add(path);
             if (res.Error != "") { Toast(res.Error, "error"); return; }
-            Toast(res.Name + " : prêt à rouler");
+            Toast(Langue.Brut(res.Name) + " : prêt à rouler");
             UseVehicle(res.File);
         }
 
         void DeleteVehicle(Remise.Fiche e)
         {
-            var w = ShowWindow($"Supprimer {e.Name} ?", 440);
+            var w = ShowWindow($"Supprimer {Langue.Brut(e.Name)} ?", 440);
             w.Body.Put(Ui.Para("La copie rangée dans le jeu est supprimée. Votre fichier d'origine n'est pas touché."), Ui.Row(10, Ui.Button("Supprimer", () =>
             {
                 Remise.Remove(e);

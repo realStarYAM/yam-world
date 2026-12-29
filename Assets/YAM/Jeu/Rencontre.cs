@@ -20,7 +20,7 @@ namespace Yam
         {
             if (Me == null || Aboard || !People.TryGetValue(pid, out var p)) return;
             if (!(await Partie.Act("shake", new Obj { ["id"] = pid })).B("ok")) return;
-            if (People.ContainsKey(pid) && Me.Avatar.Emote == "") Partie.Say($"Vous tendez la main à {p.Name}.");
+            if (People.ContainsKey(pid) && Me.Avatar.Emote == "") Partie.Say($"Vous tendez la main à {Langue.Brut(p.Name)}.");
             _tries = 3;
             Approach(pid);
         }
@@ -36,7 +36,7 @@ namespace Yam
                 await Partie.Act("shake", new Obj { ["id"] = pid }, true);
                 return;
             }
-            if (_tries-- <= 0) { Partie.Say(p.Name + " s'est éloigné."); return; }
+            if (_tries-- <= 0) { Partie.Say(Langue.Brut(p.Name) + " s'est éloigné."); return; }
             var best = Pas.Dirs.Select(d => Grid.Path(from, at + d)).Where(l => l.Count > 0 && !People.Values.Any(o => !o.IsMe && Standing(o) == l[l.Count - 1])).OrderBy(Approche.Length).FirstOrDefault();
             if (best == null) { Partie.Say("Impossible d'aller là.", "error"); return; }
             _pending = ("shake", 0, pid);

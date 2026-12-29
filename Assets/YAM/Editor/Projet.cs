@@ -107,16 +107,16 @@ namespace Yam.EditorTools
                 sound.defaultSampleSettings = w;
                 sound.SaveAndReimport();
             }
-            // Réactions vocales : courtes, prêtes à jouer et lisibles en mémoire pour égaliser leur niveau.
-            foreach (var file in System.IO.Directory.GetFiles("Assets/YAM/Resources/Sons", "Voix*.mp3").Concat(new[] { "Assets/YAM/Resources/Sons/CollisionVoiture.wav", "Assets/YAM/Resources/Sons/Boom.wav" }))
+            // Bruits de contact : courts, prêts à jouer et lisibles en mémoire pour égaliser leur niveau.
+            foreach (var file in new[] { "Assets/YAM/Resources/Sons/CollisionVoiture.wav", "Assets/YAM/Resources/Sons/Boom.wav" })
             {
-                if (!(AssetImporter.GetAtPath(file.Replace('\\', '/')) is AudioImporter voice)) continue;
-                var w = voice.defaultSampleSettings;
-                if (voice.forceToMono && w.loadType == AudioClipLoadType.DecompressOnLoad && Mathf.Abs(w.quality - 0.8f) < 0.01f) continue;
+                if (!(AssetImporter.GetAtPath(file) is AudioImporter hit)) continue;
+                var w = hit.defaultSampleSettings;
+                if (hit.forceToMono && w.loadType == AudioClipLoadType.DecompressOnLoad && Mathf.Abs(w.quality - 0.8f) < 0.01f) continue;
                 (w.loadType, w.compressionFormat, w.quality, w.preloadAudioData) = (AudioClipLoadType.DecompressOnLoad, AudioCompressionFormat.Vorbis, 0.8f, true);
-                voice.forceToMono = true;
-                voice.defaultSampleSettings = w;
-                voice.SaveAndReimport();
+                hit.forceToMono = true;
+                hit.defaultSampleSettings = w;
+                hit.SaveAndReimport();
             }
             void Api(BuildTarget t, GraphicsDeviceType a) { PlayerSettings.SetUseDefaultGraphicsAPIs(t, false); PlayerSettings.SetGraphicsAPIs(t, new[] { a }); }
             Api(BuildTarget.StandaloneWindows64, GraphicsDeviceType.Direct3D12);

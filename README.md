@@ -122,21 +122,20 @@ Réglages > Accessibilité :
 - **Sons** : effets sonores et jingle d'ouverture.
 - **Musique** : activée ou non, avec son propre volume. Island Discovery le jour, Cozy Night Loop la nuit, fondu croisé de 5 secondes. Le même réglage vaut pour le lecteur musical.
 - **Jingle d'ouverture** : volume séparé.
-- **Réactions vocales** : activées ou non, avec leur propre volume. « Voix de mon avatar » suit l'avatar porté, ou se choisit : féminine ou masculine. Ce choix est aussi dans Tenue > Avatar.
 
-Un avatar prévient devant un obstacle et sursaute quand un fauteuil roulant le frôle. Personne n'est blessé et les trajets ne changent pas. Une seule voix à la fois, au plus toutes les 5 secondes, avec un sous-titre au-dessus de la tête, même sans le son. Un habitant prévient d'un obstacle au plus toutes les 20 secondes.
+Aucun personnage ne parle ni n'écrit de lui-même après un contact. Personne n'est blessé et les trajets ne changent pas.
 
-Trois catégories de sons, jamais mélangées, chacune avec sa pause de 5 secondes :
+Deux bruitages, jamais mélangés, chacun avec sa pause de 5 secondes :
 
 | Situation | Son | Réglage |
 |---|---|---|
-| Fauteuil roulant qui frôle quelqu'un | réactions vocales seulement | Réactions vocales |
+| Fauteuil roulant qui frôle quelqu'un | aucun | |
 | Avatar à pied qui touche un meuble ou le décor | `Boom` | Sons |
 | Collision de voiture | `CollisionVoiture` | Sons |
 
 `Boom` ne sert jamais entre deux avatars : il n'y a pas de combat dans YAM World.
 
-Le mode silencieux du téléphone coupe la musique, le jingle, les voix et les bruits de contact. Sur Android, « Ne pas déranger » aussi.
+Le mode silencieux du téléphone coupe la musique, le jingle et les bruits de contact. Sur Android, « Ne pas déranger » aussi.
 
 ## Pas encore repris de la v0.5
 

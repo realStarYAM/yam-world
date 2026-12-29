@@ -58,6 +58,13 @@ namespace Yam
             doc.panelSettings = _settings;
             Root = new VisualElement().Stretch().Ghost().Class("yam");
             Root.Weight(500);
+            Root.EnableInClassList("rtl", Langue.Rtl);
+            if (Langue.Rtl)
+            {
+                Root.languageDirection = LanguageDirection.RTL;
+                Root.style.unityTextAlign = TextAnchor.UpperRight;
+                Root.style.unityTextGenerator = TextGeneratorType.Advanced;
+            }
             doc.rootVisualElement.pickingMode = PickingMode.Ignore;
             doc.rootVisualElement.Add(Root);
             foreach (var l in new[] { _names, _hud, _windows, _top }) Root.Add(l);
@@ -93,6 +100,12 @@ namespace Yam
             Partie.RoomChanged -= OnRoom;
             Partie.Event -= OnEvent;
             Reglages.Changed -= OnPref;
+            World.OverUi = _ => false;
+            World.PersonClicked -= PersonWindow;
+            World.HandOffered -= HandWindow;
+            World.ObjectOpened -= Open;
+            World.EditPicked -= ShowEditItem;
+            World.EditDone -= FillEdit;
         }
 
         void OnPref(string key)
@@ -174,8 +187,8 @@ namespace Yam
         T Pin<T>(T e, float left = -1, float right = -1, float top = -1, float bottom = -1) where T : VisualElement
         {
             e.style.position = Position.Absolute;
-            if (left >= 0) e.style.left = left;
-            if (right >= 0) e.style.right = right;
+            if (left >= 0) e.Start(left);
+            if (right >= 0) e.End(right);
             if (top >= 0) e.style.top = top;
             if (bottom >= 0) e.style.bottom = bottom;
             _hud.Add(e);
@@ -210,8 +223,9 @@ namespace Yam
             _dock.style.top = Mathf.Max(16, (View.y - foot - (Mathf.Min(room, _dockScroll.style.height.value.value) + 20)) * 0.5f);
             // Écran étroit : le champ de message laisse la place aux commandes de vue.
             float cam = _camBar.childCount > 0 ? 8 * (Appareil.Mobile ? 47 : 50) + 12 : 0, side = Appareil.Mobile ? 8 : 16;
-            _chatBar.style.left = _wallet.style.left = _logPanel.style.left = _emotes.style.left = _phrases.style.left = _editBar.style.left = side;
-            _camBar.style.right = _dock.style.right = side;
+            foreach (var e in new VisualElement[] { _chatBar, _wallet, _logPanel, _emotes, _phrases, _editBar }) e.Start(side);
+            _camBar.End(side);
+            _dock.End(side);
             _input.style.width = Mathf.Clamp(View.x - 2 * side - 16 - cam - (3 * (Appareil.Mobile ? 48 : 52) + 18), 90, 240);
             _editScroll.style.width = Mathf.Clamp(View.x - cam - 72, Mathf.Min(380, View.x - cam - 72), 900);
             _event.Show(View.x > (Appareil.Mobile ? 740 : 760));
@@ -223,8 +237,8 @@ namespace Yam
         void LayTitle()
         {
             bool tight = View.x < 900 && _wallet.layout.width > 0;
-            _mid.style.left = tight ? _wallet.layout.xMax + 8 : 0;
-            _mid.style.right = tight ? _dock.layout.width + 16 : 0;
+            _mid.Start(tight ? _wallet.layout.width + (Appareil.Mobile ? 8 : 16) + 8 : 0);
+            _mid.End(tight ? _dock.layout.width + 16 : 0);
         }
 
         void ShowBars()
@@ -268,7 +282,7 @@ namespace Yam
             _toasts.style.alignItems = Align.Center;
             _top.Add(_toasts);
             _fps.style.position = Position.Absolute;
-            _fps.style.left = 20;
+            _fps.Start(20);
             _fps.style.top = 92;
             _top.Add(_fps);
         }
@@ -303,7 +317,8 @@ namespace Yam
                 {
                     _news = Yamin.Badge(0);
                     _news.style.position = Position.Absolute;
-                    (_news.style.top, _news.style.right) = (3, 14);
+                    _news.style.top = 3;
+                    _news.End(14);
                     _news.Show(false);
                     b.Add(_news);
                 }
@@ -348,7 +363,7 @@ namespace Yam
             {
                 int k = i;
                 var b = Ui.Button(Catalogue.Quick[i], () => { Toggle(""); _ = Partie.Act("quick", new Obj { ["index"] = k }); });
-                b.style.unityTextAlign = TextAnchor.MiddleLeft;
+                b.style.unityTextAlign = Ui.Aligned;
                 b.style.minHeight = 38;
                 list.Put(b);
             }
@@ -442,12 +457,12 @@ namespace Yam
             _frames++;
             if ((_framesT += Time.unscaledDeltaTime) >= 0.5f)
             {
-                _fps.text = $"{_frames / _framesT:0} images/s";
+                _fps.Words($"{_frames / _framesT:0} images/s");
                 _frames = _framesT = 0;
             }
             if ((_tick -= Time.unscaledDeltaTime) > 0 || Partie.WorldEvent.Count == 0) return;
             _tick = 1;
-            _event.text = $"{Partie.WorldEvent.S("name")}, encore {Left(Partie.WorldEvent.F("ends_at"))}";
+            _event.Words($"{Partie.WorldEvent.S("name")}, encore {Left(Partie.WorldEvent.F("ends_at"))}");
         }
 
         void LateUpdate()
@@ -464,6 +479,9 @@ namespace Yam
 
         readonly Dictionary<string, Button> _sold = new Dictionary<string, Button>(); // gestes de YAM Shop, montrés une fois obtenus
 
+        /// Interface refaite en pleine partie : elle reprend l'état du moment.
+        public void Resume() { OnProfile(); OnRoom(); ShowPortrait(); }
+
         void OnProfile()
         {
             var p = Partie.Profile;
@@ -472,14 +490,14 @@ namespace Yam
             _vip.Kind = Roles.Admin ? "admin" : "yvip";
             _vip.name = Roles.Admin ? "badge ADMIN" : "badge YVIP";
             _vip.Show(Yvip.On);
-            _name.text = p.S("name");
-            _coins.text = Roles.Sum("");
-            _iams.text = Roles.Sum("iams");
+            _name.Words(Langue.Brut(p.S("name")));
+            _coins.Words(Roles.Sum(""));
+            _iams.Words(Roles.Sum("iams"));
             foreach (var l in new[] { _coins, _iams }) l.Show(!Roles.Admin);
             foreach (var i in new[] { _endless, _endless2 }) i.Show(Roles.Admin);
             bool guided = p.B("guided");
             _input.SetEnabled(!guided);
-            _input.textEdition.placeholder = guided ? "Chat guidé actif" : "Écrire un message";
+            _input.textEdition.placeholder = Langue.T(guided ? "Chat guidé actif" : "Écrire un message");
             _send.SetEnabled(!guided);
             _hud.Show(p.S("name") != "" && !Shooting);
             _names.Show(p.S("name") != "" && !Shooting);
@@ -489,7 +507,7 @@ namespace Yam
         void OnRoom()
         {
             var id = Partie.Room.S("id");
-            _place.text = Partie.RoomName;
+            _place.Words(RoomTitle);
             Been(id);
             _ = Yamin.Count();
             _editBar.Show(false);
@@ -509,9 +527,10 @@ namespace Yam
             if (ev == "missions") OnMissions(d);
             OnAdmin(ev, d);
             if (ev != "chat") return;
-            Bubble(d.S("id"), d.S("text"));
-            _log.Put(Roles.Say(d.S("role"), d.S("name"), d.S("text"), 14));
-            _said.Add((DateTime.Now, d.S("name"), d.S("text"), d.S("role")));
+            var said = World.People.TryGetValue(d.S("id"), out var from) && from.Bot ? d.S("text") : Langue.Dit(d.S("text"));
+            Bubble(d.S("id"), said);
+            _log.Put(Roles.Say(d.S("role"), d.S("name"), said, 14));
+            _said.Add((DateTime.Now, d.S("name"), said, d.S("role")));
             if (_said.Count > 100) _said.RemoveAt(0);
             while (_log.childCount > 6) _log.RemoveAt(0);
             _logPanel.Show(!_emotes.Shown() && !_phrases.Shown() && !World.Editing);
@@ -539,7 +558,7 @@ namespace Yam
 
         // --- Noms et paroles au-dessus des personnes ------------------------------------------------------
 
-        class Etiquette { public Label Tag, Bubble, Sub; public Icone Vip; public float Left, SubLeft; public bool Behind; }
+        class Etiquette { public Label Tag, Bubble; public Icone Vip; public float Left; public bool Behind; }
         readonly Dictionary<string, Etiquette> _tags = new Dictionary<string, Etiquette>();
 
         void Bubble(string pid, string text)
@@ -550,15 +569,6 @@ namespace Yam
             if (World.People.TryGetValue(pid, out var who) && who.Vip) Yvip.Paint(e.Bubble, who.Role == "admin" ? Roles.AdminBubble : Modules.Vip("bubbles", who.Bubble) ?? Modules.Vip("bubbles", "or"));
             _names.Add(e.Bubble);
             e.Left = 3.5f + text.Length * 0.05f;
-        }
-
-        /// Sous-titre d'une réaction vocale. Affiché même sans le son, et sans remplacer un message du chat.
-        public void Subtitle(string pid, string text)
-        {
-            if (!_tags.TryGetValue(pid, out var e)) return;
-            e.Sub?.RemoveFromHierarchy();
-            _names.Add(e.Sub = Ui.Label(text, 15, 600).Class("parole", "sous-titre"));
-            e.SubLeft = 3;
         }
 
         readonly List<(Personne who, Rect box, float far)> _bodies = new List<(Personne, Rect, float)>();
@@ -612,7 +622,6 @@ namespace Yam
                 _tags[id].Tag.RemoveFromHierarchy();
                 _tags[id].Vip.RemoveFromHierarchy();
                 _tags[id].Bubble?.RemoveFromHierarchy();
-                _tags[id].Sub?.RemoveFromHierarchy();
                 _tags.Remove(id);
             }
             var cam = World.Rig.Cam;
@@ -621,7 +630,7 @@ namespace Yam
             {
                 if (!_tags.TryGetValue(p.Pid, out var e))
                 {
-                    _tags[p.Pid] = e = new Etiquette { Tag = Ui.Label(p.Name, 14, 600).Class("nom", p.IsMe ? "nom-moi" : "") };
+                    _tags[p.Pid] = e = new Etiquette { Tag = Ui.Label(Langue.Brut(p.Name), 14, 600).Class("nom", p.IsMe ? "nom-moi" : "") };
                     _names.Insert(0, e.Tag);
                     _names.Insert(1, e.Vip = new Icone("yvip", 20)); // à côté du nom : dedans, il lui ferait perdre son fond
                     e.Vip.style.position = Position.Absolute;
@@ -631,13 +640,13 @@ namespace Yam
                 var foot = p.transform.position;
                 foot.y = 0;
                 bool hidden = p.State == "drive" && p.IsMe || cam.WorldToScreenPoint(foot + Vector3.up).z <= 0;
-                void Put(Label l, Vector3 at, float dy, float up = 0)
+                void Put(Label l, Vector3 at, float dy)
                 {
                     l.Show(!hidden);
                     if (hidden || float.IsNaN(l.layout.width)) return;
                     var q = ToPanel(cam.WorldToScreenPoint(at));
                     l.style.left = Mathf.Round(q.x - l.layout.width * 0.5f);
-                    l.style.top = Mathf.Round(q.y + (dy < 0 ? -l.layout.height - (float.IsNaN(up) ? 0 : up) : dy));
+                    l.style.top = Mathf.Round(q.y + (dy < 0 ? -l.layout.height : dy));
                 }
                 Put(e.Tag, foot, 6);
                 // Le nom d'une personne cachée derrière une autre passerait devant celle-ci. Le sien et les paroles restent toujours affichés.
@@ -646,13 +655,6 @@ namespace Yam
                 e.Vip.Show(p.Vip && e.Tag.Shown());
                 (e.Vip.style.left, e.Vip.style.top) = (e.Tag.style.left.value.value - 23, e.Tag.style.top.value.value + 1);
                 var over = foot + Vector3.up * (ride ? 1.8f : Mathf.Max(p.Tall, 1) + 0.14f);
-                if (e.Sub != null)
-                {
-                    e.SubLeft -= Time.deltaTime;
-                    e.Sub.style.opacity = Mathf.Clamp01(e.SubLeft * 2);
-                    Put(e.Sub, over, -1, e.Bubble == null ? 0 : e.Bubble.layout.height + 4);
-                    if (e.SubLeft <= 0) { e.Sub.RemoveFromHierarchy(); e.Sub = null; }
-                }
                 if (e.Bubble == null) continue;
                 e.Left -= Time.deltaTime;
                 e.Bubble.style.opacity = Mathf.Clamp01(e.Left * 2);

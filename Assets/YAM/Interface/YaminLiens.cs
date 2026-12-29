@@ -13,7 +13,7 @@ namespace Yam
         /// Nom, avec le badge du rôle donné par le serveur.
         static VisualElement Named(Obj who, float size)
         {
-            var l = Ui.Label(who.S("nom"), size, 700).Class("une-ligne");
+            var l = Ui.Label(Langue.Brut(who.S("nom")), size, 700).Class("une-ligne");
             var role = who.S("role");
             if (role != "admin" && role != "yvip") return l;
             var badge = new Icone(role, size * 1.2f) { name = role == "admin" ? "badge ADMIN" : "badge YVIP" };
@@ -45,7 +45,7 @@ namespace Yam
                 var id = x.S("id");
                 var b = Ui.Button("", () => Go("profil", id));
                 b.style.justifyContent = Justify.Center;
-                b.Add(Ui.Row(6, new Icone(Kind(x.S("genre")).S("icon"), 18, "prune"), Ui.Label($"{Kind(x.S("genre")).S("name")} : {x.S("nom")}", 14, 600)).Ghost());
+                b.Add(Ui.Row(6, new Icone(Kind(x.S("genre")).S("icon"), 18, "prune"), Ui.Label($"{Kind(x.S("genre")).S("name")} : {Langue.Brut(x.S("nom"))}", 14, 600)).Ghost());
                 row.Put(b);
             }
             _page.Put(row);
@@ -111,14 +111,14 @@ namespace Yam
             }
             string kind = "vie";
             var icon = new Icone(Kind(kind).S("icon"), 46, "prune");
-            var pair = Ui.Row(18, Side(Partie.Profile.O("look"), Partie.Profile.S("name"), true), icon, Side(d.O("visage"), d.S("nom"), false));
+            var pair = Ui.Row(18, Side(Partie.Profile.O("look"), Partie.Profile.S("name"), true), icon, Side(d.O("visage"), Langue.Brut(d.S("nom")), false));
             pair.style.justifyContent = Justify.Center;
             pair.style.alignItems = Align.Center;
-            var send = Ui.Button("Envoyer la proposition", async () => { if (await Ask("lier", ("id", id), ("genre", kind)) != null) { Partie.Say("Proposition envoyée à " + d.S("nom")); Go("liens"); } }, true);
+            var send = Ui.Button("Envoyer la proposition", async () => { if (await Ask("lier", ("id", id), ("genre", kind)) != null) { Partie.Say("Proposition envoyée à " + Langue.Brut(d.S("nom"))); Go("liens"); } }, true);
             send.style.minHeight = 48;
-            _page.Put(Ui.Row(8, Ui.IconButton("left", "Retour à mes liens", () => Go("liens")), Ui.Label("Proposer un lien à " + d.S("nom"), 20, 700)), pair.Class("fond"),
+            _page.Put(Ui.Row(8, Ui.IconButton("left", "Retour à mes liens", () => Go("liens")), Ui.Label("Proposer un lien à " + Langue.Brut(d.S("nom")), 20, 700)), pair.Class("fond"),
                 Ui.Segments(Modules.M.O("LINKS").Select(e => (e.Key, ((Obj)e.Value).S("name"))), kind, k => { kind = k; icon.Kind = Kind(k).S("icon"); }, 42, k => !Kind(k).B("adult")), send,
-                Ui.Para(d.S("nom") + " devra accepter. Vous pourrez tous les deux retirer ce lien à tout moment.", 14),
+                Ui.Para(Langue.Brut(d.S("nom")) + " devra accepter. Vous pourrez tous les deux retirer ce lien à tout moment.", 14),
                 Ui.Para("« Couple virtuel » est réservé aux adultes. Il reste fermé, car le jeu ne peut pas encore vérifier l'âge.", 14));
         }
 
@@ -136,7 +136,7 @@ namespace Yam
 
         async void Invite(Obj g)
         {
-            if (await Ask("inviter", ("id", g.S("id"))) != null) Partie.Say("Invitation envoyée à " + g.S("nom"));
+            if (await Ask("inviter", ("id", g.S("id"))) != null) Partie.Say("Invitation envoyée à " + Langue.Brut(g.S("nom")));
         }
     }
 
@@ -146,8 +146,8 @@ namespace Yam
         void InviteWindow(Obj d)
         {
             Sons.Play("pop");
-            if (Window != null) { Toast($"{d.S("nom")} vous invite : {d.S("ou")}"); return; }
-            var w = ShowWindow(d.S("nom") + " vous invite", 440);
+            if (Window != null) { Toast($"{Langue.Brut(d.S("nom"))} vous invite : {Hud.Place(d.S("ou"))}"); return; }
+            var w = ShowWindow(Langue.Brut(d.S("nom")) + " vous invite", 440);
             w.Body.Put(Ui.Row(10, new Icone("map", 30, "prune"), Ui.Label(d.S("ou"), 18, 700)), Ui.Row(10, Ui.Button("Rejoindre", () => Travel(d.S("lieu")), true), Ui.Button("Non merci", CloseWindow)));
         }
     }

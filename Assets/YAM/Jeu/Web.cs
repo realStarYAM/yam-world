@@ -186,6 +186,8 @@ namespace Yam
         [DllImport("__Internal")] static extern void YamOuvrir(string url);
         [DllImport("__Internal")] static extern void YamCopier(string text);
         [DllImport("__Internal")] static extern string YamHub();
+        [DllImport("__Internal")] static extern string YamLangue();
+        [DllImport("__Internal")] static extern void YamParler(string id);
 
         [DllImport("__Internal")] static extern void YamTelecharger(string name, byte[] data, int size);
 
@@ -217,6 +219,9 @@ namespace Yam
         public static void Copy(string text) => YamCopier(text);
         /// Réponse remise par la page de retour de VRoid Hub, "" sinon. Le premier appel commence l'écoute.
         public static string HubAnswer() => YamHub();
+        /// Langue de la page, partagée avec le jeu.
+        public static string Language => YamLangue();
+        public static void Speak(string id) => YamParler(id);
 #else
         public static bool Enter => true;
         public static void Ready() { }
@@ -229,6 +234,8 @@ namespace Yam
         public static void Open(string url) { if (Opening != null) Opening(url); else Application.OpenURL(url); }
         public static void Copy(string text) => GUIUtility.systemCopyBuffer = text;
         public static string HubAnswer() => "";
+        public static string Language => "";
+        public static void Speak(string id) { }
 #endif
     }
 

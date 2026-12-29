@@ -40,6 +40,8 @@ namespace Yam
             if (what != "reprise" && what != "intro") Reglages.Put("daytime", "jour");
             if (what == "creation") yield return Creation();
             else if (what == "maison") yield return Home();
+            else if (what == "langue") yield return Tongue();
+            else if (what == "langues") yield return Switching();
             else if (what == "enligne") yield return OnServer();
             else if (what == "jeux") yield return Games();
             else if (what == "fusion") yield return Merge();
@@ -51,7 +53,7 @@ namespace Yam
             else if (what == "tailles") yield return Sizes();
             else if (what == "mobile") yield return Phone();
             else if (what == "musique") yield return Music();
-            else if (what == "voix") yield return Voices();
+            else if (what == "contacts") yield return Contacts_();
             else if (what == "reprise") yield return Adopted();
             else if (what == "intro") yield return Opening();
             else if (what == "voiture") yield return Driving();
@@ -868,32 +870,7 @@ namespace Yam
             System.IO.File.WriteAllText(dir + "/sortie.txt", $"{rate} {ear.Channels}\n{log}");
         }
 
-        // --- Réactions vocales ---------------------------------------------------------------------------
-
-        /// Marche vers une personne et la dépasse, jusqu'à obtenir la réaction attendue de notre part ou de la sienne.
-        IEnumerator Meet(Func<Personne, bool> which, string kind, string label)
-        {
-            var v = Jeu.Voix;
-            int from = v.Log.Count;
-            float least = 9;
-            for (float t = 0, ask = 0; t < 60 && !v.Log.Skip(from).Any(l => l.Kind == kind); t += Mathf.Min(Time.unscaledDeltaTime, 0.1f))
-            {
-                var o = W.People.Values.Where(p => !p.IsMe && which(p)).OrderBy(p => Vector2.Distance(p.Pos, W.Me.Pos)).First();
-                least = Mathf.Min(least, Vector2.Distance(o.Pos, W.Me.Pos));
-                if (Vector2.Distance(o.Pos, W.Me.Pos) < 2 && !o.Walking && W.Me.Walking) ((LienLocal)Partie.Link).Bots.Hold(o.Pid, 0.8);
-                if (Time.time >= ask || !W.Me.Walking && Time.time >= ask - 1.8f)
-                {
-                    // On traverse, on s'éloigne, puis on revient : une même rencontre ne compte qu'une fois.
-                    ask = Time.time + 2.6f;
-                    var way = (Vector2)(Quaternion.Euler(0, 0, UnityEngine.Random.Range(-45f, 45f)) * (o.Pos - W.Me.Pos).normalized);
-                    var to = Enumerable.Range(0, 24).Select(i => (Vector2)(Quaternion.Euler(0, 0, (i % 2 == 0 ? 1 : -1) * (i / 2) * 15) * way)).Select(d => Vector2Int.RoundToInt(o.Pos + d * 2.8f)).Where(c => W.Grid.Has(c) && !W.Grid.Solid(c)).DefaultIfEmpty(Vector2Int.RoundToInt(o.Pos)).First();
-                    Partie.Act("move", new Obj { ["x"] = to.x, ["y"] = to.y }, true);
-                }
-                yield return null;
-            }
-            var got = v.Log.Skip(from).FirstOrDefault(l => l.Kind == kind);
-            _check(got != null, $"{label} : {(got == null ? "rien" : W.People[got.Pid].Name + ", " + got.Text)} (au plus près {least:0.00})");
-        }
+        // --- Bruits de contact ---------------------------------------------------------------------------
 
         /// Case dont le trajet, depuis notre place, passe au ras d'un meuble. À défaut, une case au hasard.
         Vector2Int Grazing()
@@ -921,67 +898,61 @@ namespace Yam
             return free[0];
         }
 
-        IEnumerator Voices()
+        IEnumerator Contacts_()
         {
-            var v = Jeu.Voix;
+            var v = Jeu.Contacts;
             var ear = UnityEngine.Object.FindAnyObjectByType<AudioListener>().gameObject.AddComponent<Oreille>();
-            Reglages.Put("muted", true); // les effets coupés ne coupent pas les voix
             Reglages.Put("music", false);
-            Reglages.Put("voice_volume", 1.0);
             // Fichiers et niveaux.
-            foreach (var s in "FM") foreach (var t in Reactions.Texts.Keys)
-            {
-                var c = v.Clip(s + "_" + t);
-                var d = new float[c.samples * c.channels];
-                c.GetData(d, 0);
-                Reactions.Measure(d, out float mean, out float peak);
-                _check(c.length > 1.5f && mean > (t == "Cri" ? 0.05f : 0.07f) && mean < (t == "Cri" ? 0.075f : 0.105f) && peak <= 0.71f, $"voix {s}_{t} : {c.length:0.00} s, niveau {mean:0.000}, crête {peak:0.00}");
-            }
+            // Plus aucune voix : ni fichier, ni source, ni réglage.
+            _check(Resources.LoadAll<AudioClip>("Sons").All(c => !c.name.StartsWith("Voix")), "aucun fichier de voix");
+            _check(new[] { "voices", "voice", "voice_volume" }.All(k => !System.IO.File.Exists(System.IO.Path.Combine(Reglages.Folder, "reglages.json")) || !System.IO.File.ReadAllText(System.IO.Path.Combine(Reglages.Folder, "reglages.json")).Contains($"\"{k}\"")), "aucun réglage de voix");
+            _check(v.GetComponents<AudioSource>().Length == 0, "aucune source de voix");
             foreach (var id in new[] { "Boom", "CollisionVoiture" })
             {
                 var c = v.Clip(id);
                 var d = new float[c.samples * c.channels];
                 c.GetData(d, 0);
-                Reactions.Measure(d, out float mean, out float peak);
+                Contacts.Measure(d, out float mean, out float peak);
                 _check(mean > 0.03f && mean < 0.065f && peak < 0.71f, $"effet {id} : {c.length:0.00} s, niveau {mean:0.000}, crête {peak:0.00}");
             }
-            _check(v.Source.spatialBlend == 1 && v.Boom.spatialBlend == 1 && v.Car.spatialBlend == 1 && v.Source.rolloffMode == AudioRolloffMode.Linear, "source sonore 3D");
-            // Profil vocal.
-            var bases = Catalogue.Wear.Where(e => ((Obj)e.Value).S("slot") == "base").Select(e => Tenues.Voice(new Obj { ["base"] = e.Key })).ToList();
-            _check(bases.Contains("F") && bases.Contains("M"), $"voix selon l'avatar : {bases.Count(x => x == "F")} féminines, {bases.Count(x => x == "M")} masculines");
-            _check(Reactions.Voice(W.Me) == Tenues.Voice(W.Me.Look), "voix automatique");
-            var other = Tenues.Voice(W.Me.Look) == "F" ? "M" : "F";
-            yield return Click("Réglages");
-            yield return Click("Accessibilité");
-            yield return Until(() => H.Window.Query<Label>().Where(l => l.text == "Réactions vocales").First() != null, "réglages des voix présents");
-            var pick = H.Window.Query<Button>().Where(b => b.text == (other == "M" ? "Masculine" : "Féminine")).First();
-            pick.GetFirstAncestorOfType<ScrollView>().ScrollTo(pick);
-            yield return new Pause(0.3f);
-            yield return _shot("voix_reglages");
-            yield return Click(pick, "voix choisie");
-            yield return Until(() => v.Source.isPlaying && v.Source.clip == v.Clip(other + "_Pied"), "voix entendue en la choisissant");
-            _check(Reactions.Voice(W.Me) == other && W.People.Values.Where(p => !p.IsMe).All(p => Reactions.Voice(p) == Tenues.Voice(p.Look)), "le choix ne change que notre avatar");
-            yield return Click("Fermer");
-            Reglages.Put("muted", false); // effets de contact
-            // Fauteuil roulant frôlé.
-            yield return Meet(p => p.Avatar.Rolling, "contact", "surprise au contact d'un fauteuil");
-            var hit = v.Log.LastOrDefault(l => l.Kind == "contact");
-            if (hit != null)
+            _check(v.Boom.spatialBlend == 1 && v.Car.spatialBlend == 1 && v.Boom.rolloffMode == AudioRolloffMode.Linear, "source sonore 3D");
+            H.SettingsWindow(2);
+            yield return new Pause(0.4f);
+            _check(H.Window.Query<Label>().ToList().All(l => l.text.IndexOf("voix", StringComparison.OrdinalIgnoreCase) < 0 && !l.text.Contains("vocal")), "accessibilité sans option vocale");
+            foreach (var kept in new[] { "Taille des boutons et des textes", "Sans animations ni clignotements", "Interface opaque", "Conduire sans maintenir", "Toujours courir", "Sons", "Musique", "Volume musique", "Jingle d'ouverture" })
+                _check(H.Window.Query<Label>().Where(l => l.text == kept).First() != null, "accessibilité conservée : " + kept);
+            yield return _shot("contacts_reglages");
+            H.CloseWindow();
+            // On traverse les gens, à pied et en fauteuil : personne ne parle ni n'écrit de lui-même.
+            var spoken = new List<string>();
+            Action<string, Obj> hear = (ev, d) => { if (ev == "chat") spoken.Add(d.S("text")); };
+            Partie.Event += hear;
+            int near = 0, rolling = 0;
+            for (float t = 0, ask = 0; t < 40; t += Time.deltaTime)
             {
-                _check(!W.People[hit.Pid].Avatar.Rolling || W.People.Values.Count(p => p.Avatar.Rolling) > 1, "la personne à pied réagit");
-                _check(!v.Car.isPlaying && !v.Sounds.Any(b => b.Id == "CollisionVoiture"), "fauteuil : la voix seule, sans bruit de voiture");
-                _check(v.Source.isPlaying && v.Source.spatialBlend == 1 && Vector3.Distance(v.Source.transform.position, W.People[hit.Pid].transform.position) < 2.2f, "la voix part de l'avatar");
-                yield return new Pause(0.35f);
-                var sub = H.Root.Query<Label>().Where(l => l.ClassListContains("sous-titre")).First();
-                _check(sub != null && sub.text == hit.Text, "sous-titre : " + sub?.text);
-                _check(W.People[hit.Pid].Avatar.Body == null || W.People[hit.Pid].Avatar.Body.Face.Mood == "surprised", "visage surpris");
-                yield return _shot("voix_contact");
+                foreach (var o in W.People.Values.Where(p => !p.IsMe && Vector2.Distance(p.Pos, W.Me.Pos) < 0.68f)) { near++; if (o.Avatar.Rolling) rolling++; }
+                foreach (var l in H.Root.Query<Label>().Where(l => l.ClassListContains("parole")).ToList())
+                    if (!spoken.Contains(l.text)) { _check(false, "bulle sans message : " + l.text); spoken.Add(l.text); }
+                if (t >= ask)
+                {
+                    ask = t + 1.6f;
+                    var to = W.People.Values.Where(p => !p.IsMe).OrderBy(p => p.Avatar.Rolling && (int)(t / 1.6f) % 2 == 0 ? 0 : 1).ThenBy(p => Vector2.Distance(p.Pos, W.Me.Pos)).First();
+                    ((LienLocal)Partie.Link).Bots.Hold(to.Pid, 1.5);
+                    var c = Vector2Int.RoundToInt(to.Pos + (to.Pos - W.Me.Pos).normalized * 1.5f);
+                    if (W.Grid.Has(c) && !W.Grid.Solid(c)) Partie.Act("move", new Obj { ["x"] = c.x, ["y"] = c.y }, true);
+                }
+                yield return null;
             }
-            yield return Meet(p => !p.Avatar.Rolling, "obstacle", "avertissement devant un obstacle");
-            yield return new Pause(0.3f);
-            yield return _shot("voix_obstacle");
+            Partie.Event -= hear;
+            _check(near > 0 && rolling > 0, $"contacts traversés : {near} images, dont {rolling} avec un fauteuil");
+            _check(spoken.All(t => Catalogue.Quick.Contains(t)), $"seulement des phrases du tchat : {spoken.Count}");
+            v.Brushed(W.Me);
+            yield return new Pause(0.4f);
+            _check(!v.Boom.isPlaying || v.Sounds.Count > 0, "fauteuil conduit : aucun bruit");
+            _check(W.Me.Avatar.Body == null || W.Me.Avatar.Body.Face.Mood == "surprised", "animation de surprise conservée");
             // Contact avec un meuble : on longe le décor jusqu'à le toucher.
-            int first = v.Sounds.Count;
+            int first = 0; // un choc pendant la traversée compte aussi
             for (int i = 0; i < 24 && !v.Sounds.Skip(first).Any(b => b.Id == "Boom"); i++)
             {
                 var to = Grazing();
@@ -991,31 +962,14 @@ namespace Yam
             }
             var bump = v.Sounds.Skip(first).FirstOrDefault(b => b.Id == "Boom");
             _check(bump != null, "bruit de contact contre un meuble : " + (bump == null ? "aucun" : W.People[bump.Pid].Name));
-            // La personne du plus près au plus loin : la voix faiblit.
-            _check(v.Source.maxDistance > v.Source.minDistance && v.Source.minDistance > W.Rig.Distance, "portée liée à la caméra");
-            // Muet : sous-titres seuls.
+            // Le bruit faiblit avec la distance.
+            _check(v.Boom.maxDistance > v.Boom.minDistance && v.Boom.minDistance > W.Rig.Distance, "portée liée à la caméra");
             Options.Set("silencieux", "oui");
-            if (!Application.isMobilePlatform)
-            {
-                yield return Meet(p => p.Avatar.Rolling, "contact", "réaction en mode silencieux");
-                _check(!v.Source.isPlaying && !v.Boom.isPlaying && !v.Car.isPlaying, "aucun son en mode silencieux");
-                yield return new Pause(0.2f);
-                _check(H.Root.Query<Label>().Where(l => l.ClassListContains("sous-titre")).First() != null, "sous-titre conservé");
-            }
+            v.Crash(Partie.Me, W.Me.transform.position);
+            _check(!v.Car.isPlaying, "aucun son en mode silencieux");
             Options.Set("silencieux", "");
-            // Réactions coupées.
-            Reglages.Put("voices", false);
-            int count = v.Log.Count;
-            for (int i = 0; i < 6; i++)
-            {
-                var o = W.People.Values.Where(p => !p.IsMe).OrderBy(p => Vector2.Distance(p.Pos, W.Me.Pos)).First();
-                var to = Vector2Int.RoundToInt(o.Pos + (o.Pos - W.Me.Pos).normalized * 2);
-                if (W.Grid.Has(to) && !W.Grid.Solid(to)) Partie.Act("move", new Obj { ["x"] = to.x, ["y"] = to.y }, true);
-                yield return new Pause(1.2f);
-            }
-            _check(v.Log.Count == count && !v.Source.isPlaying, "réactions désactivées");
-            var gaps = v.Log.Zip(v.Log.Skip(1), (a, b) => b.At - a.At).ToList();
-            _check(gaps.Count > 0 && gaps.Min() >= Reactions.Pause, $"5 secondes au moins entre deux réactions : {(gaps.Count > 0 ? gaps.Min() : 0):0.0} s, {v.Log.Count} réactions");
+            v.Sounds.RemoveAll(b => b.Id == "CollisionVoiture");
+            yield return new Pause(Contacts.Pause + 0.2f);
             // Catégories séparées. Le choc en conduisant est vérifié par l'essai « voiture ».
             _check(v.Sounds.All(b => b.Id == "Boom" && W.People[b.Pid].Avatar.Rolling == false), $"boom : {v.Sounds.Count}, à pied et contre le décor seulement");
             v.Crash(Partie.Me, W.Me.transform.position);
@@ -1024,13 +978,11 @@ namespace Yam
             yield return new Pause(0.5f);
             v.Sounds.RemoveAll(b => b.Id == "CollisionVoiture");
             var apart = v.Sounds.Zip(v.Sounds.Skip(1), (a, b) => b.At - a.At).ToList();
-            _check(apart.All(g => g >= Reactions.Pause), $"5 secondes au moins entre deux effets : {(apart.Count > 0 ? apart.Min() : 0):0.0} s, {v.Sounds.Count} effets");
+            _check(apart.All(g => g >= Contacts.Pause), $"5 secondes au moins entre deux effets : {(apart.Count > 0 ? apart.Min() : 0):0.0} s, {v.Sounds.Count} effets");
             foreach (var b in v.Sounds) Debug.Log($"YAM effet : {b.At:0.0} s, {b.Id}, {b.Pid}");
-            _check(v.Log.Zip(v.Log.Skip(1), (a, b) => a.Clip != b.Clip).All(x => x), "jamais deux fois la même de suite");
-            foreach (var l in v.Log) Debug.Log($"YAM voix : {l.At:0.0} s, {l.Kind}, {l.Pid}, {l.Clip}");
             float top;
             lock (ear.Heard) top = ear.Heard.Count == 0 ? 0 : ear.Heard.Max(Mathf.Abs);
-            _check(top > 0.02f && top <= 0.75f, $"voix entendues sans saturer : {top:0.00}");
+            _check(top > 0.02f && top <= 0.75f, $"effets entendus sans saturer : {top:0.00}");
         }
 
         // --- Gestes et danses enregistrés ------------------------------------------------------------------

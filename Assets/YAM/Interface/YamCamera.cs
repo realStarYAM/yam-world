@@ -478,7 +478,7 @@ namespace Yam
             pic.name = "aperçu de la photo";
             var say = Ui.Para("", 15, "mal").Class("centre");
             say.Show(false);
-            void Tell(string t, bool good) { say.text = t; say.Show(t != ""); say.EnableInClassList("bon", good); say.EnableInClassList("mal", !good); }
+            void Tell(string t, bool good) { say.Words(t); say.Show(t != ""); say.EnableInClassList("bon", good); say.EnableInClassList("mal", !good); }
             Button album = null, device = null, post = null;
             void Busy(bool on) { foreach (var b in new[] { album, device, post }) b.SetEnabled(!on); }
             async Task Do(Func<Task<string>> job, string done)
@@ -517,7 +517,7 @@ namespace Yam
             help.name = "aide photo";
             help.Show(false);
             body.Put(Ui.Row(10, Ui.Label("Photo en plein écran", 16, 700), Ui.IconButton("help", "Aide : Photo en plein écran", () => help.Show(!help.Shown()), "", 22), Ui.Spacer(), state,
-                    new Bascule(FullPhoto, on => { FullPhoto = on; state.text = on ? "ON" : "OFF"; }) { name = "Photo en plein écran" }), help,
+                    new Bascule(FullPhoto, on => { FullPhoto = on; state.Words(on ? "ON" : "OFF"); }) { name = "Photo en plein écran" }), help,
                 Ui.Para("Après chaque photo : « Mes albums » la range dans YAMIN, « Mon appareil » l'enregistre au format PNG, « Publier » la partage sur le fil YAMIN."),
                 Ui.Para("Seules les photos prises ici, dans YAM World, entrent dans vos albums et vos publications. Aucune image extérieure ne peut être importée.", 14),
                 Ui.Button("Ouvrir YAM Camera", () => { CloseWindow(); EndCamera(); CameraMode(); }, true));

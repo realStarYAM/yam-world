@@ -65,18 +65,18 @@ namespace Yam
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                _where.text = "Ce dossier ne peut pas être ouvert.";
+                _where.Words("Ce dossier ne peut pas être ouvert.");
                 return;
             }
             _dir = _last = dir;
-            _where.text = dir;
+            _where.Words(Langue.Brut(dir));
             _list.Clear();
             Button Row(string icon, string name, Action action)
             {
                 var b = Ui.Button("", action);
                 b.style.minHeight = 40;
                 b.style.justifyContent = Justify.Center;
-                b.Add(Ui.Row(10, new Icone(icon, 20), Ui.Label(name, 15, 600).Class("une-ligne").Grow()).Ghost());
+                b.Add(Ui.Row(10, new Icone(icon, 20), Ui.Label(Langue.Brut(name), 15, 600).Class("une-ligne").Grow()).Ghost());
                 b.name = name;
                 return b;
             }

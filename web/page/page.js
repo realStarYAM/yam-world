@@ -10,7 +10,7 @@ const yam = window.yam = {
   entree: false,
   pret() {
     avance(100);
-    etat.textContent = "Tout est prêt.";
+    yamLangue.ecrire(etat, "Tout est prêt.");
     $("barre").hidden = true;
     entrer.hidden = false;
     entrer.focus();
@@ -24,9 +24,9 @@ function avance(p) {
 
 function echec(texte) {
   $("barre").hidden = true;
-  etat.textContent = texte;
+  yamLangue.ecrire(etat, texte);
   entrer.hidden = false;
-  entrer.textContent = "Réessayer";
+  yamLangue.ecrire(entrer, "Réessayer");
   entrer.onclick = () => location.reload();
 }
 
@@ -44,6 +44,15 @@ entrer.onclick = async () => {
   }
 };
 
+// --- Langue ---
+const choix = $("langue");
+for (const [id, nom] of Object.entries(yamLangue.noms)) choix.add(new Option(nom, id, false, id === yamLangue.id));
+choix.onchange = () => {
+  yamLangue.choisir(choix.value);
+  // Le jeu a peut-être déjà lu sa langue : il est repris au début, ses fichiers sont déjà là.
+  if (yam.jeu || JEU) location.reload();
+};
+
 // --- Installation ---
 let demande = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); demande = e; installer.hidden = false; });
@@ -53,7 +62,7 @@ installer.onclick = async () => {
   aide.hidden = !aide.hidden;
 };
 if (!installe && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && /Safari/.test(navigator.userAgent) && !/Chrome|CriOS|Edg|FxiOS/.test(navigator.userAgent)) {
-  aide.textContent = mobile ? "Dans Safari, touchez Partager, puis « Sur l'écran d'accueil »." : "Dans Safari, ouvrez le menu Fichier, puis « Ajouter au Dock ».";
+  yamLangue.ecrire(aide, mobile ? "Dans Safari, touchez Partager, puis « Sur l'écran d'accueil »." : "Dans Safari, ouvrez le menu Fichier, puis « Ajouter au Dock ».");
   installer.hidden = false;
 }
 if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -83,7 +92,7 @@ else {
     devicePixelRatio: Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2),
     cacheControl: () => "no-store", // le travailleur de service garde déjà les fichiers
     showBanner: (m, type) => { console[type === "error" ? "error" : "warn"](m); if (type === "error") echec("Le jeu n'a pas pu démarrer."); },
-  }, (p) => { avance(p * 85); if (p >= 0.9) etat.textContent = "Préparation du monde…"; })
+  }, (p) => { avance(p * 85); if (p >= 0.9) yamLangue.ecrire(etat, "Préparation du monde…"); })
     .then((u) => { yam.jeu = u; })
     .catch((e) => { console.error(e); echec("Le jeu n'a pas pu démarrer. Fermez d'autres onglets, puis réessayez."); });
   document.body.appendChild(s);

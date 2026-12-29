@@ -19,3 +19,6 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (orientation: portrait) and (max-width: 700px) and (pointer: coarse) { body.entre #tourner { display: flex; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-height: 420px) { h1 { font-size: 22px; } #accueil { gap: 8px; } }
+
+#langue { margin-top: 18px; min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(20, 16, 34, .75); color: #fff; font: inherit; }
+#langue option { background: #141022; color: #fff; }

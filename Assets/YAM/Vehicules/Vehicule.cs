@@ -312,8 +312,8 @@ namespace Yam
                 if (Mathf.Abs(Speed) > 1)
                 {
                     a.Shield();
-                    // Un fauteuil roulant ne fait entendre que les voix, jamais un bruit de choc.
-                    if (M.Kind == "chair") Jeu.Voix?.Brushed(a);
+                    // Un fauteuil roulant ne fait jamais entendre de bruit de choc.
+                    if (M.Kind == "chair") Jeu.Contacts?.Brushed(a);
                 }
                 return true;
             }

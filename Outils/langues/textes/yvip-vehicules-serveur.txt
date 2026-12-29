@@ -1,0 +1,221 @@
+Propositions reçues ({0})|Proposals received ({0})|Propuestas recibidas ({0})|Proposte ricevute ({0})|العروض الواردة ({0})|届いた申しこみ（{0}）
+Mes liens ({0})|My ties ({0})|Mis vínculos ({0})|I miei legami ({0})|روابطي ({0})|わたしのきずな（{0}）
+{0} ({1} sur {2})|{0} ({1} of {2})|{0} ({1} de {2})|{0} ({1} su {2})|{0} ({1} من {2})|{0}（{1}／{2}）
+{0!} vous invite : {1}|{0!} invites you: {1}|{0!} te invita: {1}|{0!} ti invita: {1}|{0!} يدعوك: {1}|{0!}さんからの招待：{1}
+Un lien se propose à un ami YAMIN. Il n'apparaît qu'après son accord, et chacun peut le retirer à tout moment.|You can offer a tie to a YAMIN friend. It only appears once they agree, and either of you can remove it at any time.|Un vínculo se propone a un amigo de YAMIN. Solo aparece si lo acepta, y cualquiera puede quitarlo en todo momento.|Un legame si propone a un amico YAMIN. Appare solo dopo il suo consenso, e ognuno può toglierlo in qualsiasi momento.|يُعرض الرابط على صديق في YAMIN. لا يظهر إلا بموافقته، ويمكن لكل منكما إزالته في أي وقت.|きずなはYAMINの友だちに申しこめます。相手が承認すると表示され、どちらからでもいつでも外せます。
+Retirer ce lien|Remove this tie|Quitar este vínculo|Togli questo legame|إزالة هذا الرابط|このきずなを外す
+Propositions envoyées|Proposals sent|Propuestas enviadas|Proposte inviate|العروض المرسلة|送った申しこみ
+Qui voit mes liens|Who sees my ties|Quién ve mis vínculos|Chi vede i miei legami|من يرى روابطي|きずなの公開範囲
+Personne|No one|Nadie|Nessuno|لا أحد|だれにも見せない
+Confidentialité enregistrée|Privacy saved|Privacidad guardada|Privacy salvata|حُفظت الخصوصية|公開設定を保存しました
+« Personne » vous cache aussi des liens affichés sur le profil des autres.|“No one” also hides you from ties shown on other people's profiles.|«Nadie» también te oculta de los vínculos en los perfiles de otras personas.|«Nessuno» ti nasconde anche dai legami mostrati sui profili altrui.|«لا أحد» يخفيك أيضًا من الروابط في ملفات الآخرين.|「だれにも見せない」にすると、ほかの人のプロフィールのきずなにも表示されません。
+Retour à mes liens|Back to my ties|Volver a mis vínculos|Torna ai miei legami|العودة إلى روابطي|きずなへ戻る
+À qui proposer un lien ?|Who do you want to offer a tie to?|¿A quién proponer un vínculo?|A chi proporre un legame?|على من تعرض رابطًا؟|だれに申しこみますか？
+Choisir|Choose|Elegir|Scegli|اختيار|選ぶ
+Ajoutez d'abord un ami dans YAMIN.|Add a friend in YAMIN first.|Añade primero un amigo en YAMIN.|Aggiungi prima un amico in YAMIN.|أضف صديقًا في YAMIN أولًا.|先にYAMINで友だちを追加してください。
+Envoyer la proposition|Send the proposal|Enviar la propuesta|Invia la proposta|إرسال العرض|申しこむ
+« Couple virtuel » est réservé aux adultes. Il reste fermé, car le jeu ne peut pas encore vérifier l'âge.|“Virtual couple” is for adults only. It stays closed because the game can't verify age yet.|«Pareja virtual» es solo para adultos. Sigue cerrado porque el juego aún no puede verificar la edad.|«Coppia virtuale» è riservato agli adulti. Resta chiuso perché il gioco non può ancora verificare l'età.|«ثنائي افتراضي» للبالغين فقط. يبقى مغلقًا لأن اللعبة لا تستطيع التحقق من العمر بعد.|「バーチャルカップル」は大人専用です。年齢を確認できないため、閉じています。
+Retour à mes amis|Back to my friends|Volver a mis amigos|Torna ai miei amici|العودة إلى أصدقائي|友だちへ戻る
+Une personne bloquée ne vous voit plus, ne vous écrit plus et ne peut pas entrer chez vous. Elle n'est pas prévenue.|A blocked person no longer sees you, can't write to you and can't enter your home. They aren't notified.|Una persona bloqueada deja de verte, no te escribe y no puede entrar en tu casa. No se le avisa.|Una persona bloccata non ti vede più, non ti scrive e non può entrare in casa tua. Non viene avvisata.|الشخص المحظور لا يراك ولا يراسلك ولا يدخل منزلك. ولا يُبلَّغ بذلك.|ブロックした人からは見えず、メッセージも訪問もできません。相手には知らされません。
+Personne n'est bloqué.|No one is blocked.|No hay nadie bloqueado.|Nessuno è bloccato.|لا أحد محظور.|ブロックした人はいません。
+Encore {0}, jusqu'au {1}.|{0} left, until {1}.|Quedan {0}, hasta el {1}.|Ancora {0}, fino al {1}.|يتبقى {0}، حتى {1}.|残り{0}（{1}まで）
+{0} YAMS par jour|{0} YAMS per day|{0} YAMS al día|{0} YAMS al giorno|{0} YAMS يوميًا|1日あたり{0} YAMS
+Vos {0} sont illimités.|Your {0} are unlimited.|Tus {0} son ilimitados.|I tuoi {0} sono illimitati.|رصيدك من {0} غير محدود.|{0}は無制限です。
+Votre solde passera de {0} à {1} {2}.|Your balance will go from {0} to {1} {2}.|Tu saldo pasará de {0} a {1} {2}.|Il tuo saldo passerà da {0} a {1} {2}.|سينتقل رصيدك من {0} إلى {1} {2}.|残高：{0} → {1} {2}
+Badge ADMIN|ADMIN badge|Insignia ADMIN|Badge ADMIN|شارة ADMIN|ADMINバッジ
+Badge YVIP|YVIP badge|Insignia YVIP|Badge YVIP|شارة YVIP|YVIPバッジ
+permanent et illimité|permanent and unlimited|permanente e ilimitado|permanente e illimitato|دائم وغير محدود|永久・無制限
+Formules|Plans|Planes|Formule|الباقات|プラン
+Avantages|Benefits|Ventajas|Vantaggi|المزايا|特典
+Mon style|My style|Mi estilo|Il mio stile|أسلوبي|マイスタイル
+YVIP permanent et illimité|Permanent, unlimited YVIP|YVIP permanente e ilimitado|YVIP permanente e illimitato|YVIP دائم وغير محدود|永久・無制限YVIP
+Vous êtes membre YVIP|You're a YVIP member|Eres miembro YVIP|Sei membro YVIP|أنت عضو YVIP|YVIP会員です
+Vous n'êtes pas membre YVIP|You're not a YVIP member|No eres miembro YVIP|Non sei membro YVIP|لست عضو YVIP|YVIP会員ではありません
+Compte ADMIN : le YVIP n'expire jamais.|ADMIN account: YVIP never expires.|Cuenta ADMIN: el YVIP nunca caduca.|Account ADMIN: lo YVIP non scade mai.|حساب ADMIN: لا تنتهي عضوية YVIP أبدًا.|ADMINアカウント：YVIPに期限はありません。
+Le YVIP s'obtient avec des YAMS gagnés en jouant, ou en récompense.|YVIP is obtained with YAMS earned by playing, or as a reward.|El YVIP se consigue con YAMS ganados jugando o como recompensa.|Lo YVIP si ottiene con YAMS guadagnati giocando, o come ricompensa.|تحصل على YVIP بـ YAMS المكتسبة باللعب أو كمكافأة.|YVIPは遊んで集めたYAMSか、ごほうびで手に入ります。
+Rien à acheter : tous les avantages YVIP sont ouverts en permanence.|Nothing to buy: every YVIP benefit is always open.|Nada que comprar: todas las ventajas YVIP están siempre abiertas.|Niente da comprare: tutti i vantaggi YVIP sono sempre aperti.|لا شيء للشراء: كل مزايا YVIP مفتوحة دائمًا.|購入は不要です。すべてのYVIP特典がいつでも使えます。
+Devenir YVIP ?|Become YVIP?|¿Hacerse YVIP?|Diventare YVIP?|الانضمام إلى YVIP؟|YVIPになりますか？
+pour essayer|to try it|para probar|per provare|للتجربة|おためし
+Prolonger|Extend|Prolongar|Prolunga|تمديد|延長する
+Choisir une durée|Choose a length|Elegir una duración|Scegli una durata|اختيار المدة|期間を選ぶ
+Les durées s'ajoutent. À la fin, le badge, les thèmes et les styles YVIP s'arrêtent, mais les vêtements, meubles et gestes achetés restent à vous. Aucun paiement en argent réel.|Durations add up. When it ends, the YVIP badge, themes and styles stop, but clothes, furniture and gestures you bought stay yours. No real-money payment.|Las duraciones se suman. Al terminar, la insignia, los temas y los estilos YVIP se detienen, pero la ropa, los muebles y los gestos comprados siguen siendo tuyos. Ningún pago con dinero real.|Le durate si sommano. Alla fine, badge, temi e stili YVIP si fermano, ma vestiti, mobili e gesti comprati restano tuoi. Nessun pagamento con denaro reale.|تُجمع المدد. عند النهاية تتوقف الشارة والمظاهر وأنماط YVIP، لكن ما اشتريته من ملابس وأثاث وحركات يبقى لك. لا دفع بمال حقيقي.|期間は加算されます。終了するとバッジ・テーマ・スタイルは止まりますが、買った服、家具、しぐさは残ります。現金の支払いはありません。
+Badge doré|Golden badge|Insignia dorada|Badge dorato|شارة ذهبية|ゴールドバッジ
+À côté de votre nom dans le jeu et sur votre profil YAMIN.|Next to your name in the game and on your YAMIN profile.|Junto a tu nombre en el juego y en tu perfil de YAMIN.|Accanto al tuo nome in gioco e sul profilo YAMIN.|بجانب اسمك في اللعبة وفي ملف YAMIN.|ゲームとYAMINプロフィールの名前の横に表示。
+Thèmes Liquid Glass Or et RGB Or|Liquid Glass Gold and RGB Gold themes|Temas Liquid Glass Oro y RGB Oro|Temi Liquid Glass Oro e RGB Oro|مظهرا Liquid Glass ذهبي وRGB ذهبي|Liquid Glass ゴールドとRGB ゴールドのテーマ
+Toute l'interface de YAM World et de YAMIN.|The whole YAM World and YAMIN interface.|Toda la interfaz de YAM World y YAMIN.|Tutta l'interfaccia di YAM World e YAMIN.|واجهة YAM World وYAMIN كلها.|YAM WorldとYAMINの画面すべてに。
+Bulles de chat et cartes de profil|Chat bubbles and profile cards|Burbujas de chat y tarjetas de perfil|Fumetti di chat e schede profilo|فقاعات الدردشة وبطاقات الملف|チャットのふきだしとプロフィールカード
+Cinq couleurs de bulles et cinq cartes.|Five bubble colours and five cards.|Cinco colores de burbuja y cinco tarjetas.|Cinque colori di fumetti e cinque schede.|خمسة ألوان للفقاعات وخمس بطاقات.|ふきだし5色とカード5種。
+Cases YVIP des calendriers|YVIP calendar boxes|Casillas YVIP de los calendarios|Caselle YVIP dei calendari|خانات YVIP في التقاويم|カレンダーのYVIPマス
+Une deuxième case chaque jour.|A second box every day.|Una segunda casilla cada día.|Una seconda casella ogni giorno.|خانة ثانية كل يوم.|毎日もう1マス。
+Missions spéciales|Special missions|Misiones especiales|Missioni speciali|مهام خاصة|特別ミッション
+Soirée de gala et Sentier doré.|Gala evening and Golden trail.|Noche de gala y Sendero dorado.|Serata di gala e Sentiero dorato.|سهرة غالا والدرب الذهبي.|ガラパーティーと黄金の小道。
+Vêtements, accessoires, meubles, salut royal et danse royale.|Clothes, accessories, furniture, royal wave and royal dance.|Ropa, accesorios, muebles, saludo real y baile real.|Vestiti, accessori, mobili, saluto reale e danza reale.|ملابس وإكسسوارات وأثاث وتحية ملكية ورقصة ملكية.|服、アクセサリー、家具、ロイヤルあいさつとダンス。
+Sol en marbre doré et murs champagne|Golden marble floor and champagne walls|Suelo de mármol dorado y paredes champán|Pavimento in marmo dorato e pareti champagne|أرضية رخام ذهبي وجدران شمبانيا|金の大理石の床とシャンパン色の壁
+Pour votre maison et vos terrains.|For your house and plots.|Para tu casa y tus terrenos.|Per la tua casa e i tuoi terreni.|لمنزلك وأراضيك.|家と土地で使えます。
+Habituel|Usual|Habitual|Abituale|المعتاد|いつもの
+Bulles de chat|Chat bubbles|Burbujas de chat|Fumetti di chat|فقاعات الدردشة|チャットのふきだし
+Bonjour !|Hello!|¡Buenos días!|Buongiorno!|مرحبًا!|こんにちは！
+Carte de profil YAMIN|YAMIN profile card|Tarjeta de perfil YAMIN|Scheda profilo YAMIN|بطاقة ملف YAMIN|YAMINプロフィールカード
+Thèmes de l'interface|Interface themes|Temas de la interfaz|Temi dell'interfaccia|مظاهر الواجهة|画面テーマ
+Tout le monde peut regarder. Les membres YVIP actifs peuvent choisir.|Everyone can look. Active YVIP members can choose.|Todo el mundo puede mirar. Los miembros YVIP activos pueden elegir.|Tutti possono guardare. I membri YVIP attivi possono scegliere.|يمكن للجميع المشاهدة. ويمكن لأعضاء YVIP النشطين الاختيار.|見るのは自由。選べるのは有効なYVIP会員です。
+Confirmer|Confirm|Confirmar|Conferma|تأكيد الاختيار|確定
+Prix :|Price:|Precio:|Prezzo:|السعر:|価格：
+Réservés aux membres YVIP actifs|For active YVIP members|Reservados a miembros YVIP activos|Riservati ai membri YVIP attivi|لأعضاء YVIP النشطين|有効なYVIP会員限定
+Les deux thèmes sont déverrouillés.|Both themes are unlocked.|Los dos temas están desbloqueados.|I due temi sono sbloccati.|المظهران مفتوحان.|2つのテーマが使えます。
+Vous pouvez les essayer pendant 30 secondes.|You can try them for 30 seconds.|Puedes probarlos durante 30 segundos.|Puoi provarli per 30 secondi.|يمكنك تجربتهما 30 ثانية.|30秒間ためせます。
+Arrêter l'aperçu|Stop the preview|Detener la vista previa|Ferma l'anteprima|إيقاف المعاينة|おためしをやめる
+Utilisé|In use|En uso|In uso|مستخدم حاليًا|使用中
+Utiliser|Use|Usar|Usa|استخدام|使う
+Verre translucide doré, bordures métalliques et reflets doux. Immobile, il ménage la batterie.|Golden translucent glass, metallic edges and soft reflections. Being still, it saves battery.|Cristal translúcido dorado, bordes metálicos y reflejos suaves. Al estar inmóvil, ahorra batería.|Vetro traslucido dorato, bordi metallici e riflessi morbidi. Immobile, risparmia batteria.|زجاج ذهبي شفاف بحواف معدنية وانعكاسات ناعمة. ثابت فيوفّر البطارية.|金色の半透明ガラスに金属のふちとやわらかな反射。動かないので電池にやさしい。
+Bordures lumineuses d'or, d'ambre et de champagne, qui tournent lentement.|Glowing gold, amber and champagne borders that turn slowly.|Bordes luminosos de oro, ámbar y champán que giran lentamente.|Bordi luminosi d'oro, ambra e champagne, che ruotano lentamente.|حواف مضيئة ذهبية وعنبرية وشمبانيا تدور ببطء.|金、こはく、シャンパン色のふちがゆっくり回ります。
+Revenir à mon thème habituel|Return to my usual theme|Volver a mi tema habitual|Torna al mio tema abituale|العودة إلى مظهري المعتاد|いつものテーマに戻す
+Intensité lumineuse|Light intensity|Intensidad luminosa|Intensità luminosa|شدة الإضاءة|光の強さ
+Bordures animées|Animated borders|Bordes animados|Bordi animati|حواف متحركة|動くふち
+Les couleurs des thèmes RGB tournent lentement, un tour en 16 secondes. Jamais de clignotement ni de flash.|RGB theme colours turn slowly, one turn in 16 seconds. Never any flashing.|Los colores de los temas RGB giran lentamente, una vuelta cada 16 segundos. Nunca hay parpadeos ni destellos.|I colori dei temi RGB ruotano lentamente, un giro in 16 secondi. Mai lampeggi né flash.|تدور ألوان مظاهر RGB ببطء، دورة كل 16 ثانية. بلا وميض أبدًا.|RGBテーマの色は16秒で1周、ゆっくり回ります。点滅はしません。
+Photo enregistrée par votre navigateur.|Photo saved by your browser.|Foto guardada por tu navegador.|Foto salvata dal tuo browser.|حفظ متصفحك الصورة.|ブラウザが写真を保存しました。
+Photo enregistrée dans votre galerie, au format PNG.|Photo saved in your gallery as PNG.|Foto guardada en tu galería, en formato PNG.|Foto salvata nella tua galleria, in formato PNG.|حُفظت الصورة في معرضك بصيغة PNG.|ギャラリーにPNGで保存しました。
+Photo enregistrée dans Images, dossier YAM World.|Photo saved in Pictures, YAM World folder.|Foto guardada en Imágenes, carpeta YAM World.|Foto salvata in Immagini, cartella YAM World.|حُفظت الصورة في مجلد الصور YAM World.|ピクチャのYAM Worldフォルダに保存しました。
+Autorisez YAM World à ajouter des photos dans Réglages, puis réessayez.|Allow YAM World to add photos in Settings, then try again.|Permite a YAM World añadir fotos en Ajustes y vuelve a intentarlo.|Autorizza YAM World ad aggiungere foto nelle Impostazioni, poi riprova.|اسمح لـ YAM World بإضافة الصور من الإعدادات ثم أعد المحاولة.|設定でYAM Worldに写真の追加を許可してから、もう一度どうぞ。
+Ce fichier dépasse 150 Mo.|This file is over 150 MB.|Este archivo supera los 150 MB.|Questo file supera i 150 MB.|يتجاوز هذا الملف 150 م.ب.|ファイルが150MBを超えています。
+Ce fichier n'a pas pu être lu.|This file couldn't be read.|No se ha podido leer este archivo.|Impossibile leggere questo file.|تعذّرت قراءة هذا الملف.|ファイルを読みこめませんでした。
+Vue normale|Normal view|Vista normal|Vista normale|منظر عادي|標準の視点
+Vue éloignée|Far view|Vista lejana|Vista lontana|منظر بعيد|遠めの視点
+Vue rapprochée|Close view|Vista cercana|Vista ravvicinata|منظر قريب|近めの視点
+Vue du conducteur|Driver's view|Vista del conductor|Vista del conducente|منظر السائق|運転席の視点
+Le serveur ne répond pas. Vérifiez votre connexion.|The server isn't responding. Check your connection.|El servidor no responde. Comprueba tu conexión.|Il server non risponde. Controlla la connessione.|الخادم لا يستجيب. تحقق من اتصالك.|サーバーが応答しません。接続を確認してください。
+Connexion lente ou coupée. Le lieu arrive dès que possible.|Slow or lost connection. The place will arrive as soon as possible.|Conexión lenta o cortada. El lugar llegará en cuanto sea posible.|Connessione lenta o interrotta. Il luogo arriva appena possibile.|اتصال بطيء أو مقطوع. سيصل المكان في أقرب وقت.|接続が遅いか切れています。場所はまもなく表示されます。
+Fichier glTF illisible.|Unreadable glTF file.|Archivo glTF ilegible.|File glTF illeggibile.|ملف glTF غير مقروء.|glTFファイルを読めません。
+Fichier lié introuvable.|Linked file not found.|Archivo vinculado no encontrado.|File collegato non trovato.|الملف المرتبط غير موجود.|リンク先のファイルがありません。
+Fichier lié hors du dossier du modèle.|Linked file outside the model's folder.|Archivo vinculado fuera de la carpeta del modelo.|File collegato fuori dalla cartella del modello.|ملف مرتبط خارج مجلد النموذج.|リンク先がモデルのフォルダの外です。
+Ce n'est pas un fichier GLB 2.0.|This isn't a GLB 2.0 file.|No es un archivo GLB 2.0.|Non è un file GLB 2.0.|ليس ملف GLB 2.0.|GLB 2.0ファイルではありません。
+Fichier GLB tronqué.|Truncated GLB file.|Archivo GLB incompleto.|File GLB troncato.|ملف GLB ناقص.|GLBファイルが途中で切れています。
+Fichier GLB sans description.|GLB file without a description.|Archivo GLB sin descripción.|File GLB senza descrizione.|ملف GLB بلا وصف.|GLBに情報がありません。
+Zone de données hors du fichier.|Data area outside the file.|Zona de datos fuera del archivo.|Area dati fuori dal file.|منطقة بيانات خارج الملف.|データがファイルの外です。
+Type de données inconnu.|Unknown data type.|Tipo de datos desconocido.|Tipo di dati sconosciuto.|نوع بيانات غير معروف.|不明なデータ型です。
+Format de nombre inconnu.|Unknown number format.|Formato de número desconocido.|Formato numerico sconosciuto.|تنسيق رقم غير معروف.|不明な数値形式です。
+Trop de données.|Too much data.|Demasiados datos.|Troppi dati.|بيانات كثيرة جدًا.|データが多すぎます。
+Données creuses invalides.|Invalid sparse data.|Datos dispersos no válidos.|Dati sparsi non validi.|بيانات متناثرة غير صالحة.|疎データが無効です。
+Accesseur hors du fichier.|Accessor outside the file.|Acceso fuera del archivo.|Accesso fuori dal file.|وصول خارج الملف.|アクセサがファイルの外です。
+Indice hors limites.|Index out of range.|Índice fuera de los límites.|Indice fuori dai limiti.|فهرس خارج الحدود.|インデックスが範囲外です。
+Points attendus.|Points expected.|Se esperaban puntos.|Punti attesi.|نقاط متوقعة.|点データが必要です。
+Le serveur ne répond pas : vous jouez hors ligne. Réglages, Compte pour réessayer.|The server isn't responding: you're playing offline. Settings, Account to try again.|El servidor no responde: juegas sin conexión. Ajustes, Cuenta para reintentar.|Il server non risponde: stai giocando offline. Impostazioni, Account per riprovare.|الخادم لا يستجيب: أنت تلعب دون اتصال. الإعدادات ثم الحساب لإعادة المحاولة.|サーバーが応答しないため、オフラインで遊んでいます。設定→アカウントで再接続できます。
+Pour descendre du bus, utilisez le bouton Descendre.|To get off the bus, use the Get off button.|Para bajar del autobús, usa el botón Bajar.|Per scendere dall'autobus, usa il pulsante Scendi.|للنزول من الحافلة استخدم زر النزول.|バスから降りるには「降りる」ボタンを使ってください。
+Connexion rétablie.|Connection restored.|Conexión restablecida.|Connessione ristabilita.|عاد الاتصال.|接続が戻りました。
+Vous êtes de retour sur la place.|You're back in the square.|Has vuelto a la plaza.|Sei di nuovo in piazza.|عدت إلى الساحة.|広場に戻りました。
+Low|Low|Baja|Bassa|منخفضة|低
+Medium|Medium|Media|Media|متوسطة|中
+High|High|Alta|Alta|عالية|高
+Ultra|Ultra|Ultra|Ultra|فائقة|最高
+Vous tendez la main à {0!}.|You hold out your hand to {0!}.|Le tiendes la mano a {0!}.|Tendi la mano a {0!}.|تمدّ يدك إلى {0!}.|{0!}さんに手をさしのべました。
+Une maison|A house|Una casa|Una casa|منزل ما|ある家
+Vœu du jour|Wish of the day|Deseo del día|Desiderio del giorno|أمنية اليوم|今日の願いごと
+Igname dorée|Golden yam|Ñame dorado|Igname dorata|يام ذهبية|金色のヤムイモ
+Cadeau de bienvenue|Welcome gift|Regalo de bienvenida|Regalo di benvenuto|هدية ترحيب|ようこそギフト
+Cadeau du jour, YAM Shop|Gift of the day, YAM Shop|Regalo del día, YAM Shop|Regalo del giorno, YAM Shop|هدية اليوم، YAM Shop|今日のプレゼント（YAM Shop）
+Vous avez {0} YAMS.|You have {0} YAMS.|Tienes {0} YAMS.|Hai {0} YAMS.|لديك {0} YAMS.|所持：{0} YAMS。
+Vitesse maximale : {0} km/h|Top speed: {0} km/h|Velocidad máxima: {0} km/h|Velocità massima: {0} km/h|السرعة القصوى: {0} كم/س|最高速度：{0} km/h
+Il vous manque {0} YAMS. Ils se gagnent à la fontaine et dans les événements.|You need {0} more YAMS. Earn them at the fountain and in events.|Te faltan {0} YAMS. Se ganan en la fuente y en los eventos.|Ti mancano {0} YAMS. Si guadagnano alla fontana e negli eventi.|ينقصك {0} YAMS. تُكسب من النافورة والفعاليات.|あと{0} YAMS必要です。噴水やイベントで集められます。
+Acheter {0} ?|Buy {0}?|¿Comprar {0}?|Comprare {0}?|شراء {0}؟|{0}を買いますか？
+Il vous restera {0} YAMS.|You'll have {0} YAMS left.|Te quedarán {0} YAMS.|Ti resteranno {0} YAMS.|سيتبقى لك {0} YAMS.|残り{0} YAMSになります。
+Tôle froissée : {0}.|Dented bodywork: {0}.|Chapa abollada: {0}.|Lamiera ammaccata: {0}.|هيكل منبعج: {0}.|へこみ：{0}
+Prêt : {0}.|Ready: {0}.|Listo: {0}.|Pronto: {0}.|جاهز: {0}.|準備完了：{0}
+Supprimer {0!} ?|Delete {0!}?|¿Eliminar {0!}?|Eliminare {0!}?|حذف {0!}؟|{0!}を削除しますか？
+Aller à ma voiture et monter|Go to my car and get in|Ir a mi coche y subir|Vai alla mia auto e sali|اذهب إلى سيارتي واركب|自分の車へ行って乗る
+Ma voiture|My car|Mi coche|La mia auto|سيارتي|マイカー
+Mon garage : voitures, peinture et véhicules GLB|My garage: cars, paint and GLB vehicles|Mi garaje: coches, pintura y vehículos GLB|Il mio garage: auto, vernice e veicoli GLB|مرآبي: سيارات وطلاء ومركبات GLB|ガレージ：車、塗装、GLBのりもの
+Descendre du bus à l'arrêt|Get off the bus at the stop|Bajar del autobús en la parada|Scendi dall'autobus alla fermata|النزول من الحافلة عند التوقف|停車中にバスを降りる
+Descendre|Get off|Bajar|Scendi|النزول|降りる
+Dans votre garage|In your garage|En tu garaje|Nel tuo garage|في مرآبك|ガレージにあります
+Acheter|Buy|Comprar|Compra|شراء|買う
+Mon garage|My garage|Mi garaje|Il mio garage|مرآبي|マイガレージ
+Peinture|Paint|Pintura|Vernice|الطلاء|塗装
+Mes véhicules|My vehicles|Mis vehículos|I miei veicoli|مركباتي|マイのりもの
+Peinture : livrée d'origine|Paint: original livery|Pintura: diseño original|Vernice: livrea originale|الطلاء: التصميم الأصلي|塗装：オリジナル
+Monter à bord|Get in|Subir a bordo|Sali a bordo|الركوب|乗る
+Rappeler au garage|Call back to the garage|Devolver al garaje|Richiama al garage|إعادة إلى المرآب|ガレージに呼び戻す
+Votre voiture est au garage|Your car is in the garage|Tu coche está en el garaje|La tua auto è in garage|سيارتك في المرآب|車はガレージにあります
+Aller à Yam City|Go to Yam City|Ir a Yam City|Vai a Yam City|الذهاب إلى Yam City|Yam Cityへ行く
+Ce fauteuil ne s'abîme jamais.|This wheelchair never gets damaged.|Esta silla nunca se estropea.|Questa carrozzina non si rovina mai.|هذا الكرسي لا يتلف أبدًا.|この車いすは傷つきません。
+Carrosserie en parfait état.|Bodywork in perfect condition.|Carrocería en perfecto estado.|Carrozzeria in perfette condizioni.|الهيكل بحالة ممتازة.|車体はきれいな状態です。
+Réparer gratuitement|Repair for free|Reparar gratis|Ripara gratis|إصلاح مجاني|無料で修理
+Réparé ! Votre véhicule est comme neuf.|Repaired! Your vehicle is as good as new.|¡Reparado! Tu vehículo está como nuevo.|Riparato! Il tuo veicolo è come nuovo.|تم الإصلاح! مركبتك كالجديدة.|修理完了！新品同様です。
+Mes véhicules GLB|My GLB vehicles|Mis vehículos GLB|I miei veicoli GLB|مركبات GLB الخاصة بي|マイGLBのりもの
+Un véhicule ajouté remplace l'apparence de la voiture choisie, sur cet appareil seulement. Les autres joueurs voient la voiture d'origine.|An added vehicle replaces the chosen car's look, on this device only. Other players see the original car.|Un vehículo añadido sustituye el aspecto del coche elegido, solo en este dispositivo. Los demás ven el coche original.|Un veicolo aggiunto sostituisce l'aspetto dell'auto scelta, solo su questo dispositivo. Gli altri vedono l'auto originale.|تحل المركبة المضافة محل مظهر السيارة المختارة على هذا الجهاز فقط. يرى الآخرون السيارة الأصلية.|追加したのりものは、この端末だけで選んだ車の見た目になります。ほかの人には元の車が見えます。
+Avant / arrière|Front / back|Delante / detrás|Davanti / dietro|أمام / خلف|前／後ろ
+Préparation du véhicule…|Preparing the vehicle…|Preparando el vehículo…|Preparazione del veicolo…|تحضير المركبة…|のりものを準備中…
+Supprimer ce véhicule de la liste|Delete this vehicle from the list|Eliminar este vehículo de la lista|Elimina questo veicolo dalla lista|حذف هذه المركبة من القائمة|このりものをリストから削除
+Ajouter un véhicule GLB…|Add a GLB vehicle…|Añadir un vehículo GLB…|Aggiungi un veicolo GLB…|إضافة مركبة GLB…|GLBのりものを追加…
+Ajouter un véhicule|Add a vehicle|Añadir un vehículo|Aggiungi un veicolo|إضافة مركبة|のりものを追加
+La copie rangée dans le jeu est supprimée. Votre fichier d'origine n'est pas touché.|The copy stored in the game is deleted. Your original file isn't touched.|Se elimina la copia guardada en el juego. Tu archivo original no se toca.|La copia nel gioco è eliminata. Il file originale non viene toccato.|تُحذف النسخة المحفوظة في اللعبة. لا يُمس ملفك الأصلي.|ゲーム内のコピーだけを削除し、元のファイルはそのままです。
+Ce véhicule a {0} triangles. La limite est de {1}.|This vehicle has {0} triangles. The limit is {1}.|Este vehículo tiene {0} triángulos. El límite es {1}.|Questo veicolo ha {0} triangoli. Il limite è {1}.|لهذه المركبة {0} مثلثًا. الحد {1}.|三角形が{0}個あります。上限は{1}個です。
+Ce fichier n'est pas un GLB ou glTF lisible.|This file isn't a readable GLB or glTF.|Este archivo no es un GLB o glTF legible.|Questo file non è un GLB o glTF leggibile.|هذا الملف ليس GLB أو glTF مقروءًا.|読めるGLB・glTFではありません。
+Ce fichier ne contient pas de véhicule en volume.|This file doesn't contain a solid vehicle.|Este archivo no contiene un vehículo con volumen.|Questo file non contiene un veicolo con volume.|لا يحتوي هذا الملف على مركبة مجسّمة.|立体ののりものが入っていません。
+roues reconnues par leur nom|wheels recognised by name|ruedas reconocidas por su nombre|ruote riconosciute dal nome|عُرفت العجلات بأسمائها|車輪を名前で認識
+roues découpées dans le maillage|wheels cut out of the mesh|ruedas recortadas de la malla|ruote ritagliate dalla mesh|اقتُطعت العجلات من الشبكة|車輪をメッシュから分離
+roues non trouvées : elles restent fixes|wheels not found: they stay fixed|ruedas no encontradas: quedan fijas|ruote non trovate: restano fisse|لم يُعثر على العجلات: تبقى ثابتة|車輪が見つからず、固定のままです
+Choisissez un fichier .glb ou .gltf.|Choose a .glb or .gltf file.|Elige un archivo .glb o .gltf.|Scegli un file .glb o .gltf.|اختر ملف .glb أو .gltf.|.glbか.gltfを選んでください。
+Un véhicule est déjà en préparation.|A vehicle is already being prepared.|Ya se está preparando un vehículo.|Un veicolo è già in preparazione.|هناك مركبة قيد التحضير بالفعل.|ほかののりものを準備中です。
+C'est la voiture de {0!}.|This is {0!}'s car.|Es el coche de {0!}.|È l'auto di {0!}.|هذه سيارة {0!}.|{0!}さんの車です。
+Freiner. Maintenu à l'arrêt : reculer|Brake. Hold when stopped: reverse|Frenar. Mantenido en parado: marcha atrás|Frena. Tenuto da fermo: retromarcia|فرملة. مع الضغط أثناء التوقف: رجوع|ブレーキ。停車中に長押しでバック
+Freiner|Brake|Frenar|Frena|فرملة|ブレーキ
+Accélérer|Accelerate|Acelerar|Accelera|تسارع|アクセル
+Allure automatique : garde la vitesse choisie sans rien maintenir|Cruise control: keeps the chosen speed without holding anything|Velocidad automática: mantiene la velocidad elegida sin pulsar nada|Andatura automatica: mantiene la velocità scelta senza premere nulla|سرعة آلية: تحافظ على السرعة المختارة دون ضغط|自動走行：何も押さずに速度を保ちます
+30 km/h|30 km/h|30 km/h|30 km/h|30 كم/س|30 km/h
+Allure automatique : moins vite|Cruise control: slower|Velocidad automática: más despacio|Andatura automatica: più piano|سرعة آلية: أبطأ|自動走行：おそく
+Allure automatique : plus vite|Cruise control: faster|Velocidad automática: más rápido|Andatura automatica: più veloce|سرعة آلية: أسرع|自動走行：はやく
+La voiture suit le pointeur. Clic gauche : accélérer, clic droit : freiner|The car follows the pointer. Left click: accelerate, right click: brake|El coche sigue el puntero. Clic izquierdo: acelerar, clic derecho: frenar|L'auto segue il puntatore. Clic sinistro: accelera, clic destro: frena|تتبع السيارة المؤشر. نقرة يسرى: تسارع، يمنى: فرملة|車がポインタを追います。左クリックで加速、右クリックでブレーキ
+Pointeur|Pointer|Puntero|Puntatore|المؤشر|ポインタ
+Marche arrière|Reverse|Marcha atrás|Retromarcia|السير للخلف|バックギア
+Reculer|Back up|Retroceder|Vai indietro|رجوع للخلف|バック
+Sans maintenir : un clic accélère, un clic freine, et le volant reste où vous le laissez|Without holding: one click accelerates, one click brakes, and the wheel stays where you leave it|Sin mantener: un clic acelera, un clic frena y el volante se queda donde lo dejes|Senza tenere premuto: un clic accelera, un clic frena e il volante resta dove lo lasci|دون ضغط مستمر: نقرة للتسارع ونقرة للفرملة ويبقى المقود حيث تتركه|押し続けない：1クリックで加速、1クリックでブレーキ、ハンドルはそのまま
+Ouvrir ou fermer les portes et la rampe. Elles s'ouvrent aussi toutes seules à l'arrêt|Open or close the doors and ramp. They also open by themselves at the stop|Abrir o cerrar las puertas y la rampa. También se abren solas en la parada|Apri o chiudi porte e rampa. Si aprono anche da sole alla fermata|فتح أو إغلاق الأبواب والمنحدر. تُفتح أيضًا تلقائيًا عند التوقف|ドアとスロープの開閉。停車すると自動でも開きます
+Portes|Doors|Puertas|Porte|الأبواب|ドア
+Sortir de la voiture|Get out of the car|Salir del coche|Esci dall'auto|الخروج من السيارة|車から降りる
+Sortir|Get out|Salir|Uscire|الخروج|出る
+Changer de vue : normale, éloignée, rapprochée, conducteur|Change view: normal, far, close, driver|Cambiar de vista: normal, lejana, cercana, conductor|Cambia vista: normale, lontana, ravvicinata, conducente|تغيير المنظر: عادي، بعيد، قريب، السائق|視点切替：標準、遠め、近め、運転席
+Ranger la voiture et revenir près du garage|Put the car away and return near the garage|Guardar el coche y volver cerca del garaje|Riponi l'auto e torna vicino al garage|ركن السيارة والعودة قرب المرآب|車をしまってガレージ前へ戻る
+Phares : automatiques, allumés ou éteints|Headlights: automatic, on or off|Faros: automáticos, encendidos o apagados|Fari: automatici, accesi o spenti|المصابيح: تلقائية أو مضاءة أو مطفأة|ライト：自動、点灯、消灯
+Auto|Auto|Auto|Auto|تلقائي|自動
+Clignotant gauche|Left indicator|Intermitente izquierdo|Freccia sinistra|إشارة اليسار|左ウインカー
+Feux de détresse|Hazard lights|Luces de emergencia|Luci d'emergenza|أضواء التحذير|ハザード
+Clignotant droit|Right indicator|Intermitente derecho|Freccia destra|إشارة اليمين|右ウインカー
+Freinage automatique|Automatic braking|Frenado automático|Frenata automatica|فرملة تلقائية|自動ブレーキ
+Allumés|On|Encendidos|Accesi|مضاءة|点灯中
+Éteints|Off|Apagados|Spenti|مُطفأة|消灯
+Le serveur ne répond pas. Réessayez.|The server isn't responding. Try again.|El servidor no responde. Inténtalo de nuevo.|Il server non risponde. Riprova.|الخادم لا يستجيب. أعد المحاولة.|サーバーが応答しません。もう一度どうぞ。
+Trop de demandes. Attendez une minute.|Too many requests. Wait a minute.|Demasiadas solicitudes. Espera un minuto.|Troppe richieste. Aspetta un minuto.|طلبات كثيرة جدًا. انتظر دقيقة.|リクエストが多すぎます。1分待ってください。
+Demande inconnue.|Unknown request.|Solicitud desconocida.|Richiesta sconosciuta.|طلب غير معروف.|不明なリクエストです。
+Demande trop longue.|Request too long.|Solicitud demasiado larga.|Richiesta troppo lunga.|الطلب طويل جدًا.|リクエストが長すぎます。
+Demande illisible.|Unreadable request.|Solicitud ilegible.|Richiesta illeggibile.|طلب غير مقروء.|リクエストを読めません。
+Trop de comptes créés depuis cette connexion. Réessayez demain.|Too many accounts created from this connection. Try again tomorrow.|Demasiadas cuentas creadas desde esta conexión. Inténtalo mañana.|Troppi account creati da questa connessione. Riprova domani.|أُنشئت حسابات كثيرة من هذا الاتصال. أعد المحاولة غدًا.|この接続から作られたアカウントが多すぎます。明日またどうぞ。
+Ce code est faux ou périmé.|This code is wrong or expired.|Este código es incorrecto o ha caducado.|Questo codice è errato o scaduto.|هذا الرمز خاطئ أو منتهٍ.|コードがまちがっているか、期限切れです。
+Cette clé ne correspond à aucun compte.|This key doesn't match any account.|Esta clave no corresponde a ninguna cuenta.|Questa chiave non corrisponde a nessun account.|لا يطابق هذا المفتاح أي حساب.|このキーのアカウントはありません。
+Appareil inconnu.|Unknown device.|Dispositivo desconocido.|Dispositivo sconosciuto.|جهاز غير معروف.|不明な端末です。
+Ce compte n'est pas suspendu.|This account isn't suspended.|Esta cuenta no está suspendida.|Questo account non è sospeso.|هذا الحساب غير معلّق.|このアカウントは停止されていません。
+Expliquez votre situation en quelques mots.|Explain your situation in a few words.|Explica tu situación en pocas palabras.|Spiega la tua situazione in poche parole.|اشرح وضعك في بضع كلمات.|状況を短く説明してください。
+Votre demande est déjà en attente.|Your request is already pending.|Tu solicitud ya está pendiente.|La tua richiesta è già in attesa.|طلبك قيد الانتظار بالفعل.|すでに確認待ちです。
+Ce compte est suspendu.|This account is suspended.|Esta cuenta está suspendida.|Questo account è sospeso.|هذا الحساب معلّق.|このアカウントは停止中です。
+Image introuvable.|Picture not found.|Imagen no encontrada.|Immagine non trovata.|الصورة غير موجودة.|画像が見つかりません。
+Photo introuvable.|Photo not found.|Foto no encontrada.|Foto non trovata.|لم يُعثر على الصورة.|写真が見つかりません。
+Photo trop lourde.|Photo too heavy.|Foto demasiado pesada.|Foto troppo pesante.|الصورة ثقيلة جدًا.|写真が重すぎます。
+Partie illisible.|Unreadable game.|Partida ilegible.|Partita illeggibile.|لعبة غير مقروءة.|データを読めません。
+Quittez d'abord le monde en ligne.|Leave the online world first.|Sal primero del mundo en línea.|Prima lascia il mondo online.|غادر العالم المتصل أولًا.|先にオンラインの世界から出てください。
+Ce compte a déjà sa partie en ligne.|This account already has its online game.|Esta cuenta ya tiene su partida en línea.|Questo account ha già la sua partita online.|لهذا الحساب لعبته على الإنترنت بالفعل.|このアカウントにはすでにオンラインデータがあります。
+Compte suspendu.|Account suspended.|Cuenta suspendida.|Account sospeso.|الحساب معلّق.|アカウントは停止中です。
+Une partie a déjà été reprise dans ce compte.|A game has already been brought into this account.|Ya se ha recuperado una partida en esta cuenta.|Una partita è già stata ripresa in questo account.|نُقلت لعبة إلى هذا الحساب من قبل.|このアカウントは引き継ぎ済みです。
+Confirmation manquante.|Confirmation missing.|Falta la confirmación.|Manca la conferma.|التأكيد ناقص.|確認がありません。
+Ce compte est suspendu : contestez d'abord la décision.|This account is suspended: appeal the decision first.|Esta cuenta está suspendida: recurre primero la decisión.|Questo account è sospeso: contesta prima la decisione.|هذا الحساب معلّق: اعترض على القرار أولًا.|停止中のアカウントです。先に異議を申し立ててください。
+Accès refusé.|Access denied.|Acceso denegado.|Accesso negato.|الوصول مرفوض.|アクセスできません。
+Il manque le texte.|The text is missing.|Falta el texto.|Manca il testo.|النص ناقص.|文章がありません。
+Demande incomplète.|Incomplete request.|Solicitud incompleta.|Richiesta incompleta.|طلب غير مكتمل.|リクエストが不完全です。
+Une raison et une durée en jours sont demandées. Zéro jour : définitif.|A reason and a length in days are required. Zero days: permanent.|Se piden un motivo y una duración en días. Cero días: definitivo.|Servono un motivo e una durata in giorni. Zero giorni: definitivo.|يلزم سبب ومدة بالأيام. صفر يوم: نهائي.|理由と日数が必要です。0日は無期限です。
+Aucune preuve de ce numéro pour ce compte.|No evidence with that number for this account.|Ninguna prueba con ese número para esta cuenta.|Nessuna prova con questo numero per questo account.|لا دليل بهذا الرقم لهذا الحساب.|その番号の証拠はありません。
+Le compte fondateur ne peut pas être suspendu.|The founder account can't be suspended.|La cuenta fundadora no puede suspenderse.|L'account fondatore non può essere sospeso.|لا يمكن تعليق حساب المؤسس.|創設者アカウントは停止できません。
+Connectez-vous à VRoid Hub.|Sign in to VRoid Hub.|Conéctate a VRoid Hub.|Accedi a VRoid Hub.|اتصل بـ VRoid Hub.|VRoid Hubに接続してください。
+La connexion à VRoid Hub a expiré. Reconnectez-vous.|Your VRoid Hub sign-in has expired. Sign in again.|La conexión con VRoid Hub ha caducado. Vuelve a conectarte.|L'accesso a VRoid Hub è scaduto. Accedi di nuovo.|انتهت صلاحية الاتصال بـ VRoid Hub. اتصل من جديد.|VRoid Hubの接続が切れました。もう一度接続してください。
+VRoid Hub n'autorise pas cet avatar dans YAM World.|VRoid Hub doesn't allow this avatar in YAM World.|VRoid Hub no permite este avatar en YAM World.|VRoid Hub non autorizza questo avatar in YAM World.|لا يسمح VRoid Hub بهذا الأفاتار في YAM World.|VRoid Hubがこのアバターの利用を許可していません。
+Cet avatar n'est plus disponible sur VRoid Hub.|This avatar is no longer available on VRoid Hub.|Este avatar ya no está disponible en VRoid Hub.|Questo avatar non è più disponibile su VRoid Hub.|لم يعد هذا الأفاتار متاحًا على VRoid Hub.|このアバターはVRoid Hubにありません。
+VRoid Hub reçoit trop de demandes. Réessayez dans quelques minutes.|VRoid Hub is receiving too many requests. Try again in a few minutes.|VRoid Hub recibe demasiadas solicitudes. Inténtalo en unos minutos.|VRoid Hub riceve troppe richieste. Riprova tra qualche minuto.|يتلقى VRoid Hub طلبات كثيرة. أعد المحاولة بعد دقائق.|VRoid Hubが混み合っています。数分後にどうぞ。
+La connexion à VRoid Hub n'est pas encore ouverte.|Sign-in to VRoid Hub isn't open yet.|La conexión con VRoid Hub aún no está abierta.|L'accesso a VRoid Hub non è ancora aperto.|الاتصال بـ VRoid Hub غير متاح بعد.|VRoid Hubへの接続はまだ利用できません。
+Ce code n'est pas valable.|This code isn't valid.|Este código no es válido.|Questo codice non è valido.|هذا الرمز غير صالح.|このコードは無効です。
+Cette connexion a expiré. Recommencez.|This sign-in has expired. Start again.|Esta conexión ha caducado. Vuelve a empezar.|Questo accesso è scaduto. Ricomincia.|انتهت صلاحية هذا الاتصال. ابدأ من جديد.|接続の期限が切れました。やり直してください。

@@ -103,8 +103,8 @@ namespace Yam
             yield return _shot("profil");
             W.Rig.Rotate(-95);
             // Choc contre un mur.
-            int crashes = Jeu.Voix.Sounds.Count(s => s.Id == "CollisionVoiture"), booms = Jeu.Voix.Sounds.Count(s => s.Id != "CollisionVoiture");
-            for (float t = 0; t < 7 && Jeu.Voix.Sounds.Count(s => s.Id == "CollisionVoiture") <= crashes; t += Time.deltaTime)
+            int crashes = Jeu.Contacts.Sounds.Count(s => s.Id == "CollisionVoiture"), booms = Jeu.Contacts.Sounds.Count(s => s.Id != "CollisionVoiture");
+            for (float t = 0; t < 7 && Jeu.Contacts.Sounds.Count(s => s.Id == "CollisionVoiture") <= crashes; t += Time.deltaTime)
             {
                 _at = new Vector2(Screen.width * 0.5f, Screen.height * 0.62f);
                 Hold(true, false);
@@ -114,8 +114,8 @@ namespace Yam
             Hold(false, false);
             yield return new Pause(1);
             Debug.Log($"YAM voiture en {Car.At}, dégâts {Json.Write(Car.Data.L("hurt"))}, perdu {Car.Data.I("lost")}");
-            _check(Jeu.Voix.Sounds.Count(s => s.Id == "CollisionVoiture") > crashes, "son de collision de voiture");
-            _check(Jeu.Voix.Sounds.Count(s => s.Id != "CollisionVoiture") == booms, "pas de BOOM ni de voix pour une voiture");
+            _check(Jeu.Contacts.Sounds.Count(s => s.Id == "CollisionVoiture") > crashes, "son de collision de voiture");
+            _check(Jeu.Contacts.Sounds.Count(s => s.Id != "CollisionVoiture") == booms, "pas de BOOM pour une voiture");
             _check(Car.Data.L("hurt").Any(v => Obj.Num(v) > 0.02), "tôle froissée");
             // Marche arrière : bouton Reculer.
             yield return Click("Reculer");
@@ -249,7 +249,7 @@ namespace Yam
             who.Settle(new Obj { ["x"] = spot.x, ["y"] = spot.y, ["dir"] = 0, ["state"] = "", ["jump"] = true }, null);
             bool guard = false;
             float near = 99, quick = 0;
-            int hits = Jeu.Voix.Sounds.Count(x => x.Id == "CollisionVoiture");
+            int hits = Jeu.Contacts.Sounds.Count(x => x.Id == "CollisionVoiture");
             for (float t = 0; t < 3; t += Time.deltaTime)
             {
                 _at = new Vector2(Screen.width * 0.5f, Screen.height * 0.62f);
@@ -266,7 +266,7 @@ namespace Yam
             yield return _shot("passant");
             Hold(false, false);
             yield return null;
-            _check(guard && near > 0.05f && near < 4 && quick > 4 && Jeu.Voix.Sounds.Count(x => x.Id == "CollisionVoiture") == hits, $"freinage automatique devant un passant : lancé à {quick:0.0}, arrêté à {near:0.0} case");
+            _check(guard && near > 0.05f && near < 4 && quick > 4 && Jeu.Contacts.Sounds.Count(x => x.Id == "CollisionVoiture") == hits, $"freinage automatique devant un passant : lancé à {quick:0.0}, arrêté à {near:0.0} case");
             H.Drive.Leave();
             yield return Until(() => Car == null, "descend avec son fauteuil", 8);
             // Passager du bus d'une autre personne.

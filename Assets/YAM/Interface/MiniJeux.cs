@@ -87,8 +87,8 @@ namespace Yam
                 p.L.RemoveFromHierarchy();
                 _pops.Remove(p);
             }
-            _count.text = Score + " ignames";
-            _clock.text = Mathf.CeilToInt(Mathf.Max(_left, 0)) + " s";
+            _count.Words(Score + " ignames");
+            _clock.Words(Mathf.CeilToInt(Mathf.Max(_left, 0)) + " s");
             MarkDirtyRepaint();
         }
 
@@ -178,7 +178,7 @@ namespace Yam
             Tell();
         }
 
-        void Tell() => _status.text = $"Paires : {_found} sur {Picks.Length}, essais : {_moves}";
+        void Tell() => _status.Words($"Paires : {_found} sur {Picks.Length}, essais : {_moves}");
 
         void Turn(Carte c, bool on)
         {
@@ -271,7 +271,9 @@ namespace Yam
                 b.Add(icon);
                 return b;
             }
+            Ui.Straight = true;
             var arrows = Ui.Col(6, Arrow("Vers le haut", 'h', 90), Ui.Row(6, Arrow("Vers la gauche", 'g', 0), Arrow("Vers le bas", 'b', -90), Arrow("Vers la droite", 'd', 180)));
+            Ui.Straight = false;
             arrows.style.alignItems = Align.Center;
             _say.style.whiteSpace = WhiteSpace.Normal;
             var side_ = Ui.Col(10, Ui.Label("Score", 15), _score, _say, arrows);
@@ -334,7 +336,7 @@ namespace Yam
             if (calm) Show(); else _settle = schedule.Execute(Show).StartingIn((long)(Slide * 1000));
             if (Rules.Won && !had)
             {
-                _say.text = "2048 ! Continuez pour le plaisir.";
+                _say.Words("2048 ! Continuez pour le plaisir.");
                 _won();
             }
             if (!Rules.Stuck) return;
@@ -346,7 +348,7 @@ namespace Yam
         {
             _settle?.Pause();
             _settle = null;
-            _score.text = Ui.Count(Rules.Score);
+            _score.Words(Ui.Count(Rules.Score));
             for (int i = 0; i < 16; i++)
             {
                 _tiles[i]?.RemoveFromHierarchy();
