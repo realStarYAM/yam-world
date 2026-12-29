@@ -70,7 +70,7 @@ namespace Yam
             var w = ShowWindow("Reprendre votre partie ?", 520, false);
             var say = Ui.Para("", 15, "mal");
             w.Body.Put(Ui.Para($"Votre partie de cet appareil : {Partie.Profile.S("name")}, {Ui.Count(Partie.Profile.I("coins"))} YAMS et {Ui.Count(Partie.Profile.I("iams"))} IAMS. Elle peut devenir votre partie en ligne, une seule fois.", 16, ""),
-                Ui.Para("Personne n'a pu vérifier une partie hors ligne : au-delà de 5 000 YAMS ou 50 000 IAMS, le reste n'est pas repris.", 14),
+                Ui.Para("Personne n'a pu vérifier une partie hors ligne : au-delà de 1 000 YAMS ou 10 000 IAMS, le reste n'est pas repris. Le YVIP et les objets YVIP ou de saison ne le sont pas non plus.", 14),
                 Ui.Button("Reprendre ma partie", async () =>
                 {
                     var r = await Wait(w, say, () => Compte.Ask("importer", new Obj { ["profil"] = local.Core.Sessions["local"].Profile.Copy() }));

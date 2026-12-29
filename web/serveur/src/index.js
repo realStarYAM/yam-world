@@ -3,7 +3,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { Monde as Regles } from "./monde.js";
 import * as P from "./profil.js";
-import { readPlace } from "./modules.js";
+import { readPlace, sansExclusifs } from "./modules.js";
 import { Yamin } from "./yamin.js";
 import { Admin } from "./admin.js";
 import { POIDS } from "./jpeg.js";
@@ -45,8 +45,9 @@ export default {
   },
 };
 
-const IMPORT = { coins: 5000, iams: 50000 }; // solde repris au plus depuis une partie hors ligne, que personne n'a pu vérifier
+const IMPORT = { coins: 1000, iams: 10000 }; // solde repris au plus depuis une partie hors ligne, que personne n'a pu vérifier
 const PAR_MINUTE = { compte: 3, lier: 6, retrouver: 6, importer: 4, code: 4, appel: 3, photo: 240, "": 60 };
+const COMPTES_PAR_JOUR = 30; // comptes créés au plus chaque jour depuis une même adresse
 const PLACE = 800 * 1024 * 1024; // images gardées au plus : l'offre gratuite s'arrête à 1 Go par objet
 
 /** Images de YAM Camera, à part du jeu : pleines, elles n'empêchent jamais d'enregistrer une partie. */
@@ -149,11 +150,25 @@ export class Monde extends DurableObject {
   }
 
   // --- Demandes ---
-  /** L'adresse ne sert qu'à compter les demandes de la minute, en mémoire. */
+  /** Une connexion IPv6 dispose de milliards d'adresses : seul le début, propre à l'abonné, compte. */
+  adresse(q) {
+    const a = q.headers.get("cf-connecting-ip") ?? "";
+    if (!a.includes(":") || a.includes(".")) return a;
+    const [debut, suite] = a.split("::"), l = debut ? debut.split(":") : [], r = suite ? suite.split(":") : [];
+    return (a.includes("::") ? [...l, ...Array(Math.max(0, 8 - l.length - r.length)).fill("0"), ...r] : l).slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(":");
+  }
+  tropDeComptes(q) {
+    const jour = Math.floor(Date.now() / 86400000);
+    if (this.jour !== jour) { this.jour = jour; this.nes = new Map(); }
+    const a = this.adresse(q), n = (this.nes.get(a) ?? 0) + 1;
+    this.nes.set(a, n);
+    return n > COMPTES_PAR_JOUR;
+  }
+  /** L'adresse ne sert qu'à compter les demandes, en mémoire. Elle n'est jamais enregistrée. */
   tropVite(q, quoi) {
     const minute = Math.floor(Date.now() / 60000);
     if (this.minute !== minute) { this.minute = minute; this.essais.clear(); }
-    const k = (PAR_MINUTE[quoi] ? quoi : "") + " " + (q.headers.get("cf-connecting-ip") ?? ""), n = (this.essais.get(k) ?? 0) + 1;
+    const k = (PAR_MINUTE[quoi] ? quoi : "") + " " + this.adresse(q), n = (this.essais.get(k) ?? 0) + 1;
     this.essais.set(k, n);
     return n > (PAR_MINUTE[quoi] ?? PAR_MINUTE[""]);
   }
@@ -183,7 +198,7 @@ export class Monde extends DurableObject {
     try { p = texte ? JSON.parse(texte) : {}; } catch { return non("Demande illisible."); }
     if (p === null || typeof p !== "object") return non("Demande illisible.");
     if (chemin.startsWith("moderation/")) return this.moderer(q, genre, p);
-    if (chemin === "compte") return this.creer();
+    if (chemin === "compte") return this.tropDeComptes(q) ? non("Trop de comptes créés depuis cette connexion. Réessayez demain.", 429) : this.creer();
     if (chemin === "lier") {
       const code = await empreinte("code " + net(p.code));
       const id = await this.db.prepare("DELETE FROM codes WHERE code = ? AND fin > ? RETURNING compte").bind(code, maintenant()).first("compte");
@@ -263,6 +278,7 @@ export class Monde extends DurableObject {
     const p = P.sanitize(brut, id), vu = { coins: p.coins, iams: p.iams };
     const pris = await this.db.prepare("UPDATE comptes SET importe = 1 WHERE id = ? AND importe = 0").bind(id).run();
     if (!pris.meta.changes) return non("Une partie a déjà été reprise dans ce compte.");
+    sansExclusifs(p); // YVIP, objets YVIP et objets de saison ne se gagnent qu'ici
     for (const k of ["coins", "iams"]) p[k] = Math.min(p[k], IMPORT[k]);
     P.openBooks(p);
     p.blocked = {}; // les habitants bloqués hors ligne n'existent pas ici

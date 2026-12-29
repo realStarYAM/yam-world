@@ -1,4 +1,4 @@
-# YAM World v0.6 — Unity Edition
+# YAM World v0.7 — Unity Edition
 
 Monde social en 3D, en français, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie. Le jeu fonctionne hors ligne ; le jeu en ligne, avec un compte sans e-mail ni mot de passe, est prêt mais pas encore publié : voir [docs/WEB.md](docs/WEB.md).
 

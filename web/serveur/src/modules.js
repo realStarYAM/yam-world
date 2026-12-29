@@ -420,3 +420,18 @@ export const Actions = {
 };
 /** Article réservé aux membres YVIP. */
 export const vipItem = (id) => article(id)?.vip === true;
+/** Une partie hors ligne n'est qu'un fichier, que chacun peut modifier : elle n'apporte ni YVIP, ni article YVIP ou de saison, ni récompense en cours. */
+export function sansExclusifs(p) {
+  const rare = (id) => vipItem(id) || (article(id)?.price ?? 0) < 0, vide = P.create(p.id);
+  p.vip = vide.vip;
+  for (const k of ["missions", "contest", "calendars", "spins", "gift_days", "orders"]) p[k] = vide[k];
+  p.wear = p.wear.filter((id) => !rare(id));
+  p.moves = p.moves.filter((id) => !rare(id));
+  for (const [k, v] of Object.entries(p.look)) if (typeof v === "string" && has(Wear, v) && rare(v)) p.look[k] = vide.look[k];
+  for (const k of Object.keys(p.furniture)) if (rare(k)) delete p.furniture[k];
+  for (const h of [p.home, ...p.lots]) {
+    h.items = h.items.filter((o) => !rare(o.item));
+    if (D.FLOORS[h.floor].vip) h.floor = 0;
+    if (D.WALLS[h.wall].vip) h.wall = 0;
+  }
+}

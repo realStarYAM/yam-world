@@ -199,12 +199,34 @@ test("partie hors ligne reprise une fois, avec un plafond", async () => {
   const j = Object.assign(new Joueur(), await api("compte"));
   const p = { ...create("local"), name: "Ancien", coins: 900000, iams: 40, books: { coins: { in: 900000, out: 0 }, iams: { in: 40, out: 0 } }, gifts: { bienvenue: 1 }, wear: ["triche"], blocked: { bot_1: "Bot" } };
   const r = await api("importer", { profil: p }, j.jeton);
-  assert.deepEqual([r.coins, r.iams, r.plafond], [5000, 40, true]);
+  assert.deepEqual([r.coins, r.iams, r.plafond], [1000, 40, true]);
   assert.equal((await api("importer", { profil: p }, j.jeton)).ok, false);
   await j.entrer();
   const q = await j.profil();
-  assert.deepEqual([q.name, q.coins, q.iams, q.wear, q.blocked, q.id], ["Ancien", 5000, 40, [], {}, j.id]);
+  assert.deepEqual([q.name, q.coins, q.iams, q.wear, q.blocked, q.id], ["Ancien", 1000, 40, [], {}, j.id]);
   assert.equal((await base("SELECT * FROM preuves WHERE compte = ? AND genre = 'import'", j.id)).length, 1);
+});
+
+test("une partie hors ligne truquée n'apporte ni YVIP ni objet exclusif", async () => {
+  const j = Object.assign(new Joueur(), await api("compte"));
+  const p = { ...create("local"), name: "Truqueur", gifts: { bienvenue: 1 }, wear: ["vip_couronne", "fete_givre", "head_fleurs"], moves: ["vip_salut", "dance_robot"], furniture: { vip_trone: 5, fete_lanterne: 2, chaise: 3 }, vip: { until: 9e12, days: 9999, theme: "rgb_or", bubble: "or", card: "or" }, spins: [], missions: { active: [{ id: "potager", t0: 1, n: 999 }], done: {}, total: 99 } };
+  p.home.floor = p.home.wall = 7;
+  p.home.items = [{ uid: 1, item: "vip_trone", x: 2, y: 2, rot: 0 }, { uid: 2, item: "chaise", x: 6, y: 6, rot: 0 }];
+  assert.ok((await api("importer", { profil: p }, j.jeton)).ok);
+  const e = JSON.parse((await base("SELECT donnees FROM profils WHERE compte = ?", j.id))[0].donnees);
+  assert.deepEqual(e.vip, { until: 0, days: 0, theme: "", bubble: "", card: "" });
+  assert.deepEqual([e.wear, e.moves, e.furniture, e.missions.active, e.home.floor, e.home.wall, e.home.items.map((o) => o.item)], [["head_fleurs"], ["dance_robot"], { chaise: 3 }, [], 0, 0, ["chaise"]]);
+  await j.entrer();
+  assert.equal((await j.act("vip_style", { theme: "rgb_or", bubble: "", card: "" })).error, "vip_only");
+  j.partir?.();
+});
+
+test("création de comptes et adresses IPv6 : les limites tiennent", async () => {
+  const creer = async (a) => (await fetch(l.adresse + "/api/compte", { method: "POST", body: "{}", headers: { "cf-connecting-ip": a } })).status;
+  const s = [];
+  for (let i = 1; i <= 4; i++) s.push(await creer("2001:db8:1:2::" + i)); // même abonné, adresses différentes
+  assert.deepEqual(s, [200, 200, 200, 429]);
+  assert.equal(await creer("2001:db8:1:3::1"), 200);
 });
 
 test("bannissement : par une personne, avec preuve, et contestable", async () => {

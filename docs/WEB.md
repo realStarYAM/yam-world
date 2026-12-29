@@ -97,7 +97,8 @@ Au-delà, Cloudflare refuse les demandes jusqu'à minuit UTC. Rien n'est factur�
 - Le navigateur envoie des intentions. Prix, soldes, récompenses, places et vitesse sont décidés par le serveur.
 - Ni e-mail, ni mot de passe. Un jeton secret par appareil, un code de liaison valable 10 minutes, une clé de secours. La base n'en garde que l'empreinte.
 - Une action impossible est refusée et notée. Aucun bannissement automatique : une personne décide, avec une raison et une preuve enregistrée. La personne suspendue peut contester depuis le jeu.
-- Les adresses IP servent à limiter les demandes, en mémoire, pendant une minute. Elles ne sont pas enregistrées.
+- Les adresses IP servent à limiter les demandes, en mémoire, une journée au plus. Elles ne sont pas enregistrées.
+- Une partie hors ligne se reprend une seule fois, sans YVIP ni objet YVIP ou de saison, avec 1 000 YAMS et 10 000 IAMS au plus.
 - Signalements et traces sont effacés après 90 jours, sauf les preuves d'un bannissement en cours.
 
 ## Modération

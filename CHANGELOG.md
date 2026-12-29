@@ -1,11 +1,13 @@
 # Journal des versions
 
-## Prochaine version (non publiée)
+## v0.7.0 — En ligne (29 décembre 2026)
+
+Version Web et serveur en ligne. Les applications Android et iOS ne sont pas dans les boutiques.
 
 ### Ajouté
 
-- **YAM World Web** : le jeu dans un navigateur, installable comme une application (PWA). Lieux, avatars et véhicules sont reçus au moment où ils servent, et la qualité graphique s'adapte à l'appareil. Pas encore publié : voir `docs/WEB.md`.
-- **Jeu en ligne** : serveur pour Cloudflare Workers, avec comptes sans e-mail ni mot de passe, partie partagée entre appareils, achats et récompenses vérifiés, signalements, sanctions décidées par une personne et contestation. Actif quand le serveur sera publié.
+- **YAM World Web** : le jeu dans un navigateur, installable comme une application (PWA). Lieux, avatars et véhicules sont reçus au moment où ils servent, et la qualité graphique s'adapte à l'appareil. Voir `docs/WEB.md`.
+- **Jeu en ligne** : serveur pour Cloudflare Workers, avec comptes sans e-mail ni mot de passe, partie partagée entre appareils, achats et récompenses vérifiés, signalements, sanctions décidées par une personne et contestation.
 - **Rôles ADMIN, YVIP et NORMAL**, décidés par le serveur : badges, couleurs du tchat, soldes illimités du compte fondateur, panneau d'administration et journal. Voir `docs/ROLES.md`.
 - **YVIP** : statut de 1 à 365 jours payé en YAMS ou reçu en récompense, avec badge, bulles, cartes, articles exclusifs et deux thèmes, Liquid Glass Or et RGB Or. Voir `docs/MODULES.md`, comme pour les cinq modules suivants.
 - **YAM Calendar** : une case par jour, trois parcours, sept saisons, versions standard et YVIP.
@@ -14,7 +16,7 @@
 - **YAM Explorer** : lieux, maisons, favoris, historique, recherche et concours. Terrains, agrandissement et dimensions modulables.
 - **YAM Links** : liens d'amitié et de famille, avec l'accord des deux personnes. YAMIN gagne les invitations et la liste des personnes bloquées.
 - **YAM Camera** : photographier le monde 3D sans l'interface, avec rotation, hauteur, zoom et aperçu. En plein écran ou avec un cadre ajustable, au choix dans les réglages. La photo va dans un album, sur l'appareil en PNG, ou dans une publication.
-- **YAMIN**, le réseau social du jeu : profils, fil, réactions, commentaires, partages, amis, messages privés, statuts, albums et annonces. Actif quand le serveur sera publié : voir `docs/YAMIN.md`.
+- **YAMIN**, le réseau social du jeu : profils, fil, réactions, commentaires, partages, amis, messages privés, statuts, albums et annonces. Voir `docs/YAMIN.md`.
 - **YAM Menu** : toutes les fonctions en cinq catégories repliables, avec recherche et raccourcis. Ce qui n'existe pas encore porte « Bientôt ».
 - **Thème RGB personnalisable** : arc-en-ciel, ou sa propre couleur avec trois curseurs.
 - **VRoid Hub** : connexion au compte pixiv dans le navigateur, liste de ses avatars et des avatars aimés, puis port direct dans le jeu. Expressions, gestes et fauteuil roulant fonctionnent comme avec un fichier VRM.
@@ -24,8 +26,13 @@
 - **YAM Shop** : vêtements, accessoires, meubles, véhicules, gestes et danses, payables en YAMS ou en IAMS (1 YAMS = 10 IAMS). Aperçu avant achat, confirmation, inventaire. Aucun achat en argent réel.
 - **Cadeau quotidien** de 50 YAMS dans YAM Shop, en plus du vœu de la fontaine.
 - **Collection YAM Streetwear** : huit pièces, dont un T-shirt offert à tous. Cinq nouveaux gestes et danses : Victoire, Révérence, Robot, Vague et Pas chassé. Tout ce qui était gratuit le reste.
-- **Contrôle des achats sur l'appareil** : pas de double paiement ni de double cadeau, soldes vérifiés, sauvegarde scellée. La vérification par un serveur, le bannissement et la contestation attendent le serveur de comptes : voir `docs/YAM_SHOP.md`.
+- **Contrôle des achats sur l'appareil** : pas de double paiement ni de double cadeau, soldes vérifiés, sauvegarde scellée. En ligne, le serveur vérifie tout : voir `docs/YAM_SHOP.md`.
 - Le SDK de pixiv et les identifiants restent hors du dépôt et des versions publiques : voir `docs/VROID_HUB.md`. Sans eux, l'importation locale des VRM reste disponible.
+
+### Sécurité
+
+- Une partie hors ligne reprise en ligne n'apporte ni YVIP, ni objet YVIP ou de saison, et au plus 1 000 YAMS et 10 000 IAMS : personne n'a pu la vérifier.
+- Création de comptes limitée à 30 par jour et par connexion, adresses IPv6 comprises.
 
 ### Modifié
 
