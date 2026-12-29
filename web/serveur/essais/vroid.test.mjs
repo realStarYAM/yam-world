@@ -68,6 +68,15 @@ test("téléchargement : en-têtes de l'exemple officiel, détour suivi, cause m
   h.exige = true;
   try { assert.ok((await t()).ok); } finally { h.exige = false; }
   h.licences.set("9999", "100");
+  // Les deux stockages de pixiv, et rien qui leur ressemble.
+  try {
+    for (const [u, ok] of [["https://dzn1p4kfcvio2.cloudfront.net/a.vrm?Signature=x", true], ["https://a-b.s3.ap-northeast-1.amazonaws.com/a.vrm", true], ["https://autre.cloudfront.net/a.vrm", false], ["https://dzn1p4kfcvio2.cloudfront.net.example/a.vrm", false], ["http://dzn1p4kfcvio2.cloudfront.net/a.vrm", false], ["https://moi@dzn1p4kfcvio2.cloudfront.net/a.vrm", false]]) {
+      h.ailleurs = u;
+      const r = await t();
+      assert.equal(r.status, ok ? 200 : 502, u);
+      if (ok) assert.equal(r.url, u);
+    }
+  } finally { delete h.ailleurs; }
   h.ailleurs = "/api/download_licenses/9999/download"; // tourne en rond : arrêté
   try { assert.equal((await t()).status, 502); } finally { delete h.ailleurs; }
   h.ailleurs = "https://ailleurs.example/x.vrm?signature=privee";

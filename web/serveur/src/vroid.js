@@ -1,7 +1,7 @@
 // VRoid Hub, par son API officielle (version 11). Ce programme garde le secret de l'application et les jetons ; il ne voit jamais un modèle 3D :
 // l'appareil reçoit une adresse temporaire et télécharge directement chez pixiv.
 // Règles suivies : https://developer.vroid.com/en/api/ et https://vroid.pixiv.help/hc/en-us/articles/900000213643
-const HUB = "https://hub.vroid.com", IMAGES = "vroid-hub.pximg.net", VERSION = "11", PAGE = 20;
+const HUB = "https://hub.vroid.com", IMAGES = "vroid-hub.pximg.net", FICHIERS = "dzn1p4kfcvio2.cloudfront.net", VERSION = "11", PAGE = 20;
 /** Adresse de retour enregistrée chez VRoid Hub, à la suite de celle du site. */
 export const RETOUR = "/api/vroid/callback";
 const ATTENTE = 600; // secondes pour terminer la connexion chez pixiv
@@ -264,10 +264,10 @@ export class Vroid {
     }
     throw panne("téléchargement : trop de détours");
   }
-  /** Seule une adresse de stockage de pixiv (AWS S3, d'après sa documentation) est donnée au jeu. */
+  /** Seule une adresse de stockage de pixiv est donnée au jeu : AWS S3, d'après sa documentation, ou sa distribution CloudFront, observée le 29/12/2026. */
   sure(x) {
     if (this.env.VROID_HUB && x.origin === new URL(this.env.VROID_HUB).origin) return x.pathname.startsWith("/stockage/");
-    return x.protocol === "https:" && x.hostname.endsWith(".amazonaws.com") && !x.username;
+    return x.protocol === "https:" && (x.host === FICHIERS || x.hostname.endsWith(".amazonaws.com")) && !x.username && !x.port;
   }
   async choisir(id, n) {
     if (n !== "") { const non = interdit(await this.modele(id, n)); if (non) throw new Refus(non, 403); }
