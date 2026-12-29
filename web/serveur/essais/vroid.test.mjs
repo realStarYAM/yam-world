@@ -128,7 +128,7 @@ test("vignettes : seulement les images de pixiv, seulement pour un compte relié
   for (const u of ["https://example.com/a.png", "http://169.254.169.254/", "file:///etc/passwd", "https://vroid-hub.pximg.net@example.com/a.png", "x"]) assert.equal(await im(u, c.jeton), 404, u);
 });
 test("page de retour : jamais gardée, sans code recopié, scripts du site seulement", async () => {
-  const site = fs.mkdtempSync(path.join(os.tmpdir(), "yam-")), page = path.resolve(import.meta.dirname, "../../page");
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), "yam-")), page = ["../../page", "../../../Builds/Web/site"].map((d) => path.resolve(import.meta.dirname, d)).find((d) => fs.existsSync(d)); // GitHub n'a que le site assemblé
   for (const f of ["vroid.html", "vroid.js", "_headers"]) fs.copyFileSync(path.join(page, f), path.join(site, f));
   const s = await demarrer({ site });
   try {

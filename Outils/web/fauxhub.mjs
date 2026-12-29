@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const avatars = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../Assets/StreamingAssets/yam/avatars");
 export const CLIENT = "client-essai", SECRET = "secret-pour-essai-seulement";
+// Image d'un pixel, quand les avatars du jeu ne sont pas là (essais chez GitHub).
+const POINT = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const al = () => crypto.randomBytes(18).toString("base64url");
 
 export async function fauxhub({ port = 0, duree = 7200, auto = true } = {}) {
@@ -27,7 +29,7 @@ export async function fauxhub({ port = 0, duree = 7200, auto = true } = {}) {
     h.hits.push(m + " " + p);
     const dire = (st, o) => { s.writeHead(st, { "content-type": "application/json" }); s.end(JSON.stringify(o)); };
     const mal = (st, code) => dire(st, { data: {}, error: { code, message: code, details: {} }, _links: {}, rand: "x" });
-    if (m === "GET" && p.startsWith("/image/")) { const f = path.join(avatars, path.basename(p)); s.writeHead(200, { "content-type": "image/png" }); return s.end(fs.readFileSync(f)); }
+    if (m === "GET" && p.startsWith("/image/")) { const f = path.join(avatars, path.basename(p)); s.writeHead(200, { "content-type": "image/png" }); return s.end(fs.existsSync(f) ? fs.readFileSync(f) : POINT); }
     if (m === "GET" && p.startsWith("/stockage/")) { // comme S3 : une adresse signée, sans jeton, lisible par une page
       if (q.headers.authorization) return mal(400, "InvalidArgument");
       const id = h.licences.get(u.searchParams.get("s")); if (!id) return mal(403, "AccessDenied");
