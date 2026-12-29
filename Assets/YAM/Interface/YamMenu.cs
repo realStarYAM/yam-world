@@ -159,7 +159,7 @@ namespace Yam
             else Travel(_before);
         }
 
-        readonly List<(DateTime t, string who, string text, string role)> _said = new List<(DateTime, string, string, string)>();
+        readonly List<(DateTime t, Obj from, string text)> _said = new List<(DateTime, Obj, string)>();
 
         /// Ce qui s'est dit depuis l'ouverture du jeu. Rien n'est écrit sur l'appareil.
         public void OpenHistory() => HistoryWindow();
@@ -168,7 +168,7 @@ namespace Yam
         {
             var w = ShowWindow("Historique du chat", 560);
             var l = Ui.Col(6);
-            foreach (var (t, who, text, role) in _said) { var at = Ui.Label($"{t:HH:mm}", 13); at.style.color = new Color(1, 1, 1, 0.7f); var row = Ui.Row(8, at, Roles.Say(role, who, text, 15).Grow()); row.style.alignItems = Align.FlexStart; l.Put(row); }
+            foreach (var (t, from, text) in _said) { var at = Ui.Label($"{t:HH:mm}", 13); at.style.color = new Color(1, 1, 1, 0.7f); var row = Ui.Row(8, at, ChatLine(from, text, 15).Grow()); row.style.alignItems = Align.FlexStart; l.Put(row); }
             l.Class("tchat");
             var s = Ui.Scroll(l, 380);
             s.schedule.Execute(() => s.scrollOffset = new Vector2(0, 99999)).StartingIn(40);

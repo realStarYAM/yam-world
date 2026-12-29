@@ -349,7 +349,8 @@ namespace Yam
                 Ui.IconButton("smile", "Expressions", () => Toggle("emotes"))), 30, 9), 16, bottom: 16);
             _log.Size(300);
             _log.Class("tchat");
-            _logPanel = Pin(new Verre(_log, 22, 14, 0.42f), 16, bottom: 88);
+            // Le tchat laisse passer les gestes vers le monde ; seuls ses boutons les gardent.
+            _logPanel = Pin(new Verre(_log.Ghost(), 22, 14, 0.42f).Ghost(), 16, bottom: 88);
             _logPanel.Show(false);
             // Gestes et danses, chacun sur sa page.
             Pile Page(bool dances)
@@ -532,16 +533,16 @@ namespace Yam
         }
 
         /// Une ligne du tchat. Celle d'une autre personne porte le bouton Signaler.
-        VisualElement ChatLine(Obj d, string said)
+        VisualElement ChatLine(Obj d, string said, float size = 14)
         {
-            var line = Roles.Say(d.S("role"), d.S("name"), said, 14);
+            var line = Roles.Say(d.S("role"), d.S("name"), said, size).Ghost();
             var (id, who, n) = (d.S("id"), d.S("name"), d.I("n"));
             if (id == Partie.Me || n == 0) return line;
             var flag = Ui.IconButton("shield", "Signaler ce message", () => ReportWindow(id, Langue.Brut(who), n, said), "", 15);
             flag.name = "Signaler le message de " + who;
             flag.style.width = flag.style.minWidth = flag.style.height = flag.style.minHeight = Appareil.Mobile ? 36 : 28;
             flag.style.paddingLeft = flag.style.paddingRight = flag.style.paddingTop = flag.style.paddingBottom = 0;
-            var row = Ui.Row(4, line.Grow(), flag);
+            var row = Ui.Row(4, line.Grow(), flag).Ghost();
             row.style.alignItems = Align.FlexStart;
             return row;
         }
@@ -557,9 +558,9 @@ namespace Yam
             var said = World.People.TryGetValue(d.S("id"), out var from) && from.Bot ? d.S("text") : Langue.Dit(d.S("text"));
             Bubble(d.S("id"), said);
             _log.Put(ChatLine(d, said));
-            _said.Add((DateTime.Now, d.S("name"), said, d.S("role")));
+            _said.Add((DateTime.Now, d, said));
             if (_said.Count > 100) _said.RemoveAt(0);
-            while (_log.childCount > 6) _log.RemoveAt(0);
+            while (_log.childCount > (Fenetre.Low ? 3 : 6)) _log.RemoveAt(0);
             _logPanel.Show(!_emotes.Shown() && !_phrases.Shown() && !World.Editing);
         }
 

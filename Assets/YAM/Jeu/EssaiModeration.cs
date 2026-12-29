@@ -33,11 +33,21 @@ namespace Yam
                 foreach (var o in new[] { b, c }) yield return Done(o.Do("travel", new Obj { ["room"] = Partie.Room.S("id") }), "même ville");
 
             // Un message du tchat porte son bouton Signaler.
+            foreach (var said in new[] { "Salut", "Il fait beau", "Quelle jolie place", "On joue ?" })
+            {
+                yield return Done(b.Do("chat", new Obj { ["text"] = said }), "tchat : " + said);
+                yield return new Pause(1);
+            }
             yield return Done(b.Do("chat", new Obj { ["text"] = "Tu joues trop mal" }), "message déplacé");
             var flag = "Signaler le message de " + rude;
             yield return Until(() => Visible(H.Root.Q(flag)), "bouton Signaler sur le message");
             yield return new Pause(0.4f);
             yield return _shot("moderation_tchat");
+            _check(!H.Over(new Vector2(Screen.width, Screen.height) * 0.5f), "le tchat ne couvre pas le milieu de l'écran");
+            H.OpenHistory();
+            yield return Until(() => Find(flag, H.Window) != null, "bouton Signaler dans l'historique du tchat");
+            yield return Page("journal du tchat", "moderation_journal");
+            H.CloseWindow();
             yield return Click(flag);
             yield return Until(() => Reads("Tu joues trop mal"), "message rappelé");
             yield return Page("signaler", "moderation_signaler");

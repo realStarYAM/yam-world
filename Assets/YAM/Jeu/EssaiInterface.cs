@@ -1155,6 +1155,7 @@ namespace Yam
             Vector2 A() => (Vector2)cam.WorldToScreenPoint(pin + new Vector3(1, 0, 0)) - (Vector2)cam.WorldToScreenPoint(pin - new Vector3(1, 0, 0));
             var was = A();
             float yaw = W.Rig.Yaw;
+            _check(!H.Over(mid - new Vector2(r, 0)) && !H.Over(mid + new Vector2(r, 0)), "aucun panneau sous les deux doigts");
             yield return Swipe(mid - new Vector2(r, 0), mid + (Vector2)(Quaternion.Euler(0, 0, 30) * new Vector2(-r, 0)), mid + new Vector2(r, 0), mid + (Vector2)(Quaternion.Euler(0, 0, 30) * new Vector2(r, 0)));
             float turned = Vector2.SignedAngle(was, A());
             _check(Mathf.Abs(W.Rig.Yaw - yaw) > 15 && turned > 5, $"tourner deux doigts : caméra {W.Rig.Yaw - yaw:0}°, image {turned:0}°");
