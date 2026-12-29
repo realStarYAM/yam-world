@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; background: #0b0b14; color: #f4f1fa; font:
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #0b0b14; outline: none; touch-action: none; }
 #accueil { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); text-align: center; background: #0b0b14; transition: opacity .35s; overflow: auto; }
 #accueil.parti { opacity: 0; pointer-events: none; }
-#accueil img { width: min(180px, 34vh); height: auto; }
+#accueil img { width: min(180px, 34vh); height: auto; border-radius: 22%; }
 h1 { margin: 0; font-size: 30px; font-weight: 700; }
 p { margin: 0; max-width: 34em; }
 #barre { width: min(320px, 80vw); height: 10px; border-radius: 5px; background: #2b2740; overflow: hidden; }

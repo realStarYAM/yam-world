@@ -22,7 +22,7 @@ export function controler(site = path.join(racine, "Builds/Web/site")) {
   }
   if (l.length > NOMBRE) erreurs.push(`${l.length} fichiers, la limite est de ${NOMBRE}.`);
   const noms = new Set(l.map(([n]) => n)), liste = JSON.parse(fs.readFileSync(path.join(site, "donnees/liste.json"), "utf8"));
-  for (const f of ["index.html", "page.js", "page.css", "vroid.html", "vroid.js", "sw.js", "manifest.webmanifest", "_headers", "icones/icone-192.png", "icones/icone-512.png", "icones/icone-masque-512.png", ...liste.tous.map((x) => x + ".br"), ...Object.values(liste.directs).map((x) => "donnees/" + x)]) if (!noms.has(f)) erreurs.push(`${f} manque.`);
+  for (const f of ["index.html", "page.js", "page.css", "vroid.html", "vroid.js", "sw.js", "manifest.webmanifest", "_headers", "icones/icone-32.png", "icones/icone-page.webp", "icones/icone-192.png", "icones/icone-512.png", "icones/icone-masque-512.png", ...liste.tous.map((x) => x + ".br"), ...Object.values(liste.directs).map((x) => "donnees/" + x)]) if (!noms.has(f)) erreurs.push(`${f} manque.`);
   l.sort((a, b) => b[1] - a[1]);
   return { erreurs, nombre: l.length, total: l.reduce((s, [, t]) => s + t, 0), grand: l[0] };
 }

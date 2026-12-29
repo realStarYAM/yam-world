@@ -14,6 +14,30 @@ namespace Yam.EditorTools
     {
         const string Scene = "Assets/YAM/YAM World.unity";
 
+        /// Icônes d'Android, d'iPhone et d'iPad, faites par Outils/icones/faire.py. Le Y seul sert aux très petites tailles.
+        static void Icones()
+        {
+            Texture2D T(string name)
+            {
+                var path = $"Assets/YAM/Icones/{name}.png";
+                if (AssetImporter.GetAtPath(path) is TextureImporter i && (i.textureCompression != TextureImporterCompression.Uncompressed || i.npotScale != TextureImporterNPOTScale.None || i.mipmapEnabled))
+                {
+                    (i.textureCompression, i.npotScale, i.mipmapEnabled, i.alphaIsTransparency) = (TextureImporterCompression.Uncompressed, TextureImporterNPOTScale.None, false, name == "IconeRonde");
+                    i.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            foreach (var t in new[] { NamedBuildTarget.Android, NamedBuildTarget.iOS })
+                foreach (var kind in PlayerSettings.GetSupportedIconKinds(t))
+                {
+                    var all = PlayerSettings.GetPlatformIcons(t, kind);
+                    foreach (var i in all)
+                        if (i.minLayerCount > 1) i.SetTextures(T("IconeFond"), T("IconeAdaptative"));
+                        else i.SetTextures(T(t == NamedBuildTarget.Android && kind.ToString().Contains("Round") ? "IconeRonde" : i.width <= (t == NamedBuildTarget.iOS ? 87 : 36) ? "IconePetite" : "Icone"));
+                    PlayerSettings.SetPlatformIcons(t, kind, all);
+                }
+        }
+
         [MenuItem("YAM World/Préparer le projet")]
         public static void Preparer()
         {
@@ -29,7 +53,8 @@ namespace Yam.EditorTools
             PlayerSettings.bundleVersion = "0.7.1";
             Police();
             Themes();
-            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 70);
+            Icones();
+            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 71);
             PlayerSettings.Android.forceInternetPermission = true; // musiques lues sur Internet, à la demande
             // L'introduction du jeu montre déjà le logo Unity : l'écran automatique ferait doublon.
             PlayerSettings.SplashScreen.show = false;

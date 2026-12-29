@@ -2,7 +2,7 @@
 // Garde le jeu et les lieux déjà visités, pour les retrouver plus vite et sans réseau. Jamais les comptes ni les échanges avec le serveur.
 const VERSION = "/*VERSION*/";
 const PAGE = "yam-page-" + VERSION, FICHIERS = "yam-fichiers";
-const BASE = ["./", "page.css", "page.js", "manifest.webmanifest", "icones/icone.svg", "donnees/liste.json"];
+const BASE = ["./", "page.css", "page.js", "manifest.webmanifest", "icones/icone-page.webp", "donnees/liste.json"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(PAGE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())));
 

@@ -7,6 +7,7 @@
 - **VRoid Hub sur le Web, Android, iPhone et iPad**, par l'API officielle de pixiv : connexion OAuth 2.0 avec PKCE, avatars personnels et aimés, conditions de l'auteur, aperçu 3D et choix du personnage. Voir `docs/VROID_HUB.md`.
 - **Avatar synchronisé** : le numéro de l'avatar porté suit le compte YAM World sur les autres appareils. Le modèle est redemandé à pixiv, et les droits sont relus à chaque téléchargement.
 - Taille et nombre de triangles affichés avant le chargement, avec un avertissement pour les avatars lourds.
+- **Nouvelle icône** sur le Web, Android, iPhone et iPad. Le Y violet seul sert aux très petites tailles. L'ancienne est gardée dans `Outils/icones/ancienne`.
 
 ### Sécurité
 

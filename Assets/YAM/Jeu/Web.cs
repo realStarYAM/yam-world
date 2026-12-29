@@ -170,6 +170,8 @@ namespace Yam
     /// Appels au navigateur. Sans effet ailleurs.
     public static class Navigateur
     {
+        /// Essais : reçoit l'adresse à la place du navigateur, sauf sur le Web.
+        public static Action<string> Opening;
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern int YamEntree();
         [DllImport("__Internal")] static extern void YamPret();
@@ -224,8 +226,6 @@ namespace Yam
         public static void Keep() { }
         public static void KeepNow() { }
         public static void Watch() { }
-        /// Essais : reçoit l'adresse à la place du navigateur.
-        public static Action<string> Opening;
         public static void Open(string url) { if (Opening != null) Opening(url); else Application.OpenURL(url); }
         public static void Copy(string text) => GUIUtility.systemCopyBuffer = text;
         public static string HubAnswer() => "";
