@@ -1,6 +1,7 @@
 // YVIP, calendriers, roue, missions, terrains, YAM Explorer et YAM Links : règles, triche et horloge.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ADULTE } from "./outils.mjs";
 import { demarrer } from "../../../Outils/web/local.mjs";
 import { Monde } from "../src/monde.js";
 import { create, sanitize, balanced, canPlace } from "../src/profil.js";
@@ -14,7 +15,7 @@ function monde(depart = Date.UTC(2026, 11, 28, 10) / 1000) {
   o.m = new Monde({ emit: (pid, e, d) => o.evs.push({ pid, e, d }), save: () => {}, proof: () => {}, report: () => {}, receipt: (p, r) => o.recus.push(r), clock: () => o.t, random: () => o.sort });
   o.entrer = (pid, nom, riche = 0) => {
     const p = create(pid);
-    const s = o.m.connect(pid, p);
+    const s = o.m.connect(pid, p, false, "1990-05-17");
     assert.ok(o.m.execute(pid, "create_profile", { name: nom, look: p.look }).ok);
     if (riche) { p.coins += riche; p.books.coins.in += riche; }
     return s;
@@ -245,7 +246,7 @@ async function jusqua(f, quoi) { for (let i = 0; i < 200; i++) { const v = await
 class Joueur {
   evs = []; n = 0; rep = new Map();
   static async neuf(nom) {
-    const j = Object.assign(new Joueur(), await (await fetch(l.adresse + "/api/compte", { method: "POST", body: "{}", headers: { "cf-connecting-ip": "10.5.0." + ++ip } })).json());
+    const j = Object.assign(new Joueur(), await (await fetch(l.adresse + "/api/compte", { method: "POST", body: JSON.stringify(ADULTE), headers: { "cf-connecting-ip": "10.5.0." + ++ip } })).json());
     await j.entrer();
     assert.ok((await j.act("create_profile", { name: nom, look: create("x").look })).ok);
     await j.act("yamin_nombre");
@@ -282,11 +283,10 @@ test("visiter la maison d'une personne absente, puis son retour", async () => {
   assert.equal((await l.env.DB.prepare("SELECT visites FROM lieux WHERE id = ?").bind(lieu).first("visites")), 1);
 });
 
-test("YAM Links : entre amis, accord des deux, limites, retrait et couple fermé", async () => {
+test("YAM Links : entre amis, accord des deux, limites, retrait", async () => {
   const [a, b, c] = await Promise.all(["Alba", "Bruno", "Celia"].map((n) => Joueur.neuf(n)));
   await a.non("yamin_lier", { id: b.id, genre: "vie" }, "link_friends");
   for (const x of [b, c]) { await a.fait("yamin_demander", { id: x.id }); await x.fait("yamin_repondre", { id: a.id, oui: true }); }
-  await a.non("yamin_lier", { id: b.id, genre: "couple" }, "link_adult");
   await a.non("yamin_lier", { id: b.id, genre: "ennemi" }, "bad_request");
   await a.fait("yamin_lier", { id: b.id, genre: "jumeau" });
   await a.non("yamin_lier", { id: b.id, genre: "vie" }, "link_have");

@@ -42,6 +42,11 @@ namespace Yam
             else if (what == "maison") yield return Home();
             else if (what == "langue") yield return Tongue();
             else if (what == "moderation") yield return Moderation();
+            else if (what == "ages") yield return Ages();
+            else if (what == "duos") yield return Pairs();
+            else if (what.StartsWith("aides")) yield return Aids(what.Substring(5));
+            else if (what == "aider") yield return Helping();
+            else if (what == "etreintes") yield return Embraces();
             else if (what == "mondes") yield return Worldwide();
             else if (what == "langues") yield return Switching();
             else if (what == "enligne") yield return OnServer();
@@ -70,6 +75,10 @@ namespace Yam
             else if (what == "hauts") yield return Tops();
             else if (what == "noms") yield return Names();
             else if (what == "bras") yield return Arms();
+            else if (what is "conduite" or "conduite2") yield return TwoModes(what.Substring(8));
+            else if (what == "categories") yield return Categories();
+            else if (what == "propulsion") yield return Propulsion();
+            else if (what.StartsWith("joystick")) yield return Joystick(what.EndsWith("2") ? 3 : 0);
             else if (what == "perf") yield return Perf();
             else if (what == "radio") yield return Player();
             else if (what == "themes") yield return Skins();
@@ -118,9 +127,11 @@ namespace Yam
             Send(false);
             yield return null;
             yield return null;
+            int n0 = Time.frameCount;
+            float held = Time.realtimeSinceStartup;
             Send(true, right);
-            yield return null;
-            yield return null;
+            // Un appui aussi long que celui d'un doigt rapide.
+            while (Time.realtimeSinceStartup - held < 0.05f || Time.frameCount - n0 < 2) yield return null;
             Send(false);
             yield return null;
             yield return null;
@@ -221,7 +232,10 @@ namespace Yam
             _check(P.S("name") == "", "pseudo vide refusé");
             yield return Click("Cheveux");
             yield return Click(H.Window.Query<Button>().Where(b => b.userData is string s && s.StartsWith("hair_")).ToList()[3], "coiffure");
-            yield return Click("Fauteuil roulant");
+            yield return Click("Accessibilité");
+            _check(H.Window.Query<Button>().Where(b => b.userData as string == "chair_ville").First() == null, "équipements après le choix");
+            yield return Click("Avec handicap");
+            yield return _shot("etape_handicap");
             yield return Click(H.Window.Query<Button>().Where(b => b.userData as string == "chair_ville").First(), "fauteuil");
             yield return Click("Tenue au hasard");
             yield return Write(H.Window.Q<TextField>(), "Zouk");
@@ -229,6 +243,7 @@ namespace Yam
             yield return Click("Entrer dans YAM World");
             yield return Until(() => P.S("name") == "Zouk", "personnage créé avec le clavier du système : " + P.S("name"));
             _check(P.O("look").S("chair") == "chair_ville", "fauteuil gardé");
+            yield return Until(() => P.I("access") == 2, "préférence gardée");
             _check(P.I("coins") == 150 && P.I("iams") == 2500, $"cadeau de bienvenue : {P.I("coins")} YAMS et {P.I("iams")} IAMS");
             _check(H.Window.Q("piece-yams") != null && H.Window.Q("piece-iams") != null, "les deux monnaies sont dans la fenêtre");
             yield return new Pause(0.5f);

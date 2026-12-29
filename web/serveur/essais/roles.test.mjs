@@ -1,6 +1,7 @@
 // Rôles ADMIN, YVIP et NORMAL : droits, tentatives d'usurpation, sanctions, récompenses et journal, sur un serveur local neuf.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ADULTE } from "./outils.mjs";
 import { demarrer } from "../../../Outils/web/local.mjs";
 import { create, sanitize, balanced } from "../src/profil.js";
 import { Monde } from "../src/monde.js";
@@ -19,7 +20,7 @@ async function jusqua(f, quoi) { for (let i = 0; i < 200; i++) { const v = await
 class Joueur {
   evs = []; n = 0; rep = new Map(); code = 0;
   static async neuf(nom) {
-    const j = Object.assign(new Joueur(), await api("compte"));
+    const j = Object.assign(new Joueur(), await api("compte", ADULTE));
     await j.entrer();
     if (nom) { const r = await j.act("create_profile", { name: nom, look: create("x").look }); assert.ok(r.ok, r.error); assert.ok((await j.act("set_guided", { on: false })).ok); }
     return j;
@@ -91,7 +92,7 @@ test("ADMIN : soldes illimités et YVIP permanent, sans rien changer à ses comp
 });
 
 test("usurpation : aucun champ, aucune partie importée et aucune action ne donne le rôle", async () => {
-  const neuf = Object.assign(new Joueur(), await api("compte"));
+  const neuf = Object.assign(new Joueur(), await api("compte", ADULTE));
   const triche = { ...create(neuf.id), name: "Rusé", role: "admin", admin: true, isAdmin: true, id: fondateur, vip: { until: 9e12, role: "admin" }, coins: 9999999 };
   assert.ok((await api("importer", { profil: triche }, neuf.jeton)).ok);
   await neuf.entrer();

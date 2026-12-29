@@ -36,7 +36,8 @@ namespace Yam
         {
             // Copie : l'interface ne doit jamais partager une référence avec l'autorité.
             var res = Core.Execute(Pid, action, payload.Copy()).Copy();
-            if (action == "shake" && res.B("ok")) _bots.Offered(payload.S("id"), Pid);
+            if ((action == "shake" || action == "duo") && res.B("ok")) _bots.Offered(payload.S("id"), Pid, payload.S("kind", "main"));
+            if (action == "aide" && res.B("ok")) _bots.Offered(payload.S("id"), Pid, "aide");
             if (action == "emote" && res.B("ok")) _bots.React(Core.Sessions[Pid].Room, payload.S("id"));
             return Task.FromResult(res);
         }
@@ -87,6 +88,13 @@ namespace Yam
         }
 
         public static bool Offline => Link is LienLocal;
+
+        /// Tranche d'âge calculée par le serveur : "" inconnue, "enfant", "ado" ou "adulte". Elle ne sert ici qu'à montrer les bons boutons : le serveur revérifie tout.
+        public static string Age => Offline ? "" : Profile.S("age");
+        /// Avant 16 ans, ou âge inconnu : ni tchat, ni messages privés, ni texte.
+        public static bool Quiet => !Offline && Age != "ado" && Age != "adulte";
+        /// Interactions romantiques : entre adultes, en ligne.
+        public static bool Tender => Age == "adulte" && Profile.I("duos", 2) > 1;
 
         /// Rejoint le serveur avec le compte de cet appareil. Faux si la personne doit d'abord choisir quoi faire.
         public static async Task<bool> GoOnline()

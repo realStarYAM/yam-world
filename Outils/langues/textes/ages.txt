@@ -1,0 +1,69 @@
+Indiquez d'abord votre date de naissance.|Please enter your date of birth first.|Indica primero tu fecha de nacimiento.|Indica prima la tua data di nascita.|أدخل تاريخ ميلادك أولًا.|先に生年月日を入力してください。
+Le tchat et les messages privés s'ouvrent à 16 ans.|Chat and private messages open at age 16.|El chat y los mensajes privados se abren a los 16 años.|La chat e i messaggi privati si aprono a 16 anni.|تُفتح الدردشة والرسائل الخاصة من سن 16 عامًا.|チャットと個人メッセージは16歳から使えます。
+L'écriture n'est pas ouverte avec cette personne.|You can't write to this person.|No puedes escribir a esta persona.|Non puoi scrivere a questa persona.|لا يمكنك الكتابة إلى هذا الشخص.|この人にはメッセージを書けません。
+Vous avez désactivé ces invitations dans Réglages, Sécurité.|You turned these invitations off in Settings, Safety.|Has desactivado estas invitaciones en Ajustes, Seguridad.|Hai disattivato questi inviti in Impostazioni, Sicurezza.|لقد أوقفت هذه الدعوات في الإعدادات، الأمان.|設定の「安全」でこの招待をオフにしています。
+Cette interaction est réservée aux adultes.|This interaction is for adults only.|Esta interacción es solo para adultos.|Questa interazione è riservata agli adulti.|هذا التفاعل مخصص للبالغين فقط.|このふれあいは大人専用です。
+Cette personne n'accepte pas cette invitation.|This person doesn't accept this invitation.|Esta persona no acepta esta invitación.|Questa persona non accetta questo invito.|هذا الشخص لا يقبل هذه الدعوة.|この人はこの招待を受けていません。
+Ce lien est réservé aux adultes.|This link is for adults only.|Este vínculo es solo para adultos.|Questo legame è riservato agli adulti.|هذا الرابط مخصص للبالغين فقط.|このつながりは大人専用です。
+« Couple virtuel » est réservé à deux adultes.|“Virtual couple” is for two adults only.|«Pareja virtual» es solo para dos adultos.|«Coppia virtuale» è riservata a due adulti.|«ثنائي افتراضي» مخصص لشخصين بالغين فقط.|「バーチャルカップル」は大人どうし専用です。
+Choisissez un pseudo.|Choose a nickname.|Elige un apodo.|Scegli un soprannome.|اختر اسمًا مستعارًا.|ニックネームを決めてください。
+Choisissez garçon, fille ou autre.|Choose boy, girl or other.|Elige chico, chica u otro.|Scegli ragazzo, ragazza o altro.|اختر ولد أو بنت أو غير ذلك.|男の子、女の子、その他から選んでください。
+Cette date de naissance n'existe pas.|This date of birth doesn't exist.|Esta fecha de nacimiento no existe.|Questa data di nascita non esiste.|تاريخ الميلاد هذا غير موجود.|この生年月日は存在しません。
+Garçon|Boy|Chico|Ragazzo|ولد|男の子
+Fille|Girl|Chica|Ragazza|بنت|女の子
+Vous êtes|You are|Eres|Sei|أنت|あなたは
+Date de naissance|Date of birth|Fecha de nacimiento|Data di nascita|تاريخ الميلاد|生年月日
+Votre date de naissance|Your date of birth|Tu fecha de nacimiento|La tua data di nascita|تاريخ ميلادك|あなたの生年月日
+Le jour|Day|Día|Giorno|اليوم|日
+Le mois|Month|Mes|Mese|الشهر|月
+L'année|Year|Año|Anno|السنة|年
+YAM World est réservé aux personnes de 10 ans et plus.|YAM World is for people aged 10 and over.|YAM World es para personas de 10 años o más.|YAM World è riservato a chi ha almeno 10 anni.|YAM World مخصص لمن هم في سن 10 أعوام فأكثر.|YAM Worldは10歳以上の人が対象です。
+Votre date de naissance et votre genre restent privés : les autres joueurs ne les voient jamais. La date sert seulement à protéger les plus jeunes.|Your date of birth and gender stay private: other players never see them. The date is only used to protect younger players.|Tu fecha de nacimiento y tu género son privados: los demás jugadores nunca los ven. La fecha solo sirve para proteger a los más jóvenes.|La tua data di nascita e il tuo genere restano privati: gli altri giocatori non li vedono mai. La data serve solo a proteggere i più giovani.|يبقى تاريخ ميلادك وجنسك سريين: لا يراهما اللاعبون الآخرون أبدًا. يُستخدم التاريخ فقط لحماية الأصغر سنًا.|生年月日と性別は非公開で、ほかのプレイヤーには見えません。日付は年下の人を守るためだけに使います。
+Vérifiez votre date de naissance|Check your date of birth|Comprueba tu fecha de nacimiento|Controlla la tua data di nascita|تحقّق من تاريخ ميلادك|生年月日の確認
+Vous ne pourrez plus la changer vous-même.|You won't be able to change it yourself later.|Después no podrás cambiarla por tu cuenta.|Dopo non potrai più cambiarla da solo.|لن تتمكن من تغييره بنفسك لاحقًا.|あとで自分で変えることはできません。
+Cette date est juste|This date is correct|Esta fecha es correcta|Questa data è giusta|هذا التاريخ صحيح|この日付で正しい
+Corriger|Correct it|Corregir|Correggi|تصحيح|直す
+YAM World protège mieux les plus jeunes. Répondez une fois : votre compte, votre maison et vos monnaies ne changent pas.|YAM World now protects younger players better. Answer once: your account, home and currencies don't change.|YAM World protege mejor a los más jóvenes. Responde una sola vez: tu cuenta, tu casa y tus monedas no cambian.|YAM World protegge meglio i più giovani. Rispondi una sola volta: il tuo account, la tua casa e le tue monete non cambiano.|أصبح YAM World يحمي الأصغر سنًا بشكل أفضل. أجب مرة واحدة: لن يتغير حسابك ولا منزلك ولا عملاتك.|YAM Worldは年下の人をもっと守るようになりました。答えるのは一度だけ。アカウント、家、通貨は変わりません。
+À bientôt sur YAM World|See you soon on YAM World|Hasta pronto en YAM World|A presto su YAM World|إلى اللقاء في YAM World|またYAM Worldで会いましょう
+Le jeu en ligne est ouvert à partir de 10 ans.|Online play is open from age 10.|El juego en línea está abierto a partir de los 10 años.|Il gioco online è aperto dai 10 anni in su.|اللعب عبر الإنترنت متاح من سن 10 أعوام.|オンラインプレイは10歳からです。
+Si cette date est une erreur, demandez à un adulte d'écrire à l'équipe de YAM World. Vous pouvez aussi supprimer ce compte.|If this date is a mistake, ask an adult to write to the YAM World team. You can also delete this account.|Si esta fecha es un error, pide a un adulto que escriba al equipo de YAM World. También puedes eliminar esta cuenta.|Se questa data è un errore, chiedi a un adulto di scrivere al team di YAM World. Puoi anche eliminare questo account.|إذا كان هذا التاريخ خطأً، فاطلب من شخص بالغ مراسلة فريق YAM World. يمكنك أيضًا حذف هذا الحساب.|日付がまちがっている場合は、大人の人からYAM Worldチームに連絡してもらってください。このアカウントを削除することもできます。
+Votre date de naissance est déjà enregistrée. Seule YAM Administration peut la corriger.|Your date of birth is already saved. Only YAM Administration can correct it.|Tu fecha de nacimiento ya está guardada. Solo YAM Administration puede corregirla.|La tua data di nascita è già registrata. Solo YAM Administration può correggerla.|تاريخ ميلادك محفوظ بالفعل. لا يمكن تصحيحه إلا من YAM Administration.|生年月日はすでに登録されています。直せるのはYAM Administrationだけです。
+Mettez le jeu à jour pour créer un compte.|Update the game to create an account.|Actualiza el juego para crear una cuenta.|Aggiorna il gioco per creare un account.|حدّث اللعبة لإنشاء حساب.|アカウントを作るにはゲームを更新してください。
+Âge non indiqué|Age not given|Edad no indicada|Età non indicata|العمر غير محدد|年齢未入力
+Moins de 10 ans|Under 10|Menos de 10 años|Meno di 10 anni|أقل من 10 أعوام|10歳未満
+10 à 15 ans|10 to 15|De 10 a 15 años|Da 10 a 15 anni|من 10 إلى 15 عامًا|10〜15歳
+16 à 17 ans|16 to 17|De 16 a 17 años|Da 16 a 17 anni|من 16 إلى 17 عامًا|16〜17歳
+18 ans et plus|18 and over|18 años o más|18 anni o più|18 عامًا فأكثر|18歳以上
+Âge déclaré|Declared age|Edad declarada|Età dichiarata|العمر المصرَّح به|申告した年齢
+Corriger l'âge|Correct the age|Corregir la edad|Correggi l'età|تصحيح العمر|年齢を直す
+Raison de la correction|Reason for the correction|Motivo de la corrección|Motivo della correzione|سبب التصحيح|修正の理由
+âge corrigé|age corrected|edad corregida|età corretta|تم تصحيح العمر|年齢を修正
+Faire un câlin|Hug|Dar un abrazo|Abbraccia|عناق|ハグする
+Danser ensemble|Dance together|Bailar juntos|Balla insieme|الرقص معًا|いっしょに踊る
+Faire un bisou|Kiss on the cheek|Dar un beso en la mejilla|Dai un bacino|قبلة على الخد|ほっぺにキス
+Embrasser|Kiss|Besar|Bacia|تقبيل|キスする
+Déclarer son amour|Declare your love|Declarar tu amor|Dichiara il tuo amore|الاعتراف بالحب|愛を告白する
+{0!} vous propose un câlin|{0!} offers you a hug|{0!} te ofrece un abrazo|{0!} ti offre un abbraccio|{0!} يعرض عليك عناقًا|{0!}さんがハグに誘っています
+{0!} vous invite à danser|{0!} invites you to dance|{0!} te invita a bailar|{0!} ti invita a ballare|{0!} يدعوك إلى الرقص|{0!}さんがダンスに誘っています
+{0!} aimerait vous faire un bisou|{0!} would like to kiss you on the cheek|{0!} quiere darte un beso en la mejilla|{0!} vorrebbe darti un bacino|{0!} يود تقبيلك على الخد|{0!}さんがほっぺにキスしたいそうです
+{0!} aimerait vous embrasser|{0!} would like to kiss you|{0!} quiere besarte|{0!} vorrebbe baciarti|{0!} يود تقبيلك|{0!}さんがキスしたいそうです
+{0!} veut vous déclarer son amour|{0!} wants to declare their love to you|{0!} quiere declararte su amor|{0!} vuole dichiararti il suo amore|{0!} يريد الاعتراف لك بالحب|{0!}さんが愛を告白したいそうです
+{0!} vous propose un câlin.|{0!} offers you a hug.|{0!} te ofrece un abrazo.|{0!} ti offre un abbraccio.|{0!} يعرض عليك عناقًا.|{0!}さんがハグに誘っています。
+{0!} vous invite à danser.|{0!} invites you to dance.|{0!} te invita a bailar.|{0!} ti invita a ballare.|{0!} يدعوك إلى الرقص.|{0!}さんがダンスに誘っています。
+{0!} aimerait vous faire un bisou.|{0!} would like to kiss you on the cheek.|{0!} quiere darte un beso en la mejilla.|{0!} vorrebbe darti un bacino.|{0!} يود تقبيلك على الخد.|{0!}さんがほっぺにキスしたいそうです。
+{0!} aimerait vous embrasser.|{0!} would like to kiss you.|{0!} quiere besarte.|{0!} vorrebbe baciarti.|{0!} يود تقبيلك.|{0!}さんがキスしたいそうです。
+{0!} veut vous déclarer son amour.|{0!} wants to declare their love to you.|{0!} quiere declararte su amor.|{0!} vuole dichiararti il suo amore.|{0!} يريد الاعتراف لك بالحب.|{0!}さんが愛を告白したいそうです。
+{0!} préfère ne pas le faire maintenant.|{0!} would rather not right now.|{0!} prefiere no hacerlo ahora.|{0!} preferisce non farlo adesso.|{0!} يفضّل عدم فعل ذلك الآن.|{0!}さんは今はやめておくそうです。
+Si vous refusez, cette personne ne pourra plus vous inviter pendant 5 minutes.|If you decline, this person can't invite you again for 5 minutes.|Si rechazas, esta persona no podrá invitarte durante 5 minutos.|Se rifiuti, questa persona non potrà invitarti per 5 minuti.|إذا رفضت، فلن يتمكن هذا الشخص من دعوتك لمدة 5 دقائق.|断ると、この人は5分間あなたを招待できません。
+Ne plus recevoir d'invitations|Stop receiving invitations|No recibir más invitaciones|Non ricevere più inviti|إيقاف تلقي الدعوات|招待を受け取らない
+Invitations coupées. Réglages, Sécurité pour les rouvrir.|Invitations off. Settings, Safety to turn them back on.|Invitaciones desactivadas. Ajustes, Seguridad para reactivarlas.|Inviti disattivati. Impostazioni, Sicurezza per riattivarli.|تم إيقاف الدعوات. أعد تفعيلها من الإعدادات، الأمان.|招待をオフにしました。設定の「安全」で戻せます。
+Invitations des autres joueurs|Invitations from other players|Invitaciones de otros jugadores|Inviti degli altri giocatori|دعوات اللاعبين الآخرين|ほかのプレイヤーからの招待
+Aucune|None|Ninguna|Nessuno|لا شيء|なし
+Amicales|Friendly|Amistosas|Amichevoli|ودّية|友だち向け
+Poignée de main, câlin et danse sont amicales. Les interactions romantiques demandent l'accord de deux adultes.|Handshakes, hugs and dances are friendly. Romantic interactions need the consent of two adults.|Los apretones de manos, abrazos y bailes son amistosos. Las interacciones románticas requieren el acuerdo de dos adultos.|Strette di mano, abbracci e balli sono amichevoli. Le interazioni romantiche richiedono il consenso di due adulti.|المصافحة والعناق والرقص تفاعلات ودّية. أما التفاعلات الرومانسية فتتطلب موافقة شخصين بالغين.|握手、ハグ、ダンスは友だち向けです。恋愛のふれあいには大人二人の同意が必要です。
+Poignée de main, câlin et danse. Rien ne se passe sans votre accord.|Handshake, hug and dance. Nothing happens without your consent.|Apretón de manos, abrazo y baile. Nada ocurre sin tu acuerdo.|Stretta di mano, abbraccio e ballo. Nulla accade senza il tuo consenso.|المصافحة والعناق والرقص. لا يحدث شيء دون موافقتك.|握手、ハグ、ダンス。あなたの同意なしには何も起こりません。
+Tchat dès 16 ans|Chat from age 16|Chat desde los 16|Chat dai 16 anni|الدردشة من 16 عامًا|チャットは16歳から
+Avant 16 ans, le tchat et les messages privés sont fermés. Les gestes, les jeux et les maisons restent ouverts.|Under 16, chat and private messages are closed. Gestures, games and homes stay open.|Antes de los 16 años, el chat y los mensajes privados están cerrados. Los gestos, los juegos y las casas siguen abiertos.|Prima dei 16 anni la chat e i messaggi privati sono chiusi. Gesti, giochi e case restano aperti.|قبل سن 16 عامًا، تكون الدردشة والرسائل الخاصة مغلقة. تبقى الإيماءات والألعاب والمنازل مفتوحة.|16歳未満はチャットと個人メッセージを使えません。ジェスチャー、ゲーム、家は使えます。
+Le tchat est modéré, et vos messages privés sont réservés à vos amis.|Chat is moderated, and private messages are for friends only.|El chat está moderado y los mensajes privados son solo para tus amigos.|La chat è moderata e i messaggi privati sono riservati agli amici.|الدردشة خاضعة للإشراف، ورسائلك الخاصة مخصصة لأصدقائك فقط.|チャットは管理されています。個人メッセージは友だちとだけ使えます。
+Avant 16 ans, une photo se publie sans texte.|Under 16, photos are posted without text.|Antes de los 16 años, las fotos se publican sin texto.|Prima dei 16 anni le foto si pubblicano senza testo.|قبل سن 16 عامًا، تُنشر الصور دون نص.|16歳未満は、写真を文章なしで投稿します。
+Choisissez un nom tout prêt.|Choose a ready-made name.|Elige un nombre ya preparado.|Scegli un nome già pronto.|اختر اسمًا جاهزًا.|用意された名前から選んでください。

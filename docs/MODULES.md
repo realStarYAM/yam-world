@@ -34,4 +34,4 @@ Lieux officiels, populaires, nouveautés, événements, concours, favoris, histo
 
 ## YAM Links et YAM Friends
 
-Les amis sont ceux de YAMIN. Un lien se propose à un ami, avec les deux avatars en relief avant l'envoi. Il n'existe qu'avec l'accord des deux personnes, et chacune peut le retirer seule. Le lien « Couple virtuel » est fermé tant que l'âge ne peut pas être vérifié.
+Les amis sont ceux de YAMIN. Un lien se propose à un ami, avec les deux avatars en relief avant l'envoi. Il n'existe qu'avec l'accord des deux personnes, et chacune peut le retirer seule. Le lien « Couple virtuel » est réservé à deux adultes ; les mineurs ne le voient pas.

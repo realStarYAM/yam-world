@@ -1,6 +1,7 @@
 // VRoid Hub contre un faux serveur strict : connexion, jetons, licences, isolement des comptes. Aucun accès à pixiv.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ADULTE } from "./outils.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -18,10 +19,10 @@ const api = async (chemin, corps = {}, jeton = "") => {
 const base = (sql, ...a) => l.env.DB.prepare(sql).bind(...a).all().then((r) => r.results);
 /** Le navigateur de la personne : pixiv, puis la page de retour. */
 async function navigateur(url) { const r = await fetch(url, { redirect: "manual" }), u = new URL(r.headers.get("location")); return { code: u.searchParams.get("code"), etat: u.searchParams.get("state") }; }
-async function relie() { const c = await api("compte"), d = await api("vroid/depart", {}, c.jeton); assert.ok(d.ok, d.erreur); const r = await api("vroid/retour", await navigateur(d.url), c.jeton); assert.ok(r.ok, r.erreur); return c; }
+async function relie() { const c = await api("compte", ADULTE), d = await api("vroid/depart", {}, c.jeton); assert.ok(d.ok, d.erreur); const r = await api("vroid/retour", await navigateur(d.url), c.jeton); assert.ok(r.ok, r.erreur); return c; }
 
 test("connexion : PKCE et état dans l'adresse, aucun secret donné à l'appareil", async () => {
-  const c = await api("compte"), d = await api("vroid/depart", {}, c.jeton), u = new URL(d.url);
+  const c = await api("compte", ADULTE), d = await api("vroid/depart", {}, c.jeton), u = new URL(d.url);
   assert.equal(u.searchParams.get("code_challenge_method"), "S256");
   assert.equal(u.searchParams.get("redirect_uri"), l.adresse + "/api/vroid/callback");
   const r = await api("vroid/retour", await navigateur(d.url), c.jeton), etat = await api("vroid/etat", {}, c.jeton), liste = await api("vroid/liste", { liste: "miens", suite: "" }, c.jeton);
@@ -30,7 +31,7 @@ test("connexion : PKCE et état dans l'adresse, aucun secret donné à l'apparei
   for (const s of [SECRET, ...h.acces.keys(), ...h.renouv.keys()]) assert.ok(!JSON.stringify([d, r, etat, liste, ligne]).includes(s), "secret ou jeton visible");
 });
 test("une réponse ne vaut que pour le compte qui l'a demandée, une seule fois", async () => {
-  const a = await api("compte"), b = await api("compte"), d = await api("vroid/depart", {}, a.jeton), rep = await navigateur(d.url);
+  const a = await api("compte", ADULTE), b = await api("compte", ADULTE), d = await api("vroid/depart", {}, a.jeton), rep = await navigateur(d.url);
   await api("vroid/depart", {}, b.jeton);
   assert.equal((await api("vroid/retour", rep, b.jeton)).ok, false);
   assert.equal((await api("vroid/retour", { ...rep, etat: "autre" }, a.jeton)).ok, false);
@@ -40,7 +41,7 @@ test("une réponse ne vaut que pour le compte qui l'a demandée, une seule fois"
   for (const mal of [{}, { code: 1, etat: 2 }, { code: "a b", etat: "x" }, { code: null, etat: null }]) assert.equal((await api("vroid/retour", mal, a.jeton)).status, 400);
 });
 test("connexion trop ancienne refusée", async () => {
-  const a = await api("compte"), d = await api("vroid/depart", {}, a.jeton), rep = await navigateur(d.url);
+  const a = await api("compte", ADULTE), d = await api("vroid/depart", {}, a.jeton), rep = await navigateur(d.url);
   await base("UPDATE vroid_attentes SET fin = 1 WHERE compte = ?", a.id);
   assert.equal((await api("vroid/retour", rep, a.jeton)).ok, false);
 });
@@ -134,7 +135,7 @@ test("jetons illisibles hors de leur compte ou avec un autre secret", async () =
   try { assert.equal((await api("vroid/liste", { liste: "miens", suite: "" }, a.jeton)).status, 401); } finally { l.env.VROID_CLIENT_SECRET = SECRET; }
 });
 test("fermé par défaut : seul le compte fondateur essaie avant l'accord de pixiv", async () => {
-  const a = await api("compte"), b = await api("compte");
+  const a = await api("compte", ADULTE), b = await api("compte", ADULTE);
   l.env.VROID_OUVERT = ""; l.env.COMPTE_ADMIN = a.id;
   try {
     assert.deepEqual([(await api("vroid/etat", {}, a.jeton)).ouvert, (await api("vroid/etat", {}, b.jeton)).ouvert], [true, false]);
@@ -144,7 +145,7 @@ test("fermé par défaut : seul le compte fondateur essaie avant l'accord de pix
   } finally { Object.assign(l.env, { VROID_OUVERT: "oui", VROID_CLIENT_SECRET: SECRET }); delete l.env.COMPTE_ADMIN; }
 });
 test("vignettes : seulement les images de pixiv, seulement pour un compte relié", async () => {
-  const c = await relie(), seul = await api("compte");
+  const c = await relie(), seul = await api("compte", ADULTE);
   const im = async (u, j) => (await fetch(`${l.adresse}/api/vroid/image?u=${encodeURIComponent(u)}`, { headers: { authorization: "Bearer " + j } })).status;
   assert.equal(await im(h.adresse + "/image/naya.png", c.jeton), 200);
   assert.equal(await im(h.adresse + "/image/naya.png", seul.jeton), 404);

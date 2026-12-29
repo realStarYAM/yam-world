@@ -76,19 +76,35 @@ namespace Yam
             return r;
         }
 
-        public static async Task<Obj> Create() => Keep(await Ask("compte"));
+        /// Moins de 10 ans déclarés sur cet appareil : l'inscription y reste fermée une journée.
+        public static bool Young => DateTimeOffset.UtcNow.ToUnixTimeSeconds() < V.F("refus");
+
+        static Obj Aged(Obj r)
+        {
+            if (!r.B("age")) return r;
+            V["refus"] = (double)DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 86400;
+            Save();
+            return r;
+        }
+
+        /// `born` : aaaa-mm-jj. `kind` : garcon, fille ou autre. Ni l'un ni l'autre n'est gardé sur l'appareil.
+        public static async Task<Obj> Create(string name, string kind, string born) => Keep(Aged(await Ask("compte", new Obj { ["pseudo"] = name, ["genre"] = kind, ["naissance"] = born })));
+        /// Compte d'avant : l'âge se déclare une seule fois.
+        public static async Task<Obj> Declare(string kind, string born) => Aged(await Ask("age", new Obj { ["genre"] = kind, ["naissance"] = born }));
+        /// Compte d'essai, sur un serveur local.
+        public static Task<Obj> Create() => Create("Essai", "autre", Options.Get("naissance") is var d && d != "" ? d : "1990-05-17");
         /// Relie cet appareil à un compte avec le code affiché par l'autre appareil, ou avec la clé de secours.
         public static async Task<Obj> Link(string text) => Keep(text.Replace("-", "").Replace(" ", "").Length > 12 ? await Ask("retrouver", new Obj { ["cle"] = text }) : await Ask("lier", new Obj { ["code"] = text }));
 
         /// Oublie le compte sur cet appareil. Il reste sur le serveur.
-        public static void Forget() { _v = new Obj { ["hors_ligne"] = true }; Save(); }
+        public static void Forget() { _v = new Obj { ["hors_ligne"] = true, ["refus"] = V.F("refus") }; Save(); }
     }
 
     /// Liaison avec le serveur. Aucune règle ici : elle transporte les intentions et rend les réponses.
     public class LienEnLigne : ILien
     {
         public event Action<string, Obj> Event;
-        /// Changement d'état : "ouvert", "coupé", "ailleurs", "inconnu" ou "banni".
+        /// Changement d'état : "ouvert", "coupé", "ailleurs", "inconnu", "banni" ou "age".
         public event Action<string> Turned;
         public string State { get; private set; } = "";
         public Obj Ban { get; private set; }
@@ -158,9 +174,9 @@ namespace Yam
             _w = null;
             foreach (var w in new List<(TaskCompletionSource<Obj> job, double end)>(_wait.Values)) w.job.TrySetResult(No("offline"));
             _wait.Clear();
-            _over = code == 4001 || code == 4002 || code == 4003 || code == 4004;
+            _over = code == 4001 || code == 4002 || code == 4003 || code == 4004 || code == 4005;
             _again = Now + Math.Min(30, 1 << Math.Min(_tries++, 5)) * (0.7 + 0.6 * UnityEngine.Random.value);
-            Turn(code == 4001 ? "ailleurs" : code == 4002 || code == 4004 ? "inconnu" : code == 4003 ? "banni" : "coupé");
+            Turn(code == 4001 ? "ailleurs" : code == 4002 || code == 4004 ? "inconnu" : code == 4003 ? "banni" : code == 4005 ? "age" : "coupé");
         }
 
         /// Coupe la liaison comme le ferait une panne. Pour les essais.

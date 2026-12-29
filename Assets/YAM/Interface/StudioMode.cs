@@ -17,13 +17,16 @@ namespace Yam
         static readonly string[] Nick = { "Mangue", "Colibri", "Papaye", "Lagon", "Tamarin", "Gingembre", "Luciole", "Pirogue", "Cannelle", "Corail", "Baobab", "Mousson" };
         static readonly (string name, string[] slots)[] Sections = {
             ("Avatar", new[] { "base" }), ("Matériaux", new string[0]), ("Cheveux", new[] { "hair" }), ("Vêtements", new[] { "top", "jacket", "bottom", "legs", "shoes" }),
-            ("Accessoires", new[] { "head", "face", "neck", "back" }), ("Fauteuil roulant", new[] { "chair" }), ("Mes tenues", new string[0]), ("Importer", new string[0]) };
-        static readonly Dictionary<string, string> SlotNames = new Dictionary<string, string> { ["top"] = "Haut", ["jacket"] = "Veste", ["bottom"] = "Bas", ["legs"] = "Jambes", ["shoes"] = "Chaussures", ["head"] = "Tête", ["face"] = "Visage", ["neck"] = "Cou", ["back"] = "Dos" };
-        static readonly (string key, string name)[] ChairParts = { ("chair_color", "Cadre"), ("chair_seat", "Assise"), ("chair_wheels", "Roues"), ("chair_light", "Lumières"), ("chair_glow", "Animation des lumières") };
+            ("Accessoires", new[] { "head", "face", "neck", "back" }), ("Accessibilité", new[] { "chair", "aid", "ear" }), ("Mes tenues", new string[0]), ("Importer", new string[0]) };
+        static readonly Dictionary<string, string> SlotNames = new Dictionary<string, string> { ["top"] = "Haut", ["jacket"] = "Veste", ["bottom"] = "Bas", ["legs"] = "Jambes", ["shoes"] = "Chaussures", ["head"] = "Tête", ["face"] = "Visage", ["neck"] = "Cou", ["back"] = "Dos", ["chair"] = "Fauteuil roulant", ["aid"] = "Aide à la marche", ["ear"] = "Audition" };
+        static readonly (string key, string name)[] ChairParts = { ("chair_color", "Cadre"), ("chair_seat", "Assise"), ("chair_wheels", "Roues"), ("chair_light", "Lumières"), ("chair_glow", "Animation des lumières"), ("chair_side", "Commande du fauteuil") };
         static readonly (string key, string name, float low, float high)[] Gear = { ("s", "Taille", 0.1f, 5), ("x", "Gauche, droite", -0.6f, 0.6f), ("y", "Hauteur", -0.6f, 0.6f), ("z", "Avant, arrière", -0.6f, 0.6f), ("ry", "Rotation", -180, 180), ("rx", "Inclinaison", -180, 180) };
         static readonly string[] Images = { ".png", ".jpg", ".jpeg", ".webp" }, Models = { ".vrm", ".glb" };
 
         public Obj Look;
+        /// Handicap de l'avatar : 0 pas choisi, 1 sans, 2 avec, 3 préfère ne pas préciser. Jamais montré aux autres.
+        public int Access;
+        bool _asked2; // l'étape a été montrée pendant la création
         public Obj Style = Penderie.Empty();
         public string Target = ""; // avatar importé retouché, "" pour l'avatar YAM
         public string Section { get; private set; } = "Avatar";
@@ -49,6 +52,7 @@ namespace Yam
             _creating = creating;
             RegisterCallback<DetachFromPanelEvent>(_ => _gone = true);
             Look = (Partie.Profile.O("look") ?? Catalogue.DefaultLook()).Copy();
+            Access = creating ? 0 : Partie.Profile.I("access");
             style.flexDirection = Ui.Across;
             Stage = new Scene(Fenetre.Low ? 340 : 360, Fenetre.Low ? Hud.View.y - (creating ? 216 : 210) : Mathf.Clamp(Hud.View.y - (creating ? 400 : 330), 200, 440));
             var frame = new VisualElement().Class("fond");
@@ -60,6 +64,7 @@ namespace Yam
             {
                 _who.Show(false);
                 _name = Ui.Field("Votre pseudo", 16, Appareil.Mobile ? null : Finish).Grow();
+                _name.value = Hud.Wish;
                 left.Put(Ui.Row(6, _name, Ui.IconButton("dice", "Pseudo au hasard", () => _name.value = Nick[UnityEngine.Random.Range(0, Nick.Length)] + UnityEngine.Random.Range(10, 100))));
                 Say("N'utilisez pas votre vrai nom.");
             }
@@ -152,11 +157,12 @@ namespace Yam
             return Target == "" ? all : all.Where(s => _survey?.Slots.Contains(s) == true).ToArray();
         }
 
-        bool Offered(string n) => n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Fauteuil roulant" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
+        bool Offered(string n) => n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Accessibilité" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
 
         public void ShowSection(string name, string slot = "")
         {
             Section = name;
+            _asked2 |= name == "Accessibilité";
             var list = Slots(name);
             if (list.Contains(slot)) _slot = slot;
             else if (!list.Contains(_slot)) _slot = list.FirstOrDefault() ?? "";
@@ -216,7 +222,7 @@ namespace Yam
         {
             if (Target != "") { Say("Le hasard s'applique à l'avatar YAM."); return; }
             var fresh = Catalogue.RandomLook(new System.Random());
-            foreach (var k in Look.Keys) if (k.StartsWith("chair")) fresh[k] = Look[k];
+            foreach (var k in Look.Keys) if (k.StartsWith("chair") || k == "aid" || k == "ear") fresh[k] = Look[k];
             Look = fresh;
             Style = Penderie.Empty();
             Show();
@@ -276,11 +282,18 @@ namespace Yam
         void Wardrobe()
         {
             var list = Slots(Section);
+            if (Section == "Accessibilité" && !Step_()) return;
             if (list.Length > 1) _body.Put(Ui.Segments(list.Select(s => (s, SlotNames[s])), _slot, s => { _slot = s; Refresh(); }, 36));
             if (_slot == "base") _body.Put(Ui.Para("Onze avatars 3D gratuits. Vêtements et coiffures s'adaptent à chacun.", 14));
-            else if (_slot == "chair") _body.Put(Ui.Para("Gratuit et modifiable à tout moment. Toutes les activités restent accessibles, danse comprise.", 14));
+            else if (Section == "Accessibilité") _body.Put(Ui.Para("Gratuit et modifiable à tout moment. Toutes les activités restent accessibles, danse comprise.", 14));
             else if (!_creating) _body.Put(Ui.Segments(new[] { ("all", "Tout"), ("mine", "Inventaire"), ("shop", "Boutique") }, _filter, f => { _filter = f; Refresh(); }, 36));
-            _body.Put(Grid());
+            if (_slot == "chair")
+                foreach (var (power, name) in Powers)
+                {
+                    if (power != "") Title(name);
+                    _body.Put(Grid(power));
+                }
+            else _body.Put(Grid());
             var worn = Now;
             var id = worn.S(_slot);
             if (_slot == "base")
@@ -294,6 +307,12 @@ namespace Yam
             }
             if (id == "" || id == "face_rousseur" || id == "legs_combinaison") return;
             if (_slot == "chair") { Chair(); return; }
+            if (_slot == "aid" || _slot == "ear")
+            {
+                Title("Couleur");
+                _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), Look.I("chair_color"), i => Put("chair_color", i)));
+                return;
+            }
             var mat = _slot + "_mat";
             bool mats = worn.ContainsKey(mat);
             if (mats)
@@ -321,26 +340,30 @@ namespace Yam
             if ((_slot == "top" || _slot == "bottom" || _slot == "jacket") && !_creating) Picture(_slot);
         }
 
-        VisualElement Grid()
+        /// Trois propulsions, trois rangées.
+        static readonly (string power, string name)[] Powers = { ("", ""), ("manual", "Fauteuils manuels"), ("electric", "Fauteuils électriques"), ("hybrid", "Fauteuil hybride, avec assistance électrique") };
+
+        VisualElement Grid(string power = null)
         {
             var grid = Ui.Flow(7);
             var worn = Now;
             bool optional = Catalogue.OptionalSlots.Contains(_slot);
-            if ((optional || Target != "") && _filter != "shop") grid.Put(Card("", optional ? "Aucun" : "D'origine", worn.S(_slot) == "", 0));
+            if ((optional || Target != "") && _filter != "shop" && string.IsNullOrEmpty(power)) grid.Put(Card("", optional ? "Aucun" : "D'origine", worn.S(_slot) == "", 0));
             foreach (var e in Catalogue.Wear)
             {
                 var w = (Obj)e.Value;
                 int price = w.I("price");
                 bool mine = price == 0 || Mine(e.Key);
                 if (w.S("slot") != _slot || _creating && price > 0 || _filter == "mine" && !mine || _filter == "shop" && mine) continue;
+                if (power != null && w.S("power") != power) continue;
                 // Ces volumes demandent la base rasée des avatars YAM.
                 if (Target != "" && Accessoires.Volumes.Contains(e.Key)) continue;
                 grid.Put(Card(e.Key, w.S("name"), worn.S(_slot) == e.Key, mine ? 0 : price));
             }
             if (!_creating && _filter != "shop")
                 foreach (var p in Penderie.Pieces())
-                    if (p.S("slot") == _slot) grid.Put(Card(p.S("id"), p.S("name"), worn.S(_slot) == p.S("id"), 0));
-            return grid.childCount == 0 ? (VisualElement)Ui.Para("Vous avez déjà tout ce rayon.", 15) : grid;
+                    if (p.S("slot") == _slot && power == null) grid.Put(Card(p.S("id"), p.S("name"), worn.S(_slot) == p.S("id"), 0));
+            return grid.childCount == 0 && power == null ? (VisualElement)Ui.Para("Vous avez déjà tout ce rayon.", 15) : grid;
         }
 
         Button Card(string id, string title, bool on, int price)
@@ -354,13 +377,28 @@ namespace Yam
             return b;
         }
 
+        /// Étape « handicap » de l'avatar. Vrai si l'on montre les équipements.
+        bool Step_()
+        {
+            Title("Mon avatar");
+            _body.Put(Ui.Flow(8).Put(new[] { (1, "Sans handicap"), (2, "Avec handicap"), (3, "Préfère ne pas préciser") }.Select(o => Choice(o.Item2, Access == o.Item1, () =>
+            {
+                Access = o.Item1;
+                if (Access == 1) foreach (var k in new[] { "chair", "aid", "ear" }) Look[k] = "";
+                Show();
+            }, 44)).ToArray()), Ui.Para("Ce choix concerne seulement votre avatar. Aucune information médicale n'est demandée, et les autres joueurs ne voient pas votre réponse.", 14));
+            return Access > 1 || Look.S("chair") + Look.S("aid") + Look.S("ear") != "";
+        }
+
         void Chair()
         {
             foreach (var (key, name) in ChairParts)
             {
                 if (key == "chair_glow" && Look.I("chair_light") == 0 || key == "chair_wheels" && Fauteuil.Imported(Look.S("chair"))) continue;
+                if (key == "chair_side" && Monde.Power(Look.S("chair")) != "electric") continue;
                 Title(name);
-                if (key == "chair_wheels") _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("CHAIR_WHEELS")), Look.I(key), i => Put(key, i), 36));
+                if (key == "chair_side") _body.Put(Ui.Segments(new[] { (0, "À droite"), (1, "À gauche") }, Look.I(key), i => Put(key, i), 36));
+                else if (key == "chair_wheels") _body.Put(Ui.Segments(Numbered(Catalogue.Data.L("CHAIR_WHEELS")), Look.I(key), i => Put(key, i), 36));
                 else if (key == "chair_glow") _body.Put(Ui.Segments(Numbered(Catalogue.Cars.L("GLOWS")), Look.I(key), i => Put(key, i), 36));
                 else if (key == "chair_light") _body.Put(Ui.Swatches(Catalogue.Cars.L("LIGHTS").Select(l => Catalogue.Col(((Obj)l)["c"])), Look.I(key), i => Put(key, i), i => ((Obj)Catalogue.Cars.L("LIGHTS")[i]).S("name", "Couleur " + (i + 1))));
                 else _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), Look.I(key), i => Put(key, i)));
@@ -582,6 +620,12 @@ namespace Yam
             {
                 var bad = FiltreChat.CheckName(_name.value);
                 if (bad != "") { Say(Catalogue.Texts.O("errors").S(bad), true); Sons.Play("error"); return; }
+                if (!_asked2)
+                {
+                    ShowSection("Accessibilité");
+                    Say("Dernière étape : choisissez pour votre avatar, puis entrez.");
+                    return;
+                }
                 Done?.Invoke(Look, _name.value);
                 return;
             }

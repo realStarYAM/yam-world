@@ -78,7 +78,7 @@ namespace Yam
                     look[k.Key] = rng.Next(Obj.Int(k.Value));
             foreach (var slot in Slots)
             {
-                if (slot == "chair") continue; // un choix personnel, jamais tiré au hasard
+                if (slot == "chair" || slot == "aid" || slot == "ear") continue; // un choix personnel, jamais tiré au hasard
                 var pool = new List<string>();
                 if (OptionalSlots.Contains(slot))
                     pool.AddRange(Enumerable.Repeat("", FashionSlots.Contains(slot) ? 4 : 2));
@@ -101,6 +101,8 @@ namespace Yam
         public static void PutOn(Obj look, string slot, string id)
         {
             look[slot] = id;
+            if (slot == "chair" && id != "") look["aid"] = "";
+            else if (slot == "aid" && id != "") look["chair"] = "";
             if (Wear.O(id) is Obj w && w.ContainsKey("color")) look[slot + "_color"] = w.I("color");
             if (!look.ContainsKey(slot + "_mat")) return;
             if (Own(id)) look[slot + "_mat"] = 0;
@@ -128,6 +130,8 @@ namespace Yam
                 else if (w != null && w.S("slot") == slot && (w.I("price") == 0 || owned.Contains(id))) look[slot] = id;
                 else return null;
             }
+            // Un fauteuil roulant remplace les béquilles, le déambulateur ou la canne.
+            if (look.S("chair") != "") look["aid"] = "";
             return look;
         }
 

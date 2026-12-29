@@ -4,6 +4,7 @@ import { D, Cars, has } from "./catalogue.js";
 import { M, readPlace, vipOn } from "./modules.js";
 import * as F from "./filtre.js";
 import { lire } from "./jpeg.js";
+import { tranche, ecrit, correspond } from "./ages.js";
 
 export const REACTIONS = ["coeur", "rire", "bravo", "wow", "soutien"], STATUTS = ["en_ligne", "absent", "occupe", "invisible"], BANNIERES = 15; // les trois dernières sont réservées aux membres YVIP
 const PAGE = 15, PHOTOS = 60, TEXTE = 400, BIO = 160, BILLET = 180, SEUIL = 3, JOUR = 86400;
@@ -46,6 +47,21 @@ export class Yamin {
     return this[nom](s, p);
   }
 
+  // --- Protection selon l'âge ---
+  /** Tranche d'âge d'une personne présente ou absente. */
+  async age(id) { const s = this.regles.sessions.get(id); return s ? this.regles.ageOf(s) : tranche((await this.un("SELECT naissance FROM ages WHERE compte = ?", id))?.naissance, this.clock()); }
+  /** Après une déclaration ou une correction : ce qui n'est plus permis disparaît des compteurs et des liens. */
+  async vieillir(id) {
+    const a = await this.age(id);
+    if (a === "adulte") return;
+    const couples = Object.keys(M.LINKS).filter((k) => M.LINKS[k].adult);
+    await this.db.batch([
+      ...couples.flatMap((k) => [this.db.prepare("DELETE FROM yamin_liens WHERE genre = ?2 AND (compte = ?1 OR autre = ?1)").bind(id, k), this.db.prepare("DELETE FROM yamin_lien_demandes WHERE genre = ?2 AND (de = ?1 OR vers = ?1)").bind(id, k)]),
+      this.db.prepare("UPDATE yamin_messages SET lu = 1 WHERE lu = 0 AND (vers = ?1 OR de = ?1)").bind(id),
+    ]);
+    if (!ecrit(a)) await this.faire("UPDATE yamin SET bio = '' WHERE compte = ?", id);
+  }
+
   // --- Profils ---
   /** Reporte ici ce que le jeu sait déjà : nom, tenue, niveau et chat guidé. */
   async ficher(s) {
@@ -78,14 +94,14 @@ export class Yamin {
       Object.assign(d, { demande: dem.some((x) => x.de === id) ? "recue" : dem.length ? "envoyee" : "", proche: ami && !!(await this.un("SELECT proche FROM yamin_amis WHERE compte = ? AND ami = ?", s.pid, id)).proche, rejoindre: ami && !!f.rejoindre && ["en_ligne", "absent"].includes(this.presence(f)) });
     }
     if (ouvert) d.publications = (await this.un("SELECT count(*) AS n FROM yamin_publications WHERE compte = ? AND cache = 0", f.compte)).n;
-    d.liens = moi || (ouvert && (f.liens === "tous" || (f.liens === "amis" && ami))) ? (await this.tout("SELECT y.*, l.genre FROM yamin_liens l JOIN yamin y ON y.compte = l.autre WHERE l.compte = ?1 AND (?2 = 1 OR y.liens <> 'personne') AND NOT EXISTS (SELECT 1 FROM yamin_blocages b WHERE (b.compte = ?3 AND b.autre = y.compte) OR (b.compte = y.compte AND b.autre = ?3)) ORDER BY l.t LIMIT 30", f.compte, +moi, s.pid)).map((x) => ({ id: x.compte, nom: x.nom, genre: x.genre })) : [];
+    d.liens = moi || (ouvert && (f.liens === "tous" || (f.liens === "amis" && ami))) ? (await this.tout("SELECT y.*, l.genre FROM yamin_liens l JOIN yamin y ON y.compte = l.autre WHERE l.compte = ?1 AND (?2 = 1 OR y.liens <> 'personne') AND NOT EXISTS (SELECT 1 FROM yamin_blocages b WHERE (b.compte = ?3 AND b.autre = y.compte) OR (b.compte = y.compte AND b.autre = ?3)) ORDER BY l.t LIMIT 30", f.compte, +moi, s.pid)).filter((x) => !M.LINKS[x.genre]?.adult || this.regles.ageOf(s) === "adulte").map((x) => ({ id: x.compte, nom: x.nom, genre: x.genre })) : [];
     d.amis = ouvert ? (await this.un("SELECT count(*) AS n FROM yamin_amis WHERE compte = ?", f.compte)).n : 0;
     return oui(d);
   }
   async regler(s, p) {
     if (p.banniere >= 12 && !vipOn(s.profile, this.regles.now())) return non("vip_only");
     if (!STATUTS.includes(p.statut) || p.banniere >= BANNIERES || !["tous", "amis"].includes(p.profil)) return non("bad_request");
-    const avant = (await this.fiche(s.pid)).bio, bio = p.bio.trim() === "" || p.bio === avant ? { text: p.bio.trim() } : this.regles.vet(s, p.bio, BIO);
+    const avant = (await this.fiche(s.pid)).bio, muet = this.regles.silence(s), bio = p.bio.trim() === "" || p.bio === avant ? { text: p.bio.trim() } : muet ? { error: muet } : this.regles.vet(s, p.bio, BIO);
     if (bio.error) return non(bio.error);
     await this.faire("UPDATE yamin SET bio = ?, banniere = ?, statut = ?, trouvable = ?, demandes = ?, rejoindre = ?, profil = ? WHERE compte = ?", bio.text, p.banniere, p.statut, +p.trouvable, +p.demandes, +p.rejoindre, p.profil, s.pid);
     return oui();
@@ -175,9 +191,10 @@ export class Yamin {
   async plein(genre, ...l) { for (const x of l) if ((await this.un("SELECT count(*) AS n FROM yamin_liens WHERE compte = ? AND genre = ?", x, genre)).n >= M.LINKS[genre].max) return true; return false; }
   async lier(s, { id, genre }) {
     if (!has(M.LINKS, genre)) return non("bad_request");
-    if (M.LINKS[genre].adult) return non("link_adult"); // fermé tant que l'âge ne peut pas être vérifié
+    if (M.LINKS[genre].adult && this.regles.ageOf(s) !== "adulte") return non("link_adult");
     const f = await this.autre(s, id);
     if (!f || !(await this.lies(s.pid, id))) return non("link_friends");
+    if (M.LINKS[genre].adult && (await this.age(id)) !== "adulte") return non("duo_closed");
     if (await this.un("SELECT 1 AS x FROM yamin_liens WHERE compte = ? AND autre = ?", s.pid, id)) return non("link_have");
     if (await this.plein(genre, s.pid, id)) return non("link_full");
     if (await this.un("SELECT 1 AS x FROM yamin_lien_demandes WHERE vers = ? AND de = ? AND genre = ?", s.pid, id, genre)) return this.lien_repondre(s, { id, oui: true });
@@ -189,6 +206,7 @@ export class Yamin {
   async lien_repondre(s, p) {
     const d = await this.un("SELECT genre FROM yamin_lien_demandes WHERE vers = ? AND de = ?", s.pid, p.id);
     if (!d) return non("gone");
+    if (p.oui && M.LINKS[d.genre].adult && (this.regles.ageOf(s) !== "adulte" || (await this.age(p.id)) !== "adulte")) return non("link_adult");
     if (p.oui && (!(await this.lies(s.pid, p.id)) || (await this.plein(d.genre, s.pid, p.id)))) return non("link_full");
     // La demande disparaît d'abord : répondre deux fois ne crée jamais deux liens.
     if (!(await this.faire("DELETE FROM yamin_lien_demandes WHERE vers = ? AND de = ?", s.pid, p.id)).meta.changes) return non("gone");
@@ -239,6 +257,8 @@ export class Yamin {
   async visible(s, id) { return (await this.tout(`SELECT p.* FROM yamin_publications p WHERE p.id = ?3 AND ${Yamin.VOIR}`, s.pid, this.clock(), id))[0]; }
   /** Texte libre : refusé en chat guidé, sauf une phrase de la liste. */
   mots(s, brut, cible) {
+    const muet = this.regles.silence(s);
+    if (muet) return { error: muet };
     const t = brut.trim();
     if (s.profile.guided && !D.QUICK.includes(t)) return { error: "guided" };
     const r = this.regles.vet(s, t, TEXTE), k = this.derniers.get(s.pid), maintenant = this.clock();
@@ -297,6 +317,7 @@ export class Yamin {
   async commenter(s, { id, texte }) {
     const p = await this.visible(s, id);
     if (!p) return non("gone");
+    if (p.compte !== s.pid && !p.officiel && !ecrit(await this.age(p.compte))) return non("yamin_age");
     const r = this.mots(s, texte, "c" + id);
     if (r.error) return non(r.error);
     await this.faire("INSERT INTO yamin_commentaires (publication, compte, texte, t) VALUES (?, ?, ?, ?)", id, s.pid, r.text, this.clock());
@@ -306,18 +327,27 @@ export class Yamin {
 
   // --- Messages privés, entre amis seulement ---
   async conversations(s) {
+    const muet = this.regles.silence(s);
+    if (muet) return non(muet);
     const l = await this.tout("SELECT y.*, m.texte, m.t, m.de, (SELECT count(*) FROM yamin_messages n WHERE n.vers = ?1 AND n.lu = 0 AND n.de = a.ami) AS nouveaux FROM yamin_amis a JOIN yamin y ON y.compte = a.ami LEFT JOIN yamin_messages m ON m.id = (SELECT max(id) FROM yamin_messages x WHERE x.paire = CASE WHEN a.ami < ?1 THEN a.ami || ?1 ELSE ?1 || a.ami END) WHERE a.compte = ?1 ORDER BY m.id DESC, a.proche DESC, y.cherche LIMIT 100", s.pid);
-    return oui({ conversations: l.map((f) => ({ ...this.carte(f), dernier: f.texte ?? "", t: f.t ?? 0, de_moi: f.de === s.pid, nouveaux: f.nouveaux })) });
+    const ages = new Map((await this.tout("SELECT compte, naissance FROM ages WHERE compte IN (SELECT ami FROM yamin_amis WHERE compte = ?)", s.pid)).map((x) => [x.compte, tranche(x.naissance, this.clock())])), moi = this.regles.ageOf(s);
+    return oui({ conversations: l.filter((f) => correspond(moi, ages.get(f.compte) ?? "")).map((f) => ({ ...this.carte(f), dernier: f.texte ?? "", t: f.t ?? 0, de_moi: f.de === s.pid, nouveaux: f.nouveaux })) });
   }
   async messages(s, { id, avant }) {
     if (!(await this.lies(s.pid, id))) return non("yamin_amis_seuls");
+    const ferme = await this.ferme(s, id);
+    if (ferme) return non(ferme);
     const l = await this.tout("SELECT * FROM yamin_messages WHERE paire = ? AND id < ? ORDER BY id DESC LIMIT 41", paire(s.pid, id), avant || 2 ** 52);
     await this.faire("UPDATE yamin_messages SET lu = 1 WHERE vers = ? AND lu = 0 AND de = ?", s.pid, id);
     return oui({ ami: this.carte(await this.fiche(id)), messages: l.slice(0, 40).reverse().map((m) => ({ id: m.id, moi: m.de === s.pid, texte: m.texte, t: m.t })), suite: l.length > 40 });
   }
+  /** Pourquoi ces deux personnes ne peuvent pas s'écrire en privé, ou "". */
+  async ferme(s, id) { return this.regles.silence(s) || (correspond(this.regles.ageOf(s), await this.age(id)) ? "" : "yamin_age"); }
   async ecrire(s, { id, texte }) {
     const f = await this.autre(s, id);
     if (!f || !(await this.lies(s.pid, id))) return non("yamin_amis_seuls");
+    const ferme = await this.ferme(s, id);
+    if (ferme) return non(ferme);
     if (f.guide && !D.QUICK.includes(texte.trim())) return non("yamin_guide");
     const r = this.mots(s, texte, "m" + id);
     if (r.error) return non(r.error);
@@ -341,7 +371,7 @@ export class Yamin {
   }
   async nombre(s) {
     const n = await this.un("SELECT (SELECT count(*) FROM yamin_lien_demandes WHERE vers = ?1) AS liens, (SELECT count(*) FROM yamin_avis WHERE compte = ?1 AND lu = 0) AS avis, (SELECT count(*) FROM yamin_messages WHERE vers = ?1 AND lu = 0) AS messages, (SELECT count(*) FROM yamin_demandes WHERE vers = ?1) AS demandes", s.pid);
-    return oui({ avis: n.avis, messages: n.messages, demandes: n.demandes, liens: n.liens });
+    return oui({ avis: n.avis, messages: this.regles.silence(s) ? 0 : n.messages, demandes: n.demandes, liens: n.liens });
   }
 
   // --- Signalements ---

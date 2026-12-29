@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Yam
 {
     /// Une personne dans le monde. L'autorité décide du but ; Marcheur parcourt le trajet en continu.
-    public class Personne : MonoBehaviour
+    public partial class Personne : MonoBehaviour
     {
         const float Glide = 0.45f; // durée pour s'asseoir
 
@@ -41,7 +41,7 @@ namespace Yam
             else { Destroy(Pet.gameObject); Pet = null; }
         }
 
-        void OnDestroy() { if (Pet != null) Destroy(Pet.gameObject); }
+        void OnDestroy() { Part(); if (Pet != null) Destroy(Pet.gameObject); }
 
         readonly Marcheur _walker = new Marcheur();
         bool _leaving; // quitte un siège
@@ -108,24 +108,73 @@ namespace Yam
         }
 
         Personne _friend;
-        float _near;
-        Vector3 _toward;
+        Vector3 _off; // petit déplacement du corps, le temps d'une interaction
+        Vector2 _axis; // de soi vers l'autre personne
+        float _alone;
 
-        /// Se tourne vers l'autre personne et lui serre la main.
-        public void Shake(Personne other, string id)
+        /// Se tourne vers une personne.
+        public void LookAt(Personne other) { var d = other.Pos - Pos; if (d.sqrMagnitude > 0.01f) Face(d); }
+
+        bool Paired => _friend != null && Avatar.Together && _friend.Avatar.Together;
+
+        /// Se tourne vers l'autre personne et commence l'interaction à deux.
+        public void Meet(Personne other, string id)
         {
             State = Avatar.Pose = "";
             _friend = other;
             var d = other.Pos - Pos;
-            // En fauteuil, un peu de biais : les repose-pieds passent côte à côte.
-            Avatar.Face(Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg + (Avatar.Rolling || other.Avatar.Rolling ? 38 : 0));
+            _axis = d;
+            _alone = 0;
+            Avatar.Grip = null;
+            if (Etreinte.Handles(id) && Avatar.Body != null && other.Avatar.Body != null)
+            {
+                // Le plan est calculé dans le même ordre pour les deux : ils visent exactement le même point.
+                bool first = id.EndsWith("_a");
+                var (one, two) = (first ? this : other, first ? other : this);
+                var plan = Etreinte.Plan(one.Avatar, two.Avatar, one.Pos, two.Pos, id, t => View.Grid.Free(Vector2Int.RoundToInt(t)));
+                Avatar.Grip = first ? plan.a : plan.b;
+            }
+            Avatar.Face(Avatar.Grip != null ? Avatar.Grip.Yaw : Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg + Bias());
             Avatar.Play(id);
+        }
+
+        /// En fauteuil, un peu de biais : les repose-pieds passent côte à côte.
+        float Bias() => Avatar.Rolling || _friend.Avatar.Rolling ? 38 : 0;
+
+        /// Pas vers l'autre personne, pour que les corps se rejoignent sans se traverser.
+        float Step(string id)
+        {
+            int chairs = (Avatar.Rolling ? 1 : 0) + (_friend.Avatar.Rolling ? 1 : 0);
+            if (id.StartsWith("duo_danse")) return chairs == 0 ? 0.17f : 0.2f;
+            return 0.11f;
+        }
+
+        /// Place voulue du corps, dans nos cases. Pendant la danse, le couple tourne sur lui-même.
+        Vector2 Aside()
+        {
+            if (!Paired) return Vector2.zero;
+            // Le fauteuil recule s'il le faut, se tourne, puis s'approche.
+            if (Avatar.Grip != null)
+            {
+                bool joined = Avatar.EmoteT > 0.55f && Avatar.EmoteT < Avatar.Length - 0.75f;
+                Vector2 mine = joined ? Avatar.Grip.Place : Pos, his = joined && _friend.Avatar.Grip != null ? _friend.Avatar.Grip.Place : _friend.Pos;
+                return mine - Pos - _axis.normalized * Etreinte.Aside(Avatar, mine, _friend.Avatar, his);
+            }
+            var dir = _axis.normalized;
+            float half = _axis.magnitude * 0.5f, near = Step(Avatar.Emote);
+            if (!Avatar.Emote.StartsWith("duo_danse")) return dir * near;
+            float k = Mathf.Clamp01((Avatar.EmoteT - 1) / (Avatar.Length - 2)), turn = (k * k * (3 - 2 * k)) * 2 * Mathf.PI;
+            float c = Mathf.Cos(turn), s = Mathf.Sin(turn);
+            // Même sens de rotation que le cap : du nord vers l'est.
+            var now = new Vector2(dir.x * c + dir.y * s, dir.y * c - dir.x * s);
+            Avatar.Face(Mathf.Atan2(now.x, now.y) * Mathf.Rad2Deg + Bias());
+            return dir * half - now * (half - near);
         }
 
         /// Point entre les deux personnes, à hauteur de main.
         Vector3? Between()
         {
-            if (_friend == null || !Avatar.Emote.StartsWith("shake") || !_friend.Avatar.Emote.StartsWith("shake")) return null;
+            if (!Paired || !Avatar.Emote.StartsWith("shake")) return null;
             Vector3 a = transform.position, b = _friend.transform.position;
             if ((a - b).magnitude > 1.35f) return null;
             return (a + b) * 0.5f + Vector3.up * (Avatar.BodyHeight + _friend.Avatar.BodyHeight) * 0.295f;
@@ -135,9 +184,9 @@ namespace Yam
         public void Say(string text) => Avatar.Talk(0.6f + text.Length * 0.06f);
 
         public static List<Vector2Int> Tiles(List<object> l) => (l ?? new List<object>()).Cast<List<object>>().Select(Catalogue.V2).ToList();
-        public bool Walking => _walker.Walking;
+        public bool Walking => Joined && Helper ? Mate._walker.Walking : _walker.Walking;
         public Vector2 Heading => _walker.Heading;
-        public Vector2 Goal => _walker.Goal;
+        public Vector2 Goal => Joined && Helper ? _spot : _walker.Goal;
         public bool Settling => _glide != null || _leaving;
         /// Où l'on est vraiment à l'écran, glissement vers un siège compris.
         public Vector2 Shown => _glide == null ? Pos : Rep.Grid(transform.localPosition);
@@ -160,7 +209,7 @@ namespace Yam
             Body.gameObject.SetActive(true);
             Body.localScale = Vector3.one * k;
             Body.localPosition = Vector3.zero;
-            _near = 0;
+            _off = Vector3.zero;
             Avatar.Seat = seat;
             if (Avatar.Pose != pose) Avatar.Pose = pose;
             Avatar.Face(0, true);
@@ -168,7 +217,7 @@ namespace Yam
         }
 
         /// Au volant, à chaque image : sur le siège, ou dans son fauteuil si la voiture a un plancher pour cela.
-        public void Ride(ModeleAuto m, Transform frame, float turn)
+        public void Ride(ModeleAuto m, Transform frame, float turn, Carrosserie body = null, float speed = 0)
         {
             var c = m.Seat;
             if (c == null) return; // véhicule ajouté, habitacle inconnu
@@ -180,7 +229,11 @@ namespace Yam
             var root = new Vector3(c.At.x, rolling ? c.Floor : c.Cushion - Native * k, c.At.y);
             var s = new Assise { Top = Native, Front = c.Front / k, Back = (m.Kind == "bike" || m.Kind == "chair" ? c.Back : -0.2f) / k, Floor = (c.Floor - root.y) / k, Ride = c.Ride };
             if (c.Helm is Vector3 h) (s.Hold, s.HoldR, s.Turn, s.Bar) = ((h - root) / k, c.HelmR / k, turn, m.Kind == "bike" || m.Kind == "chair");
-            if (c.Stick is Vector3 q) s.Stick = (q - root) / k;
+            var stick = body?.Stick;
+            if (stick != null) body.Left = Look.I("chair_side") == 1;
+            if (c.Rim is Vector4 rim) (s.Wheel, s.WheelR, s.Stroke, s.ByHand, s.Self) = (((Vector3)rim - root) / k, (rim.w + 0.04f) / k, new Vector2(c.Stroke.x - root.z, c.Stroke.y - root.z) / k, true, speed);
+            if (c.Arm is Vector3 rest) s.Arm = (rest - root) / k;
+            if (c.Stick is Vector3 q) s.Stick = ((stick != null ? Rep.V(frame.InverseTransformPoint(stick.Knob)) : q) - root) / k;
             if (c.Foot is Vector3 f) s.Foot = new Vector3(f.x, f.y - root.y, f.z - root.z) / k;
             Seat(frame, root, k, s, "drive");
         }
@@ -295,12 +348,13 @@ namespace Yam
         public void Walk(List<Vector2Int> path, float speed)
         {
             _then = null;
+            if (Follows(path)) return;
             Go(path, speed);
         }
 
         void Go(List<Vector2Int> path, float speed)
         {
-            if (Avatar.Emote.StartsWith("shake")) Avatar.StopEmote();
+            if (Avatar.Together) Avatar.StopEmote();
             _leaving = State == "sit" || _glide != null;
             _glide = null;
             State = Avatar.Pose = "";
@@ -315,15 +369,20 @@ namespace Yam
             ShowShield();
             Avatar.Meet = Between();
             // Un petit pas l'un vers l'autre, pour que les mains se touchent quelle que soit la taille des bras.
-            float step = Avatar.Meet != null ? 0.11f : 0;
-            if (_near > 0 || step > 0)
+            bool paired = Paired;
+            // L'autre est parti : on n'embrasse pas le vide.
+            if (Avatar.Together && !paired && (_alone += Time.deltaTime) > 0.4f) Avatar.StopEmote();
+            Avatar.Other = paired && Avatar.Emote.StartsWith("duo_") ? _friend.Body.position : (Vector3?)null;
+            if (paired) Avatar.OtherTall = _friend.Avatar.BodyHeight;
+            if (!Riding && (paired || _off != Vector3.zero))
             {
-                _near = Mathf.MoveTowards(_near, step, Time.deltaTime * 0.16f);
-                if (_friend != null) _toward = (_friend.transform.position - transform.position).normalized;
-                Body.localPosition = transform.InverseTransformVector(new Vector3(_toward.x, 0, _toward.z)) * _near;
+                var at = Aside();
+                _off = Vector3.MoveTowards(_off, Rep.V(at.x, 0, at.y), Time.deltaTime * (Avatar.Emote.StartsWith("shake") ? 0.16f : Avatar.Grip != null ? 0.8f : 0.55f));
+                Body.localPosition = transform.InverseTransformVector(_off);
             }
             if (_glide != null) Slide();
-            else if (_walker.Walking) Step();
+            else if (_walker.Walking && !(Joined && Helper)) Step();
+            if (Mate != null && !Helper) Tow();
             float h = Mathf.Max(Avatar.BodyHeight, 0.7f);
             if (Mathf.Approximately(h, Tall) && _shell.height > 0.1f) return;
             Tall = h;
@@ -333,11 +392,12 @@ namespace Yam
 
         void Step()
         {
+            if (Turning()) { _walker.Wait(Time.deltaTime); return; }
             bool done = _walker.Step(Time.deltaTime, View.Crowd(this), View.Walls);
             Pos = _walker.Pos;
             transform.localPosition = Rep.Tile(Pos, Mathf.MoveTowards(transform.localPosition.y, 0, Time.deltaTime * 1.5f));
             if (_leaving && !View.Walls.Any(r => r.Contains(Pos))) _leaving = false;
-            if (_walker.Heading != Vector2.zero) Face(_walker.Heading);
+            if (_walker.Heading != Vector2.zero && !Joined) Face(_walker.Heading);
             Avatar.Held = _walker.Stuck > 0.25f;
             if (_walker.Stuck > 0.8f && !_leaving && !done)
                 _walker.Reroute(Marcheur.ByTiles(View.Grid, Pos, new List<Vector2Int> { Vector2Int.RoundToInt(_walker.Goal) }, View.Walls));
@@ -348,6 +408,7 @@ namespace Yam
             Avatar.Pose = State;
             if (_then != null) Settle(_then, _thenSeat);
             Arrived?.Invoke();
+            if (Joined) Mate.Arrived?.Invoke();
         }
 
         void Slide()

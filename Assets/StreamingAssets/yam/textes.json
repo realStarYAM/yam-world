@@ -19,6 +19,15 @@
   "daily_done": "Vœu déjà fait aujourd'hui. Revenez demain !",
   "gone": "Trop tard, il n'est plus là.",
   "event_cap": "Vous avez atteint le maximum de l'événement pour aujourd'hui.",
+  "age_ask": "Indiquez d'abord votre date de naissance.",
+  "age_chat": "Le tchat et les messages privés s'ouvrent à 16 ans.",
+  "yamin_age": "L'écriture n'est pas ouverte avec cette personne.",
+  "duo_off": "Vous avez désactivé ces invitations dans Réglages, Sécurité.",
+  "duo_adult": "Cette interaction est réservée aux adultes.",
+  "aide_who": "L'aide se fait entre une personne debout et une personne en fauteuil roulant.",
+  "aide_drive": "C'est la personne en fauteuil qui conduit. Vous pouvez lui proposer de conduire.",
+  "aide_busy": "Une aide est déjà en cours.",
+  "duo_closed": "Cette personne n'accepte pas cette invitation.",
   "guided": "Le chat guidé est actif : choisissez une phrase.",
   "muted": "Chat suspendu 5 minutes après plusieurs messages refusés.",
   "chat_pii": "Message non envoyé : ne partagez jamais d'informations personnelles.",
@@ -81,6 +90,6 @@
   "link_friends": "Ce lien se propose entre amis YAMIN.",
   "link_have": "Vous avez déjà un lien avec cette personne.",
   "link_full": "Vous ou cette personne avez déjà le nombre maximum de liens de ce type.",
-  "link_adult": "Ce lien reste fermé : il est réservé aux adultes, et l’âge ne peut pas encore être vérifié."
+  "link_adult": "Ce lien est réservé aux adultes."
  }
 }

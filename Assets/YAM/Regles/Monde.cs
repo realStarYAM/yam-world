@@ -18,8 +18,9 @@ namespace Yam
         public Vector2Int Tile;
         public int Dir, Place = -1;
         public readonly Debit Limiter = new Debit();
-        public string Game = "", Token = "", Dance = "", Hand = ""; // danse choisie ; personne à qui l'on tend la main
+        public string Game = "", Token = "", Dance = "", Hand = "", HandKind = ""; // danse choisie ; personne invitée, et à quoi
         public double HandAt;
+        public Lien Aide; // aide en cours, null sinon
         public double GameT0;
         public int Counted; // cases du trajet déjà comptées pour les missions
         public bool PetOn;
@@ -50,8 +51,8 @@ namespace Yam
         const float Reach = 1.9f;
         const int RoomCapacity = 30, HomeItemCap = 60, BusPlaces = 12;
         const double StrikeWindow = 600, MuteTime = 300;
-        static readonly HashSet<string> NotDriving = Set("move run interact collect emote shake car_try car_pick car_buy bus_board");
-        static readonly HashSet<string> NotRiding = Set("move run interact collect shake car_enter car_try car_buy car_home bus_board");
+        static readonly HashSet<string> NotDriving = Set("move run interact collect emote shake duo aide car_try car_pick car_buy bus_board");
+        static readonly HashSet<string> NotRiding = Set("move run interact collect shake duo aide car_enter car_try car_buy car_home bus_board");
 
         /// Destinataire, événement, données.
         public event Action<string, string, Obj> Outbound;
@@ -87,7 +88,14 @@ namespace Yam
             Act("interact", "uid:i", Interact);
             Act("collect", "uid:i", Collect);
             Act("emote", "id:s", (s, p) => Emote(s, p.S("id")));
-            Act("shake", "id:s", Shake);
+            Act("shake", "id:s", (s, p) => Duo(s, p.S("id"), "main"));
+            Act("duo", "id:s kind:s", (s, p) => Duo(s, p.S("id"), p.S("kind")));
+            Act("duo_no", "id:s", (s, p) => Ok()); // hors ligne, personne n'invite
+            Act("aide", "id:s", (s, p) => Help(s, p.S("id")));
+            Act("aide_mode", "on:i", (s, p) => HelpMode(s, p.I("on")));
+            Act("aide_stop", "", (s, p) => { EndHelp(s); return Ok(); });
+            Act("set_access", "mode:i", (s, p) => { if (p.I("mode") < 0 || p.I("mode") > 3) return Err("bad_request"); s.Profile["access"] = p.I("mode"); Touch(s); return Ok(); });
+            Act("set_duos", "mode:i", (s, p) => { if (p.I("mode") < 0 || p.I("mode") > 2) return Err("bad_request"); s.Profile["duos"] = p.I("mode"); Touch(s); return Ok(); });
             Act("chat", "text:s", Chat);
             Act("quick", "index:i", Quick);
             Act("home_place", "item:s x:i y:i rot:i", HomePlace);
@@ -312,6 +320,7 @@ namespace Yam
 
         Obj Go(Seance s, Obj p, float speed)
         {
+            if (s.Aide != null) return GoTogether(s, p);
             var grid = Room(s.Room).Grid;
             var goal = new Vector2Int(p.I("x"), p.I("y"));
             if (grid.Solid(goal)) return Err("no_path");
@@ -391,6 +400,7 @@ namespace Yam
                 if (!Room(s.Room).Members.Any(m => m != s.Pid && Sessions[m].State == "sit" && Sessions[m].Tile == t) && (best == null || (t - from).magnitude < (best.Value - from).magnitude))
                     best = t;
             if (best == null) return Err("seat_taken");
+            EndHelp(s);
             bool chair = s.Look.S("chair") != "";
             // En fauteuil roulant, on se gare à côté du siège, tourné du même côté.
             s.Tile = chair ? SpareTile(s, from) : best.Value;
@@ -431,6 +441,7 @@ namespace Yam
             if (!s.Bot && Catalogue.Moves.ContainsKey(id) && !s.Profile.L("moves").Contains(id)) return Err("move_locked");
             if (id.StartsWith("dance"))
             {
+                EndHelp(s);
                 Walked(s);
                 if (s.Path.Count > 0) s.Tile = SpareTile(s, TileOf(s));
                 s.Path.Clear();
@@ -450,26 +461,32 @@ namespace Yam
         const double HandTime = 30;
         public bool Offering(Seance s) => s.Hand != "" && Now() - s.HandAt < HandTime;
 
-        /// Poignée de main, seulement si les deux la proposent, debout ou en fauteuil sur deux cases voisines.
-        Obj Shake(Seance s, Obj p)
+        /// Interactions à deux. Hors ligne, les habitants n'ont pas d'âge : seules les interactions amicales existent.
+        public static readonly string[] Friendly = { "main", "calin", "danse" }, Tender = { "bisou", "embrasser", "amour" };
+
+        /// Interaction à deux, seulement si les deux la proposent, debout ou en fauteuil sur deux cases voisines.
+        Obj Duo(Seance s, string id, string kind)
         {
-            var id = p.S("id");
-            if (id == s.Pid || !Sessions.TryGetValue(id, out var o) || o.Room != s.Room || Blocked(s.Pid, id)) return Err("bad_request");
+            if (Tender.Contains(kind)) return Err("duo_adult");
+            if (!Friendly.Contains(kind) || id == s.Pid || !Sessions.TryGetValue(id, out var o) || o.Room != s.Room || Blocked(s.Pid, id)) return Err("bad_request");
             bool Ready(Seance q) => q.State == "" || q.State == "dance";
             if (!Ready(s) || !Ready(o)) return Err("busy");
-            bool again = s.Hand == id && Offering(s), both = o.Hand == s.Pid && Offering(o);
-            (s.Hand, s.HandAt) = (id, Now());
+            if (s.Profile.I("duos", 2) < 1) return Err("duo_off");
+            bool again = s.Hand == id && s.HandKind == kind && Offering(s), both = o.Hand == s.Pid && o.HandKind == kind && Offering(o);
+            (s.Hand, s.HandKind, s.HandAt) = (id, kind, Now());
             if (!both)
             {
-                if (!again) Emit(id, "shake_ask", new Obj { ["id"] = s.Pid, ["name"] = s.Name });
+                if (!again) Emit(id, kind == "main" ? "shake_ask" : "duo_ask", new Obj { ["id"] = s.Pid, ["name"] = s.Name, ["kind"] = kind });
                 return Ok();
             }
             Vector2Int a = TileOf(s), b = TileOf(o);
             if (a != s.Tile || b != o.Tile || (a - b).sqrMagnitude != 1) return Ok();
+            EndHelp(s);
+            EndHelp(o);
             s.Hand = o.Hand = s.State = o.State = "";
             s.Dir = Pas.DirOf(b - a, s.Dir);
             o.Dir = Pas.DirOf(a - b, o.Dir);
-            Cast(s.Room, "shake", new Obj { ["a"] = o.Pid, ["b"] = s.Pid }, s.Pid);
+            Cast(s.Room, kind == "main" ? "shake" : "duo", new Obj { ["a"] = o.Pid, ["b"] = s.Pid, ["kind"] = kind }, s.Pid);
             return Ok();
         }
 
@@ -526,6 +543,7 @@ namespace Yam
             var id = p.S("id");
             if (id == s.Pid || !Sessions.TryGetValue(id, out var other)) return Err("bad_request");
             if (s.Profile.O("blocked").Count >= 500) return Err("too_many");
+            if (s.Aide?.Id == id) EndHelp(s);
             s.Profile.O("blocked")[id] = other.Name;
             Touch(s);
             Save(s);
@@ -735,6 +753,7 @@ namespace Yam
 
         void SitIn(Seance s)
         {
+            EndHelp(s);
             Unpark(s);
             s.Path.Clear();
             s.Tile = Vector2Int.FloorToInt(Voitures.At(s.Car));
@@ -987,6 +1006,7 @@ namespace Yam
             for (int i = first; i < last; i++)
             {
                 if (used.Contains(i)) continue;
+                EndHelp(s);
                 s.Bus = id;
                 s.Place = i;
                 s.Path.Clear();
@@ -1179,6 +1199,7 @@ namespace Yam
             v["bot"] = s.Bot;
             foreach (var e in VipView(s)) v[e.Key] = e.Value;
             v["pet"] = Pet(s);
+            v["aide"] = s.Aide?.View;
             v["speed"] = (double)s.Speed;
             v["path"] = new List<object>();
             if (s.Path.Count > 0)
@@ -1255,6 +1276,7 @@ namespace Yam
         void Leave(Seance s)
         {
             if (s.Room == "") return;
+            EndHelp(s);
             Walked(s);
             if (s.State == "bus") Alight(s);
             DropCar(s);

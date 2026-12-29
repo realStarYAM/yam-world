@@ -12,7 +12,7 @@ namespace Yam
         static readonly string[] Homes = { "plaza", "plaza", "plaza", "cafe", "cafe", "cafe", "garden", "garden", "city", "city" };
         const double TalkPause = 20;
 
-        class Vie { public string Pid; public double Wait, Quiet; public int Last = -1, Stops; public string Hand = ""; }
+        class Vie { public string Pid; public double Wait, Quiet; public int Last = -1, Stops; public string Hand = "", Kind = ""; }
 
         readonly Monde _m;
         readonly System.Random _rng = new System.Random(20);
@@ -142,10 +142,25 @@ namespace Yam
         {
             var s = _m.Sessions[v.Pid];
             if (s.State == "bus") { ByBus(v, s); return; }
+            if (s.Aide != null)
+            {
+                // Un habitant accepte qu'on conduise son fauteuil électrique ; quand c'est à lui de conduire, il se promène.
+                v.Wait = 2;
+                if (s.Aide.Push) return;
+                if (!s.Aide.Helper && _m.Sessions[s.Aide.Id].Aide?.Ask == true) Do(v, "aide_mode", new Obj { ["on"] = 1 });
+                else if (s.Aide.Helper == s.Aide.Drive && _m.TileOf(s) == s.Tile && _rng.NextDouble() < 0.4) GoTo(v, "move", RoomyTile(s));
+                return;
+            }
+            if (v.Kind == "aide" && v.Hand != "")
+            {
+                if (_m.TileOf(s) == s.Tile && (Do(v, "aide", new Obj { ["id"] = v.Hand }) || ++v.Stops > 20)) (v.Hand, v.Stops) = ("", 0);
+                v.Wait = 0.7;
+                return;
+            }
             if (v.Hand != "")
             {
                 // On attend la personne qui tend la main, puis on la lui serre.
-                if (_m.Sessions.TryGetValue(v.Hand, out var h) && h.Room == s.Room && _m.TileOf(s) == s.Tile && _m.TileOf(h) == h.Tile && Do(v, "shake", new Obj { ["id"] = v.Hand }) && !_m.Offering(s)) { v.Hand = ""; v.Wait = 7; return; }
+                if (_m.Sessions.TryGetValue(v.Hand, out var h) && h.Room == s.Room && _m.TileOf(s) == s.Tile && _m.TileOf(h) == h.Tile && Do(v, "duo", new Obj { ["id"] = v.Hand, ["kind"] = v.Kind }) && !_m.Offering(s)) { v.Hand = ""; v.Wait = 7; return; }
                 if (++v.Stops > 20) (v.Hand, v.Stops) = ("", 0);
                 v.Wait = 0.7;
                 return;
@@ -170,11 +185,11 @@ namespace Yam
         public void Hold(string pid, double seconds) { foreach (var v in _all) if (v.Pid == pid) v.Wait = Math.Max(v.Wait, seconds); }
 
         /// Un joueur tend la main à un habitant : il s'arrête et l'attend.
-        public void Offered(string pid, string from)
+        public void Offered(string pid, string from, string kind = "main")
         {
             var v = _all.FirstOrDefault(o => o.Pid == pid);
-            if (v == null || v.Hand == from) return;
-            (v.Hand, v.Stops, v.Wait) = (from, 0, 0.7);
+            if (v == null || v.Hand == from && v.Kind == kind) return;
+            (v.Hand, v.Kind, v.Stops, v.Wait) = (from, kind, 0, 0.7);
         }
     }
 }

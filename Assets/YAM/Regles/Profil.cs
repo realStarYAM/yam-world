@@ -47,7 +47,7 @@ namespace Yam
         {
             ["version"] = Version, ["id"] = pid, ["name"] = "", ["look"] = Catalogue.DefaultLook(), ["coins"] = 0, ["iams"] = 0, ["gifts"] = new Obj(),
             ["wear"] = new List<object>(), ["furniture"] = Catalogue.Data.O("START_FURNITURE").Copy(), ["home"] = Maison.Default(),
-            ["world"] = "", ["blocked"] = new Obj(), ["guided"] = true, ["ledger"] = new List<object>(), ["books"] = new Obj { ["coins"] = Page(0), ["iams"] = Page(0) },
+            ["world"] = "", ["blocked"] = new Obj(), ["guided"] = true, ["duos"] = 2, ["access"] = 0, ["ledger"] = new List<object>(), ["books"] = new Obj { ["coins"] = Page(0), ["iams"] = Page(0) },
             ["moves"] = new List<object>(), ["orders"] = new List<object>(), ["gift_days"] = new List<object>(),
             ["garage"] = Voitures.DefaultGarage(), ["day"] = 0, ["daily_done"] = false, ["iams_today"] = 0, ["event_today"] = 0,
             ["strikes"] = new List<object>(), ["muted_until"] = 0.0,
@@ -88,6 +88,8 @@ namespace Yam
             p["garage"] = Voitures.CleanGarage(raw.O("garage"));
             p["world"] = Catalogue.Worlds.Contains(raw.S("world")) ? raw.S("world") : "";
             p["guided"] = raw.B("guided", true);
+            p["duos"] = Mathf.Clamp(raw.I("duos", 2), 0, 2);
+            p["access"] = Mathf.Clamp(raw.I("access"), 0, 3);
             // Avant la version 5, « games_today » comptait des YAMS : ces gains n'entament pas la limite d'IAMS.
             foreach (var k in new[] { "day", "iams_today", "event_today" }) p[k] = Mathf.Max(0, raw.I(k));
             p["daily_done"] = raw.B("daily_done");
@@ -334,7 +336,7 @@ namespace Yam
     {
         static readonly Dictionary<string, (double cap, double rate)> Limits = new Dictionary<string, (double, double)>
         {
-            ["chat"] = (4, 0.5), ["quick"] = (4, 0.5), ["emote"] = (5, 1), ["move"] = (12, 6), ["run"] = (12, 6), ["car_move"] = (24, 15), ["car_hit"] = (5, 2),
+            ["chat"] = (4, 0.5), ["quick"] = (4, 0.5), ["emote"] = (5, 1), ["duo"] = (8, 0.5), ["aide"] = (8, 0.5), ["aide_mode"] = (8, 0.5), ["move"] = (12, 6), ["run"] = (12, 6), ["car_move"] = (24, 15), ["car_hit"] = (5, 2),
             ["report"] = (3, 0.02), ["travel"] = (5, 0.5), ["create_profile"] = (6, 0.2), ["set_look"] = (6, 0.5), ["explorer"] = (8, 1.5), ["place_view"] = (8, 1), ["wheel_spin"] = (3, 0.1), ["mission_photo"] = (4, 0.2), ["home_size"] = (10, 1.5), ["*"] = (20, 8),
         };
         readonly Dictionary<string, (double n, double t)> _b = new Dictionary<string, (double, double)>();

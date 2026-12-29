@@ -10,7 +10,12 @@ namespace Yam
     public class Avatar3D : MonoBehaviour
     {
         const float Usual = 3; // durée d'une expression
-        float Seconds => Gestes.Length(Emote) is float l && l > 0 ? l : Usual;
+        float Seconds => Gestes.Length(Emote) is float l && l > 0 ? l : Emote.StartsWith("duo_") ? Poses.Length(Emote) : Usual;
+        public float Length => Seconds;
+        public float Turned => _yaw; // cap affiché
+        public float EmoteT => _emoteT;
+        /// Dans une interaction à deux.
+        public bool Together => Emote.StartsWith("shake") || Emote.StartsWith("duo_");
 
         public event Action Dressed;
         public event Action<string> Refused; // une retouche ne convient pas à cet avatar
@@ -24,6 +29,16 @@ namespace Yam
         public string Preview = ""; // expression imposée par le Studio
         public string Pose = "", Dance = "";
         public Vector3? Meet; // point du monde où se rejoignent deux mains
+        public Vector3? Other; // pieds de l'autre personne, dans le monde, pendant une interaction à deux
+        public float OtherTall = 1.6f;
+        /// Fauteuil que l'on pousse : ses poignées, dans le repère de cet avatar. Null sinon.
+        public Vector3? Handles;
+        public bool Flat; // dossier sans poignées : mains à plat
+        public bool Guided; // fauteuil électrique conduit par l'accompagnateur : la main quitte le joystick
+        public bool Towed; // assis dans un fauteuil que quelqu'un pousse : les mains restent sur les genoux
+        public float? Travel; // distance parcourue depuis la dernière image, quand quelqu'un nous accompagne
+        public Equipement Aid { get; private set; }
+        public Accroche Grip; // câlin, bisou ou baiser en cours
         public float Speed; // 0 arrêt, 1 marche, 2 course
         public bool Held; // attend que le passage se libère
         public float Yaw; // cap voulu, en degrés, dans nos axes
@@ -62,6 +77,8 @@ namespace Yam
             Chair?.Free();
             Chair = look.S("chair") == "" ? null : new Fauteuil(look, _rig);
             if (Chair != null) Chair.Root.SetActive(!_stowed);
+            Aid?.Free();
+            Aid = look.S("aid") == "" ? null : new Equipement(look, _rig);
         }
 
         /// Fauteuil rangé dans la voiture, quand on conduit depuis le siège.
@@ -193,8 +210,9 @@ namespace Yam
             Emote = id;
             _emoteT = 0;
             // Le saut anime aussi les jambes, sauf en position assise.
-            _move.Play(id, id == "jump" && Pose != "sit" && !Rolling);
+            _move.Play(id, (id == "jump" || id.StartsWith("duo_danse")) && Pose != "sit" && !Rolling);
             ClearIcons();
+            if (id.StartsWith("duo_bisou") || id.StartsWith("duo_embrasser") || id.StartsWith("duo_amour")) id = "love";
             if (id != "love" && id != "sleep" && id != "sad") return;
             for (int i = 0; i < (id == "sad" ? 1 : 3); i++) _icons.Add(Icon(id));
         }
@@ -254,16 +272,21 @@ namespace Yam
         {
             float delta = Mathf.Min(Time.deltaTime, 0.1f);
             _t += delta;
-            _yaw = Mathf.LerpAngle(_yaw, Yaw, 1 - Mathf.Exp(-delta * 12));
+            float was = _yaw;
+            // Avant un câlin ou un baiser, le fauteuil pivote sans hâte.
+            _yaw = Grip != null && Etreinte.Handles(Emote) ? Mathf.MoveTowardsAngle(_yaw, Yaw, delta * 170) : Mathf.LerpAngle(_yaw, Yaw, 1 - Mathf.Exp(-delta * 12));
             transform.localRotation = Quaternion.Euler(0, -_yaw, 0);
-            _move.State = Pose == "drive" ? Seat != null && Seat.Ride ? "ride" : Seat?.Stick != null ? "steer" : "drive" : Rolling ? Pose == "dance" ? "roll_dance" : "roll" : Pose == "sit" || Pose == "dance" ? Pose : "walk";
+            _move.State = Pose == "drive" ? Seat != null && Seat.Ride ? "ride" : Seat?.Stick != null || Seat?.ByHand == true ? "steer" : "drive" : Rolling ? Pose == "dance" ? "roll_dance" : "roll" : Pose == "sit" || Pose == "dance" ? Pose : "walk";
             _move.Dance = Pose == "dance" ? Dance : "";
             // Départ et arrêt progressifs.
-            _move.Speed = Mathf.Lerp(_move.Speed, Held ? 0 : Speed, 1 - Mathf.Exp(-delta * 8));
-            _move.Push = Chair != null && Chair.Powered ? 0 : Mathf.Clamp01(_move.Speed);
-            if (Rolling && Speed > 0 && !Held) Chair.Roll(delta * (Speed > 1.5f ? Pas.Run : Pas.Walk));
+            bool slow = Aid != null || Handles != null;
+            _move.Speed = Mathf.Lerp(_move.Speed, Held ? 0 : slow ? Mathf.Min(Speed, Aid != null && Handles == null ? Short : 1) : Speed, 1 - Mathf.Exp(-delta * 8));
+            _move.Push = Towed || Chair != null && !Chair.Manual ? 0 : Mathf.Clamp01(_move.Speed);
+            if (Rolling && Travel is float path) Chair.Roll(path);
+            else if (Rolling && Speed > 0 && !Held) Chair.Roll(delta * (Speed > 1.5f ? Pas.Run : Pas.Walk));
             _spin = Rolling ? Mathf.LerpAngle(_spin, Pose == "dance" ? Mathf.Sin(_t * 1.7f) * 40 : 0, delta * 5) : 0;
             _rig.localRotation = Quaternion.Euler(0, -_spin, 0);
+            if (Rolling && Pose != "drive") Chair.Stick?.Drive(Guided ? Vector2.zero : new Vector2(Mathf.DeltaAngle(was, _yaw) / Mathf.Max(delta, 0.005f) / 150, _move.Speed), delta);
             Chair?.Shine();
             if (Emote != "" && (_emoteT += delta) > Seconds)
             {
@@ -273,18 +296,28 @@ namespace Yam
             }
             Icons();
             if (Body == null) return;
-            var feel = Preview != "" ? Preview : Emote switch { "laugh" => "happy", "clap" => "happy", "wave" => "happy", "hello" => "happy", "bigwave" => "happy", "cheer" => "happy", "vip_salut" => "happy", "bow" => "relaxed", "shake_a" => "happy", "shake_b" => "happy", "love" => "relaxed", "jump" => "surprised", "sad" => "sad", _ => Pose == "dance" ? "relaxed" : "" };
+            var feel = Preview != "" ? Preview : Emote switch { "laugh" => "happy", "clap" => "happy", "wave" => "happy", "hello" => "happy", "bigwave" => "happy", "cheer" => "happy", "vip_salut" => "happy", "bow" => "relaxed", "shake_a" => "happy", "shake_b" => "happy", "love" => "relaxed", "jump" => "surprised", "sad" => "sad", _ => Emote.StartsWith("duo_") ? "happy" : Pose == "dance" ? "relaxed" : "" };
+            if (Body.Grip != null && Preview == "") feel = ""; // bouche fermée, visage doux
             _startle = Mathf.Max(0, _startle - delta);
             if (_startle > 0 && Preview == "" && Emote == "") feel = "surprised";
             Body.Face.Mood = feel == "blink" ? "" : feel;
-            Body.Face.Closed = Emote == "sleep" || feel == "blink";
+            Body.Face.Closed = Emote == "sleep" || feel == "blink" || (Emote.StartsWith("duo_calin") || Emote.StartsWith("duo_embrasser") || Emote.StartsWith("duo_bisou")) && _emoteT > 1 && _emoteT < Seconds - 0.8f;
             Body.Seat = SeatNow();
             Body.Gesture = Emote;
             Body.GestureT = _emoteT;
             // Les mains se touchent au milieu du geste.
             Body.Meet = Meet is Vector3 m && Emote.StartsWith("shake") && _emoteT > 0.95f && _emoteT < 2.75f ? Rep.V(_rig.InverseTransformPoint(m + Vector3.up * (0.025f * Mathf.Sin((_emoteT - 1.2f) * 9) * Mathf.Clamp01((_emoteT - 1.2f) * 3)))) : (Vector3?)null;
+            Body.Other = Other is Vector3 o ? Rep.V(_rig.InverseTransformPoint(o)) : (Vector3?)null;
+            Body.OtherTall = OtherTall;
+            Body.Grip = Etreinte.Handles(Emote) ? Grip : null;
+            Body.Tall = BodyHeight;
+            Body.GestureLength = Seconds;
             Body.Dancing = Pose == "dance";
-            Body.Pushing = Rolling && Speed > 0 && !Chair.Powered;
+            float self = Pose == "drive" ? Seat?.Self ?? 0 : 0;
+            Body.LetGo = Guided && Rolling && Pose != "drive";
+            Body.Pushing = Rolling && Speed > 0 && Chair.Manual && !Towed || Mathf.Abs(self) > 0.1f;
+            Body.PushRate = self != 0 ? Mathf.Sign(self) * Mathf.Clamp(Mathf.Abs(self) / 3, 0.6f, 1.5f) : 1;
+            Carry(delta);
             Body.GazeAt = GazeAt;
             _move.Step(delta);
             // Hors champ, une pose sur six suffit.
@@ -294,6 +327,47 @@ namespace Yam
             _skipped = 0;
             _posed = Body;
             Body.Step(_move.Now, delta, new Pos(Rep.V(_rig.position), Rep.Q(_rig.rotation), _rig.lossyScale.x));
+        }
+
+        const float Short = 0.65f; // pas plus courts avec une aide à la marche
+
+        /// Mains occupées : poignées du fauteuil que l'on pousse, ou aide à la marche.
+        void Carry(float delta)
+        {
+            Body.Carry[0] = Body.Carry[1] = null;
+            bool upright = Pose != "sit" && Pose != "drive" && !Rolling && !Emote.StartsWith("jump"), greet = Emote == "wave" || Emote == "hello" || Emote == "bigwave" || Emote == "point";
+            // Pour saluer, la main droite se libère ; pour les autres gestes, les deux.
+            bool right = upright && Pose != "dance" && Emote == "", left = upright && Pose != "dance" && (Emote == "" || greet);
+            float bend = 0;
+            if (Handles is Vector3 h && upright)
+            {
+                if (left) Body.Carry[0] = Flat ? Equipement.Against(1, h) : Equipement.Behind(1, h);
+                if (right) Body.Carry[1] = Flat ? Equipement.Against(-1, new Vector3(-h.x, h.y, h.z)) : Equipement.Behind(-1, new Vector3(-h.x, h.y, h.z));
+                bend = 5 + 5 * Mathf.Clamp01(_move.Speed);
+            }
+            if (Aid != null)
+            {
+                bool riding = Pose == "drive" || _stowed;
+                if (Aid.Root.activeSelf == riding) Aid.Root.SetActive(!riding);
+                bool busy = Handles != null;
+                if (!riding) Aid.Step(delta, _move.Phase, Mathf.Clamp01(_move.Speed / Short), left && !busy, right && !busy, FullHeight, Seat?.Floor ?? 0, Body.Carry);
+                if (upright && !busy && (Aid.Kind == "aid_deambulateur" || Aid.Kind == "aid_bequilles")) bend = 4;
+            }
+            Body.Bend = Mathf.Lerp(Body.Bend, bend, 1 - Mathf.Exp(-delta * 6));
+        }
+
+        /// Distance entre l'avatar et le centre du fauteuil qu'il pousse, selon la longueur de ses bras.
+        public float PushGap(Fauteuil chair)
+        {
+            var h = chair.Handles;
+            float ahead = 0.42f;
+            if (Body != null)
+            {
+                var (shoulder, arm) = Body.Span;
+                float drop = shoulder - h.y - (chair.Flat ? -0.045f : 0.045f), wide = h.x - 0.11f;
+                ahead = Mathf.Clamp(Mathf.Sqrt(Mathf.Max(arm * arm * 0.88f - drop * drop - wide * wide, 0)) + (chair.Flat ? 0.01f : 0.06f), 0.32f, 0.5f);
+            }
+            return ahead - h.z;
         }
 
         void Icons()

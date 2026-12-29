@@ -117,9 +117,9 @@ namespace Yam
             var send = Ui.Button("Envoyer la proposition", async () => { if (await Ask("lier", ("id", id), ("genre", kind)) != null) { Partie.Say("Proposition envoyée à " + Langue.Brut(d.S("nom"))); Go("liens"); } }, true);
             send.style.minHeight = 48;
             _page.Put(Ui.Row(8, Ui.IconButton("left", "Retour à mes liens", () => Go("liens")), Ui.Label("Proposer un lien à " + Langue.Brut(d.S("nom")), 20, 700)), pair.Class("fond"),
-                Ui.Segments(Modules.M.O("LINKS").Select(e => (e.Key, ((Obj)e.Value).S("name"))), kind, k => { kind = k; icon.Kind = Kind(k).S("icon"); }, 42, k => !Kind(k).B("adult")), send,
+                Ui.Segments(Modules.M.O("LINKS").Select(e => (e.Key, ((Obj)e.Value).S("name"))), kind, k => { kind = k; icon.Kind = Kind(k).S("icon"); }, 42, k => !Kind(k).B("adult") || Partie.Age == "adulte"), send,
                 Ui.Para(Langue.Brut(d.S("nom")) + " devra accepter. Vous pourrez tous les deux retirer ce lien à tout moment.", 14),
-                Ui.Para("« Couple virtuel » est réservé aux adultes. Il reste fermé, car le jeu ne peut pas encore vérifier l'âge.", 14));
+                Ui.Para("« Couple virtuel » est réservé à deux adultes.", 14));
         }
 
         // --- YAM Friends ---------------------------------------------------------------------------------

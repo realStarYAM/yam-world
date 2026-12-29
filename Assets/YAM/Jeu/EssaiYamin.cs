@@ -265,16 +265,16 @@ namespace Yam
             public LienEnLigne Link;
             public readonly List<Obj> News = new List<Obj>();
 
-            public async Task Start(string name)
+            public async Task Start(string name, string born = "1990-05-17", string chair = "")
             {
-                using var web = new UnityEngine.Networking.UnityWebRequest(Compte.Server + "/api/compte", "POST", new UnityEngine.Networking.DownloadHandlerBuffer(), new UnityEngine.Networking.UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes("{}")));
+                using var web = new UnityEngine.Networking.UnityWebRequest(Compte.Server + "/api/compte", "POST", new UnityEngine.Networking.DownloadHandlerBuffer(), new UnityEngine.Networking.UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(Json.Write(new Obj { ["pseudo"] = name, ["genre"] = "autre", ["naissance"] = born }))));
                 await web.SendWebRequest();
                 var r = (Obj)Json.Parse(web.downloadHandler.text);
                 Id = r.S("id");
                 Link = new LienEnLigne(Compte.Server, r.S("jeton"));
                 Link.Event += (ev, d) => { if (ev == "yamin") News.Add(d); };
                 while (Link.State != "ouvert") { Link.Tick(0); await Awaitable.NextFrameAsync(); }
-                await Do("create_profile", new Obj { ["name"] = name, ["look"] = Catalogue.DefaultLook() });
+                await Do("create_profile", new Obj { ["name"] = name, ["look"] = chair == "" ? Catalogue.DefaultLook() : Catalogue.DefaultLook().With("chair", chair) });
                 await Do("set_guided", new Obj { ["on"] = false });
                 await Do("yamin_nombre");
             }

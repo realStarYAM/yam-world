@@ -8,6 +8,9 @@ import { Yamin } from "./yamin.js";
 import { Admin } from "./admin.js";
 import { POIDS } from "./jpeg.js";
 import { Vroid, Refus, RETOUR } from "./vroid.js";
+import * as F from "./filtre.js";
+import { age, tranche, GENRES, MINIMUM } from "./ages.js";
+import textes from "../../../Assets/StreamingAssets/yam/textes.json" with { type: "json" };
 
 const TYPES = { js: "text/javascript; charset=utf-8", wasm: "application/wasm", data: "application/octet-stream", lot: "application/octet-stream", vrm: "model/gltf-binary", glb: "model/gltf-binary" };
 const SUR = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
@@ -55,7 +58,8 @@ export default {
 };
 
 const IMPORT = { coins: 1000, iams: 10000 }; // solde repris au plus depuis une partie hors ligne, que personne n'a pu vérifier
-const PAR_MINUTE = { compte: 3, lier: 6, retrouver: 6, importer: 4, code: 4, appel: 3, photo: 240, depart: 8, retour: 8, image: 120, "": 60 };
+const TROP_JEUNE = "YAM World est réservé aux personnes de 10 ans et plus.", ATTENTE_AGE = 3600; // une heure avant un nouvel essai depuis la même connexion
+const PAR_MINUTE = { compte: 3, lier: 6, retrouver: 6, importer: 4, code: 4, appel: 3, age: 5, photo: 240, depart: 8, retour: 8, image: 120, "": 60 };
 const COMPTES_PAR_JOUR = 30; // comptes créés au plus chaque jour depuis une même adresse
 const PLACE = 800 * 1024 * 1024; // images gardées au plus : l'offre gratuite s'arrête à 1 Go par objet
 
@@ -82,6 +86,7 @@ export class Monde extends DurableObject {
     this.prises = new Map(); // compte -> WebSocket
     this.gardes = new Map(); // compte -> profil pas encore écrit
     this.essais = new Map();
+    this.jeunes = new Map(); // connexions refusées pour l'âge, en mémoire seulement -> fin
     this.lieux = new Map(); // fiches de lieux pas encore écrites
     this.traces = new Map();
     this.bannis = new Map(); // comptes bannis depuis le réveil : une connexion déjà commencée ne passe pas
@@ -226,7 +231,7 @@ export class Monde extends DurableObject {
     try { p = texte ? JSON.parse(texte) : {}; } catch { return non("Demande illisible."); }
     if (p === null || typeof p !== "object") return non("Demande illisible.");
     if (chemin.startsWith("moderation/")) return this.moderer(q, genre, p);
-    if (chemin === "compte") return this.tropDeComptes(q) ? non("Trop de comptes créés depuis cette connexion. Réessayez demain.", 429) : this.creer();
+    if (chemin === "compte") return this.inscrire(q, p);
     if (chemin === "lier") {
       const code = await empreinte("code " + net(p.code));
       const id = await this.db.prepare("DELETE FROM codes WHERE code = ? AND fin > ? RETURNING compte").bind(code, maintenant()).first("compte");
@@ -238,6 +243,8 @@ export class Monde extends DurableObject {
     }
     const id = await this.qui(/^Bearer (.+)$/.exec(q.headers.get("authorization") ?? "")?.[1]);
     if (!id) return non("Appareil inconnu.", 401);
+    if (chemin === "age") return this.declarer(id, p);
+    if (!["donnees", "supprimer", "deconnecter"].includes(chemin) && (await this.dates(id)).refus) return non(TROP_JEUNE, 403, { age: true });
     if (chemin.startsWith("vroid/")) return this.relier(q, id, genre, p);
     switch (chemin) {
       case "code": {
@@ -255,7 +262,7 @@ export class Monde extends DurableObject {
         await this.db.prepare("DELETE FROM appareils WHERE compte = ? AND jeton <> ?").bind(id, await empreinte(q.headers.get("authorization").slice(7))).run();
         this.fermer(id, 4001);
         return json({ ok: true });
-      case "donnees": return json({ ok: true, profil: this.regles.sessions.get(id)?.profile ?? (await this.profil(id)), yamin: await this.yamin.donnees(id), vroid: await this.vroid.donnees(id) });
+      case "donnees": return json({ ok: true, age: await this.dates(id), profil: this.regles.sessions.get(id)?.profile ?? (await this.profil(id)), yamin: await this.yamin.donnees(id), vroid: await this.vroid.donnees(id) });
       case "appel": {
         if (!(await this.banni(id))) return non("Ce compte n'est pas suspendu.");
         const t = typeof p.texte === "string" ? p.texte.trim().slice(0, 2000) : "";
@@ -301,9 +308,49 @@ export class Monde extends DurableObject {
     return typeof r === "string" ? non(r, code) : json(r, code);
   }
 
-  async creer() {
-    const id = hasard(8), cle = lisible(24);
-    await this.db.prepare("INSERT INTO comptes (id, cle, cree, vu) VALUES (?, ?, ?, ?)").bind(id, await empreinte("cle " + cle), maintenant(), maintenant()).run();
+  // --- Inscription et âge ---
+  /** Genre et date de naissance : une phrase d'erreur, ou "". */
+  verifier(p) {
+    if (!GENRES.includes(p.genre)) return "Choisissez garçon, fille ou autre.";
+    return age(p.naissance, maintenant()) < 0 ? "Cette date de naissance n'existe pas." : "";
+  }
+  async inscrire(q, p) {
+    if (p.naissance === undefined) return non("Mettez le jeu à jour pour créer un compte.", 426);
+    const mal = F.checkName(typeof p.pseudo === "string" ? p.pseudo.slice(0, 100) : ""), faux = mal ? textes.errors[mal] : this.verifier(p);
+    if (faux) return non(faux);
+    const a = this.adresse(q), t = maintenant();
+    for (const [k, fin] of this.jeunes) if (fin <= t) this.jeunes.delete(k);
+    // Changer la date juste après un refus ne suffit pas. Rien n'est écrit dans la base.
+    if (this.jeunes.has(a)) return non(TROP_JEUNE, 403, { age: true });
+    if (age(p.naissance, t) < MINIMUM) { this.jeunes.set(a, t + ATTENTE_AGE); return non(TROP_JEUNE, 403, { age: true }); }
+    return this.tropDeComptes(q) ? non("Trop de comptes créés depuis cette connexion. Réessayez demain.", 429) : this.creer(p);
+  }
+  async dates(id) { return (await this.db.prepare("SELECT naissance, genre, refus FROM ages WHERE compte = ?").bind(id).first()) ?? { naissance: "", genre: "", refus: 0 }; }
+  /** Compte d'avant cette règle : une seule déclaration. Ensuite, seule YAM Administration peut corriger. */
+  async declarer(id, p) {
+    const faux = this.verifier(p);
+    if (faux) return non(faux);
+    if (await this.banni(id)) return non("Ce compte est suspendu.", 403);
+    const petit = age(p.naissance, maintenant()) < MINIMUM;
+    const r = await this.db.prepare("INSERT OR IGNORE INTO ages VALUES (?, ?, ?, ?, ?)").bind(id, petit ? "" : p.naissance, petit ? "" : p.genre, +petit, maintenant()).run();
+    if (!r.meta.changes) return non("Votre date de naissance est déjà enregistrée. Seule YAM Administration peut la corriger.", 409);
+    await this.vieillir(id);
+    return petit ? non(TROP_JEUNE, 403, { age: true }) : json({ ok: true, age: tranche(p.naissance, maintenant()) });
+  }
+  /** Applique tout de suite la date gardée à la personne présente. */
+  async vieillir(id) {
+    const d = await this.dates(id), s = this.regles.sessions.get(id);
+    if (s) { s.naissance = d.naissance; s.hand = ""; this.regles.touch(s); }
+    await this.yamin.vieillir(id);
+    if (d.refus) { this.dire(id, { e: "age", d: {} }); this.fermer(id, 4005); }
+  }
+
+  async creer({ naissance, genre }) {
+    const id = hasard(8), cle = lisible(24), t = maintenant();
+    await this.db.batch([
+      this.db.prepare("INSERT INTO comptes (id, cle, cree, vu) VALUES (?, ?, ?, ?)").bind(id, await empreinte("cle " + cle), t, t),
+      this.db.prepare("INSERT INTO ages VALUES (?, ?, ?, 0, ?)").bind(id, naissance, genre, t),
+    ]);
     return json({ ok: true, id, jeton: await this.appareil(id), cle: cle.match(/.{6}/g).join("-") });
   }
   async appareil(id) {
@@ -339,7 +386,7 @@ export class Monde extends DurableObject {
     for (const [k, e] of this.regles.places) if (e.owner === id) { this.regles.places.delete(k); this.lieux.delete(k); }
     await this.yamin.oublier(id);
     await this.vroid.oublier(id);
-    await this.db.batch([..."appareils codes profils commandes preuves appels lieux".split(" ").map((t) => this.db.prepare(`DELETE FROM ${t} WHERE compte = ?`).bind(id)), this.db.prepare("DELETE FROM comptes WHERE id = ?").bind(id)]);
+    await this.db.batch([..."ages appareils codes profils commandes preuves appels lieux".split(" ").map((t) => this.db.prepare(`DELETE FROM ${t} WHERE compte = ?`).bind(id)), this.db.prepare("DELETE FROM comptes WHERE id = ?").bind(id)]);
     return json({ ok: true });
   }
 
@@ -420,9 +467,12 @@ export class Monde extends DurableObject {
     this.fermer(id, 4001);
     await this.charger();
     if (this.prises.has(id)) this.fermer(id, 4001);
+    const ne = await this.dates(id); // relu en dernier : une correction faite pendant cette connexion compte
+    if (this.prises.has(id)) this.fermer(id, 4001);
+    if (ne.refus) { w.send(JSON.stringify({ e: "age", d: {} })); w.close(4005); return reponse; }
     const depuis = this.bannis.get(id); // banni pendant cette connexion
     if (depuis && (depuis.fin === 0 || depuis.fin > maintenant())) { w.send(JSON.stringify({ e: "banni", d: { ...depuis, appel: "", reponse: "" } })); w.close(4003); return reponse; }
-    this.regles.connect(id, this.gardes.has(id) ? structuredClone(this.gardes.get(id)) : profil);
+    this.regles.connect(id, this.gardes.has(id) ? structuredClone(this.gardes.get(id)) : profil, false, ne.naissance);
     this.prises.set(id, w);
     let jetons = 40, quand = Date.now();
     w.addEventListener("message", (m) => {

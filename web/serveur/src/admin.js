@@ -1,5 +1,6 @@
 // Panneau d'administration. Un seul compte y entre : celui dont l'identifiant est COMPTE_ADMIN dans Cloudflare.
 // Aucune action ne donne ce rôle. Chaque demande est revérifiée, et inscrite au journal avant d'être faite.
+import { tranche } from "./ages.js";
 import { D, has, kind, article } from "./catalogue.js";
 import { DAY, vipOn } from "./modules.js";
 import * as P from "./profil.js";
@@ -11,7 +12,7 @@ const non = (error) => ({ ok: false, error, data: {} });
 const FORMES = Object.fromEntries(Object.entries({
   joueurs: "nom:s", joueur: "id:s", sanction: "id:s genre:s duree:i raison:s source:s preuve:i", lever: "id:s raison:s",
   don: "id:s coins:i iams:i item:s vip:i raison:s order:s", evenement: "id:s minutes:i", annonce: "texte:s",
-  bannir: "id:s heures:i raison:s source:s preuve:i", debannir: "id:s raison:s", bannis: "", nombre: "", signalement: "id:i", historique: "genre:s avant:i",
+  bannir: "id:s heures:i raison:s source:s preuve:i", debannir: "id:s raison:s", bannis: "", nombre: "", signalement: "id:i", historique: "genre:s avant:i", age: "id:s naissance:s raison:s",
   dossiers: "", vu: "id:i", appel: "id:i accepter:b reponse:s", journal: "avant:i",
 }).map(([k, s]) => [k, s.split(" ").filter(Boolean).map((f) => f.split(":"))]));
 /** Plus grand don en une fois : évite une faute de frappe. */
@@ -59,7 +60,7 @@ export class Admin {
     const p = await this.voir(id);
     if (!p) return non("gone");
     return oui({
-      joueur: { ...this.resume(id, p.name, p), coins: p.coins, iams: p.iams, jours: Math.max(0, Math.ceil((p.vip.until - this.t()) / DAY)), muet: Math.max(0, Math.trunc(p.muted_until - this.t())), guide: p.guided },
+      joueur: { ...this.resume(id, p.name, p), coins: p.coins, iams: p.iams, jours: Math.max(0, Math.ceil((p.vip.until - this.t()) / DAY)), muet: Math.max(0, Math.trunc(p.muted_until - this.t())), guide: p.guided, age: await this.m.yamin.age(id) },
       suspension: (await this.un("SELECT raison, debut, fin FROM bannissements WHERE compte = ? AND (fin = 0 OR fin > ?)", id, this.t())) ?? {},
       pieces: [
         ...(await this.tout("SELECT id, detail, suite, t FROM signalements WHERE compte = ? ORDER BY id DESC LIMIT 20", id)).map((x) => ({ source: "signalement", id: x.id, t: x.t, suite: x.suite, detail: motif(lire(x.detail)), texte: extrait(lire(x.detail), id) })),
@@ -81,6 +82,20 @@ export class Admin {
       else { const q = this.m.gardes.has(id) ? structuredClone(this.m.gardes.get(id)) : p; faire({ pid: id, profile: q, room: "" }); this.m.gardes.set(id, q); }
     });
     return this.m.ecrire();
+  }
+
+  /** Corrige une date de naissance. Le journal garde les tranches d'âge, jamais la date. */
+  async age(s, { id, naissance, raison }) {
+    const p = await this.voir(id), t = this.t(), pourquoi = raison.trim().slice(0, 300), vers = tranche(naissance, t);
+    if (!p) return non("gone");
+    if (!pourquoi) return non("admin_reason");
+    if (vers === "") return non("bad_request");
+    const petit = vers === "petit", avant = await this.m.dates(id);
+    if (petit && this.regles.isAdmin(id)) return non("admin_self");
+    await this.noter(s.pid, "âge corrigé", id, { nom: p.name, avant: avant.refus ? "petit" : tranche(avant.naissance, t), vers, raison: pourquoi });
+    await this.db.prepare("INSERT OR REPLACE INTO ages VALUES (?, ?, ?, ?, ?)").bind(id, petit ? "" : naissance, petit ? "" : avant.genre, +petit, t).run();
+    await this.m.vieillir(id);
+    return oui({ age: vers });
   }
 
   // --- Sanctions ---

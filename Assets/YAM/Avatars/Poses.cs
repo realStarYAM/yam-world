@@ -44,11 +44,12 @@ namespace Yam
 
         static readonly Dictionary<string, float> Lengths = new Dictionary<string, float>
         {
+            ["duo_calin_a"] = 5, ["duo_calin_b"] = 5, ["duo_bisou_a"] = 4, ["duo_bisou_b"] = 4, ["duo_embrasser_a"] = 4.4f, ["duo_embrasser_b"] = 4.4f, ["duo_amour_a"] = 4.4f, ["duo_amour_b"] = 4.4f, ["duo_danse_a"] = 9, ["duo_danse_b"] = 9,
             ["idle"] = 4.4f, ["walk"] = 0.62f, ["run"] = 0.46f, ["sit"] = 3.2f, ["drive"] = 3.6f, ["ride"] = 3.6f, ["steer"] = 3.2f, ["dance"] = 1.9f, ["chair_idle"] = 3, ["chair_push"] = 0.9f, ["chair_dance"] = 2.4f, ["dance_robot"] = 4, ["dance_wave"] = 2.8f, ["dance_step"] = 2.2f, ["dance_royale"] = 3.2f,
         };
 
         public static float Length(string id) => Lengths.TryGetValue(id, out float l) ? l : 3;
-        public static bool Known(string emote) => Array.IndexOf(new[] { "wave", "laugh", "love", "clap", "jump", "sad", "sleep", "cheer", "bow", "vip_salut" }, emote) >= 0;
+        public static bool Known(string emote) => Array.IndexOf(new[] { "wave", "laugh", "love", "clap", "jump", "sad", "sleep", "cheer", "bow", "vip_salut" }, emote) >= 0 || emote.StartsWith("duo_");
 
         /// Danses calculées, vendues dans YAM Shop.
         public static bool Dances(string dance) => dance != "" && Lengths.ContainsKey("dance_" + dance);
@@ -68,6 +69,9 @@ namespace Yam
             p.Q[i + 1] = Rot(knee);
             p.Q[i + 2] = Rot(foot);
         }
+
+        /// Monte au début du geste, tient, puis redescend.
+        static float Hold(float k) => Calc.Step(0.12f, 0.3f, k) * (1 - Calc.Step(0.78f, 0.96f, k));
 
         /// Écrit dans `p` la pose de l'animation `id` à l'instant k, entre 0 et 1.
         public static void Write(Pose p, string id, float k)
@@ -220,6 +224,34 @@ namespace Yam
                     p.Q[Chest] = Rot(-4 * rise, 6 * rise, -3 * rise);
                     p.Q[Head] = Rot(-5 * rise + soft2 * 2, 8 * rise);
                     break;
+                case "duo_calin_a":
+                case "duo_calin_b":
+                case "duo_bisou_a":
+                case "duo_bisou_b":
+                case "duo_embrasser_a":
+                case "duo_embrasser_b":
+                    // Le buste, la tête et les mains sont placés par « Embrace » dans Corps.
+                    for (int s = -1; s < 2; s += 2) Arm(p, s, 74, 6, 14);
+                    break;
+                case "duo_amour_a":
+                    // Une main sur le cœur, l'autre offerte.
+                    p.Q[Chest] = Rot(7 * Hold(k));
+                    p.Q[Head] = Rot(-4 * Hold(k), 0, Mathf.Sin(a) * 5);
+                    break;
+                case "duo_amour_b":
+                    p.Q[Chest] = Rot(-3 * Hold(k));
+                    p.Q[Head] = Rot(6 * Hold(k), 0, Mathf.Sin(a * 2) * 8);
+                    break;
+                case "duo_danse_a":
+                case "duo_danse_b":
+                    // Pas de côté, en miroir l'un de l'autre.
+                    float lead = Mathf.Sin(a * 6) * (id == "duo_danse_a" ? 1 : -1);
+                    for (int s = -1; s < 2; s += 2) { float lift = Mathf.Max(0, lead * s); Leg(p, s, 4 + 20 * lift, 8 + 34 * lift, -4 - 8 * lift, 4); }
+                    p.Q[Hips] = Rot(0, 0, lead * 3);
+                    p.Q[Chest] = Rot(-2, lead * 4, -lead * 4);
+                    p.Q[Head] = Rot(-2, 0, lead * 5);
+                    p.Hip = new Vector3(lead * 0.03f, Mathf.Abs(lead) * 0.012f - 0.012f, 0);
+                    break;
                 case "dance_royale":
                     // Grands arcs lents des bras, demi-tours du buste, pas glissés.
                     float arc = Mathf.Sin(a), glide = Mathf.Cos(a), twice = Mathf.Sin(a * 2);
@@ -282,6 +314,7 @@ namespace Yam
         public string State = "walk", Dance = ""; // danse enregistrée, ou "" pour la danse d'origine
         public float Speed, Push; // vitesse mélangée : 0 arrêt, 1 marche, 2 course
         public readonly Pose Now = new Pose();
+        public float Phase => _step % 1; // pas en cours
         readonly Pose _a = new Pose(), _b = new Pose(), _old = new Pose();
         float _t = UnityEngine.Random.value * 5, _fade = 1, _step, _roll, _shotT, _shotK;
         string _shot = "", _was = "walk", _dance = "";

@@ -43,6 +43,7 @@ namespace Yam.EditorTools
                 Shop(Path.Combine(root, "c"));
                 Nouveaux(Path.Combine(root, "d"));
                 Mondes(Path.Combine(root, "e"));
+                Duos(Path.Combine(root, "f"));
             }
             catch (Exception e)
             {
@@ -948,6 +949,80 @@ namespace Yam.EditorTools
         }
 
         /// Habitants : ni répétition ni bavardage, même si on les salue sans arrêt.
+        /// Hors ligne : les interactions amicales marchent avec les habitants, les romantiques n'existent pas.
+        static void Duos(string dir)
+        {
+            double now = 0;
+            var m = new Monde(new Reserve(dir)) { Clock = () => 1_800_000_000 + now };
+            var bots = new Habitants(m);
+            var seen = new HashSet<string>();
+            m.Outbound += (pid, ev, d) => { if (pid == "local" && ev == "duo") seen.Add(d.S("kind")); };
+            m.Connect("local");
+            Check(m.Execute("local", "create_profile", P("name", "Lou", "look", Catalogue.DefaultLook())).B("ok"), "duo : profil");
+            var s = m.Sessions["local"];
+            var o = m.Sessions.Values.First(q => q.Bot && q.Room == s.Room);
+            foreach (var k in Monde.Tender) Check(m.Execute("local", "duo", P("id", o.Pid, "kind", k)).S("error") == "duo_adult", "duo fermé hors ligne : " + k);
+            Check(m.Execute("local", "duo", P("id", o.Pid, "kind", "autre")).S("error") == "bad_request", "duo inconnu");
+            Check(m.Execute("local", "set_duos", P("mode", 0)).B("ok") && m.Execute("local", "duo", P("id", o.Pid, "kind", "calin")).S("error") == "duo_off", "invitations coupées");
+            Check(!m.Execute("local", "set_duos", P("mode", 3)).B("ok") && m.Execute("local", "set_duos", P("mode", 2)).B("ok"), "réglage des invitations");
+            foreach (var k in new[] { "calin", "danse" })
+            {
+                for (int i = 0; i < 300 && !seen.Contains(k); i++)
+                {
+                    now += 0.5;
+                    (s.State, s.Path, s.Tile) = ("", new List<Vector2Int>(), o.Tile + Vector2Int.right);
+                    if (i % 20 == 0 && m.Execute("local", "duo", P("id", o.Pid, "kind", k)).B("ok")) bots.Offered(o.Pid, "local", k);
+                    bots.Tick(0.5f);
+                }
+                Check(seen.Contains(k), "duo avec un habitant : " + k);
+            }
+            // « Aider » hors ligne : mêmes règles que le serveur.
+            var c = m.Sessions.Values.First(q => q.Bot && Monde.Manual(q.Look.S("chair")));
+            m.Execute("local", "travel", P("room", c.Room));
+            Check(m.Execute("local", "aide", P("id", m.Sessions.Values.First(q => q.Bot && q.Look.S("chair") == "").Pid)).S("error") != "", "aide : deux personnes debout");
+            bool helped = false;
+            m.Outbound += (pid, ev, d) => { if (pid == "local" && ev == "aide" && d.B("on")) helped = true; };
+            for (int i = 0; i < 400 && !helped; i++)
+            {
+                now += 0.5;
+                if (i % 20 == 0 && m.Execute("local", "aide", P("id", c.Pid)).B("ok")) bots.Offered(c.Pid, "local", "aide");
+                bots.Tick(0.5f);
+            }
+            Check(helped && s.Aide != null && s.Aide.Push && s.Aide.Helper && c.Aide.Id == "local", "aide : habitant d'accord");
+            var grid = m.Room(s.Room).Grid;
+            int trips = 0;
+            for (int i = 0; i < 60; i++)
+            {
+                if (m.Execute("local", "move", P("x", i * 7 % grid.Size.x, "y", i * 11 % grid.Size.y)).B("ok")) trips++;
+                if (s.Aide == null || s.Tile == c.Tile || Mathf.Max(Mathf.Abs(s.Tile.x - c.Tile.x), Mathf.Abs(s.Tile.y - c.Tile.y)) != 1) { Check(false, "aide : ensemble au trajet " + i); break; }
+                now += i % 3 == 0 ? 30 : 0.9;
+            }
+            Check(trips > 20, "aide : trajets à deux, " + trips);
+            Check(m.Execute("local", "aide_stop", new Obj()).B("ok") && s.Aide == null && c.Aide == null, "aide : arrêt");
+            // Fauteuil électrique : la personne assise conduit, l'habitant laisse conduire quand on le lui propose.
+            Check(m.Execute("local", "aide_mode", P("on", 1)).S("error") == "bad_request", "conduite : pas sans aide");
+            c.Look["chair"] = "chair_q4";
+            helped = false;
+            for (int i = 0; i < 400 && !helped; i++)
+            {
+                now += 0.5;
+                if (i % 20 == 0 && m.Execute("local", "aide", P("id", c.Pid)).B("ok")) bots.Offered(c.Pid, "local", "aide");
+                bots.Tick(0.5f);
+            }
+            Check(helped && s.Aide != null && !s.Aide.Push && !s.Aide.Drive, "conduite autonome d'abord");
+            Check(m.Execute("local", "move", P("x", 3, "y", 3)).S("error") == "aide_drive", "conduite : pas sans accord");
+            Check(m.Execute("local", "aide_mode", P("on", 1)).B("ok") && !s.Aide.Drive, "conduite : proposée");
+            for (int i = 0; i < 40 && s.Aide?.Drive == false; i++) { now += 0.5; bots.Tick(0.5f); }
+            Check(s.Aide?.Drive == true && c.Aide.Drive, "conduite : accordée par l'habitant");
+            Check(m.Execute("local", "aide_mode", P("on", 0)).B("ok") && !s.Aide.Drive && !c.Aide.Drive, "conduite : rendue");
+            m.Execute("local", "aide_stop", new Obj());
+            foreach (var id in new[] { "ville", "sport", "royal", "cloud", "ichair" }) Check(Monde.Power("chair_" + id) == "manual" && Monde.Pushable("chair_" + id), "manuel : " + id);
+            foreach (var id in new[] { "electrique", "rouge", "q4" }) Check(Monde.Power("chair_" + id) == "electric" && !Monde.Pushable("chair_" + id), "électrique : " + id);
+            Check(Monde.Power("chair_epilot") == "hybrid" && Monde.Pushable("chair_epilot"), "hybride : epilot");
+            Check(m.Execute("local", "set_access", P("mode", 3)).B("ok") && !m.Execute("local", "set_access", P("mode", 4)).B("ok"), "préférence de handicap");
+            Check(Catalogue.CleanLook(Catalogue.DefaultLook().With("chair", "chair_ville").With("aid", "aid_canne"), new string[0]).S("aid") == "", "fauteuil et canne ne vont pas ensemble");
+        }
+
         static void Bots(string dir)
         {
             double now = 0;

@@ -32,9 +32,9 @@ namespace Yam
             var say = Ui.Para("", 15, "mal");
             if (first) w.Body.Put(Languages(() => Jeu.Ecran.OnlineWindow(true)));
             w.Body.Put(Ui.Para("Votre maison, vos YAMS, vos IAMS et votre inventaire vous suivent sur ordinateur, téléphone et tablette. Ni e-mail, ni mot de passe.", 16, ""));
-            w.Body.Put(Ui.Button("Créer mon compte", async () =>
+            w.Body.Put(Ui.Button("Créer mon compte", () =>
             {
-                if (await Wait(w, say, Compte.Create) is Obj r) KeyWindow(r.S("cle"), Import);
+                SignWindow(first);
             }, true));
             w.Body.Put(Ui.Button("J'ai déjà un compte", () => LinkWindow(first)),
                 Ui.Button(first ? "Jouer hors ligne" : "Rester hors ligne", () => { Compte.Away = true; CloseWindow(); if (Partie.Profile.S("name") == "") CreatorWindow(); }), say);
@@ -85,7 +85,7 @@ namespace Yam
         {
             var w = ShowWindow("Connexion", 420, false);
             w.Body.Put(Ui.Para("Connexion au serveur…", 16, ""));
-            if (await Partie.GoOnline()) { CloseWindow(); if (Partie.Profile.S("name") == "") CreatorWindow(); }
+            if (await Partie.GoOnline()) Arrived();
         }
 
         /// La liaison a changé d'état.
@@ -103,6 +103,7 @@ namespace Yam
                     var i = ShowWindow("Appareil à relier", 460, false);
                     i.Body.Put(Ui.Para("Cet appareil n'est plus relié à votre compte.", 16, ""), Ui.Button("Retrouver mon compte", () => LinkWindow(true), true), Offline());
                     break;
+                case "age": YoungWindow(true); break;
                 case "banni": BanWindow((Partie.Link as LienEnLigne)?.Ban ?? new Obj()); break;
             }
         }

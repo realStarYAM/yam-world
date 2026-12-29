@@ -21,6 +21,12 @@ namespace Yam
             public float Floor, Cushion, Roof, Front = 0.2f, Back = -0.2f, HelmR, Lean;
             public bool Chair, Ride;
             public Vector3? Helm, Foot, Stick, Arm;
+            public float[] Pod, Cap; // zone du boîtier sculpté, et embout de l'accoudoir quand il passe à gauche
+            public string Stem = ""; // forme du joystick de ce modèle
+            public Vector4? Rim; // fauteuil manuel : grande roue, place de la main et rayon
+            public Vector2 Stroke = new Vector2(-0.23f, 0.16f); // course de la main, d'arrière en avant
+            public Vector3? Push; // poignées de poussée du modèle
+            public bool Flat; // pas de poignées : mains à plat sur le dossier
             public Appui Wall;
         }
 
@@ -133,7 +139,7 @@ namespace Yam
                 {
                     At = new Vector2(at[0], at[1]), Floor = (float)s.F("floor"), Cushion = (float)s.F("cushion"), Roof = (float)s.F("roof"),
                     Front = (float)s.F("front", 0.2), Back = (float)s.F("back", -0.2), HelmR = (float)s.F("helm_r"), Lean = (float)s.F("lean"), Chair = s.B("chair"), Ride = s.B("ride"),
-                    Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"), Arm = Maybe("arm"),
+                    Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"), Arm = Maybe("arm"), Push = Maybe("push"), Stroke = s.ContainsKey("stroke") ? new Vector2(N(s.L("stroke"))[0], N(s.L("stroke"))[1]) : new Vector2(-0.23f, 0.16f), Flat = s.B("flat"), Stem = s.S("manette"), Rim = s.ContainsKey("rim") ? new Vector4(N(s.L("rim"))[0], N(s.L("rim"))[1], N(s.L("rim"))[2], N(s.L("rim"))[3]) : (Vector4?)null, Pod = s.ContainsKey("pod") ? N(s.L("pod")) : null, Cap = s.ContainsKey("cap") ? N(s.L("cap")) : null,
                     Wall = s.L("wall") is List<object> w && w.Count >= 6 ? new Appui((float)s.F("wall_w", 0.2), N(w)) : null,
                 };
             }
@@ -160,7 +166,7 @@ namespace Yam
                 var d = new Dictionary<string, Piece>();
                 if (_added) { await Imported(d); Pieces = d; return; }
                 for (int n = 0; !await Fichiers.Need(_file); n++) await Awaitable.WaitForSecondsAsync(5);
-                var all = await Fond.Run(() => Decode(_file));
+                var all = await Fond.Run(() => Decode(_file, Kind == "chair" ? Seat : null));
                 Fichiers.Done(_file);
                 foreach (var b in all)
                 {
@@ -186,10 +192,12 @@ namespace Yam
             }
         }
 
-        static List<Brut> Decode(string file)
+        /// Le boîtier de commande sculpté devient une pièce à part, qui peut passer à gauche.
+        static List<Brut> Decode(string file, Siege seat = null)
         {
             var g = Glb.Open(file);
             var l = new List<Brut>();
+            var pod = new List<(Vector3 v, Vector3 n, Color32 c, Vector4 u)>();
             foreach (var n in g.List("nodes"))
             {
                 if (!n.ContainsKey("mesh")) continue;
@@ -214,13 +222,68 @@ namespace Yam
                         c.Add(new Color32(B(col[i * cw]), B(col[i * cw + 1]), B(col[i * cw + 2]), cw > 3 ? B(col[i * cw + 3]) : (byte)255));
                         u.Add(new Vector4(a[i * aw], a[i * aw + 1], k[i * kw], 0));
                     }
-                    b.T.Add(g.Triangles(p, pts.Length, first));
+                    var faces = g.Triangles(p, pts.Length, first);
+                    if (seat?.Pod != null && (b.Name == "corps" || b.Name == "loin"))
+                    {
+                        var (rest, control) = Control(v, faces, seat);
+                        faces = rest;
+                        if (b.Name == "corps") pod.AddRange(control.Select(f => (v[f], nn[f], c[f], u[f])));
+                    }
+                    b.T.Add(faces);
                     mats.Add(p.ContainsKey("material") ? g.Item("materials", p.I("material")).S("name") : "vehicle");
                 }
                 (b.V, b.N, b.C, b.U, b.Mats) = (v.ToArray(), nn.ToArray(), c.ToArray(), u.ToArray(), mats.ToArray());
                 l.Add(b);
             }
+            if (pod.Count > 0)
+            {
+                var b = new Brut { Name = "commande", Mats = new[] { "vehicle" }, V = pod.Select(p => p.v).ToArray(), N = pod.Select(p => p.n).ToArray(), C = pod.Select(p => p.c).ToArray(), U = pod.Select(p => p.u).ToArray() };
+                b.T.Add(Enumerable.Range(0, pod.Count).ToArray());
+                l.Add(b);
+            }
             return l;
+        }
+
+        /// Sépare le boîtier de commande d'origine du reste, et retire sa petite tige figée : un joystick animé la remplace.
+        static (int[] rest, List<int> control) Control(List<Vector3> v, int[] faces, Siege seat)
+        {
+            var knob = Rep.V(seat.Stick.Value);
+            var p = seat.Pod;
+            int n = faces.Length / 3;
+            var zone = new bool[n];
+            var queue = new Queue<int>();
+            var by = new Dictionary<Vector3Int, List<int>>();
+            Vector3Int Key(Vector3 q) => Vector3Int.RoundToInt(q * 5000);
+            var rest = new List<int>(faces.Length);
+            var gone = new bool[n];
+            for (int i = 0; i < n; i++)
+            {
+                var m = (v[faces[i * 3]] + v[faces[i * 3 + 1]] + v[faces[i * 3 + 2]]) / 3;
+                var d = m - knob;
+                if (Mathf.Abs(d.x) < 0.022f && Mathf.Abs(d.z) < 0.022f && d.y > -0.034f && d.y < 0.03f) { gone[i] = true; continue; }
+                zone[i] = Mathf.Abs(d.x) < 0.09f && m.y > p[1] && d.y < 0.06f && (m.z > p[0] || p.Length > 3 && m.y < p[2] && m.z > p[3]);
+                if (!zone[i]) continue;
+                for (int j = 0; j < 3; j++)
+                {
+                    var k = Key(v[faces[i * 3 + j]]);
+                    if (!by.TryGetValue(k, out var list)) by[k] = list = new List<int>();
+                    list.Add(i);
+                }
+                if (Mathf.Abs(d.x) < 0.05f && m.y > 0.6f) { queue.Enqueue(i); zone[i] = false; gone[i] = true; }
+            }
+            var control = new List<int>();
+            while (queue.Count > 0)
+            {
+                int i = queue.Dequeue();
+                for (int j = 0; j < 3; j++)
+                {
+                    control.Add(faces[i * 3 + j]);
+                    foreach (int o in by[Key(v[faces[i * 3 + j]])])
+                        if (zone[o]) { queue.Enqueue(o); zone[o] = false; gone[o] = true; }
+                }
+            }
+            for (int i = 0; i < n; i++) if (!gone[i]) for (int j = 0; j < 3; j++) rest.Add(faces[i * 3 + j]);
+            return (rest.ToArray(), control);
         }
 
         /// Planche des lettrages (police, plaques).

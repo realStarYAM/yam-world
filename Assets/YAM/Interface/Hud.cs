@@ -88,7 +88,10 @@ namespace Yam
             Reglages.Changed += OnPref;
             world.OverUi = Over;
             world.PersonClicked += PersonWindow;
-            world.HandOffered += HandWindow;
+            world.DuoOffered += DuoWindow;
+            world.HelpOffered += HelpWindow_;
+            world.HelpChanged += HelpBar;
+            world.DriveOffered += DriveWindow;
             world.ObjectOpened += Open;
             world.EditPicked += ShowEditItem;
             world.EditDone += FillEdit;
@@ -106,7 +109,10 @@ namespace Yam
             Reglages.Changed -= OnPref;
             World.OverUi = _ => false;
             World.PersonClicked -= PersonWindow;
-            World.HandOffered -= HandWindow;
+            World.DuoOffered -= DuoWindow;
+            World.HelpOffered -= HelpWindow_;
+            World.HelpChanged -= HelpBar;
+            World.DriveOffered -= DriveWindow;
             World.ObjectOpened -= Open;
             World.EditPicked -= ShowEditItem;
             World.EditDone -= FillEdit;
@@ -341,11 +347,13 @@ namespace Yam
             _dock = Pin(new Verre(_dockScroll, 30, 10), right: 16);
         }
 
+        Button _quick;
+
         void BuildChat()
         {
             _input = Ui.Field("Écrire un message", FiltreChat.MaxLength, SendChat).Size(240);
             _send = Ui.IconButton("send", "Envoyer", SendChat, "", 20);
-            _chatBar = Pin(new Verre(Ui.Row(Appareil.Mobile ? 4 : 8, Ui.IconButton("chat", "Phrases rapides", () => Toggle("phrases")), _input, _send,
+            _chatBar = Pin(new Verre(Ui.Row(Appareil.Mobile ? 4 : 8, _quick = Ui.IconButton("chat", "Phrases rapides", () => Toggle("phrases")), _input, _send,
                 Ui.IconButton("smile", "Expressions", () => Toggle("emotes"))), 30, 9), 16, bottom: 16);
             _log.Size(300);
             _log.Class("tchat");
@@ -422,7 +430,7 @@ namespace Yam
         void Toggle(string which)
         {
             _emotes.Show(which == "emotes" && !_emotes.Shown());
-            _phrases.Show(which == "phrases" && !_phrases.Shown());
+            _phrases.Show(which == "phrases" && !Partie.Quiet && !_phrases.Shown());
             _logPanel.Show(_log.childCount > 0 && !_emotes.Shown() && !_phrases.Shown() && !World.Editing);
         }
 
@@ -507,10 +515,12 @@ namespace Yam
             _iams.Words(Roles.Sum("iams"));
             foreach (var l in new[] { _coins, _iams }) l.Show(!Roles.Admin);
             foreach (var i in new[] { _endless, _endless2 }) i.Show(Roles.Admin);
-            bool guided = p.B("guided");
-            _input.SetEnabled(!guided);
-            _input.textEdition.placeholder = Langue.T(guided ? "Chat guidé actif" : "Écrire un message");
-            _send.SetEnabled(!guided);
+            bool guided = p.B("guided"), quiet = Partie.Quiet;
+            _input.SetEnabled(!guided && !quiet);
+            _input.textEdition.placeholder = Langue.T(quiet ? "Tchat dès 16 ans" : guided ? "Chat guidé actif" : "Écrire un message");
+            _send.SetEnabled(!guided && !quiet);
+            _quick.Show(!quiet);
+            if (quiet) _phrases.Show(false);
             _hud.Show(p.S("name") != "" && !Shooting);
             _names.Show(p.S("name") != "" && !Shooting);
             ShowPortrait();

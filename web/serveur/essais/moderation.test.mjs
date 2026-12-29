@@ -1,6 +1,7 @@
 // Modération : signaler, prévenir l'administrateur, bannir partout, contester, débannir. Sur un serveur local neuf.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ADULTE } from "./outils.mjs";
 import { demarrer } from "../../../Outils/web/local.mjs";
 import { create } from "../src/profil.js";
 
@@ -18,7 +19,7 @@ async function jusqua(f, quoi) { for (let i = 0; i < 200; i++) { const v = await
 class Joueur {
   evs = []; n = 0; rep = new Map(); code = 0;
   static async neuf(nom) {
-    const j = Object.assign(new Joueur(), await api("compte"));
+    const j = Object.assign(new Joueur(), await api("compte", ADULTE));
     await j.entrer();
     if (nom) { const r = await j.act("create_profile", { name: nom, look: create("x").look }); assert.ok(r.ok, r.error); assert.ok((await j.act("set_guided", { on: false })).ok); }
     return j;

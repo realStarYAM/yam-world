@@ -6,12 +6,14 @@ import * as V from "./voitures.js";
 import * as P from "./profil.js";
 import * as F from "./filtre.js";
 import { Fusion, MOST } from "./fusion.js";
+import { tranche, ecrit, DUOS, duoPermis } from "./ages.js";
+import { Aide, manuel } from "./aide.js";
 import { Actions, FORMES, readPlace, placeId, lotOf, vipOn, vipItem } from "./modules.js";
 
-const REACH = 1.9, CAPACITY = 30, HOME_CAP = 60, BUS_PLACES = 12, HAND_TIME = 30;
+const REACH = 1.9, CAPACITY = 30, HOME_CAP = 60, BUS_PLACES = 12, HAND_TIME = 30, REFUS = 300;
 const set = (s) => new Set(s.split(" "));
-const NOT_DRIVING = set("move run interact collect emote shake car_try car_pick car_buy bus_board");
-const NOT_RIDING = set("move run interact collect shake car_enter car_try car_buy car_home bus_board");
+const NOT_DRIVING = set("move run interact collect emote shake duo aide car_try car_pick car_buy bus_board");
+const NOT_RIDING = set("move run interact collect shake duo aide car_enter car_try car_buy car_home bus_board");
 const ok = (data = {}) => ({ ok: true, error: "", data });
 const err = (error) => ({ ok: false, error, data: {} });
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -19,7 +21,7 @@ const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.t
 /** Actions autorisées et type exact de chaque champ : i entier, f nombre, s texte, t texte long, b booléen, d objet. */
 const SHAPES = Object.fromEntries(Object.entries({
   hello: "lang:s?", set_world: "lang:s", create_profile: "name:s look:d", set_look: "look:d", buy: "item:s", shop_buy: "item:s cur:s price:i order:s", shop_gift: "", travel: "room:s",
-  move: "x:i y:i", run: "x:i y:i", interact: "uid:i", collect: "uid:i", emote: "id:s", shake: "id:s", chat: "text:s", quick: "index:i",
+  move: "x:i y:i", run: "x:i y:i", interact: "uid:i", collect: "uid:i", emote: "id:s", shake: "id:s", duo: "id:s kind:s", duo_no: "id:s", set_duos: "mode:i", aide: "id:s", aide_stop: "", aide_mode: "on:i", set_access: "mode:i", chat: "text:s", quick: "index:i",
   home_place: "item:s x:i y:i rot:i", home_move: "uid:i x:i y:i rot:i", home_store: "uid:i", home_style: "floor:i wall:i", home_open: "open:b",
   block: "id:s", unblock: "id:s", report: "id:s reason:s msg:s?", set_guided: "on:b", game_start: "game:s", game_finish: "token:s score:i", fusion_finish: "token:s moves:t",
   car_enter: "", car_lights: "beam:i blink:i", car_exit: "", car_home: "", car_try: "car:s", car_buy: "car:s", car_pick: "car:s paint:i", car_move: "x:f y:f a:f v:f",
@@ -46,7 +48,7 @@ function shapeOk(p, shape) {
 /** Joueur présent. */
 class Seance {
   constructor(pid, profile, bot) {
-    Object.assign(this, { pid, profile, bot, room: "", state: "", bus: "", car: null, dirty: false, path: [], t0: 0, speed: WALK, tile: [0, 0], dir: 0, place: -1, game: "", token: "", dance: "", hand: "", handAt: 0, gameT0: 0, carAt: 0, carRoom: 0, carFast: 0, carFastAt: 0, carTiles: [], notice: "", counted: 0, petOn: false, vipShown: undefined });
+    Object.assign(this, { pid, profile, bot, room: "", state: "", bus: "", car: null, dirty: false, path: [], t0: 0, speed: WALK, tile: [0, 0], dir: 0, place: -1, game: "", token: "", dance: "", hand: "", handKind: "", handAt: 0, aide: null, refus: new Map(), naissance: "", gameT0: 0, carAt: 0, carRoom: 0, carFast: 0, carFastAt: 0, carTiles: [], notice: "", counted: 0, petOn: false, vipShown: undefined });
     this.limiter = new P.Debit();
   }
   get look() { return this.profile.look; }
@@ -76,6 +78,10 @@ export class Monde {
   /** Un seul compte, désigné par son identifiant dans la configuration du serveur. Un pseudonyme ne compte jamais. */
   isAdmin(pid) { const id = this.adminId(); return typeof id === "string" && /^[0-9a-f]{16}$/.test(id) && pid === id; }
   roleOf(pid) { const s = this.sessions.get(pid); return this.isAdmin(pid) ? "admin" : s && vipOn(s.profile, this.now()) ? "yvip" : "normal"; }
+  /** Tranche d'âge d'une personne présente, d'après la date gardée par le serveur. Aucune demande ne peut la donner. */
+  ageOf(s) { return s.bot ? "" : tranche(s.naissance, this.now()); }
+  /** Pourquoi cette personne ne peut pas écrire, ou "". */
+  silence(s) { const a = this.ageOf(s); return ecrit(a) ? "" : a === "" ? "age_ask" : "age_chat"; }
   /** Événement du calendrier, ou celui que l'administrateur a lancé. */
   eventNow() {
     const f = this.forced, e = f && f.until > this.now() ? D.EVENTS.find((x) => x.id === f.id) : null;
@@ -83,9 +89,10 @@ export class Monde {
   }
 
   // --- Connexion ---
-  connect(pid, profile, bot = false) {
+  connect(pid, profile, bot = false, naissance = "") {
     if (this.sessions.has(pid)) this.disconnect(pid);
     const s = new Seance(pid, profile, bot);
+    s.naissance = naissance;
     if (!bot && this.isAdmin(pid)) P.illimites.add(profile);
     this.sessions.set(pid, s);
     this.away.delete(pid);
@@ -161,6 +168,9 @@ export class Monde {
   set_look(s, p) {
     const look = cleanLook(p.look, s.profile.wear);
     if (!look) return err("bad_look");
+    // Changer de fauteuil met fin à l'aide en cours.
+    if (s.aide && (look.chair === "") === !s.aide.a) this.finAide(s);
+    else if (s.aide && !s.aide.a && manuel(look.chair) !== s.aide.push) this.finAide(s);
     this.dressed(s, s.profile.look, look);
     s.profile.look = look;
     this.touch(s);
@@ -224,6 +234,7 @@ export class Monde {
   move(s, p) { return this.go(s, p, WALK); }
   run(s, p) { return this.go(s, p, RUN); }
   go(s, p, speed) {
+    if (s.aide) return this.goAide(s, p);
     const grid = this.room(s.room).grid;
     let goal = [p.x, p.y];
     if (grid.solid(goal)) return err("no_path");
@@ -282,6 +293,7 @@ export class Monde {
         if (!room.members.some((m) => m !== s.pid && this.sessions.get(m).state === "sit" && same(this.sessions.get(m).tile, t)) && (!best || gap(t, from) < gap(best, from))) best = t;
       }
     if (!best) return err("seat_taken");
+    this.finAide(s);
     const chair = s.look.chair !== "";
     // En fauteuil roulant, on se gare à côté du siège, tourné du même côté.
     s.tile = chair ? this.spareTile(s, from) : best;
@@ -315,6 +327,7 @@ export class Monde {
     if (!Emotes.has(id)) return err("bad_request");
     if (!s.bot && has(Moves, id) && !s.profile.moves.includes(id)) return err("move_locked");
     if (id.startsWith("dance")) {
+      this.finAide(s);
       this.walked(s);
       if (s.path.length) s.tile = this.spareTile(s, this.tileOf(s));
       s.path = [];
@@ -329,30 +342,68 @@ export class Monde {
     return ok();
   }
   offering(s) { return s.hand !== "" && this.now() - s.handAt < HAND_TIME; }
-  /** Poignée de main, seulement si les deux la proposent, sur deux cases voisines. */
-  shake(s, { id }) {
+  shake(s, { id }) { return this.duo(s, { id, kind: "main" }); }
+  /**
+   * Interaction à deux, seulement si les deux la proposent, sur deux cases voisines.
+   * Âge, réglage et refus récent donnent la même réponse : on ne devine ni l'âge ni la raison d'une autre personne.
+   */
+  duo(s, { id, kind: k }) {
     const o = this.sessions.get(id);
-    if (id === s.pid || !o || o.room !== s.room || this.blocked(s.pid, id)) return err("bad_request");
+    if (!has(DUOS, k) || id === s.pid || !o || o.room !== s.room || this.blocked(s.pid, id)) return err("bad_request");
+    const tendre = DUOS[k].tendre === true, veut = (q) => q.profile.duos > (tendre ? 1 : 0);
+    if (!veut(s)) return err("duo_off");
+    if (tendre && this.ageOf(s) !== "adulte") return err("duo_adult");
+    if (!veut(o) || !duoPermis(k, this.ageOf(s), this.ageOf(o)) || this.now() < (o.refus.get(s.pid) ?? 0)) return err("duo_closed");
     const ready = (q) => q.state === "" || q.state === "dance";
     if (!ready(s) || !ready(o)) return err("busy");
-    const again = s.hand === id && this.offering(s), both = o.hand === s.pid && this.offering(o);
+    const again = s.hand === id && s.handKind === k && this.offering(s), both = o.hand === s.pid && o.handKind === k && this.offering(o);
     s.hand = id;
+    s.handKind = k;
+    s.refus.delete(id); // on propose ou on accepte : le refus d'avant ne compte plus
     s.handAt = this.now();
     if (!both) {
-      if (!again) this.emit(id, "shake_ask", { id: s.pid, name: s.name });
+      if (!again) this.emit(id, k === "main" ? "shake_ask" : "duo_ask", { id: s.pid, name: s.name, ...(k !== "main" && { kind: k }) });
       return ok();
     }
     const a = this.tileOf(s), b = this.tileOf(o);
     if (!same(a, s.tile) || !same(b, o.tile) || (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 !== 1) return ok();
+    this.finAide(s);
+    this.finAide(o);
     s.hand = o.hand = s.state = o.state = "";
     s.dir = dirOf(minus(b, a), s.dir);
     o.dir = dirOf(minus(a, b), o.dir);
-    this.cast(s.room, "shake", { a: o.pid, b: s.pid }, s.pid);
+    if (k === "main") this.cast(s.room, "shake", { a: o.pid, b: s.pid }, s.pid);
+    else this.cast(s.room, "duo", { a: o.pid, b: s.pid, kind: k }, s.pid, false, tendre ? (q) => this.ageOf(q) === "adulte" : undefined);
+    return ok();
+  }
+  /** Refus : l'invitation tombe, et cette personne ne peut plus en envoyer pendant cinq minutes. */
+  duo_no(s, { id }) {
+    const o = this.sessions.get(id);
+    if (!o || o.hand !== s.pid || !this.offering(o)) return ok();
+    o.hand = "";
+    s.refus.set(id, this.now() + REFUS);
+    if (!this.blocked(s.pid, id)) this.emit(id, "duo_no", { id: s.pid, name: s.name });
+    return ok();
+  }
+  /** Étape « handicap » de l'avatar : 0 pas encore choisi, 1 sans, 2 avec, 3 préfère ne pas préciser. Jamais montré aux autres. */
+  set_access(s, { mode }) {
+    if (mode < 0 || mode > 3) return err("bad_request");
+    s.profile.access = mode;
+    this.touch(s);
+    return ok();
+  }
+  /** 0 : aucune invitation ; 1 : amicales seulement ; 2 : toutes. */
+  set_duos(s, { mode }) {
+    if (mode < 0 || mode > 2) return err("bad_request");
+    s.profile.duos = mode;
+    this.touch(s);
     return ok();
   }
 
   // --- Chat et modération ---
   chat(s, p) {
+    const non = this.silence(s);
+    if (non) return err(non);
     if (s.profile.guided) return err("guided");
     const { error, text } = this.vet(s, p.text);
     if (error) return err(error);
@@ -376,6 +427,8 @@ export class Monde {
     return { text };
   }
   quick(s, { index }) {
+    const non = this.silence(s);
+    if (non) return err(non);
     if (index < 0 || index >= D.QUICK.length) return err("bad_request");
     this.say(s, D.QUICK[index], true);
     return ok();
@@ -385,8 +438,8 @@ export class Monde {
     const n = (this.spoken = (this.spoken ?? 0) + 1); // numéro du message, pour le signaler lui et pas un autre
     room.log.push({ n, t: Math.trunc(this.now()), id: s.pid, name: s.name, text });
     if (room.log.length > 40) room.log.shift();
-    // En chat guidé, on ne reçoit pas non plus de texte libre.
-    for (const pid of [...room.members]) if (!this.blocked(pid, s.pid) && (safe || !this.sessions.get(pid).profile.guided)) this.emit(pid, "chat", { id: s.pid, name: s.name, text, role, n });
+    // En chat guidé, on ne reçoit pas non plus de texte libre. Avant 16 ans, on ne reçoit rien.
+    for (const pid of [...room.members]) if (!this.blocked(pid, s.pid) && !this.silence(this.sessions.get(pid)) && (safe || !this.sessions.get(pid).profile.guided)) this.emit(pid, "chat", { id: s.pid, name: s.name, text, role, n });
   }
   /** `name` est donné par YAMIN, pour une personne absente du jeu. */
   block(s, { id }, name = "") {
@@ -394,6 +447,7 @@ export class Monde {
     if (id === s.pid || (!other && !name)) return err("bad_request");
     if (Object.keys(s.profile.blocked).length >= 500) return err("too_many");
     s.profile.blocked[id] = other?.name ?? name;
+    if (s.aide?.id === id) this.finAide(s);
     this.blocking(s.pid, id, true);
     this.touch(s);
     this.save(s, true);
@@ -522,6 +576,7 @@ export class Monde {
     return ok({ car: this.carView(s) });
   }
   sitIn(s) {
+    this.finAide(s);
     this.unpark(s);
     s.path = [];
     s.tile = [Math.floor(s.car.x), Math.floor(s.car.y)];
@@ -681,6 +736,7 @@ export class Monde {
     const used = this.riders(owner).map((r) => r.place), first = s.look.chair !== "" ? 0 : 2, last = first === 0 ? 2 : BUS_PLACES;
     for (let i = first; i < last; i++) {
       if (used.includes(i)) continue;
+      this.finAide(s);
       Object.assign(s, { bus: id, place: i, path: [], tile: [Math.floor(bus.x), Math.floor(bus.y)], state: "bus" });
       this.cast(s.room, "state", this.pose(s));
       this.showCar(owner, false);
@@ -781,10 +837,10 @@ export class Monde {
   }
 
   // --- Vues envoyées aux clients ---
-  privateView(s) { const { strikes, books, ...p } = s.profile; return { ...copy(p), role: this.roleOf(s.pid) }; }
+  privateView(s) { const { strikes, books, ...p } = s.profile; return { ...copy(p), role: this.roleOf(s.pid), age: this.ageOf(s) }; }
   /** Jamais de solde, de liste de blocage ni de réglage. */
   publicView(s) {
-    const v = { ...this.pose(s), name: s.name, look: s.look, bot: s.bot, speed: s.speed, path: [], ...this.vipView(s), pet: this.pet(s) };
+    const v = { ...this.pose(s), name: s.name, look: s.look, bot: s.bot, speed: s.speed, path: [], ...this.vipView(s), pet: this.pet(s), aide: this.aideView(s) };
     if (s.path.length) {
       const t = this.tileOf(s);
       [v.x, v.y] = t;
@@ -838,6 +894,7 @@ export class Monde {
   }
   leave(s) {
     if (s.room === "") return;
+    this.finAide(s);
     this.walked(s);
     if (s.state === "bus") this.alight(s);
     this.dropCar(s);
@@ -859,11 +916,11 @@ export class Monde {
   }
   near(s, r) { const t = this.tileOf(s); return gap(t, [clamp(t[0], r.x, r.x + r.w - 1), clamp(t[1], r.y, r.y + r.h - 1)]) <= REACH; }
   /** Diffuse à la salle, en sautant les paires bloquées. */
-  cast(room, ev, data, source = "", skipSource = false) {
+  cast(room, ev, data, source = "", skipSource = false, sees = undefined) {
     for (const pid of [...this.rooms.get(room).members])
-      if (source === "" || pid === source ? !(skipSource && pid === source) : !this.blocked(pid, source)) if (!this.sessions.get(pid).bot) this.emit(pid, ev, data);
+      if (source === "" || pid === source ? !(skipSource && pid === source) : !this.blocked(pid, source)) if (!this.sessions.get(pid).bot && (!sees || sees(this.sessions.get(pid)))) this.emit(pid, ev, data);
   }
   touch(s) { s.dirty = true; if (!s.bot) this.emit(s.pid, "profile", this.privateView(s)); }
   save(s, important = false) { if (s.dirty && !s.bot) { s.dirty = false; this.store(s.pid, copy(s.profile), important); } }
 }
-Object.assign(Monde.prototype, Actions);
+Object.assign(Monde.prototype, Actions, Aide);

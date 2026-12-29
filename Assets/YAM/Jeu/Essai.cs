@@ -25,7 +25,7 @@ namespace Yam
 
         IEnumerator Start()
         {
-            _dir = Options.Get("essai");
+            Folder = _dir = Options.Get("essai");
             if (!Options.Has("save")) { Debug.LogError("Essai refusé sans --save"); Application.Quit(2); yield break; }
             Directory.CreateDirectory(_dir);
             Application.logMessageReceived += (text, stack, type) => { if (type == LogType.Exception || type == LogType.Error && !text.StartsWith("ÉCHEC")) _errors++; };
@@ -45,6 +45,8 @@ namespace Yam
             Debug.Log($"YAM essai : {_count} vérifications, {_fails} échec(s)");
             Application.Quit(_fails > 0 ? 1 : 0);
         }
+
+        public static string Folder = "";
 
         IEnumerator Shot(string name)
         {

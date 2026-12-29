@@ -20,11 +20,11 @@ namespace Yam
                 Catalogue.PutOn(look, slot, id);
                 var c = new Apercu.Coin("Vignette", 768, 768, new Vector3(-42, 28), 1.05f, 0.7f);
                 var a = c.Person(look);
-                a.Face(20, true);
+                a.Face(slot == "ear" ? 70 : 20, true);
                 yield return Until(() => a.Ready, "prêt : " + id, 20);
                 yield return new Pause(0.4f);
                 float h = a.Body.Height;
-                var (mid, size) = slot == "head" || slot == "face" ? (0.88f, 0.3f) : slot == "bottom" ? (0.33f, 0.62f) : slot == "shoes" ? (0.07f, 0.24f) : (0.62f, 0.52f);
+                var (mid, size) = slot == "aid" ? (0.5f, 1.15f) : slot == "ear" ? (0.86f, 0.2f) : slot == "head" || slot == "face" ? (0.88f, 0.3f) : slot == "bottom" ? (0.33f, 0.62f) : slot == "shoes" ? (0.07f, 0.24f) : (0.62f, 0.52f);
                 c.Cam.orthographic = true;
                 c.Cam.orthographicSize = h * size * 0.5f;
                 var at = new Vector3(0, h * mid, 0);

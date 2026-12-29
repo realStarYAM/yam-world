@@ -62,6 +62,7 @@ namespace Yam
             {
                 var res = await Partie.Act("create_profile", new Obj { ["name"] = name, ["look"] = look });
                 if (!res.B("ok")) return;
+                if (form.Access > 0) await Partie.Act("set_access", new Obj { ["mode"] = form.Access }, true);
                 CloseWindow();
                 Sons.Play("win");
                 WelcomeWindow(res.O("data").O("gift"));
@@ -106,6 +107,7 @@ namespace Yam
             form.Done += async (look, _) =>
             {
                 if (!(await Partie.Act("set_look", new Obj { ["look"] = look })).B("ok")) return;
+                if (form.Access != Partie.Profile.I("access")) await Partie.Act("set_access", new Obj { ["mode"] = form.Access }, true);
                 World.Me?.Mine();
                 CloseWindow();
                 Toast("Tenue enregistrée");
@@ -303,19 +305,14 @@ namespace Yam
         {
             if (!World.People.TryGetValue(pid, out var p)) return;
             var who = Langue.Brut(p.Name);
-            var w = ShowWindow(who, 460);
+            var w = ShowWindow(who, 600);
             var acts = Ui.Col(8,
-                Ui.Button("Saluer", () => { CloseWindow(); _ = Partie.Act("emote", new Obj { ["id"] = "wave" }); }, true),
-                Ui.Button("Serrer la main", () => { CloseWindow(); World.ShakeHands(pid); }),
+                Picture("wave", "Saluer", () => { CloseWindow(); World.Greet(pid); }, true),
+                Ui.Flow(8).Put(HelpButton(pid, p).Concat(DuoButtons(pid, p.Bot)).ToArray()),
                 Partie.Offline || p.Bot ? null : Ui.Button("Profil YAMIN", () => YaminWindow("profil", pid)),
                 Ui.Button("Visiter sa maison", () => Travel("home:" + pid)),
                 Ui.Button("Signaler", () => ReportWindow(pid, who)),
-                Ui.Button("Bloquer", async () =>
-                {
-                    if (!(await Partie.Act("block", new Obj { ["id"] = pid })).B("ok")) return;
-                    CloseWindow();
-                    Toast(who + " est bloqué. Vous ne vous voyez plus.");
-                }),
+                Ui.Button("Bloquer", () => BlockPerson(pid, who)),
                 Roles.Admin && !p.Bot ? Danger("Bannir", () => BanPlayerWindow(pid, p.Name)) : null).Grow();
             var stage = new VisualElement().Class("fond");
             stage.style.paddingLeft = stage.style.paddingRight = stage.style.paddingTop = stage.style.paddingBottom = 4;
@@ -324,15 +321,6 @@ namespace Yam
             stage.Add(s);
             w.Body.Put(Ui.Row(18, stage, acts));
             if (p.Bot) w.Body.Put(Ui.Para("Personnage automatique du mode hors ligne.", 14));
-        }
-
-        /// Quelqu'un tend la main. On accepte, ou on laisse passer.
-        void HandWindow(string pid, string who)
-        {
-            who = Langue.Brut(who);
-            if (Window != null) { Toast(who + " vous tend la main."); return; }
-            var w = ShowWindow(who + " vous tend la main", 420);
-            w.Body.Put(Ui.Row(10, Ui.Button("Serrer la main", () => { CloseWindow(); World.ShakeHands(pid); }, true), Ui.Button("Non merci", CloseWindow)));
         }
 
         /// msg : numéro du message visé, ou zéro pour la personne.
@@ -386,6 +374,8 @@ namespace Yam
 
         void SafetyTab(Pile body)
         {
+            if (!Partie.Offline) body.Put(Ui.Para(Partie.Quiet ? "Avant 16 ans, le tchat et les messages privés sont fermés. Les gestes, les jeux et les maisons restent ouverts." : "Le tchat est modéré, et vos messages privés sont réservés à vos amis.", 15, ""));
+            body.Put(DuoChoice());
             body.Put(Switch("Chat guidé", "Seulement des phrases prêtes à l'emploi, à l'envoi comme à la réception.", Partie.Profile.B("guided"), on => _ = Partie.Act("set_guided", new Obj { ["on"] = on })),
                 Switch("Maison ouverte aux visites", (HomeNow == Partie.Profile.O("home") ? "" : PlaceName(HomeNow) + " : ") + "les personnes bloquées ne peuvent jamais entrer.", HomeNow.B("open"), on => _ = Partie.Act("home_open", new Obj { ["open"] = on })),
                 Ui.Label("Personnes bloquées", 16, 700));
@@ -414,7 +404,7 @@ namespace Yam
 
         void AccessTab(Pile body)
         {
-            body.Put(Choice("Taille des boutons et des textes", "scale", Reglages.F("scale"), (1.0, "Normale"), (1.15, "Grande"), (1.3, "Très grande")),
+            body.Put(Ui.Button("Mon avatar : handicap et équipements", AccessWindow), Choice("Taille des boutons et des textes", "scale", Reglages.F("scale"), (1.0, "Normale"), (1.15, "Grande"), (1.3, "Très grande")),
                 Pref("Sans animations ni clignotements", "Coupe les mouvements du décor et des thèmes, les transitions et l'animation d'ouverture.", "calm"),
                 Pref("Interface opaque", "Remplace les effets de verre par un fond uni.", "opaque"),
                 Pref("Conduire sans maintenir", "Un clic accélère, un clic freine, et le volant reste où vous le laissez.", "drive_latch"),
@@ -536,7 +526,7 @@ namespace Yam
             var w = ShowWindow("Nom et catégorie", 600);
             async void Save(string t, string k) { if ((await Partie.Act("home_name", new Obj { ["name"] = t, ["kind"] = k })).B("ok")) { (name, kind) = (t, k); Rename(); Toast("Lieu enregistré"); if (Window == w) NameWindow(); } }
             w.Body.Put(Ui.Label(PlaceName(home), 20, 700));
-            if (Partie.Profile.B("guided")) w.Body.Put(Ui.Para("Le chat guidé est actif : choisissez un nom tout prêt."), Ui.Segments(Modules.M.L("PLACE_NAMES").Cast<string>().Select(t => (t, t)).Prepend(("", "Chez " + Langue.Brut(Partie.Profile.S("name")))), name, t => Save(t, kind), 38));
+            if (Partie.Profile.B("guided") || Partie.Quiet) w.Body.Put(Ui.Para(Partie.Quiet ? "Choisissez un nom tout prêt." : "Le chat guidé est actif : choisissez un nom tout prêt."), Ui.Segments(Modules.M.L("PLACE_NAMES").Cast<string>().Select(t => (t, t)).Prepend(("", "Chez " + Langue.Brut(Partie.Profile.S("name")))), name, t => Save(t, kind), 38));
             else
             {
                 var f = Ui.Field("Nom du lieu", 24, null).Grow();

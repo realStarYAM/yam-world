@@ -309,7 +309,7 @@ export const Actions = {
     const n = this.mine(s), home = lotOf(s.profile, n), t = F.clean(name);
     if (!has(M.PLACE_KINDS, k)) return err("bad_request");
     if (t !== home.name && t !== "" && !M.PLACE_NAMES.includes(t)) {
-      if (s.profile.guided) return err("guided");
+      if (s.profile.guided || this.silence(s)) return err("guided");
       if (t.length < 3 || t.length > 24) return err("place_name");
       const r = this.vet(s, t, 24);
       if (r.error) return err(r.error);

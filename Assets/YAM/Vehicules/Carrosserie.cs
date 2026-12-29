@@ -15,6 +15,19 @@ namespace Yam
         public Transform[] Stills { get; private set; } = new Transform[0]; // étriers et flou de jante : braquent sans tourner
         public Transform Helm { get; private set; }
         public Transform[] Leaves { get; private set; } = new Transform[0]; // portes du bus
+        public Manette Stick { get; private set; } // fauteuils électriques
+        Transform _pod, _cap;
+        /// Commande à gauche : le boîtier du modèle passe de l'autre côté, en miroir.
+        public bool Left
+        {
+            set
+            {
+                if (Stick == null) return;
+                Stick.Left = value;
+                _pod.localScale = new Vector3(value ? -1 : 1, 1, 1);
+                if (_cap != null && _cap.gameObject.activeSelf != value) _cap.gameObject.SetActive(value);
+            }
+        }
         public Transform Hull { get; private set; } // tout sauf les roues : roule et tangue
         public bool Ready { get; private set; }
         public event System.Action Dressed;
@@ -57,10 +70,28 @@ namespace Yam
             Leaves = M.Doors.Select(d => Slot(d, Hull, Vector3.zero)).ToArray();
             Helm = Slot("volant", Hull, M.HelmAt.p);
             TurnHelm(0);
+            if (M.Kind == "chair" && M.Seat?.Stick is Vector3 stick) Stick = new Manette(Hull, stick, M.Seat.Stem);
+            if (Stick != null)
+            {
+                _pod = Slot("Boîtier", Hull, Vector3.zero);
+                if (M.Seat.Cap is float[] c)
+                {
+                    // Embout de l'accoudoir droit, quand la commande passe à gauche.
+                    var g = new Forme();
+                    var at = M.Seat.Stick.Value;
+                    g.Box("plastic", new Vector3(c[0], c[1], c[2]), new Vector3(c[3], c[4], c[5]), Catalogue.Col("35263d"), 0.018f);
+                    g.Ball("plastic", at + Vector3.down * 0.04f, new Vector3(0.024f, 0.008f, 0.024f), Catalogue.Col("35263d"), null, 12);
+                    _cap = Slot("Embout", Hull, Vector3.zero);
+                    Stick.Show(_cap, g);
+                }
+                _seen.AddRange(Stick.Seen);
+                Left = false;
+            }
             await M.Load();
             if (_gone) return;
             _near = Show("corps", Hull, true);
             _far = Show("loin", Hull, true);
+            if (_pod != null) Show("commande", _pod, true);
             var glass = Show("vitres", Hull, true);
             if (glass != null) glass.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Show("volant", Helm, false);
@@ -105,6 +136,7 @@ namespace Yam
         void OnDestroy()
         {
             _gone = true;
+            Stick?.Free();
             foreach (var m in _mats.Values) Destroy(m);
         }
 

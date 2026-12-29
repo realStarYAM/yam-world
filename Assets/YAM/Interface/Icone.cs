@@ -241,6 +241,17 @@ namespace Yam
                     break;
                 case "calendar": O(4, 5.5f, 20, 5.5f, 20, 20.5f, 4, 20.5f); L(4, 10, 20, 10); L(8, 3.2f, 8, 7); L(16, 3.2f, 16, 7); foreach (float x in new[] { 8f, 12, 16 }) foreach (float y in new[] { 13.4f, 17 }) Dot(x, y, 1.1f); break;
                 case "wheel": C(12, 12, 9.2f); Dot(12, 12, 2); for (int i = 0; i < 6; i++) { float a = i * Pi / 3; L(false, 1.6f, 12 + 2.6f * Mathf.Cos(a), 12 + 2.6f * Mathf.Sin(a), 12 + 9 * Mathf.Cos(a), 12 + 9 * Mathf.Sin(a)); } break;
+                case "shake": L(false, 3.4f, 2.5f, 9, 7, 9, 12.5f, 14); L(false, 3.4f, 21.5f, 9, 17, 9, 11.5f, 14); L(8.5f, 17, 15.5f, 17); break;
+                case "aider": C(15.5f, 16.5f, 4.6f); C(14, 5.6f, 2); L(13.6f, 9, 13.6f, 13.4f, 18.6f, 13.4f, 20.6f, 18.4f); L(10, 9.6f, 13.4f, 11); C(4.6f, 4.8f, 2); L(4.6f, 8, 4.6f, 14, 2.6f, 20.4f); L(4.6f, 14, 7, 20.4f); L(4.8f, 9, 10, 9.6f); break;
+                case "hug": C(8.2f, 7, 3); C(15.8f, 7, 3); L(4, 20, 4.6f, 14, 8, 12.4f, 17.5f, 14.6f); L(20, 20, 19.4f, 14, 16, 12.4f, 6.5f, 17); break;
+                case "duo": C(7.5f, 5.5f, 2.4f); C(16.5f, 5.5f, 2.4f); L(7.5f, 9, 7.5f, 14, 5, 20); L(7.5f, 14, 10, 20); L(16.5f, 9, 16.5f, 14, 14, 20); L(16.5f, 14, 19, 20); L(7.5f, 10, 12, 8, 16.5f, 10); break;
+                case "kiss": case "lips":
+                    var lips = Catalogue.Col("e5404f");
+                    float ly = _kind == "kiss" ? 15 : 12;
+                    Poly(lips, 3, ly, 8.5f, ly - 4.6f, 12, ly - 3, 15.5f, ly - 4.6f, 21, ly, 16, ly + 4.6f, 8, ly + 4.6f);
+                    L(false, 1.4f, 5, ly, 12, ly + 0.8f, 19, ly);
+                    if (_kind == "kiss") { Poly(lips, 15.3f, 4.6f, 21.7f, 4.6f, 18.5f, 8.4f); Dot(16.9f, 4.2f, 1.75f, lips); Dot(20.1f, 4.2f, 1.75f, lips); }
+                    break;
                 case "eye": O(2.5f, 12, 7, 7.2f, 12, 5.8f, 17, 7.2f, 21.5f, 12, 17, 16.8f, 12, 18.2f, 7, 16.8f); C(12, 12, 3); break;
                 case "clock": C(12, 12, 9.2f); L(12, 6.5f, 12, 12, 16, 14.4f); break;
                 case "search": C(10.5f, 10.5f, 6.4f); L(15.4f, 15.4f, 20.5f, 20.5f); break;

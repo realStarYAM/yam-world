@@ -1,5 +1,27 @@
 # Journal des versions
 
+## v0.7.3 — Accessibilité et protection des joueurs
+
+### Ajouté
+
+- **Inscription avec l'âge** : pseudo, garçon, fille ou autre, et date de naissance. Refusée avant 10 ans. Les comptes existants répondent une fois.
+- **Protection des mineurs**, décidée par le serveur : ni tchat ni messages privés avant 16 ans, messages privés séparés entre les 16-17 ans et les adultes. Voir `docs/AGES.md`.
+- **Interactions à deux** : câlin, danse, bisou, baiser et déclaration d'amour, en plus du salut et de la poignée de main, debout ou en fauteuil roulant. Les interactions romantiques sont réservées à deux adultes d'accord, et les mineurs ne les voient jamais.
+- **Invitations** : accepter, refuser, ne plus en recevoir, bloquer ou signaler.
+- Lien « Couple virtuel » ouvert entre deux adultes.
+- YAM Administration montre la tranche d'âge et permet de la corriger.
+- **Étape « Accessibilité »** à la création de l'avatar et dans le YAM Fashion Studio : sans handicap, avec handicap ou préfère ne pas préciser. Fauteuils roulants, béquilles, déambulateur, canne et aides auditives. La réponse reste privée.
+- **Aider** : pousser un fauteuil manuel ou marcher à côté d'un fauteuil électrique, avec l'accord de la personne assise. Chacun arrête quand il veut. Voir `docs/ACCESSIBILITE.md`.
+- **Deux conduites pour un fauteuil électrique** : autonome, ou assistée quand la personne assise laisse conduire. Elle retire alors sa main de la commande et reprend le contrôle quand elle veut.
+- **Commande du fauteuil électrique à droite ou à gauche**, au choix.
+
+### Corrigé
+
+- **YAM iChair, YAM Cloud et YAM Royal sont de nouveau des fauteuils manuels.** Les joysticks ajoutés par erreur sont retirés. Trois catégories : manuel, électrique et hybride.
+- La main se ferme vraiment sur la commande et la suit. Sur un fauteuil manuel, les mains poussent les cerceaux propres à chaque modèle.
+- Câlin, bisou sur la joue et baiser : les corps se placent selon qu'ils sont debout ou assis, sans que les fauteuils se chevauchent. La personne en fauteuil reste assise.
+- Un clic sur un onglet pouvait se perdre, parce que le bouton touché grandissait un peu et déplaçait ses voisins.
+
 ## v0.7.2 — International Update
 
 ### Ajouté

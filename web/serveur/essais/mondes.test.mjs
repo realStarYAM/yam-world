@@ -10,7 +10,7 @@ import * as F from "../src/filtre.js";
 function monde() {
   const o = { t: Date.UTC(2026, 11, 29, 10) / 1000, evs: [] };
   o.m = new Monde({ emit: (pid, e, d) => o.evs.push({ pid, e, d }), save: () => {}, proof: () => {}, report: () => {}, receipt: () => {}, clock: () => o.t, random: () => 0.5 });
-  o.entrer = (pid, nom, lang) => { const s = o.m.connect(pid, create(pid)); if (lang) o.oui(pid, "hello", { lang }); o.oui(pid, "create_profile", { name: nom, look: s.profile.look }); o.oui(pid, "set_guided", { on: false }); return s; };
+  o.entrer = (pid, nom, lang) => { const s = o.m.connect(pid, create(pid), false, "1990-05-17"); if (lang) o.oui(pid, "hello", { lang }); o.oui(pid, "create_profile", { name: nom, look: s.profile.look }); o.oui(pid, "set_guided", { on: false }); return s; };
   o.faire = (pid, a, p = {}) => { o.t += 2; return o.m.execute(pid, a, p); };
   o.oui = (pid, a, p) => { const r = o.faire(pid, a, p); assert.ok(r.ok, `${a} : ${r.error}`); return r.data; };
   return o;

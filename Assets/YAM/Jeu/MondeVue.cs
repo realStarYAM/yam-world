@@ -131,6 +131,7 @@ namespace Yam
             p.Setup(view, view.S("id") == Partie.Me, view.S("state") == "sit" ? Place.SeatAt(new Vector2Int(view.I("x"), view.I("y"))) : null);
             People[p.Pid] = p;
             if (p.IsMe) p.Arrived += OnArrived;
+            if (view.O("aide") is Obj aide) Link(view.S("id"), aide.S("id"), aide.B("a"), aide.B("push"), aide.B("drive"));
         }
 
         void RemovePerson(string pid)
@@ -170,8 +171,22 @@ namespace Yam
                 case "left": RemovePerson(d.S("id")); break;
                 case "move": p?.Walk(Personne.Tiles(d.L("path")), (float)d.F("speed", Pas.Walk)); break;
                 case "state": p?.Settle(d, Place.SeatAt(new Vector2Int(d.I("x"), d.I("y")))); break;
-                case "shake": OnShake(d); break;
-                case "shake_ask": HandOffered?.Invoke(d.S("id"), d.S("name")); break;
+                case "shake": OnDuo(d, "main"); break;
+                case "duo": OnDuo(d, d.S("kind")); break;
+                case "shake_ask": DuoOffered?.Invoke(d.S("id"), d.S("name"), "main"); break;
+                case "duo_ask": DuoOffered?.Invoke(d.S("id"), d.S("name"), d.S("kind")); break;
+                case "duo_no": Partie.Say(Langue.Brut(d.S("name")) + " préfère ne pas le faire maintenant."); break;
+                case "aide_mode_ask": DriveOffered?.Invoke(d); break;
+                case "aide_mode":
+                    if (People.TryGetValue(d.S("a"), out var guide)) guide.Steer(d.B("drive"));
+                    HelpChanged?.Invoke();
+                    break;
+                case "aide_ask": HelpOffered?.Invoke(d); break;
+                case "aide":
+                    if (d.B("on")) Link(d.S("a"), d.S("b"), true, d.B("push"));
+                    else if (People.TryGetValue(d.S("a"), out var was_)) was_.Part();
+                    HelpChanged?.Invoke();
+                    break;
                 case "emote": p?.Emote(d.S("emote")); break;
                 case "look": p?.Dress(d.O("look")); break;
                 case "chat": p?.Say(d.S("text")); break;
@@ -210,7 +225,7 @@ namespace Yam
         }
 
         /// Les autres personnes debout, et si elles marchent.
-        public List<(Vector2, bool)> Crowd(Personne who) => People.Values.Where(o => o != who && (o.State != "sit" && o.State != "drive" && o.State != "bus" || o.Settling)).Select(o => (o.Shown, o.Walking)).ToList();
+        public List<(Vector2, bool)> Crowd(Personne who) => People.Values.Where(o => o != who && o != who.Mate && (o.State != "sit" && o.State != "drive" && o.State != "bus" || o.Settling)).Select(o => (o.Shown, o.Walking)).ToList();
 
         Vector3 Focus()
         {
@@ -496,7 +511,7 @@ namespace Yam
             if (_pending == null) return;
             var todo = _pending.Value;
             _pending = null;
-            if (todo.action == "shake") { Approach(todo.id); return; }
+            if (todo.action == "duo") { Approach(todo.id); return; }
             if (todo.action == "car_enter") { EnterCar(); return; }
             if (todo.action == "bus_board") { _ = Partie.Act("bus_board", new Obj { ["id"] = todo.id }); return; }
             var res = await Partie.Act(todo.action, new Obj { ["uid"] = todo.uid });

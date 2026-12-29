@@ -1,0 +1,52 @@
+Béquilles|Crutches|Muletas|Stampelle|عكازان|松葉杖
+Déambulateur|Walker|Andador|Deambulatore|مشّاية|歩行器
+Canne de marche|Walking cane|Bastón|Bastone da passeggio|عصا مشي|杖
+Canne blanche|White cane|Bastón blanco|Bastone bianco|عصا بيضاء|白杖
+Appareils auditifs|Hearing aids|Audífonos|Apparecchi acustici|سماعات طبية|補聴器
+Aide à la marche|Walking aid|Ayuda para caminar|Ausilio per camminare|مساعد المشي|歩行の補助具
+Audition|Hearing|Audición|Udito|السمع|聴覚
+Mon avatar|My avatar|Mi avatar|Il mio avatar|شخصيتي|私のアバター
+Sans handicap|Without a disability|Sin discapacidad|Senza disabilità|دون إعاقة|障がいなし
+Avec handicap|With a disability|Con discapacidad|Con disabilità|مع إعاقة|障がいあり
+Préfère ne pas préciser|Prefer not to say|Prefiero no decirlo|Preferisco non dirlo|أفضّل عدم الإفصاح|回答しない
+Ce choix concerne seulement votre avatar. Aucune information médicale n'est demandée, et les autres joueurs ne voient pas votre réponse.|This choice is only about your avatar. No medical information is requested, and other players do not see your answer.|Esta elección solo afecta a tu avatar. No se pide ninguna información médica y los demás jugadores no ven tu respuesta.|Questa scelta riguarda solo il tuo avatar. Non viene chiesta alcuna informazione medica e gli altri giocatori non vedono la tua risposta.|هذا الاختيار يخص شخصيتك فقط. لا نطلب أي معلومات طبية، ولا يرى اللاعبون الآخرون إجابتك.|この選択はアバターだけのものです。医療情報は求めません。ほかのプレイヤーに回答は見えません。
+Dernière étape : choisissez pour votre avatar, puis entrez.|Last step: choose for your avatar, then enter.|Último paso: elige para tu avatar y entra.|Ultimo passo: scegli per il tuo avatar, poi entra.|الخطوة الأخيرة: اختر لشخصيتك ثم ادخل.|最後のステップです。アバターについて選んでから入ってください。
+Mon avatar : handicap et équipements|My avatar: disability and equipment|Mi avatar: discapacidad y equipamiento|Il mio avatar: disabilità e ausili|شخصيتي: الإعاقة والمعدات|私のアバター：障がいと補助具
+Handicap et équipements|Disability and equipment|Discapacidad y equipamiento|Disabilità e ausili|الإعاقة والمعدات|障がいと補助具
+Aider : pousser le fauteuil|Help: push the wheelchair|Ayudar: empujar la silla|Aiutare: spingere la carrozzina|مساعدة: دفع الكرسي|手伝う：車いすを押す
+Aider : marcher à côté|Help: walk alongside|Ayudar: caminar al lado|Aiutare: camminare accanto|مساعدة: المشي بجانبه|手伝う：となりを歩く
+Demander de l'aide|Ask for help|Pedir ayuda|Chiedere aiuto|طلب المساعدة|手伝いを頼む
+{0!} vous demande de pousser son fauteuil|{0!} asks you to push their wheelchair|{0!} te pide que empujes su silla|{0!} ti chiede di spingere la sua carrozzina|{0!} يطلب منك دفع كرسيه|{0!}さんが車いすを押してほしいそうです
+{0!} vous demande de marcher à ses côtés|{0!} asks you to walk alongside them|{0!} te pide que camines a su lado|{0!} ti chiede di camminare al suo fianco|{0!} يطلب منك المشي بجانبه|{0!}さんがとなりを歩いてほしいそうです
+{0!} vous propose de pousser votre fauteuil|{0!} offers to push your wheelchair|{0!} se ofrece a empujar tu silla|{0!} si offre di spingere la tua carrozzina|{0!} يعرض دفع كرسيك|{0!}さんがあなたの車いすを押すと言っています
+{0!} vous propose de marcher à côté de vous|{0!} offers to walk beside you|{0!} se ofrece a caminar a tu lado|{0!} si offre di camminare accanto a te|{0!} يعرض المشي بجانبك|{0!}さんがあなたのとなりを歩くと言っています
+{0!} vous demande de pousser son fauteuil.|{0!} asks you to push their wheelchair.|{0!} te pide que empujes su silla.|{0!} ti chiede di spingere la sua carrozzina.|{0!} يطلب منك دفع كرسيه.|{0!}さんが車いすを押してほしいそうです。
+{0!} vous demande de marcher à ses côtés.|{0!} asks you to walk alongside them.|{0!} te pide que camines a su lado.|{0!} ti chiede di camminare al suo fianco.|{0!} يطلب منك المشي بجانبه.|{0!}さんがとなりを歩いてほしいそうです。
+{0!} vous propose de pousser votre fauteuil.|{0!} offers to push your wheelchair.|{0!} se ofrece a empujar tu silla.|{0!} si offre di spingere la tua carrozzina.|{0!} يعرض دفع كرسيك.|{0!}さんがあなたの車いすを押すと言っています。
+{0!} vous propose de marcher à côté de vous.|{0!} offers to walk beside you.|{0!} se ofrece a caminar a tu lado.|{0!} si offre di camminare accanto a te.|{0!} يعرض المشي بجانبك.|{0!}さんがあなたのとなりを歩くと言っています。
+Chacun peut diriger, et chacun peut arrêter à tout moment.|Either of you can steer, and either can stop at any time.|Ambos pueden dirigir y ambos pueden parar en cualquier momento.|Entrambi potete guidare ed entrambi potete fermarvi in qualsiasi momento.|يمكن لكل منكما التوجيه، ويمكن لكل منكما التوقف في أي وقت.|どちらでも進む方向を決められ、いつでもやめられます。
+Vous poussez le fauteuil de {0!}|You are pushing {0!}'s wheelchair|Empujas la silla de {0!}|Stai spingendo la carrozzina di {0!}|أنت تدفع كرسي {0!}|{0!}さんの車いすを押しています
+Vous marchez à côté de {0!}|You are walking beside {0!}|Caminas al lado de {0!}|Cammini accanto a {0!}|أنت تمشي بجانب {0!}|{0!}さんのとなりを歩いています
+{0!} pousse votre fauteuil|{0!} is pushing your wheelchair|{0!} empuja tu silla|{0!} spinge la tua carrozzina|{0!} يدفع كرسيك|{0!}さんがあなたの車いすを押しています
+{0!} marche à côté de vous|{0!} is walking beside you|{0!} camina a tu lado|{0!} cammina accanto a te|{0!} يمشي بجانبك|{0!}さんがあなたのとなりを歩いています
+Demande envoyée à {0!}.|Request sent to {0!}.|Solicitud enviada a {0!}.|Richiesta inviata a {0!}.|تم إرسال الطلب إلى {0!}.|{0!}さんにお願いを送りました。
+L'aide se fait entre une personne debout et une personne en fauteuil roulant.|Help works between a standing person and a wheelchair user.|La ayuda es entre una persona de pie y una persona en silla de ruedas.|L'aiuto è tra una persona in piedi e una in carrozzina.|تكون المساعدة بين شخص واقف وشخص على كرسي متحرك.|手伝いは、立っている人と車いすの人の間でできます。
+Une aide est déjà en cours.|Someone is already helping.|Ya hay una ayuda en curso.|C'è già un aiuto in corso.|هناك مساعدة جارية بالفعل.|すでに手伝い中です。
+Commande du fauteuil|Wheelchair control|Mando de la silla|Comando della carrozzina|ذراع التحكم بالكرسي|車いすの操作レバー
+À droite|On the right|A la derecha|A destra|على اليمين|右側
+À gauche|On the left|A la izquierda|A sinistra|على اليسار|左側
+Fauteuils manuels|Manual wheelchairs|Sillas manuales|Carrozzine manuali|كراسٍ يدوية|手動車いす
+Fauteuils électriques|Electric wheelchairs|Sillas eléctricas|Carrozzine elettriche|كراسٍ كهربائية|電動車いす
+Fauteuil hybride, avec assistance électrique|Hybrid wheelchair, with electric assistance|Silla híbrida, con asistencia eléctrica|Carrozzina ibrida, con assistenza elettrica|كرسي هجين بمساعدة كهربائية|電動アシスト付きハイブリッド車いす
+C'est la personne en fauteuil qui conduit. Vous pouvez lui proposer de conduire.|The person in the wheelchair is driving. You can offer to drive.|Conduce la persona en silla de ruedas. Puedes ofrecerte a conducir.|Guida la persona in carrozzina. Puoi proporti di guidare.|الشخص الجالس على الكرسي هو من يقود. يمكنك أن تعرض عليه القيادة.|車いすの人が運転しています。代わりに運転を申し出ることができます。
+La personne en fauteuil conduit. Chacun peut arrêter à tout moment.|The person in the wheelchair drives. Either can stop at any time.|Conduce la persona en silla de ruedas. Ambos pueden parar en cualquier momento.|Guida la persona in carrozzina. Entrambi potete fermarvi in qualsiasi momento.|الشخص الجالس على الكرسي هو من يقود. ويمكن لكل منكما التوقف في أي وقت.|車いすの人が運転します。どちらからでも、いつでもやめられます。
+{0!} vous propose de conduire votre fauteuil|{0!} is offering to drive your wheelchair|{0!} se ofrece a conducir tu silla|{0!} si offre di guidare la tua carrozzina|{0!} يعرض عليك قيادة كرسيك|{0!}さんが車いすの運転を申し出ています
+{0!} vous propose de conduire votre fauteuil.|{0!} is offering to drive your wheelchair.|{0!} se ofrece a conducir tu silla.|{0!} si offre di guidare la tua carrozzina.|{0!} يعرض عليك قيادة كرسيك.|{0!}さんが車いすの運転を申し出ています。
+Votre main quitte le joystick. Vous reprenez le contrôle à tout moment, avec le bouton ou en choisissant vous-même où aller.|Your hand leaves the joystick. Take back control at any time, with the button or by choosing where to go yourself.|Tu mano deja el joystick. Recupera el control en cualquier momento, con el botón o eligiendo tú adónde ir.|La tua mano lascia il joystick. Riprendi il controllo in qualsiasi momento, con il pulsante o scegliendo tu dove andare.|تترك يدك عصا التحكم. يمكنك استعادة التحكم في أي وقت، بالزر أو باختيار وجهتك بنفسك.|手がジョイスティックから離れます。ボタンを押すか自分で行き先を選べば、いつでも操作を取り戻せます。
+Proposer de conduire|Offer to drive|Ofrecer conducir|Proponi di guidare|عرض القيادة|運転を申し出る
+Laisser conduire|Let them drive|Dejar conducir|Lascia guidare|السماح بالقيادة|運転を任せる
+Reprendre le contrôle|Take back control|Recuperar el control|Riprendi il controllo|استعادة التحكم|操作を取り戻す
+Rendre le contrôle|Give back control|Devolver el control|Restituisci il controllo|إعادة التحكم|操作を返す
+Vous conduisez le fauteuil de {0!}|You are driving the wheelchair of {0!}|Conduces la silla de {0!}|Stai guidando la carrozzina di {0!}|أنت تقود كرسي {0!}|運転中の車いす：{0!}
+{0!} conduit votre fauteuil|{0!} is driving your wheelchair|{0!} conduce tu silla|{0!} sta guidando la tua carrozzina|{0!} يقود كرسيك|{0!}さんがあなたの車いすを運転しています
+Arrêter|Stop|Parar|Ferma|إيقاف|やめる

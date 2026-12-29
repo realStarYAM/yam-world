@@ -31,6 +31,9 @@ namespace Yam
             Walking = true;
         }
 
+        /// Le temps passe sans avancer : le fauteuil pivote avant de repartir.
+        public void Wait(float delta) => _left -= delta;
+
         public void Reroute(List<Vector2> route) { _route = route; Stuck = 0; }
         public void Stop() { Walking = false; _route = new List<Vector2>(); }
 

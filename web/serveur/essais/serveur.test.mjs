@@ -1,6 +1,7 @@
 // node --test web/serveur/essais/ : comptes, monnaies, triche, présence et modération, sur un serveur local neuf.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ADULTE } from "./outils.mjs";
 import { demarrer } from "../../../Outils/web/local.mjs";
 import { create } from "../src/profil.js";
 import { Fusion } from "../src/fusion.js";
@@ -21,7 +22,7 @@ class Joueur {
   evs = []; n = 0; rep = new Map(); code = 0;
   static async neuf(nom) {
     const j = new Joueur();
-    Object.assign(j, await api("compte"));
+    Object.assign(j, await api("compte", ADULTE));
     await j.entrer();
     if (nom) { const r = await j.act("create_profile", { name: nom, look: create("x").look }); assert.ok(r.ok, r.error); }
     return j;
@@ -196,7 +197,7 @@ test("lieux, maison et véhicule", async () => {
 });
 
 test("partie hors ligne reprise une fois, avec un plafond", async () => {
-  const j = Object.assign(new Joueur(), await api("compte"));
+  const j = Object.assign(new Joueur(), await api("compte", ADULTE));
   const p = { ...create("local"), name: "Ancien", coins: 900000, iams: 40, books: { coins: { in: 900000, out: 0 }, iams: { in: 40, out: 0 } }, gifts: { bienvenue: 1 }, wear: ["triche"], blocked: { bot_1: "Bot" } };
   const r = await api("importer", { profil: p }, j.jeton);
   assert.deepEqual([r.coins, r.iams, r.plafond], [1000, 40, true]);
@@ -208,7 +209,7 @@ test("partie hors ligne reprise une fois, avec un plafond", async () => {
 });
 
 test("une partie hors ligne truquée n'apporte ni YVIP ni objet exclusif", async () => {
-  const j = Object.assign(new Joueur(), await api("compte"));
+  const j = Object.assign(new Joueur(), await api("compte", ADULTE));
   const p = { ...create("local"), name: "Truqueur", gifts: { bienvenue: 1 }, wear: ["vip_couronne", "fete_givre", "head_fleurs"], moves: ["vip_salut", "dance_robot"], furniture: { vip_trone: 5, fete_lanterne: 2, chaise: 3 }, vip: { until: 9e12, days: 9999, theme: "rgb_or", bubble: "or", card: "or" }, spins: [], missions: { active: [{ id: "potager", t0: 1, n: 999 }], done: {}, total: 99 } };
   p.home.floor = p.home.wall = 7;
   p.home.items = [{ uid: 1, item: "vip_trone", x: 2, y: 2, rot: 0 }, { uid: 2, item: "chaise", x: 6, y: 6, rot: 0 }];
@@ -222,7 +223,7 @@ test("une partie hors ligne truquée n'apporte ni YVIP ni objet exclusif", async
 });
 
 test("création de comptes et adresses IPv6 : les limites tiennent", async () => {
-  const creer = async (a) => (await fetch(l.adresse + "/api/compte", { method: "POST", body: "{}", headers: { "cf-connecting-ip": a } })).status;
+  const creer = async (a) => (await fetch(l.adresse + "/api/compte", { method: "POST", body: JSON.stringify(ADULTE), headers: { "cf-connecting-ip": a } })).status;
   const s = [];
   for (let i = 1; i <= 4; i++) s.push(await creer("2001:db8:1:2::" + i)); // même abonné, adresses différentes
   assert.deepEqual(s, [200, 200, 200, 429]);

@@ -448,6 +448,58 @@ namespace Yam
             for (int i = 0; i < s.N.Length; i++) s.N[i] = s.N[i].normalized;
         }
 
+        (Vector3 lips, Vector3 left, Vector3 right)? _mouth;
+
+        /// Milieu des lèvres et joues au repos, dans nos axes : trouvés sur le visage grâce aux formes de la bouche.
+        public (Vector3 lips, Vector3 left, Vector3 right) Mouth()
+        {
+            if (_mouth != null) return _mouth.Value;
+            var head = To.At(RestG[Bones["Head"]].p);
+            float k = Mathf.Max(Box.max.y - head.y, 0.1f) / 0.25f; // taille de la tête
+            var lips = head + new Vector3(0, 0.03f, 0.085f) * k;
+            Vector3 left = lips + new Vector3(0.04f, 0.015f, -0.02f) * k, right = lips + new Vector3(-0.04f, 0.015f, -0.02f) * k;
+            foreach (var name in new[] { "ou", "aa", "oh" })
+            {
+                if (!Data.Expressions.TryGetValue(name, out var e)) continue;
+                float sum = 0, high = 0;
+                Points face = null;
+                foreach (var b in e.Binds)
+                    foreach (var s in Surfs)
+                    {
+                        if (!(b.Node >= 0 && b.Node == s.Node || b.Mesh >= 0 && b.Mesh == s.MeshId) || s.Local(b.Index) is var m && m < 0) continue;
+                        var dp = s.Morphs[m].dp;
+                        float most = dp.Max(v => v.magnitude);
+                        if (most < 1e-5f) continue;
+                        var p = Points(s);
+                        for (int i = 0; i < dp.Length; i++)
+                        {
+                            float w = dp[i].magnitude / most;
+                            if (w < 0.35f || Mathf.Abs(p.V[i].x - head.x) > 0.05f * k) continue;
+                            sum += w;
+                            high += w * p.V[i].y;
+                            face = p;
+                        }
+                    }
+                if (sum <= 0) continue;
+                high /= sum;
+                // Point de la peau le plus en avant autour d'un endroit du visage.
+                Vector3 Skin(float x, float y, Vector3 by)
+                {
+                    var best = by;
+                    float z = float.NegativeInfinity;
+                    foreach (var v in face.V)
+                        if (Mathf.Abs(v.x - x) < 0.011f * k && Mathf.Abs(v.y - y) < 0.011f * k && v.z > z) (best, z) = (new Vector3(x, y, v.z), v.z);
+                    return best;
+                }
+                lips = Skin(head.x, high, new Vector3(head.x, high, lips.z));
+                left = Skin(head.x + 0.04f * k, high + 0.014f * k, lips + new Vector3(0.04f, 0.014f, -0.02f) * k);
+                right = Skin(head.x - 0.04f * k, high + 0.014f * k, lips + new Vector3(-0.04f, 0.014f, -0.02f) * k);
+                break;
+            }
+            _mouth = (lips, left, right);
+            return _mouth.Value;
+        }
+
         /// Sommets au repos dans nos axes, indices d'os du squelette.
         public Points Points(Nappe s)
         {

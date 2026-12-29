@@ -35,7 +35,7 @@ export const restore = (p) => { for (const k of ["coins", "iams"]) if (expected(
 
 export const create = (pid) => ({
   version: VERSION, id: pid, name: "", look: defaultLook(), coins: 0, iams: 0, gifts: {}, wear: [], furniture: copy(D.START_FURNITURE), home: defaultHome(),
-  world: "", blocked: {}, guided: true, ledger: [], books: { coins: page(0), iams: page(0) }, moves: [], orders: [], gift_days: [],
+  world: "", blocked: {}, guided: true, duos: 2, access: 0, ledger: [], books: { coins: page(0), iams: page(0) }, moves: [], orders: [], gift_days: [],
   vip: { until: 0, days: 0, theme: "", bubble: "", card: "" }, bigger: false, lots: [], spins: [], calendars: {}, missions: { active: [], done: {}, total: 0 }, favs: [], recent: [], contest: { week: 0, votes: [], entry: 0 },
   garage: defaultGarage(), day: 0, daily_done: false, iams_today: 0, event_today: 0, strikes: [], muted_until: 0,
 });
@@ -71,6 +71,8 @@ export function sanitize(raw, pid) {
   p.garage = cleanGarage(raw.garage);
   p.world = Worlds.includes(raw.world) ? raw.world : "";
   p.guided = bool(raw.guided, true);
+  p.duos = clamp(int(raw.duos, 2), 0, 2);
+  p.access = clamp(int(raw.access), 0, 3);
   for (const k of ["day", "iams_today", "event_today"]) p[k] = Math.max(0, int(raw[k]));
   p.daily_done = bool(raw.daily_done);
   p.strikes = arr(raw.strikes).filter(isNum);
@@ -133,7 +135,8 @@ export function rollDay(p, now) {
   Object.assign(p, { day, daily_done: false, iams_today: 0, event_today: 0 });
 }
 
-const LIMITS = { chat: [4, 0.5], quick: [4, 0.5], emote: [5, 1], move: [12, 6], run: [12, 6], car_move: [24, 15], car_hit: [5, 2], report: [3, 0.02], travel: [5, 0.5], create_profile: [6, 0.2], set_look: [6, 0.5], yamin_publier: [3, 0.01], yamin_commenter: [5, 0.1], yamin_ecrire: [8, 0.4], yamin_demander: [8, 0.02], yamin_chercher: [5, 0.2], yamin_billet: [4, 0.15], yamin_signaler: [4, 0.02], explorer: [8, 1.5], place_view: [8, 1], wheel_spin: [3, 0.1], mission_photo: [4, 0.2], home_size: [10, 1.5], yamin_lier: [5, 0.02], yamin_inviter: [5, 0.05], "*": [20, 8] };
+const LIMITS = {
+  duo: [8, 0.5], aide: [8, 0.5], aide_mode: [8, 0.5], chat: [4, 0.5], quick: [4, 0.5], emote: [5, 1], move: [12, 6], run: [12, 6], car_move: [24, 15], car_hit: [5, 2], report: [3, 0.02], travel: [5, 0.5], create_profile: [6, 0.2], set_look: [6, 0.5], yamin_publier: [3, 0.01], yamin_commenter: [5, 0.1], yamin_ecrire: [8, 0.4], yamin_demander: [8, 0.02], yamin_chercher: [5, 0.2], yamin_billet: [4, 0.15], yamin_signaler: [4, 0.02], explorer: [8, 1.5], place_view: [8, 1], wheel_spin: [3, 0.1], mission_photo: [4, 0.2], home_size: [10, 1.5], yamin_lier: [5, 0.02], yamin_inviter: [5, 0.05], "*": [20, 8] };
 /** Seau à jetons par catégorie d'action. */
 export class Debit {
   b = new Map();

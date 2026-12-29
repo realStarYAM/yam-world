@@ -370,7 +370,11 @@ namespace Yam
 
         void Seats()
         {
-            if (On && _view.People.TryGetValue(Data.S("id"), out var who) && who.State == "drive") who.Ride(M, _frame, _turn);
+            if (On && _view.People.TryGetValue(Data.S("id"), out var who) && who.State == "drive")
+            {
+                Look.Stick?.Drive(new Vector2(_turn * 2, Speed / 1.5f), Time.deltaTime);
+                who.Ride(M, _frame, _turn, Look, _pace);
+            }
             foreach (List<object> e in Data.L("riders") ?? new List<object>())
                 if (_view.People.TryGetValue((string)e[0], out var p) && p.State == "bus" && Obj.Int(e[1]) >= 0 && Obj.Int(e[1]) < M.Places.Length) p.TakePlace(M.Places[Obj.Int(e[1])], _frame);
         }

@@ -67,7 +67,9 @@
   "base",
   "jacket",
   "legs",
-  "neck"
+  "neck",
+  "aid",
+  "ear"
  ],
  "OPTIONAL_SLOTS": [
   "head",
@@ -76,7 +78,9 @@
   "chair",
   "jacket",
   "legs",
-  "neck"
+  "neck",
+  "aid",
+  "ear"
  ],
  "FASHION_SLOTS": [
   "base",
@@ -94,6 +98,9 @@
   "chair_wheels",
   "chair_light",
   "chair_glow",
+  "chair_side",
+  "aid",
+  "ear",
   "base",
   "jacket",
   "legs",
@@ -180,6 +187,7 @@
   "chair_wheels": 4,
   "chair_light": 10,
   "chair_glow": 3,
+  "chair_side": 2,
   "hair_mat": 8,
   "top_mat": 8,
   "bottom_mat": 8,
@@ -578,47 +586,81 @@
   "chair_ville": {
    "slot": "chair",
    "name": "Fauteuil de ville",
+   "price": 0,
+   "power": "manual"
+  },
+  "aid_bequilles": {
+   "slot": "aid",
+   "name": "Béquilles",
+   "price": 0
+  },
+  "aid_deambulateur": {
+   "slot": "aid",
+   "name": "Déambulateur",
+   "price": 0
+  },
+  "aid_canne": {
+   "slot": "aid",
+   "name": "Canne de marche",
+   "price": 0
+  },
+  "aid_canne_blanche": {
+   "slot": "aid",
+   "name": "Canne blanche",
+   "price": 0
+  },
+  "ear_appareils": {
+   "slot": "ear",
+   "name": "Appareils auditifs",
    "price": 0
   },
   "chair_sport": {
    "slot": "chair",
    "name": "Fauteuil sport",
-   "price": 0
+   "price": 0,
+   "power": "manual"
   },
   "chair_electrique": {
    "slot": "chair",
    "name": "Fauteuil électrique",
-   "price": 0
+   "price": 0,
+   "power": "electric"
   },
   "chair_rouge": {
    "slot": "chair",
    "name": "Électrique six roues",
-   "price": 0
+   "price": 0,
+   "power": "electric"
   },
   "chair_epilot": {
    "slot": "chair",
    "name": "Manuel et e-pilot",
-   "price": 0
+   "price": 0,
+   "power": "hybrid"
   },
   "chair_royal": {
    "slot": "chair",
    "name": "YAM Royal Comfort",
-   "price": 0
+   "price": 0,
+   "power": "manual"
   },
   "chair_cloud": {
    "slot": "chair",
    "name": "YAM Cloud Comfort",
-   "price": 0
+   "price": 0,
+   "power": "manual"
   },
   "chair_ichair": {
    "slot": "chair",
    "name": "YAM iChair Pro Max",
-   "price": 0
+   "price": 0,
+   "power": "manual"
   },
   "chair_q4": {
    "slot": "chair",
    "name": "YAM Q4 e-tron RS",
-   "price": 0
+   "price": 0,
+   "power": "electric"
   },
   "street_tee": {
    "slot": "top",
@@ -8329,6 +8371,9 @@
   "chair_wheels": 0,
   "chair_light": 0,
   "chair_glow": 0,
+  "chair_side": 0,
+  "aid": "",
+  "ear": "",
   "base": "base_mina",
   "jacket": "",
   "legs": "",

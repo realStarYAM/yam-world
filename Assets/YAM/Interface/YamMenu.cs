@@ -31,7 +31,7 @@ namespace Yam
                 ("social", "Social", new[]
                 {
                     E("amis", "friends", "Amis et meilleurs amis", () => YaminWindow("amis"), "demandes"), E("historique", "book", "Historique du chat", HistoryWindow, "messages"), E("liens", "heart", "YAM Links", () => YaminWindow("liens"), "famille jumeau frère sœur lien amitié"), E("prive", "lock", "Chat privé", () => YaminWindow("prive"), "conversation"),
-                    E("rapide", "chat", "Chat rapide", () => { CloseWindow(); if (!_phrases.Shown()) Toggle("phrases"); }, "phrases"), E("messagerie", "mail", "Messagerie", () => YaminWindow("messages"), "messages courrier"), E("yamin", "yamin", "YAMIN", () => YaminWindow(), "réseau social fil publications"),
+                    E("rapide", "chat", "Chat rapide", () => { CloseWindow(); if (Partie.Quiet) Toast(NoChat); else if (!_phrases.Shown()) Toggle("phrases"); }, "phrases"), E("messagerie", "mail", "Messagerie", () => YaminWindow("messages"), "messages courrier"), E("yamin", "yamin", "YAMIN", () => YaminWindow(), "réseau social fil publications"),
                 }),
                 ("explorer", "Explorer", new[]
                 {

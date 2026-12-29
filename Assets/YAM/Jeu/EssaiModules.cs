@@ -398,7 +398,7 @@ namespace Yam
             yield return Until(() => Find("Choisir") != null, "choix de l'ami");
             yield return Click("Choisir");
             yield return Until(() => H.Window.Query<Scene>().ToList().Count == 2 && H.Window.Query<Scene>().ToList().All(s => s.Avatar.Ready), "les deux avatars en relief", 25);
-            _check(Find("Couple virtuel")?.enabledSelf == false, "couple virtuel fermé");
+            _check(Find("Couple virtuel")?.enabledSelf == true, "couple virtuel ouvert entre adultes");
             yield return Click("Jumeau ou jumelle");
             yield return new Pause(0.6f);
             yield return Page("proposer un lien", "liens_proposer");

@@ -31,7 +31,7 @@ namespace Yam
                 "yvip" => Catalogue.Wear.Keys.Concat(Catalogue.Furniture.Keys).Concat(Catalogue.Moves.Keys).Where(Modules.VipItem),
                 "cars" => Voitures.All.Keys.Where(Sold),
                 "moves" => Catalogue.Moves.Keys.Where(id => !Modules.VipItem(id)),
-                "free" => Worn(w => w.I("price") == 0 && w.S("slot") != "base" && w.S("slot") != "chair"),
+                "free" => Worn(w => w.I("price") == 0 && w.S("slot") != "base" && w.S("slot") != "chair" && w.S("slot") != "aid" && w.S("slot") != "ear"),
                 _ => Catalogue.Wear.Keys.Concat(Catalogue.Moves.Keys).Concat(Voitures.All.Keys).Where(id => Catalogue.Price(id) != 0).Concat(Catalogue.Furniture.Keys).Where(id => Profil.Count(Partie.Profile, id) > 0),
             };
             return l.OrderBy(id => Catalogue.Price(id)).ToList();

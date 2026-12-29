@@ -7,7 +7,7 @@ const l = [];
 for (let i = 0; i < 90; i++) {
   const id = "joueur" + i, p = P.create(id);
   p.name = "Joueur " + i;
-  m.connect(id, p); m.execute(id, "hello", {}); m.execute(id, "travel", { room: ["plaza", "cafe", "city"][i % 3] });
+  m.connect(id, p, false, "1990-05-17"); m.execute(id, "hello", {}); m.execute(id, "travel", { room: ["plaza", "cafe", "city"][i % 3] });
   l.push(id);
 }
 const durees = [];

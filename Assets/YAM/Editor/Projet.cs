@@ -50,11 +50,11 @@ namespace Yam.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "YAM World";
             PlayerSettings.companyName = "YAMWORLD";
-            PlayerSettings.bundleVersion = "0.7.2";
+            PlayerSettings.bundleVersion = "0.7.3";
             Police();
             Themes();
             Icones();
-            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 72);
+            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 73);
             PlayerSettings.Android.forceInternetPermission = true; // musiques lues sur Internet, à la demande
             // L'introduction du jeu montre déjà le logo Unity : l'écran automatique ferait doublon.
             PlayerSettings.SplashScreen.show = false;
@@ -86,7 +86,7 @@ namespace Yam.EditorTools
             // Relevé à la première compilation sur Mac : équipe, signature automatique et numéro de construction.
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             PlayerSettings.iOS.appleDeveloperTeamID = "5R6NU5XNFU";
-            if (PlayerSettings.iOS.buildNumber == "0" || PlayerSettings.iOS.buildNumber == "1") PlayerSettings.iOS.buildNumber = "60";
+            if (!int.TryParse(PlayerSettings.iOS.buildNumber, out int build) || build < 73) PlayerSettings.iOS.buildNumber = "73";
             // Le sélecteur de fichiers utilise UTTypeItem et YAM Camera la photothèque : leurs frameworks doivent être liés.
             if (AssetImporter.GetAtPath("Assets/Plugins/iOS/YamFichiers.mm") is PluginImporter native && native.GetPlatformData(BuildTarget.iOS, "FrameworkDependencies") != "UniformTypeIdentifiers;Photos;")
             {

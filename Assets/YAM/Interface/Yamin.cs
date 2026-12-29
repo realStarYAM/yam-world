@@ -344,6 +344,7 @@ namespace Yam
                     if (t.Trim() == "" || await Ask("commenter", ("id", id), ("texte", t)) == null) return;
                     Comments();
                 }
+                if (Partie.Quiet) { talk.Put(Ui.Para(Hud.NoChat, 14)); return; }
                 if (Partie.Profile.B("guided")) { talk.Put(Phrases(Say)); return; }
                 TextField f = null;
                 f = Ui.Field("Écrire un commentaire", 400, () => Say(f.value)).Grow();
@@ -384,7 +385,8 @@ namespace Yam
             go = Ui.Button("Publier", () => Send(text), true);
             go.style.minWidth = 140;
             if (photo != "") _page.Put(new Photo(photo, Fenetre.Low ? 210 : 360, Fenetre.Low ? 120 : 210) { name = "photo choisie" });
-            if (Partie.Profile.B("guided"))
+            if (Partie.Quiet) _page.Put(Ui.Para("Avant 16 ans, une photo se publie sans texte."));
+            else if (Partie.Profile.B("guided"))
             {
                 var chosen = Ui.Label("Choisissez une phrase", 16, 600);
                 _page.Put(Ui.Para("Chat guidé actif : choisissez une phrase, ou publiez la photo seule."), chosen, Phrases(t => { text = t; chosen.Words(t); }));
@@ -466,6 +468,7 @@ namespace Yam
 
         async void Talks(bool last = false)
         {
+            if (Partie.Quiet) { _page.Put(Card(Ui.Para(Hud.NoChat))); return; }
             _heard = _ => Go("messages");
             var d = await Open("conversations");
             if (d == null) return;
@@ -491,6 +494,7 @@ namespace Yam
         async void Talk(string id)
         {
             _talk = id;
+            if (Partie.Quiet) { _page.Put(Card(Ui.Para(Hud.NoChat))); return; }
             var d = await Open("messages", ("id", id), ("avant", 0));
             if (d == null) return;
             CountAgain();
@@ -602,7 +606,7 @@ namespace Yam
             var top = new Banniere(d.I("banniere"), Wide, Fenetre.Low ? 70 : 130);
             var text = Ui.Col(3, Named(d, 24), d.S("role") == "admin" ? Ui.Label(me ? "ADMIN · YVIP permanent" : "ADMIN", 14, 700, "prune") : me && d.I("jours") > 0 ? Ui.Label($"YVIP : encore {Many(d.I("jours"), "jour")}", 14, 700, "prune") : null, Ui.Row(10, State(me ? d.S("statut") : d.S("presence")), Ui.Label("Niveau " + d.I("niveau"), 14, 700, "prune"), d.B("ouvert") ? Ui.Label($"{Many(d.I("amis"), "ami")} · {Many(d.I("publications"), "publication")}", 14, 500, "doux") : null));
             var acts = Ui.Flow(8);
-            if (me) acts.Put(Ui.Button("Modifier mon profil", () => Go("reglages"), true), Ui.Button("Changer d'avatar", () => _hud.Open("studio")), Ui.Button("Mes albums", () => Go("albums")), Ui.Button("Mes liens", () => Go("liens")), Ui.Button("Mon YVIP", () => _hud.VipWindow()));
+            if (me) acts.Put(Ui.Button("Modifier mon profil", () => Go("reglages"), true), Ui.Button("Changer d'avatar", () => _hud.Open("studio")), Ui.Button("Handicap et équipements", () => _hud.AccessWindow()), Ui.Button("Mes albums", () => Go("albums")), Ui.Button("Mes liens", () => Go("liens")), Ui.Button("Mon YVIP", () => _hud.VipWindow()));
             else
             {
                 void Then(string a, params (string, object)[] f) => _ = Next(a, f);
@@ -665,7 +669,8 @@ namespace Yam
             }
             Bans();
             _page.Put(Ui.Row(8, Ui.IconButton("left", "Retour à mon profil", () => Go("profil")), Ui.Label("Modifier mon profil", 20, 700)), Ui.Label("Statut", 16, 700), Ui.Segments(new[] { "en_ligne", "absent", "occupe", "invisible" }.Select(s => (s, States[s].name)), d.S("statut"), s => { d["statut"] = s; Save(); }, 40), Ui.Para("Occupé : les nouvelles arrivent sans message à l'écran. Invisible : vos amis vous voient hors ligne.", 14), Ui.Label("Biographie", 16, 700));
-            if (Partie.Profile.B("guided")) _page.Put(Ui.Para("Le chat guidé est actif : la biographie se choisit parmi les phrases prêtes."), Phrases(t => { d["bio"] = t; Save(); }));
+            if (Partie.Quiet) _page.Put(Ui.Para(Hud.NoChat, 14));
+            else if (Partie.Profile.B("guided")) _page.Put(Ui.Para("Le chat guidé est actif : la biographie se choisit parmi les phrases prêtes."), Phrases(t => { d["bio"] = t; Save(); }));
             else
             {
                 var bio = Writing("Quelques mots sur vous", 160);

@@ -33,8 +33,24 @@ namespace Yam
             if (head != "" && !Tenues.Piece(head).ContainsKey("parts")) Hang(m, "Head", Headwear(head, Cloth(look, "head_color"), Radii[Mathf.Clamp(look.I("face_shape"), 0, 3)]), Hat(o, head, hair));
             if (face == "face_rondes" || face == "face_soleil" || face == "vip_lunettes") Hang(m, "Head", Glasses(o, face != "face_rondes", face == "vip_lunettes" ? Catalogue.Col("f0c95a") : Cloth(look, "face_color"), face == "vip_lunettes" ? "gold" : "gloss"), Matrix4x4.identity);
             else if (face == "face_etoile") Hang(m, "Head", StarGlasses(o, Cloth(look, "face_color")), Matrix4x4.identity);
+            if (look.S("ear") == "ear_appareils") Hang(m, "Head", Hearing(o, Catalogue.Col("CLOTH_COLORS", look.I("chair_color"))), Matrix4x4.identity);
             if (back == "back_cape") Hang(m, Chest(m), Cape(o, Cloth(look, "back_color")), Matrix4x4.identity);
             else if (back != "") Hang(m, Chest(m), Back(back, Cloth(look, "back_color")), Spine(o));
+        }
+
+        /// Contours d'oreille colorés, avec leur fil jusqu'à l'oreille.
+        static Forme Hearing(Tenue o, Color col)
+        {
+            var g = new Forme();
+            var box = o.M.Head;
+            float side = box.Size.x * 0.5f, y = o.M.Eye.y, z = box.Center.z - 0.012f;
+            for (int s = -1; s < 2; s += 2)
+            {
+                g.Tube("gloss", new[] { new Vector3((side + 0.004f) * s, y - 0.022f, z - 0.026f), new Vector3((side + 0.006f) * s, y + 0.006f, z - 0.026f), new Vector3((side + 0.006f) * s, y + 0.026f, z - 0.014f) }, new[] { 0.0085f, 0.0085f, 0.006f }, col, 10);
+                g.Tube("gloss", new[] { new Vector3((side + 0.006f) * s, y + 0.026f, z - 0.014f), new Vector3((side + 0.012f) * s, y + 0.026f, z + 0.004f), new Vector3((side + 0.012f) * s, y - 0.006f, z + 0.01f) }, new[] { 0.0035f, 0.0025f, 0.0025f }, Light(col, 0.4f), 6);
+                g.Ball("gloss", new Vector3((side + 0.008f) * s, y - 0.008f, z + 0.008f), Vector3.one * 0.006f, col, null, 8);
+            }
+            return g;
         }
 
         static string Chest(Corps m) => m.Bones.ContainsKey("UpperChest") ? "UpperChest" : m.Bones.ContainsKey("Chest") ? "Chest" : "Spine";

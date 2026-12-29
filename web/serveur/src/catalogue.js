@@ -69,6 +69,8 @@ export function cleanLook(raw, owned) {
     else if (w && w.slot === slot && (w.price === 0 || owned.includes(id))) look[slot] = id;
     else return null;
   }
+  // Un fauteuil roulant remplace les béquilles, le déambulateur ou la canne.
+  if (look.chair !== "") look.aid = "";
   return look;
 }
 export const defaultLook = () => copy(data.DEFAULT_LOOK);

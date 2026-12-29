@@ -1,6 +1,15 @@
 # Bilan et reste à faire
 
-État au 29 décembre 2026. La v0.7.2 est en ligne : <https://yam-world.yam-world.workers.dev>.
+État au 29 décembre 2026, v0.7.3 : <https://yam-world.yam-world.workers.dev>.
+
+## Fait et vérifié dans la v0.7.3
+
+- Âge et droits, interactions à deux, étape « Accessibilité », aide entre joueurs, trois catégories de fauteuils, deux conduites : voir `AGES.md` et `ACCESSIBILITE.md`.
+- Serveur : 101 essais sur 101. Règles hors ligne : 1170 vérifications, 0 échec.
+- Sous Windows, sans échec : création, studio, boutique, thèmes, liens, rôles, modération, YAMIN, gestes, VRoid Hub (faux serveur pixiv), jeu en ligne, format téléphone, six langues.
+- Mains et commandes mesurées sur les neuf fauteuils, à l'arrêt, en marche et en tournant. Pour la conduite assistée, 50 trajets au hasard par essai, sans blocage.
+- Aide entre joueurs rejouée en format téléphone, en arabe et en japonais. Écrans de l'âge rejoués en arabe.
+- Edge : création, âge, interactions à deux et aide.
 
 ## Fait et vérifié dans la v0.7.2
 
@@ -16,13 +25,13 @@
 - Dans Edge sans fenêtre, le niveau des effets sonores ne se mesure pas : trois vérifications de `contacts` y échouent. Elles passent sous Windows.
 - Les traductions n'ont pas été relues par des personnes dont c'est la langue.
 - Le bannissement vise un compte, pas un appareil. La notification de l'administrateur s'affiche dans le jeu, pas sur le téléphone fermé.
-- Les applications Android et iOS n'ont pas été recompilées : elles gardent les anciens écrans et les anciennes voix. Le serveur y refuse quand même une personne bannie.
+- Une application plus ancienne que la v0.7.3 ne peut plus créer de compte en ligne : le serveur demande de mettre le jeu à jour.
 - Un compte d'essai vide, « Milo 838 », est resté sur le site public.
 - L'essai `contacts` (ancien `voix`) dépend du trajet au hasard d'un habitant : un échec, puis deux passages sans échec, sans changement du code.
 - L'essai `yamin` attendait dans Edge quand le navigateur perdait le focus : défaut de l'outil d'essai, corrigé.
 - Dans le navigateur, la musique ne joue pas sans réseau si elle n'a jamais été téléchargée.
 - Unity ne compile que si Unity Hub est ouvert et connecté : il fournit la licence.
-- Les applications Android et iOS de la v0.7.0 contiennent l'adresse du serveur public, mais leur jeu en ligne n'a pas encore été essayé sur un vrai appareil.
+- Les applications Android et iOS contiennent l'adresse du serveur public, mais leur jeu en ligne n'a pas encore été essayé sur un vrai appareil.
 
 ## Jamais essayé
 
@@ -31,7 +40,7 @@ Vrais téléphones et tablettes, Chrome, Firefox, Safari, la compilation du proj
 ## Décisions et actions du propriétaire
 
 - Essayer l'APK sur un vrai téléphone Android.
-- Choisir un moyen de vérifier l'âge : le lien « couple virtuel » reste fermé d'ici là.
+- L'âge est déclaré, pas vérifié. Décider si un accord parental est demandé avant 15 ans : voir `AGES.md`.
 - Relire les prix, les récompenses et les chances de la roue, proposés par défaut.
 - Contrôler les dates de Ramadan et de l'Aïd, qui peuvent varier d'un jour.
 

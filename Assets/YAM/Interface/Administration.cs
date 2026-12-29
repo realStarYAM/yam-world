@@ -127,6 +127,16 @@ namespace Yam
             }, true);
             w.Body.Put(Ui.Label("Récompense", 17, 700), Ui.Flow(8, yams, iams, days, thing), found, Ui.Row(8, why, give));
 
+            var age = new Naissance();
+            var cause = Ui.Field("Raison de la correction", 200, null).Grow();
+            w.Body.Put(Ui.Label("Âge déclaré", 17, 700), Ui.Para(Brackets[p.S("age")], 15, ""), Ui.Row(8, age, Ui.Col(6, cause, Sure("Corriger l'âge", async () =>
+            {
+                if (!(age.Value is DateTime at)) { Toast("Cette date de naissance n'existe pas.", "error"); return; }
+                if (await Admin("age", ("id", id), ("naissance", Iso(at)), ("raison", cause.value.Trim())) == null) return;
+                Toast("C'est fait, et inscrit au journal.");
+                if (Window == w) PlayerWindow(id);
+            })).Grow()));
+
             if (!chief)
             {
                 var reason = Ui.Field("Raison, montrée à la personne", 300, null).Grow();

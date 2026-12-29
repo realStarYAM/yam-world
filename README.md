@@ -1,4 +1,4 @@
-# YAM World v0.7.2 — Unity Edition
+# YAM World v0.7.3 — Unity Edition
 
 Monde social en 3D, en français, anglais, arabe, japonais, italien et espagnol, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie. Le jeu fonctionne hors ligne ; le jeu en ligne, avec un compte sans e-mail ni mot de passe, est ouvert à l'adresse officielle **<https://yam-world.yam-world.workers.dev>**. Publication : [docs/WEB.md](docs/WEB.md).
 
@@ -79,7 +79,7 @@ Sans rien maintenir : l'allure automatique garde la vitesse choisie, et « Un cl
 
 Le bouton Expressions ouvre deux pages, Gestes et Danses. En fauteuil roulant, le haut du corps danse ; les danses au sol y sont remplacées par la danse du fauteuil.
 
-Pour serrer la main de quelqu'un, cliquez sur cette personne puis sur « Serrer la main ». Le geste ne se fait que si elle accepte.
+Pour serrer la main, faire un câlin ou danser avec quelqu'un, cliquez sur cette personne puis choisissez. Le geste ne se fait que si elle accepte. Les droits selon l'âge sont dans [docs/AGES.md](docs/AGES.md). Fauteuils, aides et conduite assistée : [docs/ACCESSIBILITE.md](docs/ACCESSIBILITE.md).
 
 ## Téléphones et tablettes
 

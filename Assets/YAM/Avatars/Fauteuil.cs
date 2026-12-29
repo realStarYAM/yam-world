@@ -45,7 +45,7 @@ namespace Yam
     {
         const float Height = 0.47f; // assise à la hauteur des genoux : les cuisses reposent à plat
         public readonly GameObject Root;
-        public readonly bool Powered;
+        public readonly bool Powered, Manual; // ni l'un ni l'autre : hybride, assistance électrique au guidon
         readonly List<(Transform t, float r)> _wheels = new List<(Transform, float)>();
         readonly List<Object> _mine = new List<Object>();
         readonly string _kind;
@@ -64,7 +64,8 @@ namespace Yam
             Root = new GameObject("Fauteuil");
             Root.transform.SetParent(parent, false);
             _kind = look.S("chair");
-            Powered = _kind != "chair_sport" && _kind != "chair_ville";
+            Powered = Monde.Power(_kind) == "electric";
+            Manual = Monde.Manual(_kind);
             _light = look.I("chair_light");
             _glow = look.I("chair_glow");
             if (_light > 0)
@@ -79,12 +80,75 @@ namespace Yam
                 _look.Colors(Catalogue.Col("CLOTH_COLORS", look.I("chair_color")), Catalogue.Col("CLOTH_COLORS", look.I("chair_seat")));
             }
             else Draw(look);
+            bool left = look.I("chair_side") == 1;
+            if (_stick != null) _stick.Left = left;
+            // Un modèle importé n'est mesurable et réglable qu'une fois chargé.
+            void Fit()
+            {
+                if (Root == null) return;
+                _look.Left = left;
+                if (!Powered && _bar == null && _look.M.Seat?.Push == null) Unfold(Catalogue.Col("5a4a58"), 0.19f, 0.66f, -0.3f);
+                Measure();
+            }
+            if (_look != null && !_look.Ready) _look.Dressed += Fit;
+            else if (_look != null) Fit();
             Shine();
+            Measure();
+        }
+
+        Manette _stick;
+        public Manette Stick => _look != null ? _look.Stick : _stick;
+        /// Poignée du joystick en ce moment, dans nos axes.
+        Vector3? Knob => Stick == null ? (Vector3?)null : Rep.V(Root.transform.InverseTransformPoint(Stick.Knob));
+
+        GameObject _bar; // poignées repliables du fauteuil sport, sorties quand quelqu'un pousse
+        public bool Towed { set { if (_bar != null) _bar.SetActive(value); } }
+
+        /// Poignées de poussée, dans nos axes : écart, hauteur, recul.
+        /// Électrique avec de vraies poignées arrière : l'accompagnateur conduit de là. Sinon il reste à côté.
+        public bool Rear => Powered && (_look == null || _look.M.Seat?.Push != null);
+        public bool Flat => _look?.M.Seat?.Flat == true; // mains à plat sur le dossier
+        public Vector3 Handles => _look?.M.Seat?.Push is Vector3 own ? own : _kind != "chair_sport" && _look == null ? new Vector3(0.2f, Height + 0.495f, -0.32f) : _look == null ? new Vector3(0.2f, 0.93f, -0.31f) : new Vector3(0.19f, 0.93f, -0.4f);
+
+        /// Poignées dépliées au-dessus du dossier, pour pousser sans se courber.
+        void Unfold(Color frame, float x, float low, float back)
+        {
+            var g = new Forme();
+            var h = Handles;
+            for (int s = -1; s < 2; s += 2)
+            {
+                g.Tube("metal", new[] { new Vector3(x * s, low, back), new Vector3(x * s, h.y - 0.02f, h.z + 0.045f), new Vector3(x * s, h.y - 0.005f, h.z + 0.03f) }, new[] { 0.012f, 0.012f, 0.012f }, frame, 8);
+                g.Tube("plastic", new[] { new Vector3(x * s, h.y - 0.005f, h.z + 0.04f), new Vector3(x * s, h.y, h.z - 0.06f) }, new[] { 0.018f, 0.02f }, Catalogue.Col("35263d"), 8);
+            }
+            _bar = Show(Root.transform, g).gameObject;
+            _bar.SetActive(false);
+        }
+
+        /// Encombrement au sol, dans nos axes : gauche-droite, puis arrière-avant.
+        public Rect Box { get; private set; }
+
+        void Measure()
+        {
+            Vector2 lo = Vector2.one * 9, hi = -lo;
+            foreach (var f in Root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (f.name == "Halo" || f.sharedMesh == null) continue;
+                var m = Root.transform.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                var b = f.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = Rep.V(m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+                    lo = Vector2.Min(lo, new Vector2(p.x, p.z));
+                    hi = Vector2.Max(hi, new Vector2(p.x, p.z));
+                }
+            }
+            Box = lo.x > hi.x ? new Rect(-0.3f, -0.35f, 0.6f, 0.9f) : Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
         }
 
         public void Free()
         {
             foreach (var o in _mine) Object.Destroy(o);
+            _stick?.Free();
             Object.Destroy(Root);
         }
 
@@ -96,10 +160,11 @@ namespace Yam
                 // Les bords de l'assise partent de la place du bassin, le reste du centre du fauteuil.
                 var c = _look.M.Seat;
                 var s = new Assise { Top = c.Cushion + 0.015f, Front = c.At.y + c.Front - 0.04f, Back = c.At.y + c.Back, Lean = c.Lean, Wheel = new Vector3(0.285f, 0.31f, -0.08f) };
+                if (c.Rim is Vector4 rim) (s.Wheel, s.WheelR, s.Stroke) = (rim, rim.w + 0.04f, c.Stroke);
                 s.Foot = c.Foot;
                 s.Arm = c.Arm;
                 s.Wall = c.Wall;
-                if (c.Stick != null) s.Stick = c.Stick;
+                if (c.Stick != null) s.Stick = Knob ?? c.Stick;
                 else if (c.Helm != null) (s.Hold, s.HoldR, s.Bar) = (c.Helm, c.HelmR, true);
                 return s;
             }
@@ -107,7 +172,7 @@ namespace Yam
 
         static readonly Appui Tall = new Appui(0.21f, 0.5f, -0.14f, -0.195f, 0.95f, -0.203f, -0.259f), Short = new Appui(0.21f, 0.5f, -0.153f, -0.208f, 0.77f, -0.192f, -0.247f);
 
-        Assise Drawn => new Assise { Wall = _kind == "chair_sport" ? Short : Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Stick = Powered ? new Vector3(-0.225f, Height + 0.28f, 0.14f) : (Vector3?)null, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
+        Assise Drawn => new Assise { Wall = _kind == "chair_sport" ? Short : Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Stick = Knob, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
 
         public void Roll(float distance)
         {
@@ -156,11 +221,10 @@ namespace Yam
             if (Powered)
             {
                 g.Box("plastic", new Vector3(0, 0.25f, -0.03f), new Vector3(0.32f, 0.2f, 0.36f), dark, 0.04f);
-                g.Drum("metal", new Vector3(-0.225f, Height + 0.18f, 0.14f), 0.02f, 0.06f, Catalogue.Col("5a4a58"));
-                g.Ball("gloss", new Vector3(-0.225f, Height + 0.265f, 0.14f), Vector3.one * 0.026f, Catalogue.Col("d6452f"), null, 10);
-                g.Ball("glow_7ee08a", new Vector3(-0.225f, Height + 0.195f, 0.06f), new Vector3(0.01f, 0.006f, 0.01f), Color.white, null, 6);
+                _stick = new Manette(Root.transform, new Vector3(-0.225f, Height + 0.265f, 0.12f));
             }
             Show(Root.transform, g);
+            if (sport) Unfold(frame, 0.2f, 0.74f, -0.245f);
             float big = Powered ? 0.19f : 0.31f;
             for (int s = -1; s < 2; s += 2)
             {
