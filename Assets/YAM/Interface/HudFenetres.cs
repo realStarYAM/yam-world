@@ -390,9 +390,6 @@ namespace Yam
                 Pref("Musique", "Island Discovery le jour, Cozy Night Loop la nuit, et les titres du lecteur musical.", "music"),
                 Ui.Button("Ouvrir le lecteur musical", MusicWindow),
                 Ui.Slider("Volume musique", 0, 1, (float)Reglages.F("music_volume"), v => Reglages.Put("music_volume", System.Math.Round(v, 2))),
-                Pref("Réactions vocales", "Les avatars préviennent devant un obstacle et sursautent quand un fauteuil roulant les frôle, avec sous-titres.", "voices"),
-                Ui.Slider("Volume des voix", 0, 1, (float)Reglages.F("voice_volume"), v => Reglages.Put("voice_volume", System.Math.Round(v, 2))),
-                Ui.Col(4, Ui.Label("Voix de mon avatar", 16, 700), VoiceChoice(Partie.Profile.O("look"))),
                 Ui.Slider("Jingle d'ouverture", 0, 1, (float)Reglages.F("jingle"), v => Reglages.Put("jingle", System.Math.Round(v, 2))),
                 Ui.Para(Appareil.Mobile ? "Tout le jeu se fait avec un seul doigt : chaque geste à deux doigts a son bouton. Gardez le doigt posé sur un bouton pour lire son nom. Pour écrire, touchez un champ : le clavier de votre appareil s'ouvre." : "Tout le jeu se fait à la souris. Pour écrire sans clavier, utilisez le clavier visuel de votre système.", 14));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -403,13 +400,6 @@ namespace Yam
             }));
 #endif
         }
-
-        /// Profil vocal de notre avatar, que l'on entend en le choisissant.
-        public static VisualElement VoiceChoice(Obj look) => Ui.Segments(new[] { ("auto", "Selon l'avatar"), ("F", "Féminine"), ("M", "Masculine") }, Reglages.S("voice"), v =>
-        {
-            Reglages.Put("voice", v);
-            Jeu.Voix.Sample(v == "auto" ? Tenues.Voice(look) : v);
-        }, 36);
 
         void AboutTab(Pile body)
         {

@@ -16,7 +16,7 @@
 
 ## Limites connues
 
-- L'essai `voix` dépend du trajet au hasard d'un habitant : un échec, puis deux passages sans échec, sans changement du code.
+- L'essai `contacts` (ancien `voix`) dépend du trajet au hasard d'un habitant : un échec, puis deux passages sans échec, sans changement du code.
 - L'essai `yamin` attendait dans Edge quand le navigateur perdait le focus : défaut de l'outil d'essai, corrigé.
 - Dans le navigateur, la musique ne joue pas sans réseau si elle n'a jamais été téléchargée.
 - Unity ne compile que si Unity Hub est ouvert et connecté : il fournit la licence.

@@ -30,8 +30,6 @@ namespace Yam
         }
 
         static Obj Base(Obj look) => Book.O("bases").O(look.S("base")) ?? Book.O("bases").O("base_mina") ?? new Obj { ["sex"] = "F", ["file"] = "avatars/mina" };
-        /// Voix prévue avec l'avatar : F ou M.
-        public static string Voice(Obj look) => Base(look).S("sex") == "M" ? "M" : "F";
         public static string BaseFile(Obj look) => Path.Combine(Catalogue.Root, Base(look).S("file") + ".vrm");
         static string Shipped(object v, string sex) => v is string s && Path.IsPathRooted(s) ? s : Path.Combine(Catalogue.Root, (v is Obj o ? o.S(sex) : v + "") + ".vrm");
         public static Obj Piece(string id) => id.StartsWith("p:") ? Penderie.Piece(id) ?? None : Book.O("pieces").O(id) ?? None;

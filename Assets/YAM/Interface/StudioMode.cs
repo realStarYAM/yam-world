@@ -289,8 +289,6 @@ namespace Yam
                 _body.Put(Ui.Swatches(Colors("SKINS"), Look.I("skin"), i => Put("skin", i)));
                 Title("Yeux");
                 _body.Put(Ui.Swatches(Colors("EYE_COLORS"), Look.I("eye_color"), i => Put("eye_color", i)));
-                Title("Voix");
-                _body.Put(Hud.VoiceChoice(Look));
                 if (!_creating) _body.Put(Ui.Button("Avatars importés : YAM Avatar Studio", Hud.Me.StudioWindow));
                 return;
             }

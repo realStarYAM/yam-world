@@ -539,7 +539,7 @@ namespace Yam
 
         // --- Noms et paroles au-dessus des personnes ------------------------------------------------------
 
-        class Etiquette { public Label Tag, Bubble, Sub; public Icone Vip; public float Left, SubLeft; public bool Behind; }
+        class Etiquette { public Label Tag, Bubble; public Icone Vip; public float Left; public bool Behind; }
         readonly Dictionary<string, Etiquette> _tags = new Dictionary<string, Etiquette>();
 
         void Bubble(string pid, string text)
@@ -550,15 +550,6 @@ namespace Yam
             if (World.People.TryGetValue(pid, out var who) && who.Vip) Yvip.Paint(e.Bubble, who.Role == "admin" ? Roles.AdminBubble : Modules.Vip("bubbles", who.Bubble) ?? Modules.Vip("bubbles", "or"));
             _names.Add(e.Bubble);
             e.Left = 3.5f + text.Length * 0.05f;
-        }
-
-        /// Sous-titre d'une réaction vocale. Affiché même sans le son, et sans remplacer un message du chat.
-        public void Subtitle(string pid, string text)
-        {
-            if (!_tags.TryGetValue(pid, out var e)) return;
-            e.Sub?.RemoveFromHierarchy();
-            _names.Add(e.Sub = Ui.Label(text, 15, 600).Class("parole", "sous-titre"));
-            e.SubLeft = 3;
         }
 
         readonly List<(Personne who, Rect box, float far)> _bodies = new List<(Personne, Rect, float)>();
@@ -612,7 +603,6 @@ namespace Yam
                 _tags[id].Tag.RemoveFromHierarchy();
                 _tags[id].Vip.RemoveFromHierarchy();
                 _tags[id].Bubble?.RemoveFromHierarchy();
-                _tags[id].Sub?.RemoveFromHierarchy();
                 _tags.Remove(id);
             }
             var cam = World.Rig.Cam;
@@ -631,13 +621,13 @@ namespace Yam
                 var foot = p.transform.position;
                 foot.y = 0;
                 bool hidden = p.State == "drive" && p.IsMe || cam.WorldToScreenPoint(foot + Vector3.up).z <= 0;
-                void Put(Label l, Vector3 at, float dy, float up = 0)
+                void Put(Label l, Vector3 at, float dy)
                 {
                     l.Show(!hidden);
                     if (hidden || float.IsNaN(l.layout.width)) return;
                     var q = ToPanel(cam.WorldToScreenPoint(at));
                     l.style.left = Mathf.Round(q.x - l.layout.width * 0.5f);
-                    l.style.top = Mathf.Round(q.y + (dy < 0 ? -l.layout.height - (float.IsNaN(up) ? 0 : up) : dy));
+                    l.style.top = Mathf.Round(q.y + (dy < 0 ? -l.layout.height : dy));
                 }
                 Put(e.Tag, foot, 6);
                 // Le nom d'une personne cachée derrière une autre passerait devant celle-ci. Le sien et les paroles restent toujours affichés.
@@ -646,13 +636,6 @@ namespace Yam
                 e.Vip.Show(p.Vip && e.Tag.Shown());
                 (e.Vip.style.left, e.Vip.style.top) = (e.Tag.style.left.value.value - 23, e.Tag.style.top.value.value + 1);
                 var over = foot + Vector3.up * (ride ? 1.8f : Mathf.Max(p.Tall, 1) + 0.14f);
-                if (e.Sub != null)
-                {
-                    e.SubLeft -= Time.deltaTime;
-                    e.Sub.style.opacity = Mathf.Clamp01(e.SubLeft * 2);
-                    Put(e.Sub, over, -1, e.Bubble == null ? 0 : e.Bubble.layout.height + 4);
-                    if (e.SubLeft <= 0) { e.Sub.RemoveFromHierarchy(); e.Sub = null; }
-                }
                 if (e.Bubble == null) continue;
                 e.Left -= Time.deltaTime;
                 e.Bubble.style.opacity = Mathf.Clamp01(e.Left * 2);

@@ -10,7 +10,7 @@ namespace Yam
         public static Hud Ecran { get; private set; }
         public static Intro Ouverture { get; private set; }
         public static Musique Ambiance { get; private set; }
-        public static Reactions Voix { get; private set; }
+        public static Contacts Contacts { get; private set; }
 
         async void Start()
         {
@@ -38,8 +38,7 @@ namespace Yam
             if (intro) await Awaitable.NextFrameAsync();
             Ecran = new GameObject("Interface").AddComponent<Hud>();
             Ecran.Setup(Vue);
-            Voix = new GameObject("Voix").AddComponent<Reactions>();
-            Voix.Spoken += Ecran.Subtitle;
+            Contacts = new GameObject("Contacts").AddComponent<Contacts>();
             Ambiance = new GameObject("Musique").AddComponent<Musique>();
             new GameObject("Lecteur").AddComponent<Radio>();
             if (intro) await Awaitable.NextFrameAsync();
