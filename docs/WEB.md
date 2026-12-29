@@ -84,7 +84,7 @@ Ce serveur local imite Cloudflare. Il ne remplace pas un essai de l'adresse publ
 | Limite | Valeur | YAM World |
 |---|---|---|
 | Taille d'un fichier | 25 Mio | 7,2 Mio au plus |
-| Nombre de fichiers | 20 000 | 62 |
+| Nombre de fichiers | 20 000 | 74 |
 | Demandes au programme | 100 000 par jour | environ 25 pour une première visite, puis une pour 20 messages du jeu |
 | Objet durable | 13 000 Go-s par jour | 11 059 s'il tourne sans arrêt |
 | Écritures D1 | 100 000 par jour | regroupées, une par joueur toutes les 30 secondes au plus, et à chaque achat |

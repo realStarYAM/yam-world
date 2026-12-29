@@ -162,7 +162,7 @@ namespace Yam
             var d = await Admin("dossiers");
             if (d == null) return;
             Pending(d.L("signalements").Count + d.L("appels").Count);
-            string Who(Obj x) => x.S("nom") != "" ? Langue.Brut(x.S("nom")) : x.S("compte");
+            string Who(Obj x) => x.S("nom") != "" ? Langue.Brut(x.S("nom")) : Langue.Brut(x.S("compte"));
             page.Put(Ui.Para("Aucun signalement ne bannit tout seul : la décision vous revient.", 14), Ui.Label($"Contestations ({d.L("appels").Count})", 17, 700));
             foreach (Obj x in d.L("appels"))
             {
@@ -237,7 +237,7 @@ namespace Yam
                 if (d.S("item") != "") bits.Add(Catalogue.Article(d.S("item"))?.S("name") ?? d.S("item"));
                 if (d.S("evenement") != "") bits.Add(Catalogue.Events.Cast<Obj>().FirstOrDefault(e => e.S("id") == d.S("evenement"))?.S("name") ?? "");
                 if (d.S("raison") + d.S("texte") != "") bits.Add(Langue.Brut(d.S("raison")) + Langue.Brut(d.S("texte")));
-                var name = d.S("nom") != "" ? Langue.Brut(d.S("nom")) : x.S("cible");
+                var name = d.S("nom") != "" ? Langue.Brut(d.S("nom")) : Langue.Brut(x.S("cible"));
                 body.Put(Ui.Col(0, Ui.Label($"{When(x.I("t"))} · {x.S("action")}{(name != "" ? " · " + name : "")}", 14, 700), bits.Count > 0 ? Ui.Para(string.Join(", ", bits), 13) : null).Class("fond"));
             }
         }
@@ -351,7 +351,7 @@ namespace Yam
             foreach (Obj x in d.L("bannis"))
             {
                 var id = x.S("compte");
-                page.Put(Ui.Row(8, Ui.Col(2, Ui.Label(x.S("nom") != "" ? Langue.Brut(x.S("nom")) : id, 16, 700), Ui.Para(Langue.Brut(x.S("raison")), 15, ""), Ui.Para($"Depuis le {When(x.I("debut"))}, {Until(x.I("fin"))}", 13),
+                page.Put(Ui.Row(8, Ui.Col(2, Ui.Label(x.S("nom") != "" ? Langue.Brut(x.S("nom")) : Langue.Brut(id), 16, 700), Ui.Para(Langue.Brut(x.S("raison")), 15, ""), Ui.Para($"Depuis le {When(x.I("debut"))}, {Until(x.I("fin"))}", 13),
                     x.I("recours") > 0 ? Ui.Label("Contestation à lire", 13, 700, "prune") : null).Grow(), Ui.Button("Ouvrir", () => PlayerWindow(id)), Unban(id, () => AdminWindow("bannis"))).Class("fond"));
             }
             if (d.L("bannis").Count == 0) page.Put(Ui.Para("Personne n'est banni.", 14));
@@ -374,7 +374,7 @@ namespace Yam
                     foreach (Obj x in l)
                     {
                         int id = x.I("id");
-                        list.Put(Ui.Row(8, Ui.Col(0, Ui.Label($"{(x.S("nom") != "" ? Langue.Brut(x.S("nom")) : x.S("compte"))} : {x.S("detail")}", 15, 700), Ui.Para(When(x.I("t")) + " · " + Outcome(x), 13)).Grow(), Ui.Button("Voir", () => CaseWindow(id))).Class("fond"));
+                        list.Put(Ui.Row(8, Ui.Col(0, Ui.Label($"{(x.S("nom") != "" ? Langue.Brut(x.S("nom")) : Langue.Brut(x.S("compte")))} : {x.S("detail")}", 15, 700), Ui.Para(When(x.I("t")) + " · " + Outcome(x), 13)).Grow(), Ui.Button("Voir", () => CaseWindow(id))).Class("fond"));
                     }
                     if (l.Count == 0 && before == 0) list.Put(Ui.Para("Rien pour l'instant.", 14));
                 }

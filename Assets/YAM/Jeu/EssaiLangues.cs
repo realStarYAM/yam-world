@@ -102,7 +102,17 @@ namespace Yam
                         var r = o.Area;
                         if (Approche.Best(W.Grid, Vector2Int.RoundToInt(W.Me.Pos), r, Vector2Int.zero).Count == 0) _check(false, $"{o.Item} hors d'atteinte à {id}");
                     }
-                    if (1 / Time.smoothDeltaTime < 30) slow++;
+                    // Vitesse sur une demi-seconde, une fois le lieu chargé ; une seule image ne prouve rien.
+                    float pace = 0;
+                    for (int go = 0; go < 6 && pace < 30; go++)
+                    {
+                        float from = Time.realtimeSinceStartup;
+                        int seen = Time.frameCount;
+                        while (Time.realtimeSinceStartup - from < 0.5f) yield return null;
+                        pace = (Time.frameCount - seen) / (Time.realtimeSinceStartup - from);
+                        if (pace < 30) Debug.Log($"YAM voyage {id} : {pace:0} images/s, mesure {go + 1}");
+                    }
+                    if (pace < 30) slow++;
                     yield return _shot("lieu-" + id.Replace(':', '-'));
                 }
             _check(Partie.Profile.I("coins") == coins, "monnaies inchangées");
