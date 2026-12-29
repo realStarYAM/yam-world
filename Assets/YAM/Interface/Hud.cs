@@ -247,7 +247,7 @@ namespace Yam
             _dock.Show(!on);
             _camBar.Show(!on);
             _logPanel.style.bottom = _emotes.style.bottom = _phrases.style.bottom = 88;
-            _carBar.Show(!on && !World.Aboard && !World.Editing && Partie.Room.S("id") == "city");
+            _carBar.Show(!on && !World.Aboard && !World.Editing && World.Place.City);
             _busBar.Show(World.Aboard);
             Lay();
         }

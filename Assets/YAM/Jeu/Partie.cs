@@ -102,7 +102,7 @@ namespace Yam
                 if (Link != link) { done.TrySetResult(false); return; }
                 if (state != "ouvert") { if (known || state != "coupé") Jeu.Ecran?.OnLink(state); if (state != "coupé") done.TrySetResult(false); return; }
                 // À chaque retour, tout est relu : le serveur a pu avancer sans nous.
-                bool ok = (await Act("hello", null, true)).B("ok");
+                bool ok = (await Act("hello", new Obj { ["lang"] = Langue.Id }, true)).B("ok");
                 if (known && ok) Say("Connexion rétablie.");
                 known |= ok;
                 if (ok) { VroidHub.Wake(); done.TrySetResult(true); }
@@ -116,11 +116,15 @@ namespace Yam
             Stop();
             Compte.Away = true;
             StartLocal();
-            await Act("hello");
+            await Act("hello", new Obj { ["lang"] = Langue.Id });
             VroidHub.Wake();
         }
 
         static void Stop() => (Link as LienEnLigne)?.Stop();
+
+        /// Monde où l'on se trouve. Dans une maison : celui de départ.
+        public static string World => Catalogue.World(Room.S("id")) is var w && w != "" ? w : Profile.S("world") != "" ? Profile.S("world") : Catalogue.Worlds.Contains(Langue.Id) ? Langue.Id : "fr";
+        public static string Square => Catalogue.Local(Profile.S("world") != "" ? Profile.S("world") : Langue.Id, "plaza");
 
         /// Nom affiché du lieu actuel.
         public static string RoomName => Room.S("name", Catalogue.Rooms.O(Room.S("id"))?.S("name") ?? "");

@@ -248,3 +248,18 @@ test("règles seules : un habitant automatique ou un autre compte n'est jamais A
   assert.equal(m.isAdmin(undefined), false);
   assert.equal(new Monde({ emit: () => {}, save: () => {}, proof: () => {}, report: () => {}, receipt: () => {} }).isAdmin(""), false);
 });
+
+test("ADMIN : mêmes droits dans chaque ville, jamais pour les autres", async () => {
+  if (chef.w.readyState !== 1) await chef.entrer();
+  const a = await Joueur.neuf("Voyageur");
+  for (const w of ["fr", "en", "es", "it", "ar", "ja"]) for (const b of ["plaza", "city"]) {
+    const room = w === "fr" ? b : `${w}:${b}`;
+    for (const j of [chef, a]) { souffler(j); const r = await j.act("travel", { room }); assert.ok(r.ok || r.error === "already_there", room + r.error); }
+    const vu = seance(a).room; assert.equal(vu, room);
+    const p = (await chef.act("hello")).data; assert.equal(p.profile.role, "admin", room);
+    const gens = (await a.act("hello")).data.room.players; assert.equal(gens.find((x) => x.id === chef.id).role, "admin", room); assert.notEqual(gens.find((x) => x.id === a.id).role, "admin", room);
+    await chef.oui("admin_joueur", { id: a.id }); await a.non("admin_joueur", { id: a.id }, "admin_only");
+    await new Promise((r) => setTimeout(r, 200)); // le serveur ignore plus de 40 messages d'affilée
+  }
+  await a.partir();
+});

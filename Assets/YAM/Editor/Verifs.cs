@@ -34,6 +34,7 @@ namespace Yam.EditorTools
                 Json_();
                 Skins();
                 Filter();
+                FilterCases();
                 Fashion();
                 Hub();
                 Grid();
@@ -41,6 +42,7 @@ namespace Yam.EditorTools
                 Bots(Path.Combine(root, "b"));
                 Shop(Path.Combine(root, "c"));
                 Nouveaux(Path.Combine(root, "d"));
+                Mondes(Path.Combine(root, "e"));
             }
             catch (Exception e)
             {
@@ -105,6 +107,73 @@ namespace Yam.EditorTools
             Check(FiltreChat.Check("quel bordel").text == "quel ♥♥♥♥♥", "masque");
             Check(FiltreChat.CheckName("Lila_22") == "" && FiltreChat.CheckName("Inès") == "", "pseudos valides");
             foreach (var bad in new[] { "ab", "Admin1", "M0dérateur", "connard", "<b>x</b>", "0612345678" }) Check(FiltreChat.CheckName(bad) != "", "pseudo refusé : " + bad);
+        }
+
+        /// Mondes par langue, avec les mêmes attentes que web/serveur/essais/mondes.test.mjs.
+        static void Mondes(string dir)
+        {
+            double now = 1_800_000_000;
+            var m = new Monde(new Reserve(dir)) { Clock = () => now };
+            var heard = new List<string>();
+            m.Outbound += (pid, ev, d) => { if (ev == "chat") heard.Add(pid); };
+            Obj Go(string pid, string a, params object[] kv) { now += 2; return Act(m, pid, a, kv); }
+            Seance Enter(string pid, string name, string lang)
+            {
+                var s = m.Connect(pid);
+                if (lang != "") Go(pid, "hello", "lang", lang);
+                Check(Go(pid, "create_profile", "name", name, "look", Catalogue.DefaultLook()).B("ok"), "arrivée de " + name);
+                Go(pid, "set_guided", "on", false);
+                return s;
+            }
+            Check(string.Join(" ", Catalogue.Worlds) == "fr en es it ar ja" && Catalogue.Rooms.Count == 24, "six mondes de quatre lieux");
+            foreach (var w in Catalogue.Worlds)
+            {
+                Check(Enter("a" + w, "Un " + w, w).Room == Catalogue.Local(w, "plaza"), "arrivée dans le monde " + w);
+                Enter("b" + w, "Deux " + w, w);
+            }
+            foreach (var b in new[] { "plaza", "city", "cafe", "garden" })
+            {
+                foreach (var w in Catalogue.Worlds) foreach (var q in new[] { "a", "b" }) if (b != "plaza") Check(Go(q + w, "travel", "room", Catalogue.Local(w, b)).B("ok"), $"entrée {w} {b}");
+                foreach (var w in Catalogue.Worlds)
+                {
+                    heard.Clear();
+                    Go("a" + w, "chat", "text", "message " + w);
+                    Check(string.Join(" ", heard.OrderBy(x => x)) == $"a{w} b{w}", $"tchat de {w} {b} séparé : {string.Join(" ", heard)}");
+                }
+            }
+            var me = m.Sessions["aja"];
+            Go("aja", "hello", "lang", "en");
+            Check(me.Profile.S("world") == "ja", "le monde de départ ne change pas tout seul");
+            Check(Go("aja", "set_world", "lang", "it").B("ok") && me.Profile.S("world") == "it", "monde de départ choisi");
+            Check(!Go("aja", "set_world", "lang", "xx").B("ok") && !Go("aja", "hello", "lang", 3).B("ok") && Go("aja", "hello").B("ok"), "formes refusées et ancienne forme acceptée");
+            Check(m.Connect("vieux").Profile.S("world") == "" && Enter("vieux", "Ancien", "").Room == "plaza", "ancien compte sur la place d'origine");
+            var kept = Json.Write(new List<object> { me.Profile.I("coins"), me.Profile.I("iams"), me.Look, me.Profile.O("home"), me.Profile.O("vip") });
+            foreach (var w in Catalogue.Worlds) foreach (var b in new[] { "plaza", "city", "cafe", "garden" }) Go("aja", "travel", "room", Catalogue.Local(w, b));
+            Check(me.Room == "ja:garden" && Json.Write(new List<object> { me.Profile.I("coins"), me.Profile.I("iams"), me.Look, me.Profile.O("home"), me.Profile.O("vip") }) == kept, "compte unique dans tous les mondes");
+            // Hors ligne, les habitants suivent.
+            var alone = new Monde(new Reserve(dir + "-2")) { Clock = () => now };
+            var bots = new Habitants(alone);
+            alone.Connect("moi");
+            now += 5; Act(alone, "moi", "hello", "lang", "es"); now += 5;
+            Act(alone, "moi", "create_profile", "name", "Moi", "look", Catalogue.DefaultLook());
+            foreach (var w in new[] { "es", "ja", "fr" })
+            {
+                if (alone.Sessions["moi"].Room != Catalogue.Local(w, "plaza")) { now += 5; Act(alone, "moi", "travel", "room", Catalogue.Local(w, "plaza")); }
+                bots.Tick(0.1);
+                Check(alone.Sessions.Values.Where(x => x.Bot).All(x => Catalogue.World(x.Room) == w), "habitants présents dans le monde " + w);
+            }
+        }
+
+        /// Mêmes cas que l'essai du serveur : les deux filtres répondent pareil dans les six langues.
+        static void FilterCases()
+        {
+            var c = Json.Parse(File.ReadAllText("web/serveur/essais/filtre-cas.json")) as Obj;
+            foreach (string t in c.L("ok")) Check(FiltreChat.Check(t) == ("ok", t), "langues, autorisé : " + t);
+            foreach (string t in c.L("refuse")) Check(FiltreChat.Check(t).verdict == "refuse", "langues, refusé : " + t);
+            foreach (string t in c.L("pii")) Check(FiltreChat.Check(t).verdict == "pii", "langues, infos perso : " + t);
+            foreach (List<object> p in c.L("masque")) Check(FiltreChat.Check((string)p[0]) == ("ok", (string)p[1]), "langues, masqué : " + p[0]);
+            foreach (string t in c.L("noms")) Check(FiltreChat.CheckName(t) == "", "langues, pseudo : " + t);
+            foreach (string t in c.L("noms_refuses")) Check(FiltreChat.CheckName(t) != "", "langues, pseudo refusé : " + t);
         }
 
         static void Fashion()
@@ -484,8 +553,8 @@ namespace Yam.EditorTools
             string List(string pid, string tab, string text = "") => string.Join(" ", Yes(m, pid, "explorer", "tab", tab, "text", text, "kind", "").L("places").Cast<Obj>().Select(e => e.S("id")));
             Check(List("aline", "miens") == "home:aline", "mes lieux");
             Check(List("aline", "populaires").Contains("home:basile"), "lieux populaires");
-            Check(List("aline", "officiels").Split(' ').Length == 4, "quatre lieux officiels");
-            Check(List("aline", "recherche", "basile") == "home:basile" && List("aline", "recherche", "café") == "cafe", "recherche sans accents");
+            Check(List("aline", "officiels").Split(' ').Length == 24, "quatre lieux officiels par monde");
+            Check(List("aline", "recherche", "basile") == "home:basile" && List("aline", "recherche", "tubércule") == "cafe", "recherche sans accents");
             No(m, "aline", "bad_request", "explorer", "tab", "tout", "text", "", "kind", "");
             var view = Yes(m, "aline", "place_view", "id", "home:basile");
             Check(view.O("home").I("w") == 9 && view.L("items").Count == 4, "aperçu d'un lieu");

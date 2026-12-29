@@ -43,7 +43,7 @@ namespace Yam
             Ambiance = new GameObject("Musique").AddComponent<Musique>();
             new GameObject("Lecteur").AddComponent<Radio>();
             if (intro) await Awaitable.NextFrameAsync();
-            await Partie.Act("hello");
+            await Partie.Act("hello", new Obj { ["lang"] = Langue.Id });
             // Compte connu : la partie en ligne. Sinon le choix est proposé une fois, puis reste dans les réglages.
             if (far && Compte.Has && !Compte.Away) Ecran.Online();
             else if (far && !Compte.Has && !Compte.Away) Ecran.OnlineWindow(true);

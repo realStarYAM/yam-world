@@ -1,0 +1,8 @@
+{
+ "ok": ["Salut, on danse ?", "Le concours est cool", "Super le reculer", "Je suis en retard", "du fromage râpé", "hola con mis amigos", "ven con tu gato", "un cono de helado", "un gato negro", "vado con lui", "un cono gelato", "andiamo via tra 5 minuti", "Prendiamo il treno", "take a bite of cake", "I like your outfit", "what is your favorite number", "let's meet at the fountain", "Hello from Essex", "مرحبا يا أصدقاء", "كيف حالك اليوم؟", "هيا نرقص في المقهى", "أحب الكسكس", "نيكول هنا", "こんにちは！", "おいしいね", "たのしいね", "シネマに行こう", "約束だよ", "イエローの服かわいい", "ピエロがいる", "フェラーリみたい", "インスタントラーメン", "一緒に踊ろう"],
+ "refuse": ["connard", "c o n n a r d", "ta bite", "bite", "you nigger", "kill yourself", "go f4ggot", "hijo de puta", "eres un cabrón", "maricón", "vaffanculo", "sei uno stronzo", "كس امك", "يا شرموطة", "والقحبة", "ا\u0644ش\u064eرموطة", "死ね", "お前を殺す", "セックスしよう", "ｆａｇｇｏｔ"],
+ "pii": ["appelle 06 12 34 56 78", "moi@mail.fr", "what's your phone number", "my address is secret", "dame tu teléfono", "cuál es tu dirección", "dimmi il tuo indirizzo", "abito in via Roma 12", "رقم هاتفك كم؟", "ما هو عنوانك", "٠٥٥ ١٢٣ ٤٥٦٧", "電話番号おしえて", "どこの学校？", "LINE交換しよう", "０９０１２３４５６７８", "インスタやってる？"],
+ "masque": [["quel bordel", "quel ♥♥♥♥♥"], ["quel con", "quel ♥♥♥"], ["mierda, perdí", "♥♥♥♥♥ perdí"], ["che cazzo", "che ♥♥♥♥♥"], ["¡coño!", "♥♥♥♥♥"], ["coño", "♥♥♥♥"], ["クソ負けた", "♥♥負けた"], ["خراء", "♥♥♥♥"]],
+ "noms": ["Lila_22", "Inès", "さくら", "ゆき", "陽菜", "ليلى", "Sofía", "Niccolò"],
+ "noms_refuses": ["ab", "あ", "Admin1", "M0dérateur", "connard", "管理者さくら", "運営", "مشرف اللعبة", "死ね死ね", "puta"]
+}

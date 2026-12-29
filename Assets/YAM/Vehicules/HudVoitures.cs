@@ -242,14 +242,14 @@ namespace Yam
             var both = Ui.Row(18, side, list);
             both.style.alignItems = Align.FlexStart;
             w.Body.Put(both, Ui.Para(Voitures.All.O(id).S("access"), 14));
-            w.Body.Put(Partie.Room.S("id") == "city"
+            w.Body.Put(World.Place.City
                 ? Ui.Row(10, Ui.Button("Monter à bord", () => { CloseWindow(); World.GoCar(); }, true), Ui.Button("Rappeler au garage", async () =>
                 {
                     if (!await World.CarHome()) return;
                     CloseWindow();
                     Toast("Votre voiture est au garage");
                 }))
-                : Ui.Row(10, Ui.Button("Aller à Yam City", () => Travel("city"), true)));
+                : Ui.Row(10, Ui.Button("Aller à " + Catalogue.Rooms.O(Catalogue.Local(Partie.World, "city")).S("name"), () => Travel(Catalogue.Local(Partie.World, "city")), true)));
             if (kind == "car") MyVehicles(w, custom);
         }
 

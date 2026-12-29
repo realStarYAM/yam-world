@@ -1,5 +1,5 @@
 // Création, nettoyage et porte-monnaie d'un profil, version 7. Mêmes règles que Profil.cs.
-import { D, Furniture, Wear, Moves, has, isNum, int, num, str, bool, obj, arr, clamp, copy, cleanLook, defaultLook, area, areaOf, inside, overlaps, flat, kind, price } from "./catalogue.js";
+import { D, Worlds, Furniture, Wear, Moves, has, isNum, int, num, str, bool, obj, arr, clamp, copy, cleanLook, defaultLook, area, areaOf, inside, overlaps, flat, kind, price } from "./catalogue.js";
 import { M, clean, outdoor } from "./modules.js";
 import { cleanGarage, defaultGarage } from "./voitures.js";
 
@@ -35,7 +35,7 @@ export const restore = (p) => { for (const k of ["coins", "iams"]) if (expected(
 
 export const create = (pid) => ({
   version: VERSION, id: pid, name: "", look: defaultLook(), coins: 0, iams: 0, gifts: {}, wear: [], furniture: copy(D.START_FURNITURE), home: defaultHome(),
-  blocked: {}, guided: true, ledger: [], books: { coins: page(0), iams: page(0) }, moves: [], orders: [], gift_days: [],
+  world: "", blocked: {}, guided: true, ledger: [], books: { coins: page(0), iams: page(0) }, moves: [], orders: [], gift_days: [],
   vip: { until: 0, days: 0, theme: "", bubble: "", card: "" }, bigger: false, lots: [], spins: [], calendars: {}, missions: { active: [], done: {}, total: 0 }, favs: [], recent: [], contest: { week: 0, votes: [], entry: 0 },
   garage: defaultGarage(), day: 0, daily_done: false, iams_today: 0, event_today: 0, strikes: [], muted_until: 0,
 });
@@ -69,6 +69,7 @@ export function sanitize(raw, pid) {
   p.orders = last(arr(raw.orders).filter((o) => obj(o) && str(o.id) !== "").map((o) => ({ id: o.id, item: str(o.item), cur: str(o.cur), price: int(o.price), t: int(o.t) })), RECEIPTS);
   p.gift_days = last(arr(raw.gift_days).filter(isNum).map((d) => int(d)), RECEIPTS);
   p.garage = cleanGarage(raw.garage);
+  p.world = Worlds.includes(raw.world) ? raw.world : "";
   p.guided = bool(raw.guided, true);
   for (const k of ["day", "iams_today", "event_today"]) p[k] = Math.max(0, int(raw[k]));
   p.daily_done = bool(raw.daily_done);

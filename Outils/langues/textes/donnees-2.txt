@@ -253,3 +253,4 @@ Une récompense pour vous !|A reward for you!|¡Una recompensa para ti!|Una rico
 Merci !|Thank you!|¡Gracias!|Grazie!|شكرًا!|ありがとう！
 Message de l'administration|Message from the administration|Mensaje de la administración|Messaggio dell'amministrazione|رسالة من الإدارة|運営からのメッセージ
 J'ai compris|I understand|Entendido|Ho capito|فهمت|わかりました
+Vous arrivez sur la place de ce monde à chaque connexion. Les autres mondes se visitent librement avec la carte.|You arrive in this world's square each time you connect. Use the map to visit the other worlds freely.|Llegas a la plaza de este mundo cada vez que te conectas. Los demás mundos se visitan libremente con el mapa.|Arrivi nella piazza di questo mondo a ogni connessione. Gli altri mondi si visitano liberamente con la mappa.|تصل إلى ساحة هذا العالم عند كل اتصال. ويمكنك زيارة العوالم الأخرى بحرية من الخريطة.|接続するたびに、このワールドの広場に到着します。ほかのワールドもマップから自由に訪問できます。

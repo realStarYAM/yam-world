@@ -31,6 +31,7 @@ namespace Yam
             Wear = Data.O("WEAR");
             Furniture = Data.O("FURNITURE");
             Rooms = Data.O("ROOMS");
+            Worlds = Data.L("WORLDS").Cast<string>().ToList();
             Games = Data.O("GAMES");
             Emotes = Data.O("EMOTES");
             foreach (var (id, name) in Gestes.Added) Emotes[id] = name;
@@ -164,6 +165,12 @@ namespace Yam
         }
 
         /// Nature du sol en ville : r route, l parking, w trottoir, g herbe, p place.
+        /// Mondes par langue. Le français garde les lieux d'origine ; ailleurs, « en:plaza » est la place du monde anglais.
+        public static List<string> Worlds;
+        public static string Base(string id) => Rooms.O(id ?? "")?.S("base", id) ?? id ?? "";
+        public static string World(string id) => Rooms.O(id ?? "")?.S("lang", Worlds[0]) ?? "";
+        public static string Local(string lang, string place) => Worlds.IndexOf(lang) > 0 ? lang + ":" + place : place;
+
         public static char CityKind(int x, int y) => ((string)City.L("kinds")[y])[x];
     }
 }

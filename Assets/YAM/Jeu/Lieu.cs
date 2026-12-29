@@ -17,7 +17,8 @@ namespace Yam
         public bool Outdoor = true;
         public readonly Dictionary<int, Meuble> Furniture = new Dictionary<int, Meuble>();
         public string Id => _snap?.S("id") ?? "";
-        public bool City => Id == "city";
+        public bool City => Catalogue.Base(Id) == "city";
+        string Shape => Catalogue.Base(Id); // le terrain est commun à tous les mondes
         bool Home => _snap.ContainsKey("home");
 
         Obj _snap;
@@ -77,6 +78,7 @@ namespace Yam
             Outdoor = Home ? h.B("out") : def.B("outdoor");
             _skyColors[0] = Catalogue.Col(Home ? "8fd0d6" : def.L("sky")[0]);
             _skyColors[1] = Catalogue.Col(Home ? "f7d9b0" : def.L("sky")[1]);
+            Materiaux.Season(def?.O("tints"));
             Ground();
             Items();
         }
@@ -94,7 +96,7 @@ namespace Yam
             if (home != null) return Shells(home).Concat(home.L("items").Cast<Obj>().Select(i => "meubles/" + i.S("item"))).ToList();
             var def = Catalogue.Rooms.O(id);
             if (def == null) return new List<string>();
-            return def.L("objects").Cast<List<object>>().Select(o => "meubles/" + o[0]).Prepend("salles/" + id).ToList();
+            return def.L("objects").Cast<List<object>>().Select(o => "meubles/" + o[0]).Prepend("salles/" + Catalogue.Base(id)).ToList();
         }
 
         /// Fichiers d'un lieu d'après la description reçue de l'autorité.
@@ -102,7 +104,7 @@ namespace Yam
         {
             var home = room.O("home");
             var l = (room.L("items") ?? home?.L("items") ?? new List<object>()).Cast<Obj>().Select(i => "meubles/" + i.S("item"));
-            return l.Concat(home != null ? Shells(home) : new[] { "salles/" + room.S("id") }).ToList();
+            return l.Concat(home != null ? Shells(home) : new[] { "salles/" + Catalogue.Base(room.S("id")) }).ToList();
         }
 
         /// La maison d'origine, de 9 cases sur 9, garde ses modèles de la v0.5. Les autres dimensions et styles sont dessinés sur place.
@@ -119,8 +121,8 @@ namespace Yam
             Formes.Box(_static, Couche.Ground, Rep.V(Size.x * 0.5f, -0.2f, Size.y * 0.5f), new Vector3(Size.x, 0.4f, Size.y));
             if (!Home)
             {
-                var info = Catalogue.Read("salles/" + Id);
-                foreach (var m in Formes.Load("salles/" + Id)) Piece(m, info);
+                var info = Catalogue.Read("salles/" + Shape);
+                foreach (var m in Formes.Load("salles/" + Shape)) Piece(m, info);
                 if (Outdoor) Grass(info.L("grass").Cast<List<object>>().Select(Catalogue.V2).ToList());
                 if (Catalogue.Rooms.O(Id).L("dance") is List<object> d) DanceFloor(d.Select(v => Obj.Int(v)).ToArray());
             }
@@ -138,7 +140,7 @@ namespace Yam
                 foreach (var m in Formes.Load("salles/maison_" + f)) if (!m.Name.StartsWith("mur_") && !m.Name.StartsWith("bas_")) Piece(m, info);
                 foreach (var m in Formes.Load("salles/maison_" + w)) if (m.Name.StartsWith("mur_") || m.Name.StartsWith("bas_")) Piece(m, info);
             }
-            if (Appareil.Leger) Formes.Leave(Home ? Shells(_snap.O("home")) : new[] { "salles/" + Id });
+            if (Appareil.Leger) Formes.Leave(Home ? Shells(_snap.O("home")) : new[] { "salles/" + Shape });
             if (!Outdoor) WallBodies();
             if (City) Edges();
             MoveClouds();

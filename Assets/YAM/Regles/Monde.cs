@@ -74,7 +74,8 @@ namespace Yam
             Store = store;
             _event = Catalogue.EventAt(Now());
             // Actions autorisées et type exact de chaque champ : i entier, f nombre, s texte, b booléen, d objet.
-            Act("hello", "", Hello);
+            Act("hello", "lang:?", Hello);
+            Act("set_world", "lang:s", SetWorld);
             Act("create_profile", "name:s look:d", CreateProfile);
             Act("set_look", "look:d", SetLook);
             Act("buy", "item:s", Buy);
@@ -177,20 +178,33 @@ namespace Yam
 
         static bool ShapeOk(Obj p, (string key, char type)[] shape)
         {
-            if (p.Count != shape.Length) return false;
+            if (p.Count != shape.Count(f => f.type != '?' || p.ContainsKey(f.key))) return false;
             foreach (var f in shape)
             {
-                if (!p.TryGetValue(f.key, out var v)) return false;
+                if (!p.TryGetValue(f.key, out var v)) { if (f.type == '?') continue; return false; } // champ facultatif
                 bool ok = f.type == 'i' ? v is int : f.type == 'f' ? Obj.IsNum(v) : f.type == 'b' ? v is bool
-                    : f.type == 's' ? v is string t && t.Length <= 400 : f.type == 't' ? v is string l && l.Length <= Fusion.Most : v is Obj o && o.Count <= 64;
+                    : f.type == 's' || f.type == '?' ? v is string t && t.Length <= 400 : f.type == 't' ? v is string l && l.Length <= Fusion.Most : v is Obj o && o.Count <= 64;
                 if (!ok) return false;
             }
             return true;
         }
 
+        /// Place du monde de cette personne : là où elle arrive et où l'on revient.
+        static string Square(Seance s) => Catalogue.Local(s.Profile.S("world"), "plaza");
+
+        Obj SetWorld(Seance s, Obj p)
+        {
+            if (!Catalogue.Worlds.Contains(p.S("lang"))) return Err("bad_request");
+            s.Profile["world"] = p.S("lang");
+            Touch(s);
+            return Ok();
+        }
+
         Obj Hello(Seance s, Obj p)
         {
-            if (s.Name != "" && s.Room == "") Enter(s, "plaza");
+            // Première connexion : le monde de départ suit la langue du jeu. Ensuite, seul « set_world » le change.
+            if (s.Profile.S("world") == "" && p != null && Catalogue.Worlds.Contains(p.S("lang"))) { s.Profile["world"] = p.S("lang"); Touch(s); }
+            if (s.Name != "" && s.Room == "") Enter(s, Square(s));
             var d = new Obj { ["profile"] = PrivateView(s), ["room"] = s.Room != "" ? Snapshot(s) : new Obj(), ["event"] = _event.Copy(), ["now"] = Now() };
             if (s.Altered) d["notice"] = "altered";
             s.Altered = false;
@@ -522,7 +536,7 @@ namespace Yam
             // Un joueur bloqué ne reste pas dans la maison de celui qui le bloque.
             if (Modules.ReadPlace(other.Room).owner == s.Pid)
             {
-                Enter(other, "plaza");
+                Enter(other, Square(other));
                 Emit(id, "room", new Obj { ["room"] = Snapshot(other) });
             }
             return Ok();
@@ -701,7 +715,7 @@ namespace Yam
         void ShowCar(Seance s, bool skipSelf = true) => Cast(s.Room, "car", CarView(s), s.Pid, skipSelf);
         void TellOwner(Seance s) => Emit(s.Pid, "car", CarView(s));
 
-        bool NearUse(Seance s, string use) => s.Room == "city" && Room("city").Items.Cast<Obj>().Any(it => Catalogue.Furniture.O(it.S("item")).S("use") == use && Near(s, Catalogue.Area(it)));
+        bool NearUse(Seance s, string use) => Catalogue.Base(s.Room) == "city" && Room(s.Room).Items.Cast<Obj>().Any(it => Catalogue.Furniture.O(it.S("item")).S("use") == use && Near(s, Catalogue.Area(it)));
 
         Obj CarEnter(Seance s, Obj p)
         {
@@ -793,11 +807,11 @@ namespace Yam
         /// Rappelle la voiture au garage, d'où qu'elle soit. Met aussi fin à un essai.
         Obj CarHome(Seance s, Obj p)
         {
-            if (s.Room != "city") return Err("no_car");
+            if (Catalogue.Base(s.Room) != "city") return Err("no_car");
             if (s.State == "drive")
             {
                 s.State = "";
-                s.Tile = SpareTile(s, Room("city").Spawn);
+                s.Tile = SpareTile(s, Room(s.Room).Spawn);
                 Cast(s.Room, "state", Pose(s).With("jump", true), s.Pid);
             }
             GarageCar(s);
@@ -814,7 +828,7 @@ namespace Yam
             // La place d'essai doit être libre.
             var spot = Voitures.Spot("TRY_SPOT");
             var at = new Vector2((float)spot[0], (float)spot[1]);
-            foreach (var o in Room("city").Members.Where(m => m != s.Pid).Select(m => Sessions[m].Car))
+            foreach (var o in Room(s.Room).Members.Where(m => m != s.Pid).Select(m => Sessions[m].Car))
                 if (o != null && o.B("out") && (Voitures.At(o) - at).magnitude < Voitures.Half(Voitures.Id(o)).y + Voitures.Half(id).y + 0.4f) return Err("spot_taken");
             DropCar(s);
             NewCar(s, id, s.Garage.O("cars").I(id, def.I("paint")), spot, true);
@@ -848,7 +862,7 @@ namespace Yam
             s.Garage.O("cars")[id] = p.I("paint");
             s.Garage["active"] = id;
             Touch(s);
-            if (s.Room != "city") return Ok();
+            if (Catalogue.Base(s.Room) != "city") return Ok();
             if (swap || s.Car == null || s.Car.B("test")) GarageCar(s);
             else
             {
@@ -954,7 +968,7 @@ namespace Yam
         Obj BusBoard(Seance s, Obj p)
         {
             var id = p.S("id");
-            if (s.Room != "city" || !Sessions.TryGetValue(id, out var owner) || owner.Room != s.Room || id != s.Pid && Blocked(s.Pid, id)) return Err("no_car");
+            if (Catalogue.Base(s.Room) != "city" || !Sessions.TryGetValue(id, out var owner) || owner.Room != s.Room || id != s.Pid && Blocked(s.Pid, id)) return Err("no_car");
             var bus = owner.Car;
             if (Voitures.Kind(owner.CarId) != "bus" || !bus.B("out")) return Err("no_car");
             if (!bus.B("door")) return Err("door_shut");
@@ -1110,12 +1124,11 @@ namespace Yam
 
         void RewardDancers()
         {
-            if (!Rooms.TryGetValue("cafe", out var cafe)) return;
-            var d = Catalogue.Rooms.O("cafe").L("dance").Select(v => Obj.Int(v)).ToArray();
+            var d = Catalogue.Rooms.O("cafe").L("dance") /* la même piste dans tous les mondes */.Select(v => Obj.Int(v)).ToArray();
             var stage = new RectInt(d[0], d[1], d[2], d[3]);
-            foreach (var s in cafe.Members.Select(m => Sessions[m]))
+            foreach (var s in Sessions.Values.ToList())
             {
-                if (s.Bot || s.State != "dance" || !stage.Contains(s.Tile)) continue;
+                if (Catalogue.Base(s.Room) != "cafe" || s.Bot || s.State != "dance" || !stage.Contains(s.Tile)) continue;
                 Profil.RollDay(s.Profile, Now());
                 int gain = Math.Min(3, Catalogue.EventCap - s.Profile.I("event_today"));
                 if (gain <= 0) continue;
@@ -1130,7 +1143,7 @@ namespace Yam
             for (int i = 0; i < 60; i++)
             {
                 var t = new Vector2Int(_rng.Next(room.Grid.Size.x), _rng.Next(room.Grid.Size.y));
-                if (id == "city" && "rl".IndexOf(Catalogue.CityKind(t.x, t.y)) >= 0) continue;
+                if (Catalogue.Base(id) == "city" && "rl".IndexOf(Catalogue.CityKind(t.x, t.y)) >= 0) continue;
                 // La case doit aussi être atteignable depuis l'entrée.
                 if (room.Grid.Free(t) && room.Grid.Path(room.Spawn, t).Count > 0) return t;
             }
@@ -1211,7 +1224,7 @@ namespace Yam
                 var def = Catalogue.Rooms.O(id);
                 room.Spawn = Catalogue.V2(def.L("spawn"));
                 foreach (List<object> o in def.L("objects")) room.Items.Add(Maison.Item(room.Items.Count + 1, (string)o[0], Obj.Int(o[1]), Obj.Int(o[2]), Obj.Int(o[3])));
-                room.Grid = Grille.Build(Catalogue.V2(def.L("size")), room.Items, id == "city");
+                room.Grid = Grille.Build(Catalogue.V2(def.L("size")), room.Items, Catalogue.Base(id) == "city");
             }
             return Rooms[id] = room;
         }
@@ -1227,7 +1240,7 @@ namespace Yam
             s.Dir = 2;
             s.State = "";
             room.Members.Add(s.Pid);
-            if (id == "city" && !s.Bot) GarageCar(s);
+            if (Catalogue.Base(id) == "city" && !s.Bot) GarageCar(s);
             Cast(id, "joined", PublicView(s), s.Pid, true);
         }
 
@@ -1243,13 +1256,16 @@ namespace Yam
             s.Room = "";
         }
 
+        /// Emmène un habitant automatique dans un autre lieu.
+        public void Move(string pid, string room) { if (Sessions[pid].Bot && Sessions[pid].Room != room) Enter(Sessions[pid], room); }
+
         /// Ferme une maison dont l'hôte part et renvoie les visiteurs sur la place.
         void DropRoom(string id)
         {
             if (!Rooms.TryGetValue(id, out var room)) return;
             foreach (var pid in room.Members.ToList())
             {
-                Enter(Sessions[pid], "plaza");
+                Enter(Sessions[pid], Square(Sessions[pid]));
                 Emit(pid, "room", new Obj { ["room"] = Snapshot(Sessions[pid]) });
             }
             Rooms.Remove(id);

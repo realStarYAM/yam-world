@@ -10,10 +10,12 @@ namespace Yam
     public static class FiltreChat
     {
         public const int MaxLength = 120;
-        static readonly HashSet<string> Mask = Set("merde putain con conne chiant bordel cul fuck fucking shit damn crap ass");
-        static readonly HashSet<string> Words = Set("pute putes pd tg ntm fdp nazi sexe sexy nude nudes porn porno kys bitch whore slut bite batard suicidetoi");
-        static readonly HashSet<string> Parts = Set("connard connasse salope encule niquetamere niquer filsdepute tagueule motherfuck asshole");
-        static readonly HashSet<string> Reserved = Set("admin moderateur moderator modo support yamworld officiel staff systeme");
+        // Les mots de chaque langue sont dans catalogue.json (« CHAT »), écrits par Outils/langues/filtre.py.
+        static readonly Obj L = Catalogue.Data.O("CHAT");
+        static readonly HashSet<string> Mask = Of("mask"), Words = Of("words"), Parts = Of("parts"), Reserved = Of("reserved"), RawMask = Of("raw_mask"), ArWords = Of("ar_words"), ArParts = Of("ar_parts"), RawReserved = Of("raw_reserved");
+        static readonly string[] JaParts = L.S("ja_parts").Split(' '), JaMask = L.S("ja_mask").Split(' ');
+        static readonly Dictionary<string, HashSet<string>> After = L.O("after").ToDictionary(e => e.Key, e => Set((string)e.Value));
+        static HashSet<string> Of(string key) => Set(L.S(key));
         static readonly Regex[] Pii = new[]
         {
             @"[\w.+-]+\s*(@|\(at\)|\barobase\b)\s*[\w-]+",
@@ -23,7 +25,7 @@ namespace Yam
             @"\b(snap|snapchat|insta|instagram|discord|whatsapp|telegram|tiktok)\b",
             @"\b\d{1,4}\s*(bis|ter)?,?\s+(rue|avenue|boulevard|impasse|chemin|allee|place)\b",
             @"\b(mon|ton|quel est ton)\s+(numero|adresse|mot de passe|mdp|ecole|college|lycee)\b",
-        }.Select(p => new Regex(p, RegexOptions.CultureInvariant)).ToArray();
+        }.Concat(L.L("pii").Cast<string>()).Select(p => new Regex(p, RegexOptions.CultureInvariant)).ToArray();
 
         static HashSet<string> Set(string s) => new HashSet<string>(s.Split(' '));
 
@@ -35,17 +37,20 @@ namespace Yam
             var plain = Fold(text);
             if (Pii.Any(r => r.IsMatch(plain))) return ("pii", "");
             if (Severe(plain)) return ("refuse", "");
-            return ("ok", string.Join(" ", text.Split(' ').Select(w => Mask.Contains(Bare(w)) ? new string('♥', Math.Min(w.Length, 5)) : w)));
+            var all = text.Split(' ');
+            var res = string.Join(" ", all.Select((w, i) => Mask.Contains(Bare(w)) || French(Bare(w), i > 0 ? Bare(all[i - 1]) : "", all.Length == 1) || RawMask.Contains(w.ToLowerInvariant().Trim('¡', '¿', '!', '?', '.', ',', ';', ':', '؟', '،')) ? new string('♥', Math.Min(w.Length, 5)) : w));
+            foreach (var p in JaMask) res = res.Replace(p, new string('♥', p.Length));
+            return ("ok", res);
         }
 
         /// Chaîne vide si le pseudo est accepté, sinon un code d'erreur.
         public static string CheckName(string raw)
         {
             var name = Clean(raw);
-            if (name.Length < 3 || name.Length > 16) return "name_length";
+            if (name.Length < (name.Any(c => c >= 0x3040 && c <= 0x30FF || c >= 0x4E00 && c <= 0x9FFF) ? 2 : 3) || name.Length > 16) return "name_length";
             if (!Regex.IsMatch(name, @"^[\p{L}\p{N}][\p{L}\p{N} _-]*\z")) return "name_chars";
             var bare = Bare(name);
-            if (Reserved.Any(bare.Contains)) return "name_reserved";
+            if (Reserved.Any(bare.Contains) || RawReserved.Any(Fold(name).Contains)) return "name_reserved";
             var c = Check(name);
             if (c.verdict != "ok" || c.text != name) return "name_refused";
             return Words.Any(w => w.Length >= 4 && bare.Contains(w) && bare.Length <= w.Length + 3) ? "name_refused" : "";
@@ -75,31 +80,52 @@ namespace Yam
             return s.Length > MaxLength ? s.Substring(0, char.IsHighSurrogate(s[MaxLength - 1]) ? MaxLength - 1 : MaxLength).Trim() : s;
         }
 
+        /// « con » et « bite » ne sont des gros mots qu'en français, après certains mots ou seuls.
+        static bool French(string bare, string before, bool alone) => After.TryGetValue(bare, out var l) && (alone || l.Contains(before));
+
+        /// Mot arabe, puis le même sans « et », « ô » ni article.
+        static string[] Arabic(string w)
+        {
+            var a = new string(w.Where(c => c >= 0x620 && c <= 0x64A).ToArray());
+            return new[] { a, Regex.Replace(a, "^(و|يا)?(ال)?", "") };
+        }
+
         static bool Severe(string plain)
         {
+            var words = plain.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (JaParts.Any(p => plain.IndexOf(p, StringComparison.Ordinal) >= 0)) return true;
+            var ar = new StringBuilder();
+            var before = "";
             var joined = new StringBuilder();
             var spelled = ""; // lettres isolées : « c o n n a r d »
-            foreach (var w in plain.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (var w in words)
             {
                 var bare = Bare(w);
-                if (Words.Contains(bare)) return true;
+                if (Words.Contains(bare) || bare == "bite" && French(bare, before, words.Length == 1)) return true;
+                before = bare;
+                var forms = Arabic(w);
+                if (forms[0] != "") { if (forms.Any(ArWords.Contains)) return true; ar.Append(forms[0]); }
                 joined.Append(bare);
                 if (bare.Length == 1) { spelled += bare; continue; }
                 if (spelled.Length >= 2 && Words.Contains(spelled)) return true;
                 spelled = "";
             }
             var all = joined.ToString();
-            return spelled.Length >= 2 && Words.Contains(spelled) || Parts.Any(all.Contains);
+            return spelled.Length >= 2 && Words.Contains(spelled) || Parts.Any(all.Contains) || ArParts.Any(ar.ToString().Contains);
         }
 
+        const string Hamza = "أإآٱةىؤئ", Plain = "ااااهيوي";
         static string Fold(string text)
         {
             const string from = "àâäáãçéèêëîïíìôöóòõûüúùÿñ", to = "aaaaaceeeeiiiiooooouuuuyn";
             var b = new StringBuilder();
             foreach (char c in text.ToLowerInvariant())
             {
-                int i = from.IndexOf(c);
-                if (i >= 0) b.Append(to[i]);
+                if (c >= 0x64B && c <= 0x652 || c == 0x670 || c == 0x640) continue; // voyelles brèves et allongement arabes
+                if (c >= 0xFF01 && c <= 0xFF5E) { b.Append(char.ToLowerInvariant((char)(c - 0xFEE0))); continue; } // lettres pleine largeur
+                int i = from.IndexOf(c), a = Hamza.IndexOf(c);
+                if (a >= 0) b.Append(Plain[a]); // formes arabes équivalentes
+                else if (i >= 0) b.Append(to[i]);
                 else if (c == 'œ') b.Append("oe");
                 else if (c == 'æ') b.Append("ae");
                 else b.Append(c);

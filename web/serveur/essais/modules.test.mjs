@@ -202,9 +202,9 @@ test("Explorer : listes, favoris, visites, blocage et concours", () => {
   const noms = (pid, tab, text = "", kind = "") => o.oui(pid, "explorer", { tab, text, kind }).places.map((e) => e.id);
   assert.deepEqual(noms("a", "miens"), ["home:a"]);
   assert.ok(noms("a", "populaires").includes("home:b"));
-  assert.equal(noms("a", "officiels").length, 4);
+  assert.equal(noms("a", "officiels").length, 24);
   assert.deepEqual(noms("a", "recherche", "basile"), ["home:b"]);
-  assert.deepEqual(noms("a", "recherche", "café"), ["cafe"]);
+  assert.deepEqual(noms("a", "recherche", "tubercule"), ["cafe"]);
   assert.ok(noms("a", "evenements").length > 0);
   o.non("a", "explorer", { tab: "tout", text: "", kind: "" }, "bad_request");
   const v = o.oui("a", "place_view", { id: "home:b" });

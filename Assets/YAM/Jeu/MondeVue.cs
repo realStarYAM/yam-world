@@ -115,8 +115,8 @@ namespace Yam
         public void Decor()
         {
             var items = new List<object>();
-            foreach (List<object> o in Catalogue.Rooms.O("plaza").L("objects")) items.Add(Maison.Item(items.Count + 1, (string)o[0], Obj.Int(o[1]), Obj.Int(o[2]), Obj.Int(o[3])));
-            Place.Setup(new Obj { ["id"] = "plaza", ["items"] = items });
+            foreach (List<object> o in Catalogue.Rooms.O(Partie.Square).L("objects")) items.Add(Maison.Item(items.Count + 1, (string)o[0], Obj.Int(o[1]), Obj.Int(o[2]), Obj.Int(o[3])));
+            Place.Setup(new Obj { ["id"] = Partie.Square, ["items"] = items });
             Rig.Snap(new Vector3(Place.Size.x * 0.5f, 0.2f, Place.Size.y * 0.5f));
         }
 

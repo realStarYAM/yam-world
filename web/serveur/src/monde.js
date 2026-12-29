@@ -1,6 +1,6 @@
 // Autorité du jeu en ligne : mêmes règles et mêmes messages que Monde.cs. Toute intention passe par execute(),
 // qui valide la forme, le débit puis la règle. Le client n'annonce jamais un solde, un prix ou une récompense.
-import { D, Cars, Furniture, Moves, Rooms, Games, Emotes, has, isNum, int, clamp, copy, flat, area, areaOf, inside, kind, article, price, eventAt, cityKind, cleanLook } from "./catalogue.js";
+import { D, Cars, Furniture, Moves, Rooms, Games, Emotes, has, isNum, int, clamp, copy, flat, area, areaOf, inside, kind, article, price, eventAt, cityKind, cleanLook, Worlds, baseOf, local } from "./catalogue.js";
 import { Grille, WALK, RUN, DIRS, dirOf, along, same, gap, key, minus } from "./grille.js";
 import * as V from "./voitures.js";
 import * as P from "./profil.js";
@@ -18,7 +18,7 @@ const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.t
 
 /** Actions autorisées et type exact de chaque champ : i entier, f nombre, s texte, t texte long, b booléen, d objet. */
 const SHAPES = Object.fromEntries(Object.entries({
-  hello: "", create_profile: "name:s look:d", set_look: "look:d", buy: "item:s", shop_buy: "item:s cur:s price:i order:s", shop_gift: "", travel: "room:s",
+  hello: "lang:s?", set_world: "lang:s", create_profile: "name:s look:d", set_look: "look:d", buy: "item:s", shop_buy: "item:s cur:s price:i order:s", shop_gift: "", travel: "room:s",
   move: "x:i y:i", run: "x:i y:i", interact: "uid:i", collect: "uid:i", emote: "id:s", shake: "id:s", chat: "text:s", quick: "index:i",
   home_place: "item:s x:i y:i rot:i", home_move: "uid:i x:i y:i rot:i", home_store: "uid:i", home_style: "floor:i wall:i", home_open: "open:b",
   block: "id:s", unblock: "id:s", report: "id:s reason:s", set_guided: "on:b", game_start: "game:s", game_finish: "token:s score:i", fusion_finish: "token:s moves:t",
@@ -28,15 +28,15 @@ const SHAPES = Object.fromEntries(Object.entries({
 }).map(([k, s]) => [k, s.split(" ").filter(Boolean).map((f) => f.split(":"))]));
 
 function shapeOk(p, shape) {
-  if (p === null || typeof p !== "object" || Array.isArray(p) || Object.keys(p).length !== shape.length) return false;
+  if (p === null || typeof p !== "object" || Array.isArray(p) || Object.keys(p).length !== shape.filter(([k, t]) => t !== "s?" || has(p, k)).length) return false;
   return shape.every(([k, t]) => {
-    if (!has(p, k)) return false;
+    if (!has(p, k)) return t === "s?"; // champ facultatif : une ancienne version du jeu ne l'envoie pas
     const v = p[k];
     switch (t) {
       case "i": return Number.isInteger(v) && Math.abs(v) < 2147483648;
       case "f": return isNum(v);
       case "b": return typeof v === "boolean";
-      case "s": return typeof v === "string" && v.length <= 400;
+      case "s": case "s?": return typeof v === "string" && v.length <= 400;
       case "t": return typeof v === "string" && v.length <= MOST;
       default: return v !== null && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length <= 64;
     }
@@ -126,8 +126,18 @@ export class Monde {
     return this[action](s, payload);
   }
 
-  hello(s) {
-    if (s.name !== "" && s.room === "") this.enter(s, "plaza");
+  /** Place du monde de cette personne : là où elle arrive et où l'on revient. */
+  square(s) { return local(s.profile.world, "plaza"); }
+  set_world(s, { lang }) {
+    if (!Worlds.includes(lang)) return err("bad_request");
+    s.profile.world = lang;
+    this.touch(s);
+    return ok();
+  }
+  hello(s, p = {}) {
+    // Première connexion : le monde de départ suit la langue du jeu. Ensuite, seul « set_world » le change.
+    if (!s.profile.world && Worlds.includes(p.lang)) { s.profile.world = p.lang; this.touch(s); }
+    if (s.name !== "" && s.room === "") this.enter(s, this.square(s));
     const d = { profile: this.privateView(s), room: s.room !== "" ? this.snapshot(s) : {}, event: { ...this.event }, now: this.now() };
     if (s.notice) { d.notice = s.notice; s.notice = ""; }
     return ok(d);
@@ -389,7 +399,7 @@ export class Monde {
     if (!other) return ok();
     if (other.room === s.room) for (const [to, who] of [[s.pid, id], [id, s.pid]]) { this.emit(to, "left", { id: who }); this.emit(to, "car_gone", { id: who }); }
     // Un joueur bloqué ne reste pas dans la maison de celui qui le bloque.
-    if (readPlace(other.room)?.owner === s.pid) { this.enter(other, "plaza"); this.emit(id, "room", { room: this.snapshot(other) }); }
+    if (readPlace(other.room)?.owner === s.pid) { this.enter(other, this.square(other)); this.emit(id, "room", { room: this.snapshot(other) }); }
     return ok();
   }
   unblock(s, { id }) {
@@ -499,7 +509,7 @@ export class Monde {
   showCar(s, skipSelf = true) { this.cast(s.room, "car", this.carView(s), s.pid, skipSelf); }
   tellOwner(s) { this.emit(s.pid, "car", this.carView(s)); }
   tellCar(s) { if (s.car.out) this.showCar(s); this.tellOwner(s); }
-  nearUse(s, use) { return s.room === "city" && this.room("city").items.some((it) => Furniture[it.item].use === use && this.near(s, areaOf(it))); }
+  nearUse(s, use) { return baseOf(s.room) === "city" && this.room(s.room).items.some((it) => Furniture[it.item].use === use && this.near(s, areaOf(it))); }
 
   car_enter(s) {
     if (!s.car || s.state === "drive") return err("no_car");
@@ -560,10 +570,10 @@ export class Monde {
     return ok();
   }
   car_home(s) {
-    if (s.room !== "city") return err("no_car");
+    if (baseOf(s.room) !== "city") return err("no_car");
     if (s.state === "drive") {
       s.state = "";
-      s.tile = this.spareTile(s, this.room("city").spawn);
+      s.tile = this.spareTile(s, this.room(s.room).spawn);
       this.cast(s.room, "state", { ...this.pose(s), jump: true }, s.pid);
     }
     this.garageCar(s);
@@ -575,7 +585,7 @@ export class Monde {
     if (!def) return err("bad_request");
     if (!this.nearUse(s, "dealer")) return err("too_far");
     const spot = Cars.TRY_SPOT;
-    for (const m of this.room("city").members) {
+    for (const m of this.room(s.room).members) {
       const o = m === s.pid ? null : this.sessions.get(m).car;
       if (o?.out && Math.hypot(o.x - spot[0], o.y - spot[1]) < V.half(V.idOf(o))[1] + V.half(p.car)[1] + 0.4) return err("spot_taken");
     }
@@ -605,7 +615,7 @@ export class Monde {
     s.garage.cars[p.car] = p.paint;
     s.garage.active = p.car;
     this.touch(s);
-    if (s.room !== "city") return ok();
+    if (baseOf(s.room) !== "city") return ok();
     if (swap || !s.car || s.car.test) this.garageCar(s);
     else { s.car.paint = p.paint; if (s.car.out) this.showCar(s); }
     this.tellOwner(s);
@@ -658,7 +668,7 @@ export class Monde {
   }
   bus_board(s, { id }) {
     const owner = this.sessions.get(id);
-    if (s.room !== "city" || !owner || owner.room !== s.room || (id !== s.pid && this.blocked(s.pid, id))) return err("no_car");
+    if (baseOf(s.room) !== "city" || !owner || owner.room !== s.room || (id !== s.pid && this.blocked(s.pid, id))) return err("no_car");
     const bus = owner.car;
     if (V.kind(owner.carId) !== "bus" || !bus.out) return err("no_car");
     if (!bus.door) return err("door_shut");
@@ -747,11 +757,9 @@ export class Monde {
     }
   }
   rewardDancers() {
-    const cafe = this.rooms.get("cafe");
-    if (!cafe) return;
-    const [x, y, w, h] = Rooms.cafe.dance;
-    for (const s of cafe.members.map((m) => this.sessions.get(m))) {
-      if (s.bot || s.state !== "dance" || !inside({ x, y, w, h }, ...s.tile)) continue;
+    const [x, y, w, h] = Rooms.cafe.dance; // la même piste dans tous les mondes
+    for (const s of this.sessions.values()) {
+      if (baseOf(s.room) !== "cafe" || s.bot || s.state !== "dance" || !inside({ x, y, w, h }, ...s.tile)) continue;
       P.rollDay(s.profile, this.now());
       const gain = Math.min(3, D.EVENT_DAILY_CAP - s.profile.event_today);
       if (gain <= 0) continue;
@@ -763,7 +771,7 @@ export class Monde {
     const { grid, spawn } = this.room(id);
     for (let i = 0; i < 60; i++) {
       const t = [Math.floor(this.random() * grid.w), Math.floor(this.random() * grid.h)];
-      if (id === "city" && "rl".includes(cityKind(...t))) continue;
+      if (baseOf(id) === "city" && "rl".includes(cityKind(...t))) continue;
       if (grid.free(t) && grid.path(spawn, t).length) return t;
     }
     return spawn;
@@ -807,7 +815,7 @@ export class Monde {
       [w, h] = def.size;
       room.spawn = [...def.spawn];
       room.items = def.objects.map(([item, x, y, rot], i) => P.homeItem(i + 1, item, x, y, rot));
-      room.grid = Grille.build(w, h, room.items, id === "city");
+      room.grid = Grille.build(w, h, room.items, baseOf(id) === "city");
     }
     this.rooms.set(id, room);
     return room;
@@ -822,7 +830,7 @@ export class Monde {
     s.dir = 2;
     s.state = "";
     room.members.push(s.pid);
-    if (id === "city" && !s.bot) this.garageCar(s);
+    if (baseOf(id) === "city" && !s.bot) this.garageCar(s);
     this.cast(id, "joined", this.publicView(s), s.pid, true);
   }
   leave(s) {
@@ -843,7 +851,7 @@ export class Monde {
   dropRoom(id) {
     const room = this.rooms.get(id);
     if (!room) return;
-    for (const pid of [...room.members]) { const s = this.sessions.get(pid); this.enter(s, "plaza"); this.emit(pid, "room", { room: this.snapshot(s) }); }
+    for (const pid of [...room.members]) { const s = this.sessions.get(pid); this.enter(s, this.square(s)); this.emit(pid, "room", { room: this.snapshot(s) }); }
     this.rooms.delete(id);
   }
   near(s, r) { const t = this.tileOf(s); return gap(t, [clamp(t[0], r.x, r.x + r.w - 1), clamp(t[1], r.y, r.y + r.h - 1)]) <= REACH; }

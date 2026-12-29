@@ -149,7 +149,7 @@ namespace Yam
 
         void Anywhere()
         {
-            var all = Catalogue.Rooms.Keys.Append("home:" + Partie.Me).Where(r => r != Partie.Room.S("id")).ToList();
+            var all = Catalogue.Rooms.Keys.Where(r => Catalogue.World(r) == Partie.World).Append("home:" + Partie.Me).Where(r => r != Partie.Room.S("id")).ToList();
             Travel(all[UnityEngine.Random.Range(0, all.Count)]);
         }
 

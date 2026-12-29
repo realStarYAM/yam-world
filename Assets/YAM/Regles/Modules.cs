@@ -320,7 +320,7 @@ namespace Yam
         static List<object> Active(Seance s) => s.Profile.O("missions").L("active");
         static Obj Mission(Seance s, string id) => Active(s).Cast<Obj>().FirstOrDefault(a => a.S("id") == id);
         bool DoneToday(Seance s, string id) => s.Profile.O("missions").O("done").I(id, -1) == Modules.Today(Now());
-        bool Hosts(string room) => Modules.M.O("EVENT_ROOMS").L(_event.S("id"))?.Contains(room) ?? false;
+        bool Hosts(string room) => Modules.M.O("EVENT_ROOMS").L(_event.S("id"))?.Contains(Catalogue.Base(room)) ?? false;
 
         Obj MissionStart(Seance s, Obj p)
         {
@@ -370,11 +370,12 @@ namespace Yam
             foreach (Obj a in Active(s))
             {
                 var def = Modules.Missions.O(a.S("id"));
-                if (def.S("kind") != what || a.I("n") >= def.I("need") || def.L("rooms") is List<object> rooms && !rooms.Contains(once)) continue;
-                if (once != "")
+                var key = def.L("rooms") != null ? Catalogue.Base(once) : once; // « au café » vaut pour le café de n'importe quel monde
+                if (def.S("kind") != what || a.I("n") >= def.I("need") || def.L("rooms") is List<object> rooms && !rooms.Contains(key)) continue;
+                if (key != "")
                 {
-                    if (a.L("seen").Contains(once)) continue;
-                    a.L("seen").Add(once);
+                    if (a.L("seen").Contains(key)) continue;
+                    a.L("seen").Add(key);
                 }
                 a["n"] = Math.Min(def.I("need"), a.I("n") + n);
                 moved = true;
@@ -525,7 +526,7 @@ namespace Yam
             return new Obj
             {
                 ["id"] = id, ["name"] = r.S("name"), ["by"] = "YAM World", ["about"] = r.S("about"), ["kind"] = "officiel", ["official"] = true, ["w"] = Obj.Int(r.L("size")[0]), ["h"] = Obj.Int(r.L("size")[1]), ["out"] = r.B("outdoor"),
-                ["count"] = Crowd(id, s), ["event"] = Hosts(id), ["fav"] = s.Profile.L("favs").Contains(id),
+                ["count"] = Crowd(id, s), ["event"] = Hosts(id), ["world"] = Catalogue.World(id), ["fav"] = s.Profile.L("favs").Contains(id),
             };
         }
 
@@ -548,7 +549,8 @@ namespace Yam
             if (kind != "" && kind != "officiel" && !Modules.M.O("PLACE_KINDS").ContainsKey(kind)) return Err("bad_request");
             IEnumerable<Obj> Pick(IEnumerable<string> ids) => ids.Select(id => PlaceView(id, s)).Where(e => e != null);
             var all = Pick(Places.Keys.ToList()).ToList();
-            var officials = Catalogue.Rooms.Keys.Select(id => Official(id, s)).ToList();
+            var here = Catalogue.World(s.Room) != "" ? Catalogue.World(s.Room) : s.Profile.S("world") != "" ? s.Profile.S("world") : "fr"; // le monde où l'on se trouve d'abord
+            var officials = Catalogue.Rooms.Keys.OrderBy(id => Catalogue.World(id) == here ? 0 : 1).Select(id => Official(id, s)).ToList();
             var liked = all.OrderByDescending(e => e.I("count")).ThenByDescending(e => e.I("visits"));
             int w = Modules.Week(Now());
             IEnumerable<Obj> l;

@@ -47,7 +47,7 @@ namespace Yam
         {
             ["version"] = Version, ["id"] = pid, ["name"] = "", ["look"] = Catalogue.DefaultLook(), ["coins"] = 0, ["iams"] = 0, ["gifts"] = new Obj(),
             ["wear"] = new List<object>(), ["furniture"] = Catalogue.Data.O("START_FURNITURE").Copy(), ["home"] = Maison.Default(),
-            ["blocked"] = new Obj(), ["guided"] = true, ["ledger"] = new List<object>(), ["books"] = new Obj { ["coins"] = Page(0), ["iams"] = Page(0) },
+            ["world"] = "", ["blocked"] = new Obj(), ["guided"] = true, ["ledger"] = new List<object>(), ["books"] = new Obj { ["coins"] = Page(0), ["iams"] = Page(0) },
             ["moves"] = new List<object>(), ["orders"] = new List<object>(), ["gift_days"] = new List<object>(),
             ["garage"] = Voitures.DefaultGarage(), ["day"] = 0, ["daily_done"] = false, ["iams_today"] = 0, ["event_today"] = 0,
             ["strikes"] = new List<object>(), ["muted_until"] = 0.0,
@@ -86,6 +86,7 @@ namespace Yam
             p["orders"] = Last((raw.L("orders") ?? new List<object>()).OfType<Obj>().Where(o => o.S("id") != "").Select(o => (object)new Obj { ["id"] = o.S("id"), ["item"] = o.S("item"), ["cur"] = o.S("cur"), ["price"] = o.I("price"), ["t"] = o.I("t") }).ToList(), Receipts);
             p["gift_days"] = Last((raw.L("gift_days") ?? new List<object>()).Where(Obj.IsNum).Select(d => (object)Obj.Int(d)).ToList(), Receipts);
             p["garage"] = Voitures.CleanGarage(raw.O("garage"));
+            p["world"] = Catalogue.Worlds.Contains(raw.S("world")) ? raw.S("world") : "";
             p["guided"] = raw.B("guided", true);
             // Avant la version 5, « games_today » comptait des YAMS : ces gains n'entament pas la limite d'IAMS.
             foreach (var k in new[] { "day", "iams_today", "event_today" }) p[k] = Mathf.Max(0, raw.I(k));

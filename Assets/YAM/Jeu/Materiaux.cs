@@ -27,6 +27,19 @@ namespace Yam
             return Cache[key] = m;
         }
 
+        /// Teinte des feuillages, de l'herbe, des pavés et des murs, propre à chaque monde. Vide : les couleurs d'origine.
+        public static void Season(Obj tints)
+        {
+            foreach (var id in new[] { "leaf", "grass", "stone", "wall" })
+                foreach (var see in new[] { false, true })
+                {
+                    var tint = tints?.L(id);
+                    var c = tint == null ? Color.clear : Catalogue.Col(tint[0]).linear;
+                    if (tint != null) c.a = System.Convert.ToSingle(tint[1]);
+                    Get(id, see).SetVector("_Overlay", c);
+                }
+        }
+
         public static Material Veil(Color c)
         {
             var m = new Material(Shader_("YamVoile"));

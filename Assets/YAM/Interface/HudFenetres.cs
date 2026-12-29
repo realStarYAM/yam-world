@@ -135,12 +135,16 @@ namespace Yam
 
         bool _leaving;
 
-        void MapWindow()
+        void MapWindow() => MapWindow(Partie.World);
+
+        /// Tous les mondes se visitent librement. Chaque ville a son propre tchat, dans sa langue.
+        void MapWindow(string world)
         {
             var w = ShowWindow("Où aller ?", 560);
+            w.Body.Put(Worlds(world, MapWindow), Ui.Para($"Dans ce monde, on discute surtout en {Langue.Brut(Langue.Name(world))}. Chaque lieu a son propre tchat. Votre compte, vos amis, vos maisons et vos monnaies vous suivent partout.", 14));
             var dots = new Dictionary<string, string> { ["city"] = "5b6fa8", ["plaza"] = "ff8f4f", ["cafe"] = "7d4a9c", ["garden"] = "6fae5a" };
-            foreach (var r in Catalogue.Rooms)
-                w.Body.Put(Line(new Ilot(Catalogue.Col(dots.TryGetValue(r.Key, out var c) ? c : "bfa2d2")), ((Obj)r.Value).S("name"), ((Obj)r.Value).S("about"), Go(r.Key)));
+            foreach (var r in Catalogue.Rooms.Where(r => Catalogue.World(r.Key) == world))
+                w.Body.Put(Line(new Ilot(Catalogue.Col(dots.TryGetValue(Catalogue.Base(r.Key), out var c) ? c : "bfa2d2")), ((Obj)r.Value).S("name"), ((Obj)r.Value).S("about"), Go(r.Key)));
             w.Body.Put(Line(new Ilot(Catalogue.Col("3d8f88")), "Ma maison", "Votre intérieur, à aménager comme vous voulez.", Go("home:" + Partie.Me)));
             foreach (Obj l in Partie.Profile.L("lots") ?? new List<object>()) w.Body.Put(Line(new Ilot(Catalogue.Col(Modules.Outdoor(l) ? "8cc46a" : "e8b06a")), PlaceName(l), $"{Modules.Lands.O(l.S("land")).S("name")}, {l.I("w")} cases sur {l.I("h")}.", Go(Modules.PlaceId(Partie.Me, l.I("id")))));
             w.Body.Put(Ui.Button("Découvrir d'autres lieux dans YAM Explorer", () => ExplorerWindow()));
@@ -153,6 +157,13 @@ namespace Yam
             b.SetEnabled(!here);
             b.style.minWidth = 92;
             return b;
+        }
+
+        /// Choix d'un monde, chacun nommé dans sa propre langue.
+        VisualElement Worlds(string world, System.Action<string> pick)
+        {
+            foreach (var l in Langue.All) Polices.Need(l.name);
+            return Ui.Segments(Langue.All.Select(l => (l.id, Langue.Brut(l.name))), world, pick, 40, width: 96);
         }
 
         /// Petit morceau de terrain, dessiné comme les cases du jeu.
@@ -211,7 +222,7 @@ namespace Yam
                 var ev = i == 0 && Partie.WorldEvent.S("id") != "" ? Partie.WorldEvent : Catalogue.EventAt(Partie.Now + i * Catalogue.EventLength); // le premier peut avoir été lancé par l'administrateur
                 var when = i == 0 ? "En cours, encore " + Left(ev.F("ends_at")) : "Dans " + Left(ev.F("ends_at") - Catalogue.EventLength);
                 VisualElement go = null;
-                if (i == 0) go = Ui.Button("Participer", () => { if (ev.S("id") == "double") GamesWindow(); else Travel(ev.S("id") == "dance" ? "cafe" : "garden"); }, true);
+                if (i == 0) go = Ui.Button("Participer", () => { if (ev.S("id") == "double") GamesWindow(); else Travel(Catalogue.Local(Partie.World, ev.S("id") == "dance" ? "cafe" : "garden")); }, true);
                 w.Body.Put(Line(new Icone("star", 30, "prune"), ev.S("name"), $"{when}. {ev.S("about")}", go));
             }
             w.Body.Put(Ui.Para($"Gagné aujourd'hui dans les événements : {Partie.Profile.I("event_today")} sur {Catalogue.EventCap} YAMS."));
@@ -365,7 +376,9 @@ namespace Yam
         void LanguageTab(Pile body)
         {
             body.Put(Ui.Label("Langue de l'interface", 16, 700), Languages(() => Jeu.Ecran.SettingsWindow(7)),
-                Ui.Para("Tout le jeu passe dans cette langue. Vos amis, votre maison, vos YAMS, vos IAMS et votre YVIP ne changent pas.", 14));
+                Ui.Para("Tout le jeu passe dans cette langue. Vos amis, votre maison, vos YAMS, vos IAMS et votre YVIP ne changent pas.", 14),
+                Ui.Label("Monde de départ", 16, 700), Worlds(Partie.Profile.S("world") != "" ? Partie.Profile.S("world") : "fr", async id => { await Partie.Act("set_world", new Obj { ["lang"] = id }); if (Window != null) SettingsWindow(7); }),
+                Ui.Para("Vous arrivez sur la place de ce monde à chaque connexion. Les autres mondes se visitent librement avec la carte.", 14));
         }
 
         void SafetyTab(Pile body)

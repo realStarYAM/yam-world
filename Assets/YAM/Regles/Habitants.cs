@@ -50,8 +50,21 @@ namespace Yam
         bool Do(Vie v, string action, Obj p) => _m.Execute(v.Pid, action, p).B("ok");
         bool GoTo(Vie v, string how, Vector2Int t) => Do(v, how, new Obj { ["x"] = t.x, ["y"] = t.y });
 
+        string _world = "fr";
+
+        /// Hors ligne, les habitants suivent la personne d'un monde à l'autre : aucune ville n'est vide.
+        void Follow()
+        {
+            var me = _m.Sessions.Values.FirstOrDefault(s => !s.Bot && s.Name != "");
+            var w = me == null ? "" : Catalogue.World(me.Room);
+            if (w == "" || w == _world) return;
+            _world = w;
+            for (int i = 0; i < _all.Count; i++) _m.Move(_all[i].Pid, Catalogue.Local(w, Homes[i]));
+        }
+
         public void Tick(double delta)
         {
+            Follow();
             foreach (var v in _all)
             {
                 v.Quiet -= delta;
@@ -87,7 +100,7 @@ namespace Yam
         /// Destination à l'écart des autres. En ville, des promenades de quartier plutôt que des traversées complètes.
         Vector2Int RoomyTile(Seance s)
         {
-            bool city = s.Room == "city";
+            bool city = Catalogue.Base(s.Room) == "city";
             var t = _m.RandomFreeTile(s.Room);
             for (int i = 0; i < (city ? 24 : 8); i++)
             {
@@ -113,13 +126,13 @@ namespace Yam
                 return true;
             }
             v.Stops = Math.Min(v.Stops + 1, 0);
-            if (s.Room != "city" || v.Stops < 0) return false;
-            foreach (var other in _m.Room("city").Members.ToList())
+            if (Catalogue.Base(s.Room) != "city" || v.Stops < 0) return false;
+            foreach (var other in _m.Room(s.Room).Members.ToList())
             {
                 var o = _m.Sessions[other];
                 if (Voitures.Kind(o.CarId) != "bus" || !o.Car.B("door") || (Voitures.Door(o.Car) - s.Tile).magnitude > 16) continue;
                 if (Do(v, "bus_board", new Obj { ["id"] = other })) { v.Wait = 5; return true; }
-                var t = Voitures.Beside(_m.Room("city").Grid, o.Car, s.Tile);
+                var t = Voitures.Beside(_m.Room(s.Room).Grid, o.Car, s.Tile);
                 if (t != null && GoTo(v, "run", t.Value)) { v.Wait = 1; return true; }
             }
             return false;
@@ -143,7 +156,7 @@ namespace Yam
             double roll = _rng.NextDouble();
             if (roll < 0.5) GoTo(v, _rng.NextDouble() < 0.25 ? "run" : "move", RoomyTile(s));
             else if (roll < 0.68) Talk(v, _rng.Next(Catalogue.Quick.Count));
-            else if (roll < 0.85 || s.Room != "cafe") Do(v, "emote", new Obj { ["id"] = Any(k => !k.StartsWith("dance_")) });
+            else if (roll < 0.85 || Catalogue.Base(s.Room) != "cafe") Do(v, "emote", new Obj { ["id"] = Any(k => !k.StartsWith("dance_")) });
             else Do(v, "emote", new Obj { ["id"] = Any(k => k.StartsWith("dance")) });
         }
 

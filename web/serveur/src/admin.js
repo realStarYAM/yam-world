@@ -98,7 +98,7 @@ export class Admin {
       if (!o || o.room === "") return non("gone");
       await this.noter(s.pid, "renvoi sur la place", id, { nom: p.name, lieu: o.room, raison: pourquoi });
       if (this.regles.sessions.get(id) !== o) return non("gone");
-      this.regles.enter(o, "plaza");
+      this.regles.enter(o, this.regles.square(o));
       this.m.dire(id, { e: "room", d: { room: this.regles.snapshot(o) } });
       this.m.dire(id, { e: "avertissement", d: { raison: pourquoi } });
       return oui();

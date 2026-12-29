@@ -1,7 +1,7 @@
 // Modules de YAM World : YVIP, calendriers, roue, missions, terrains et lieux. Mêmes règles que Modules.cs.
 // Chaque récompense est calculée ici, une seule fois, et écrite tout de suite. Le client ne donne jamais un montant.
 import M from "../../../Assets/StreamingAssets/yam/modules.json" with { type: "json" };
-import { D, Rooms, Moves, Wear, has, int, num, str, bool, obj, arr, isNum, clamp, kind, article } from "./catalogue.js";
+import { D, Rooms, baseOf, worldOf, Moves, Wear, has, int, num, str, bool, obj, arr, isNum, clamp, kind, article } from "./catalogue.js";
 import * as P from "./profil.js";
 import * as F from "./filtre.js";
 
@@ -226,7 +226,7 @@ export const Actions = {
   },
   /** L'image reste chez le joueur : ce qui compte est d'être au bon endroit pendant l'événement. */
   mission_photo(s) {
-    if (M.EVENT_ROOMS[this.event.id]?.includes(s.room)) this.step(s, "photo", 1);
+    if (M.EVENT_ROOMS[this.event.id]?.includes(baseOf(s.room))) this.step(s, "photo", 1);
     return ok();
   },
   /** Avance les missions en cours de ce genre. `once` ne compte qu'une fois la même chose. */
@@ -235,8 +235,9 @@ export const Actions = {
     let moved = false;
     for (const a of s.profile.missions.active) {
       const def = M.MISSIONS[a.id];
-      if (def.kind !== what || a.n >= def.need || (def.rooms && !def.rooms.includes(once))) continue;
-      if (once) { if (a.seen.includes(once)) continue; a.seen.push(once); }
+      const key = def.rooms ? baseOf(once) : once; // « au café » vaut pour le café de n'importe quel monde
+      if (def.kind !== what || a.n >= def.need || (def.rooms && !def.rooms.includes(key))) continue;
+      if (key) { if (a.seen.includes(key)) continue; a.seen.push(key); }
       a.n = Math.min(def.need, a.n + n);
       moved = true;
     }
@@ -334,7 +335,7 @@ export const Actions = {
   crowd(id, s) { return this.rooms.get(id)?.members.filter((m) => m === s.pid || !this.blocked(m, s.pid)).length ?? 0; },
   official(id, s) {
     const r = Rooms[id];
-    return { id, name: r.name, by: "YAM World", about: r.about, kind: "officiel", official: true, w: r.size[0], h: r.size[1], out: !!r.outdoor, count: this.crowd(id, s), event: !!M.EVENT_ROOMS[this.event.id]?.includes(id), fav: s.profile.favs.includes(id) };
+    return { id, name: r.name, by: "YAM World", about: r.about, kind: "officiel", official: true, w: r.size[0], h: r.size[1], out: !!r.outdoor, count: this.crowd(id, s), event: !!M.EVENT_ROOMS[this.event.id]?.includes(baseOf(id)), world: worldOf(id), fav: s.profile.favs.includes(id) };
   },
   /** Fiche d'un lieu, ou null si ce joueur ne peut pas la voir. */
   placeView(id, s) {
@@ -346,7 +347,8 @@ export const Actions = {
   },
   explorer(s, { tab, text, kind: k }) {
     const all = () => [...this.places.keys()].map((id) => this.placeView(id, s)).filter(Boolean), pick = (ids) => ids.map((id) => this.placeView(id, s)).filter(Boolean);
-    const officials = Object.keys(Rooms).map((id) => this.official(id, s)), w = week(this.now()), by = (...f) => (a, b) => { for (const g of f) { const d = g(b) - g(a); if (d) return d; } return a.id < b.id ? -1 : 1; };
+    const here = worldOf(s.room) || s.profile.world || "fr"; // le monde où l'on se trouve d'abord
+    const officials = Object.keys(Rooms).sort((a, b) => (worldOf(b) === here) - (worldOf(a) === here)).map((id) => this.official(id, s)), w = week(this.now()), by = (...f) => (a, b) => { for (const g of f) { const d = g(b) - g(a); if (d) return d; } return a.id < b.id ? -1 : 1; };
     let l;
     if (k !== "" && k !== "officiel" && !has(M.PLACE_KINDS, k)) return err("bad_request");
     const seek = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

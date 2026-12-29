@@ -68,6 +68,47 @@ namespace Yam
             else if (o is string s && (Said.Contains(key) || s.Contains(' '))) Langue.T(s);
         }
 
+        /// Visite les six mondes par la carte : chaque lieu s'affiche, se parcourt et garde ses habitants.
+        IEnumerator Worldwide()
+        {
+            Reglages.Put("music", false);
+            int coins = Partie.Profile.I("coins"), slow = 0;
+            foreach (var w in Catalogue.Worlds.Skip(1).Append("fr"))
+                foreach (var place in new[] { "plaza", "city", "cafe", "garden" })
+                {
+                    var id = Catalogue.Local(w, place);
+                    if (Partie.Room.S("id") != id)
+                    {
+                        H.Open("map");
+                        yield return new WaitForSeconds(0.15f);
+                        Press(H.Window.Query<Button>().ToList().First(b => b.text == Langue.Brut(Langue.Name(w)) || Langue.Strip(b.text) == Langue.Name(w)));
+                        yield return new WaitForSeconds(0.15f);
+                        if (w == "ar" && place == "city") yield return _shot("carte-" + w);
+                        var rows = H.Window.Query<Button>().ToList().Where(b => b.text == Langue.T("Y aller") || b.text == Langue.T("Ici")).ToList();
+                        int at = new[] { "plaza", "city", "cafe", "garden" }.ToList().IndexOf(place);
+                        _check(rows.Count >= 5, "carte du monde " + w);
+                        Press(rows[at]);
+                        for (float t = 0; t < 12 && Partie.Room.S("id") != id; t += Time.deltaTime) yield return null;
+                    }
+                    yield return new WaitForSeconds(0.9f);
+                    bool there = Partie.Room.S("id") == id;
+                    _check(there && W.Place.City == (place == "city") && W.Place.Furniture.Count == Catalogue.Rooms.O(id).L("objects").Count, "lieu affiché : " + id);
+                    if (!there) continue;
+                    _check(H.Root.Query<Label>().ToList().Any(l => l.text == Langue.T(Catalogue.Rooms.O(id).S("name"))), "nom affiché : " + id);
+                    _check(W.People.Count > 1, $"habitants à {id} : {W.People.Count - 1}");
+                    // Tout ce qui sert est à portée de marche.
+                    foreach (var o in W.Place.Furniture.Values.Where(f => f.Item == "fontaine" || f.Item == "etal" || f.Item == "arche" || f.Item == "borne" || f.Item == "panneau" || f.Item == "jukebox" || f.Item == "culture").ToList())
+                    {
+                        var r = o.Area;
+                        if (Approche.Best(W.Grid, Vector2Int.RoundToInt(W.Me.Pos), r, Vector2Int.zero).Count == 0) _check(false, $"{o.Item} hors d'atteinte à {id}");
+                    }
+                    if (1 / Time.smoothDeltaTime < 30) slow++;
+                    yield return _shot("lieu-" + id.Replace(':', '-'));
+                }
+            _check(Partie.Profile.I("coins") == coins, "monnaies inchangées");
+            _check(slow == 0, $"lieux lents : {slow}");
+        }
+
         /// Change de langue en pleine partie et revient : la partie reste la même.
         IEnumerator Switching()
         {

@@ -9,6 +9,12 @@ export const Wear = data.WEAR, Furniture = data.FURNITURE, Moves = data.MOVES, R
 export const GESTES = ["hello", "bigwave", "point", "dance_swing", "dance_hiphop", "dance_gangnam", "dance_uprock", "dance_footwork", "dance_freeze", "dance_breakend"];
 export const Emotes = new Set([...Object.keys(data.EMOTES), ...GESTES, ...Object.keys(Moves)]);
 
+/** Mondes par langue. Le français garde les lieux d'origine ; ailleurs, « en:plaza » est la place du monde anglais. */
+export const Worlds = data.WORLDS;
+export const baseOf = (id) => (Object.hasOwn(Rooms, id) ? (Rooms[id].base ?? id) : id);
+export const worldOf = (id) => (Object.hasOwn(Rooms, id) ? (Rooms[id].lang ?? Worlds[0]) : "");
+export const local = (lang, base) => (Worlds.indexOf(lang) > 0 ? `${lang}:${base}` : base);
+
 export const has = (o, k) => o != null && Object.hasOwn(o, k);
 export const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 export const int = (v, d = 0) => (isNum(v) ? Math.trunc(Math.max(-2147483648, Math.min(2147483647, v))) : d);

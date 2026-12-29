@@ -1,10 +1,10 @@
 // Premier niveau de modération : masque les gros mots, refuse insultes graves et informations personnelles. Mêmes règles que FiltreChat.cs.
+// Les mots de chaque langue sont dans catalogue.json (« CHAT »), écrits par Outils/langues/filtre.py.
+import { D, has } from "./catalogue.js";
 export const MAX = 120;
-const set = (s) => new Set(s.split(" "));
-const MASK = set("merde putain con conne chiant bordel cul fuck fucking shit damn crap ass");
-const WORDS = set("pute putes pd tg ntm fdp nazi sexe sexy nude nudes porn porno kys bitch whore slut bite batard suicidetoi");
-const PARTS = [...set("connard connasse salope encule niquetamere niquer filsdepute tagueule motherfuck asshole")];
-const RESERVED = [...set("admin moderateur moderator modo support yamworld officiel staff systeme")];
+const L = D.CHAT, set = (s) => new Set(s.split(" ")), liste = (s) => s.split(" ");
+const MASK = set(L.mask), WORDS = set(L.words), PARTS = liste(L.parts), RESERVED = liste(L.reserved), AFTER = Object.fromEntries(Object.entries(L.after).map(([k, v]) => [k, set(v)]));
+const RAW_MASK = set(L.raw_mask), AR_WORDS = set(L.ar_words), AR_PARTS = liste(L.ar_parts), JA_PARTS = liste(L.ja_parts), JA_MASK = liste(L.ja_mask), RAW_RESERVED = liste(L.raw_reserved);
 const PII = [
   /[\p{L}\p{N}_.+-]+\s*(@|\(at\)|(?<![\p{L}\p{N}_])arobase(?![\p{L}\p{N}_]))\s*[\p{L}\p{N}_-]+/u,
   /(https?:\/\/|www\.)\S+/u,
@@ -13,6 +13,7 @@ const PII = [
   /\b(snap|snapchat|insta|instagram|discord|whatsapp|telegram|tiktok)\b/u,
   /\b\d{1,4}\s*(bis|ter)?,?\s+(rue|avenue|boulevard|impasse|chemin|allee|place)\b/u,
   /\b(mon|ton|quel est ton)\s+(numero|adresse|mot de passe|mdp|ecole|college|lycee)\b/u,
+  ...L.pii.map((p) => new RegExp(p, "u")),
 ];
 const haute = (c) => c >= 0xd800 && c < 0xdc00, basse = (c) => c >= 0xdc00 && c < 0xe000;
 
@@ -38,10 +39,15 @@ export function clean(raw, max = MAX) {
 }
 
 const DE = "àâäáãçéèêëîïíìôöóòõûüúùÿñ", VERS = "aaaaaceeeeiiiiooooouuuuyn";
+// Formes arabes équivalentes : hamza, ta marbouta, alif maqsoura.
+const AR = "أإآٱةىؤئ", AR_VERS = "ااااهيوي";
 function fold(text) {
   let b = "";
-  for (const c of text.toLowerCase()) {
-    const i = DE.indexOf(c);
+  for (let c of text.toLowerCase()) {
+    const n = c.charCodeAt(0), i = DE.indexOf(c);
+    if ((n >= 0x64b && n <= 0x652) || n === 0x670 || n === 0x640) continue; // voyelles brèves et allongement arabes
+    if (n >= 0xff01 && n <= 0xff5e) { b += String.fromCharCode(n - 0xfee0).toLowerCase(); continue; } // lettres pleine largeur
+    if (AR.includes(c)) { b += AR_VERS[AR.indexOf(c)]; continue; }
     b += i >= 0 ? VERS[i] : c === "œ" ? "oe" : c === "æ" ? "ae" : c;
   }
   return b;
@@ -58,17 +64,26 @@ function bare(word) {
   }
   return b;
 }
+/** « con » et « bite » ne sont des gros mots qu'en français, après certains mots ou seuls. */
+const inFrench = (x, before, alone) => has(AFTER, x) && (alone || AFTER[x].has(before));
+/** Mot arabe sans « et », « ô » ni article. */
+const arabic = (w) => { const a = [...w].filter((c) => c >= "\u0620" && c <= "\u064a").join(""); return [a, a.replace(/^(و|يا)?(ال)?/, "")]; };
 function severe(plain) {
-  let joined = "", spelled = "";
-  for (const w of plain.split(" ").filter(Boolean)) {
+  let joined = "", spelled = "", before = "", ar = "";
+  const all = plain.split(" ").filter(Boolean);
+  if (JA_PARTS.some((p) => plain.includes(p))) return true;
+  for (const w of all) {
     const x = bare(w);
-    if (WORDS.has(x)) return true;
+    if (WORDS.has(x) || (x === "bite" && inFrench(x, before, all.length === 1))) return true;
+    before = x;
+    const forms = arabic(w);
+    if (forms[0]) { if (forms.some((v) => AR_WORDS.has(v))) return true; ar += forms[0]; }
     joined += x;
     if (x.length === 1) { spelled += x; continue; }
     if (spelled.length >= 2 && WORDS.has(spelled)) return true;
     spelled = "";
   }
-  return (spelled.length >= 2 && WORDS.has(spelled)) || PARTS.some((p) => joined.includes(p));
+  return (spelled.length >= 2 && WORDS.has(spelled)) || PARTS.some((p) => joined.includes(p)) || AR_PARTS.some((p) => ar.includes(p));
 }
 
 /** ["ok" | "refuse" | "pii" | "empty", texte éventuellement masqué] */
@@ -78,16 +93,19 @@ export function check(raw, max = MAX) {
   const plain = fold(text);
   if (PII.some((r) => r.test(plain))) return ["pii", ""];
   if (severe(plain)) return ["refuse", ""];
-  return ["ok", text.split(" ").map((w) => (MASK.has(bare(w)) ? "♥".repeat(Math.min(w.length, 5)) : w)).join(" ")];
+  const all = text.split(" ");
+  let out = all.map((w, i) => (MASK.has(bare(w)) || inFrench(bare(w), bare(all[i - 1] ?? ""), all.length === 1) || RAW_MASK.has(w.toLowerCase().replace(/^[¡¿]+|[!?.,;:؟،]+$/g, "")) ? "♥".repeat(Math.min(w.length, 5)) : w)).join(" ");
+  for (const p of JA_MASK) out = out.replaceAll(p, "♥".repeat(p.length));
+  return ["ok", out];
 }
 
 /** Chaîne vide si le pseudo est accepté, sinon un code d'erreur. */
 export function checkName(raw) {
   const name = clean(raw);
-  if (name.length < 3 || name.length > 16) return "name_length";
+  if (name.length < (/[\u3040-\u30ff\u4e00-\u9fff]/.test(name) ? 2 : 3) || name.length > 16) return "name_length";
   if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(name)) return "name_chars";
   const x = bare(name);
-  if (RESERVED.some((r) => x.includes(r))) return "name_reserved";
+  if (RESERVED.some((r) => x.includes(r)) || RAW_RESERVED.some((r) => fold(name).includes(r))) return "name_reserved";
   const [v, t] = check(name);
   if (v !== "ok" || t !== name) return "name_refused";
   return [...WORDS].some((w) => w.length >= 4 && x.includes(w) && x.length <= w.length + 3) ? "name_refused" : "";

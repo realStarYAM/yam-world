@@ -41,6 +41,7 @@ namespace Yam
             if (what == "creation") yield return Creation();
             else if (what == "maison") yield return Home();
             else if (what == "langue") yield return Tongue();
+            else if (what == "mondes") yield return Worldwide();
             else if (what == "langues") yield return Switching();
             else if (what == "enligne") yield return OnServer();
             else if (what == "jeux") yield return Games();
