@@ -1,6 +1,21 @@
 # Journal des versions
 
-## v0.7.2 — International Update (en cours)
+## v0.7.2 — International Update
+
+### Ajouté
+
+- **Six langues** : français, anglais, arabe, japonais, italien et espagnol, avec un sélecteur dans les réglages. Menus, missions, événements, dialogues des habitants et notifications sont traduits. En arabe, l'interface se lit de droite à gauche.
+- **Un monde par langue** : vingt nouveaux lieux publics, chacun avec ses noms et son décor. Le tchat reste dans la ville où il est écrit. Chacun commence dans la ville de sa langue et visite librement les autres.
+- Compte, avatars, amis, maison, YAMS, IAMS, YVIP et droits ADMIN sont les mêmes dans tous les mondes.
+- **Filtre du tchat** dans les six langues.
+- **Signaler** un profil, un message du tchat, une publication ou un commentaire. Le signalement arrive dans YAM Administration avec ses preuves, et l'administrateur est prévenu dans le jeu.
+- **Bannir et débannir**, réservés à l'administrateur et vérifiés par le serveur : motif obligatoire, durée en heures, en jours ou à vie. La personne est déconnectée tout de suite, dans toutes les villes et sur tous ses appareils.
+- **Écran de bannissement** avec le motif, la date de fin et la contestation.
+- **Historique** des signalements et des sanctions. Aucun signalement ne bannit tout seul. Voir `docs/ROLES.md`.
+
+### Corrigé
+
+- Après un changement de langue, des textes arabes ou japonais pouvaient rester vides.
 
 ### Retiré
 

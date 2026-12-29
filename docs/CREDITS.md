@@ -8,6 +8,10 @@ Les dix titres du lecteur musical, Island Discovery et Cozy Night Loop sont four
 
 Les pièces YAMS et IAMS sont fournies par YAMWORLD.
 
+## Polices
+
+Noto Sans, Noto Sans Arabic (The Noto Project Authors) et Noto Sans CJK JP (Adobe), sous [SIL Open Font License 1.1](https://openfontlicense.org). La police japonaise est réduite aux signes utiles. Texte de la licence : `Assets/StreamingAssets/NotoSans-OFL.txt`.
+
 ## Avatars et vêtements
 
 Les onze avatars du jeu viennent de [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models) sur OpenGameArt : modèles d'exemple de VRoid Studio, par VRoid Project (pixiv), sous licence CC0. YAMWORLD les a allégés, a séparé leurs vêtements et en a tiré les pièces du YAM Fashion Studio. Mina, Ren, Alma et Nils sont des noms donnés dans le jeu.
