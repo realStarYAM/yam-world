@@ -358,7 +358,7 @@ export class Yamin {
     if (genre === "commentaire" && !(await this.visible(s, c.publication))) return non("bad_request");
     const r = await this.faire("INSERT OR IGNORE INTO yamin_alertes VALUES (?, ?, ?)", genre, String(id), s.pid);
     if (!r.meta.changes) return oui(); // déjà signalé par cette personne
-    this.noter(s.pid, compte, { yamin: genre, id, raison, texte: c.texte ?? c.bio, photo: c.photo ?? "", t: this.clock() });
+    this.noter(s.pid, compte, { yamin: genre, id, raison, nom: c.nom, texte: c.texte ?? c.bio, photo: c.photo ?? "", t: this.clock() });
     const n = (await this.un("SELECT count(*) AS n FROM yamin_alertes WHERE genre = ? AND cible = ?", genre, String(id))).n;
     if (n >= SEUIL && (genre === "publication" || genre === "commentaire")) await this.faire(`UPDATE yamin_${genre}s SET cache = 1 WHERE id = ?`, +id);
     return oui();

@@ -48,6 +48,7 @@ const souffler = (j) => { seance(j).limiter.b.clear(); };
 const ADMIN = {
   joueurs: { nom: "" }, joueur: { id: "0123456789abcdef" }, sanction: { id: "0123456789abcdef", genre: "muet", duree: 10, raison: "x", source: "", preuve: 0 }, lever: { id: "0123456789abcdef", raison: "x" },
   don: { id: "0123456789abcdef", coins: 1000, iams: 0, item: "", vip: 0, raison: "x", order: ordre() }, evenement: { id: "gold", minutes: 60 }, annonce: { texte: "Bonjour" },
+  bannir: { id: "0123456789abcdef", heures: 0, raison: "x", source: "", preuve: 0 }, debannir: { id: "0123456789abcdef", raison: "" }, bannis: {}, nombre: {}, signalement: { id: 1 }, historique: { genre: "sanctions", avant: 0 },
   dossiers: {}, vu: { id: 1 }, appel: { id: 1, accepter: true, reponse: "" }, journal: { avant: 0 },
 };
 
@@ -188,16 +189,17 @@ test("sanctions : raison, preuve, recours, et compte ADMIN protégé", async () 
   await chef.oui("admin_sanction", s({ genre: "place" }));
   assert.equal(seance(a).room, "plaza");
   souffler(chef);
-  await chef.non("admin_sanction", s({ genre: "suspendre", duree: 3 }), "admin_proof");
   await t.oui("report", { id: a.id, reason: "triche" });
   const f = await jusqua(async () => { souffler(chef); const x = await chef.oui("admin_joueur", { id: a.id }); return x.pieces.length && x; }, "preuve");
-  await chef.non("admin_sanction", s({ genre: "suspendre", duree: 3, source: "preuve", preuve: 99999 }), "admin_proof");
-  await chef.oui("admin_sanction", s({ genre: "suspendre", duree: 3, source: f.pieces[0].source, preuve: f.pieces[0].id }));
+  const b = (p) => ({ id: a.id, heures: 72, raison: "Triche", source: "", preuve: 0, ...p });
+  await chef.non("admin_bannir", b({ source: "preuve", preuve: 99999 }), "admin_proof");
+  await chef.non("admin_bannir", b({ raison: "  " }), "admin_reason");
+  await chef.oui("admin_bannir", b({}));
   await jusqua(() => a.code === 4003, "suspension");
   assert.ok((await api("appel", { texte: "Pardon" }, a.jeton)).ok);
   souffler(chef);
   const d = await chef.oui("admin_dossiers");
-  assert.ok(d.signalements.some((x) => x.compte === a.id));
+  assert.ok(d.signalements.some((x) => x.compte === a.id) && f.pieces[0].source === "signalement");
   await chef.oui("admin_appel", { id: d.appels.find((x) => x.compte === a.id).id, accepter: true, reponse: "" });
   await a.entrer();
   assert.equal((await a.profil()).name, "Bavarde");
@@ -226,7 +228,7 @@ test("événements et annonces", async () => {
 test("journal : chaque action y est, et rien ne permet de l'effacer", async () => {
   souffler(chef);
   const j = (await chef.oui("admin_journal", { avant: 0 })).lignes, actions = j.map((x) => x.action);
-  for (const a of ["annonce", "événement lancé", "événement arrêté", "recours accepté", "suspension", "silence", "avertissement", "sanctions levées", "renvoi sur la place", "récompense"]) assert.ok(actions.includes(a), a);
+  for (const a of ["annonce", "événement lancé", "événement arrêté", "recours accepté", "bannissement", "silence", "avertissement", "sanctions levées", "renvoi sur la place", "récompense"]) assert.ok(actions.includes(a), a);
   assert.ok(j.every((x) => x.par === chef.id || x.par === "clé de modération") && j.every((x, i) => i === 0 || x.id < j[i - 1].id));
   const fs = await import("node:fs"), dossier = new URL("../src/", import.meta.url);
   const code = fs.readdirSync(dossier).map((f) => fs.readFileSync(new URL(f, dossier), "utf8")).join("\n");

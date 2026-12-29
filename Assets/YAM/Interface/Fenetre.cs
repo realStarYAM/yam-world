@@ -34,7 +34,7 @@ namespace Yam
             style.justifyContent = Justify.Center;
             style.backgroundColor = Ui.Veil(0.3f);
             RegisterCallback<PointerDownEvent>(e => { if (e.target == this && CanClose) Close(); });
-            var head = Ui.Row(10, Ui.Label(title, 24, 700), Ui.Spacer());
+            var head = Ui.Row(10, Ui.Label(title, 24, 700).OneLine(), Ui.Spacer());
             if (closable) head.Put(Ui.IconButton("close", "Fermer", Close, "", 20));
             head.style.flexShrink = 0;
             _area.Class("defile");

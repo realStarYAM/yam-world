@@ -63,7 +63,7 @@ namespace Yam
         static readonly HashSet<string> Said = new HashSet<string> { "name", "about", "text", "title", "desc", "hint", "season", "by", "label", "note" };
         static void Walk(object o, string key)
         {
-            if (o is Obj d) foreach (var e in d) Walk(e.Value, e.Key);
+            if (o is Obj d) foreach (var e in d) { if (e.Key != "CHAT") Walk(e.Value, e.Key); } // le filtre du tchat n'est jamais affiché
             else if (o is List<object> l) foreach (var e in l) Walk(e, key);
             else if (o is string s && (Said.Contains(key) || s.Contains(' '))) Langue.T(s);
         }

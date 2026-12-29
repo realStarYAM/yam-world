@@ -11,11 +11,19 @@ const non = (error) => ({ ok: false, error, data: {} });
 const FORMES = Object.fromEntries(Object.entries({
   joueurs: "nom:s", joueur: "id:s", sanction: "id:s genre:s duree:i raison:s source:s preuve:i", lever: "id:s raison:s",
   don: "id:s coins:i iams:i item:s vip:i raison:s order:s", evenement: "id:s minutes:i", annonce: "texte:s",
+  bannir: "id:s heures:i raison:s source:s preuve:i", debannir: "id:s raison:s", bannis: "", nombre: "", signalement: "id:i", historique: "genre:s avant:i",
   dossiers: "", vu: "id:i", appel: "id:i accepter:b reponse:s", journal: "avant:i",
 }).map(([k, s]) => [k, s.split(" ").filter(Boolean).map((f) => f.split(":"))]));
 /** Plus grand don en une fois : évite une faute de frappe. */
 export const DON = { coins: 100000, iams: 1000000, vip: 365 };
+/** Dix ans au plus. Au-delà : à vie, soit zéro heure. */
+export const HEURES = 87600;
+const SANCTIONS = ["avertissement", "silence", "renvoi sur la place", "suspension", "bannissement", "débannissement", "sanctions levées", "recours accepté", "recours refusé"];
 const lire = (t) => { try { return JSON.parse(t); } catch { return {}; } };
+
+/** Un signalement vient du tchat (reason, context) ou de YAMIN (raison, texte, photo). */
+const motif = (d) => D.REPORT_REASONS[d.reason ?? d.raison] ?? "Signalement";
+const extrait = (d, id) => (d.yamin ? d.texte ?? "" : (d.context ?? []).filter((m) => m.id === id && (m.seen || !d.context.some((x) => x.seen))).map((m) => m.text).slice(-3).join(" / ")).slice(0, 300);
 
 export class Admin {
   /** monde : l'objet durable, avec la base, les séances et les outils de modération. */
@@ -54,7 +62,7 @@ export class Admin {
       joueur: { ...this.resume(id, p.name, p), coins: p.coins, iams: p.iams, jours: Math.max(0, Math.ceil((p.vip.until - this.t()) / DAY)), muet: Math.max(0, Math.trunc(p.muted_until - this.t())), guide: p.guided },
       suspension: (await this.un("SELECT raison, debut, fin FROM bannissements WHERE compte = ? AND (fin = 0 OR fin > ?)", id, this.t())) ?? {},
       pieces: [
-        ...(await this.tout("SELECT id, detail, t FROM signalements WHERE compte = ? ORDER BY id DESC LIMIT 20", id)).map((x) => ({ source: "signalement", id: x.id, t: x.t, detail: D.REPORT_REASONS[lire(x.detail).reason] ?? "Signalement YAMIN", texte: (lire(x.detail).context ?? []).filter((m) => m.id === id).map((m) => m.text).slice(-3).join(" / ") })),
+        ...(await this.tout("SELECT id, detail, suite, t FROM signalements WHERE compte = ? ORDER BY id DESC LIMIT 20", id)).map((x) => ({ source: "signalement", id: x.id, t: x.t, suite: x.suite, detail: motif(lire(x.detail)), texte: extrait(lire(x.detail), id) })),
         ...(await this.tout("SELECT id, genre, detail, t FROM preuves WHERE compte = ? ORDER BY id DESC LIMIT 20", id)).map((x) => ({ source: "preuve", id: x.id, t: x.t, detail: x.genre, texte: x.detail.slice(0, 200) })),
       ],
       journal: await this.lignes("cible = ?1", id),
@@ -82,6 +90,7 @@ export class Admin {
     if (this.regles.isAdmin(id)) return non("admin_self");
     if (!pourquoi) return non("admin_reason");
     if (genre === "avertir") {
+      if (source === "signalement") await this.classer(preuve, id, "averti");
       await this.noter(s.pid, "avertissement", id, { nom: p.name, raison: pourquoi });
       this.m.dire(id, { e: "avertissement", d: { raison: pourquoi } });
       return oui({ vu: this.m.prises.has(id) });
@@ -103,13 +112,32 @@ export class Admin {
       this.m.dire(id, { e: "avertissement", d: { raison: pourquoi } });
       return oui();
     }
-    // Suspendre demande une preuve enregistrée pour ce compte. Zéro jour : définitif. La personne peut toujours contester.
-    if (genre !== "suspendre" || duree > 3650) return non("bad_request");
-    const piece = await this.un(`SELECT * FROM ${source === "signalement" ? "signalements" : "preuves"} WHERE id = ? AND compte = ?`, preuve, id);
-    if (!piece) return non("admin_proof");
-    await this.noter(s.pid, duree ? "suspension" : "bannissement", id, { nom: p.name, jours: duree, raison: pourquoi, source, preuve });
-    await this.m.suspendre(id, pourquoi, piece, duree);
+    return non("bad_request");
+  }
+  /** Bannir de tout le jeu : motif obligatoire, durée en heures, zéro pour toujours. La preuve est jointe quand il y en a une. La personne peut toujours contester. */
+  async bannir(s, { id, heures, raison, source, preuve }) {
+    const p = await this.voir(id), pourquoi = raison.trim().slice(0, 300);
+    if (!p) return non("gone");
+    if (this.regles.isAdmin(id)) return non("admin_self");
+    if (!pourquoi) return non("admin_reason");
+    if (heures > HEURES || !["", "signalement", "preuve"].includes(source)) return non("bad_request");
+    const piece = source === "" ? null : await this.un(`SELECT * FROM ${source === "signalement" ? "signalements" : "preuves"} WHERE id = ? AND compte = ?`, preuve, id);
+    if (source && !piece) return non("admin_proof");
+    await this.noter(s.pid, "bannissement", id, { nom: p.name, heures, raison: pourquoi, ...(source && { source, preuve }) });
+    await this.m.suspendre(id, pourquoi, piece, heures * 3600);
+    if (source === "signalement") await this.classer(preuve, id, "banni");
     return oui();
+  }
+  async debannir(s, { id, raison }) {
+    if (!/^[0-9a-f]{16}$/.test(id) || !(await this.m.banni(id))) return non("gone");
+    await this.noter(s.pid, "débannissement", id, { nom: (await this.voir(id))?.name ?? "", raison: raison.trim().slice(0, 300) });
+    await this.m.gracier(id);
+    return oui();
+  }
+  async bannis() {
+    const l = await this.tout("SELECT b.compte, b.raison, b.debut, b.fin, y.nom, (SELECT count(*) FROM appels a WHERE a.compte = b.compte AND a.reponse = '') AS recours FROM bannissements b LEFT JOIN yamin y ON y.compte = b.compte WHERE b.fin = 0 OR b.fin > ? ORDER BY b.debut DESC LIMIT 100", this.t());
+    for (const x of l) x.nom ??= (await this.voir(x.compte))?.name ?? "";
+    return oui({ bannis: l });
   }
   async lever(s, { id, raison }) {
     if (!/^[0-9a-f]{16}$/.test(id)) return non("bad_request");
@@ -164,17 +192,37 @@ export class Admin {
   }
 
   // --- Dossiers à lire ---
+  /** Ce qui attend une décision : affiché chez l'administrateur à sa connexion, puis à chaque nouveau dossier. */
+  compte() { return this.un("SELECT (SELECT count(*) FROM signalements WHERE vu = 0) AS signalements, (SELECT count(*) FROM appels WHERE reponse = '') AS recours"); }
+  async nombre() { return oui(await this.compte()); }
+  classer(id, compte, suite) { return this.db.prepare("UPDATE signalements SET vu = 1, suite = ? WHERE id = ? AND compte = ?").bind(suite, id, compte).run(); }
+  /** Le dossier complet : motif, message visé, ce qui a été dit autour, photo, et les autres signalements du même compte. */
+  async signalement(s, { id }) {
+    const x = await this.un("SELECT x.*, (SELECT nom FROM yamin y WHERE y.compte = x.compte) AS nom, (SELECT nom FROM yamin y WHERE y.compte = x.par) AS auteur, (SELECT count(*) FROM signalements a WHERE a.compte = x.compte) AS total, (SELECT count(DISTINCT par) FROM signalements a WHERE a.compte = x.compte) AS personnes FROM signalements x WHERE id = ?", id);
+    if (!x) return non("gone");
+    const d = lire(x.detail), nommer = async (c) => (await this.voir(c))?.name ?? ""; // un compte qui n'a jamais ouvert YAMIN n'y a pas de fiche
+    return oui({
+      id, t: x.t, compte: x.compte, nom: x.nom ?? d.target_name ?? (await nommer(x.compte)), par: x.par, auteur: x.auteur ?? (await nommer(x.par)), vu: !!x.vu, suite: x.suite, total: x.total, personnes: x.personnes,
+      motif: motif(d), genre: d.yamin ?? "tchat", lieu: d.room ?? "", texte: d.yamin ? d.texte ?? "" : "", photo: /^[0-9a-f]{32}$/.test(d.photo ?? "") ? d.photo : "",
+      contexte: (d.context ?? []).map((m) => ({ nom: m.name, texte: m.text, t: m.t, lui: m.id === x.compte, vise: !!m.seen })), banni: !!(await this.m.banni(x.compte)),
+    });
+  }
+  async historique(s, { genre, avant }) {
+    if (genre === "sanctions") return oui({ lignes: await this.lignes(`id < ?1 AND action IN (${SANCTIONS.map((a) => `'${a}'`).join(", ")})`, avant || 2 ** 52) });
+    if (genre !== "signalements") return non("bad_request");
+    return oui({ lignes: (await this.tout("SELECT x.id, x.compte, x.detail, x.t, x.vu, x.suite, (SELECT nom FROM yamin y WHERE y.compte = x.compte) AS nom FROM signalements x WHERE id < ? ORDER BY id DESC LIMIT 30", avant || 2 ** 52)).map((x) => ({ ...x, vu: !!x.vu, nom: x.nom ?? lire(x.detail).target_name ?? "", detail: motif(lire(x.detail)) })) });
+  }
   async dossiers() {
     const nom = "(SELECT nom FROM yamin y WHERE y.compte = x.compte) AS nom", net = (l) => l.map((x) => ({ ...x, nom: x.nom ?? "" }));
     return oui({
-      signalements: net(await this.tout(`SELECT x.id, x.compte, x.detail, x.t, ${nom} FROM signalements x WHERE vu = 0 ORDER BY id DESC LIMIT 50`)).map((x) => ({ ...x, detail: D.REPORT_REASONS[lire(x.detail).reason] ?? "Signalement YAMIN" })),
+      signalements: net(await this.tout(`SELECT x.id, x.compte, x.detail, x.t, ${nom} FROM signalements x WHERE vu = 0 ORDER BY id DESC LIMIT 50`)).map((x) => ({ ...x, detail: motif(lire(x.detail)), texte: extrait(lire(x.detail), x.compte) })),
       preuves: net(await this.tout(`SELECT x.id, x.compte, x.genre, x.t, ${nom} FROM preuves x ORDER BY id DESC LIMIT 50`)),
       appels: net(await this.tout(`SELECT x.id, x.compte, x.texte, x.t, ${nom} FROM appels x WHERE reponse = '' ORDER BY id LIMIT 50`)),
     });
   }
   async vu(s, { id }) {
     await this.noter(s.pid, "signalement lu", "", { id });
-    return (await this.db.prepare("UPDATE signalements SET vu = 1 WHERE id = ?").bind(id).run()).meta.changes ? oui() : non("gone");
+    return (await this.db.prepare("UPDATE signalements SET vu = 1, suite = CASE suite WHEN '' THEN 'sans suite' ELSE suite END WHERE id = ?").bind(id).run()).meta.changes ? oui() : non("gone");
   }
   async appel(s, { id, accepter, reponse }) {
     const a = await this.un("SELECT compte FROM appels WHERE id = ? AND reponse = ''", id);

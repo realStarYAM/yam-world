@@ -240,6 +240,21 @@ namespace Yam
             if (Resources.Load<FontAsset>("Interface/Police") is FontAsset f) f.fallbackFontAssetTable = new List<FontAsset>();
         }
 
+        /// Fait redessiner chaque texte d'une interface.
+        public static void Redraw(UnityEngine.UIElements.VisualElement root)
+        {
+            if (root == null) return;
+            UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.TextElement>(root).ForEach(e =>
+            {
+                if (e.text == null || !e.text.Any(c => c >= 0x0600)) return;
+                // Un champ en cours de saisie garde son curseur.
+                if (e.GetFirstAncestorOfType<UnityEngine.UIElements.TextField>() != null) { e.MarkDirtyRepaint(); return; }
+                var t = e.text;
+                ((UnityEngine.UIElements.INotifyValueChanged<string>)e).SetValueWithoutNotify("");
+                ((UnityEngine.UIElements.INotifyValueChanged<string>)e).SetValueWithoutNotify(t);
+            });
+        }
+
         public static bool Arab(char c) => c >= 0x0600 && c <= 0x06ff || c >= 0x0750 && c <= 0x077f || c >= 0xfb50 && c <= 0xfdff || c >= 0xfe70 && c <= 0xfeff;
         static bool Asian(char c) => c >= 0x3000 && c <= 0x30ff || c >= 0x4e00 && c <= 0x9fff || c >= 0xff00 && c <= 0xffef;
         public static bool Arab(string s) { if (s != null) foreach (var c in s) if (Arab(c)) return true; return false; }
@@ -270,6 +285,8 @@ namespace Yam
             if (f == null) { Debug.LogWarning("YAM police illisible : " + id); return; }
             f.name = "Police " + id;
             f.isMultiAtlasTexturesEnabled = true;
+            // Sa planche de lettres existe avant le premier texte : créée pendant un dessin, elle restait parfois vide.
+            f.TryAddCharacters(id == "ja" ? "日本語のはいをんアイ設定" : "العربيةمنكوسحد", out _);
             f.boldStyleSpacing = 1;
             if (Ui.Font() is FontAsset main)
             {
@@ -277,6 +294,8 @@ namespace Yam
                 main.fallbackFontAssetTable.Add(f);
             }
             Ready.Add(id);
+            // Les textes déjà à l'écran sont redessinés avec elle.
+            await Awaitable.NextFrameAsync();
             Arrived?.Invoke();
         }
     }

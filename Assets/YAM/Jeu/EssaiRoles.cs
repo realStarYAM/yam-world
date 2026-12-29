@@ -44,7 +44,7 @@ namespace Yam
             _check(P.S("role") == "normal", "le vrai rôle revient");
             H.MenuWindow();
             yield return new Pause(0.3f);
-            _check(Find("Administration") == null, "pas d'entrée Administration pour un joueur");
+            _check(Find("YAM Administration") == null, "pas d'entrée Administration pour un joueur");
             H.CloseWindow();
 
             // Identifiant à copier, puis désignation du compte par le serveur.
@@ -145,7 +145,7 @@ namespace Yam
             yield return Until(() => Reads("silence") && Reads("récompense") && Reads("événement lancé"), "journal complet");
             yield return Page("journal", "admin_journal");
             H.AdminWindow("dossiers");
-            yield return Until(() => Reads("Recours ("), "dossiers");
+            yield return Until(() => Reads("Contestations ("), "dossiers");
             yield return Page("dossiers", "admin_dossiers");
             H.CloseWindow();
 
@@ -155,7 +155,7 @@ namespace Yam
             yield return Until(() => !Roles.Admin && !Visible(H.Root.Q("YAMS illimités")), "rôle retiré par le serveur");
             _check(P.I("coins") == 150, "soldes d'origine intacts");
             H.AdminWindow();
-            _check(H.Window?.Title != "Administration", "panneau fermé sans le rôle");
+            _check(H.Window?.Title != "YAM Administration", "panneau fermé sans le rôle");
         }
     }
 }

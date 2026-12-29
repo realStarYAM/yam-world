@@ -140,6 +140,13 @@ namespace Yam
             return e;
         }
 
+        /// Titre ou message sur une ligne. En arabe, la largeur mesurée est un peu courte et le dernier mot passait à la ligne.
+        public static Label OneLine(this Label l)
+        {
+            if (Langue.Rtl && l.text.Length < 60) l.style.whiteSpace = WhiteSpace.NoWrap;
+            return l;
+        }
+
         /// Plateaux de jeu et commandes dont la gauche et la droite ont un sens : jamais retournés.
         public static bool Straight;
         /// Côté où commence la lecture : la gauche, ou la droite en arabe.

@@ -46,7 +46,7 @@ export default {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM codes WHERE fin < ?").bind(t),
       env.DB.prepare("DELETE FROM vroid_attentes WHERE fin < ?").bind(t),
-      env.DB.prepare("DELETE FROM signalements WHERE t < ?").bind(vieux),
+      env.DB.prepare("DELETE FROM signalements WHERE t < ? AND suite <> 'banni'").bind(vieux),
       env.DB.prepare("DELETE FROM yamin_avis WHERE t < ?").bind(t - 30 * 86400),
       env.DB.prepare("DELETE FROM yamin_messages WHERE t < ?").bind(t - 180 * 86400),
       env.DB.prepare("DELETE FROM preuves WHERE t < ? AND compte NOT IN (SELECT compte FROM bannissements)").bind(vieux),
@@ -84,6 +84,7 @@ export class Monde extends DurableObject {
     this.essais = new Map();
     this.lieux = new Map(); // fiches de lieux pas encore écrites
     this.traces = new Map();
+    this.bannis = new Map(); // comptes bannis depuis le réveil : une connexion déjà commencée ne passe pas
     this.ecriture = Promise.resolve();
     this.pressant = false;
     this.repos = 0;
@@ -93,13 +94,13 @@ export class Monde extends DurableObject {
       emit: (pid, e, d) => this.dire(pid, { e, d }),
       save: (pid, p, important) => { this.gardes.set(pid, p); this.pressant ||= important; },
       proof: (pid, genre, trouve) => this.trace(pid, genre, trouve),
-      report: (r) => this.noter(this.db.prepare("INSERT INTO signalements (par, compte, detail, t) VALUES (?, ?, ?, ?)").bind(r.by, r.target, JSON.stringify(r), r.t)),
+      report: (r) => this.ctx.waitUntil(this.deposer(r.by, r.target, r)),
       receipt: (pid, o) => this.noter(this.db.prepare("INSERT OR IGNORE INTO commandes VALUES (?, ?, ?, ?, ?, ?)").bind(pid, o.id, o.item, o.cur, o.price, o.t)),
       blocking: (a, b, mis) => this.ctx.waitUntil(this.yamin.blocage(a, b, mis).catch((e) => console.error("blocage", e.message))),
     });
     this.yamin = new Yamin({
       db: this.db, regles: this.regles, present: (id) => this.prises.has(id), dire: (id, m) => this.dire(id, m), photos: () => env.PHOTOS.get(env.PHOTOS.idFromName("photos")),
-      signaler: (par, compte, detail) => this.noter(this.db.prepare("INSERT INTO signalements (par, compte, detail, t) VALUES (?, ?, ?, ?)").bind(par, compte, JSON.stringify(detail), maintenant())),
+      signaler: (par, compte, detail) => this.ctx.waitUntil(this.deposer(par, compte, detail)),
     });
     this.admin = new Admin(this);
     this.vroid = new Vroid({ db: this.db, env, fondateur: (id) => this.regles.isAdmin(id) });
@@ -124,6 +125,17 @@ export class Monde extends DurableObject {
 
   // --- Écritures ---
   noter(...l) { this.ctx.waitUntil(this.db.batch(l).catch((e) => console.error("écriture", e.message))); }
+  /** Garde un signalement et prévient l'administrateur. Rien d'autre : seule une personne sanctionne. */
+  async deposer(par, compte, detail) {
+    try {
+      const id = await this.db.prepare("INSERT INTO signalements (par, compte, detail, t) VALUES (?, ?, ?, ?) RETURNING id").bind(par, compte, JSON.stringify(detail), maintenant()).first("id");
+      await this.prevenir({ e: "signalement", d: { id, compte, nom: detail.target_name ?? detail.nom ?? "" } });
+    } catch (e) { console.error("signalement", e.message); }
+  }
+  async prevenir(m) {
+    const chef = [...this.prises.keys()].find((id) => this.regles.isAdmin(id));
+    if (chef) this.dire(chef, { ...m, d: { ...m.d, ...(await this.admin.compte()) } });
+  }
   /** Une trace par genre, par compte et par minute. Elle sert à une personne : rien n'est puni automatiquement. */
   trace(pid, genre, detail) {
     const k = pid + genre, t = maintenant();
@@ -187,8 +199,13 @@ export class Monde extends DurableObject {
     return (await this.db.prepare("SELECT compte FROM appareils WHERE jeton = ?").bind(await empreinte(jeton)).first("compte")) ?? "";
   }
   async banni(id) {
-    const b = await this.db.prepare("SELECT raison, fin FROM bannissements WHERE compte = ?").bind(id).first();
+    const b = await this.db.prepare("SELECT raison, debut, fin FROM bannissements WHERE compte = ?").bind(id).first();
     return b && (b.fin === 0 || b.fin > maintenant()) ? b : null;
+  }
+  /** Ce que lit la personne bannie : motif, fin, et où en est sa contestation. */
+  async avis(id, b) {
+    const a = await this.db.prepare("SELECT reponse FROM appels WHERE compte = ? AND t >= ? ORDER BY id DESC LIMIT 1").bind(id, b.debut).first();
+    return { e: "banni", d: { ...b, appel: a ? (a.reponse === "" ? "attente" : "refus") : "", reponse: a?.reponse ?? "" } };
   }
 
   async fetch(q) {
@@ -246,6 +263,7 @@ export class Monde extends DurableObject {
         const deja = await this.db.prepare("SELECT count(*) AS n FROM appels WHERE compte = ? AND reponse = ''").bind(id).first("n");
         if (deja >= 3) return non("Votre demande est déjà en attente.");
         await this.db.prepare("INSERT INTO appels (compte, texte, t) VALUES (?, ?, ?)").bind(id, t, maintenant()).run();
+        await this.prevenir({ e: "recours", d: {} });
         return json({ ok: true });
       }
       case "supprimer": return this.supprimer(id, p);
@@ -270,7 +288,7 @@ export class Monde extends DurableObject {
   async photo(q, numero) {
     const jeton = q.headers.get("authorization") ?? "";
     if (q.method === "GET") {
-      const moderation = await this.moderateur(q), id = moderation ? "" : await this.qui(jeton.slice(7));
+      const cle = await this.moderateur(q), id = cle ? "" : await this.qui(jeton.slice(7)), moderation = cle || this.regles.isAdmin(id);
       if (!/^[0-9a-f]{32}$/.test(numero) || (!moderation && (!id || (await this.banni(id)) || !(await this.yamin.voit(id, numero))))) return non("Photo introuvable.", 404);
       const o = await this.yamin.photos().lire(numero);
       return o ? new Response(o, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=86400", ...SUR } }) : non("Photo introuvable.", 404);
@@ -330,13 +348,18 @@ export class Monde extends DurableObject {
     const cle = this.env.CLE_MODERATION ?? "";
     return cle.length >= 24 && (await empreinte(q.headers.get("authorization") ?? "")) === (await empreinte("Bearer " + cle));
   }
-  async suspendre(compte, raison, piece, jours) {
-    const fin = jours ? maintenant() + jours * 86400 : 0;
-    await this.db.prepare("INSERT OR REPLACE INTO bannissements VALUES (?, ?, ?, ?, ?)").bind(compte, raison, JSON.stringify(piece), maintenant(), fin).run();
-    this.dire(compte, { e: "banni", d: { raison, fin } });
+  /** secondes : zéro bannit à vie. Vaut pour tout le jeu : un compte, un seul serveur, toutes les villes et tous les appareils. */
+  async suspendre(compte, raison, piece, secondes) {
+    const debut = maintenant(), fin = secondes ? debut + secondes : 0;
+    await this.db.prepare("INSERT OR REPLACE INTO bannissements VALUES (?, ?, ?, ?, ?)").bind(compte, raison, JSON.stringify(piece ?? {}), debut, fin).run();
+    this.bannis.set(compte, { raison, debut, fin });
+    this.dire(compte, { e: "banni", d: { raison, debut, fin, appel: "", reponse: "" } });
     this.fermer(compte, 4003);
   }
-  gracier(compte) { return this.db.batch([this.db.prepare("DELETE FROM bannissements WHERE compte = ?").bind(compte), this.db.prepare("UPDATE appels SET reponse = 'levé' WHERE compte = ? AND reponse = ''").bind(compte)]); }
+  async gracier(compte) {
+    await this.db.batch([this.db.prepare("DELETE FROM bannissements WHERE compte = ?").bind(compte), this.db.prepare("UPDATE appels SET reponse = 'levé' WHERE compte = ? AND reponse = ''").bind(compte)]);
+    this.bannis.delete(compte);
+  }
   async moderer(q, quoi, p) {
     if (!(await this.moderateur(q))) return non("Accès refusé.", 403);
     if (!["liste", "dossier"].includes(quoi)) await this.admin.noter("clé de modération", quoi, String(p.compte ?? ""), p);
@@ -364,7 +387,7 @@ export class Monde extends DurableObject {
         if (!raison || jours < 0) return non("Une raison et une durée en jours sont demandées. Zéro jour : définitif.");
         if (!piece) return non("Aucune preuve de ce numéro pour ce compte.");
         if (this.regles.isAdmin(compte)) return non("Le compte fondateur ne peut pas être suspendu.");
-        await this.suspendre(compte, raison, piece, jours);
+        await this.suspendre(compte, raison, piece, jours * 86400);
         return json({ ok: true });
       }
       case "lever":
@@ -390,13 +413,15 @@ export class Monde extends DurableObject {
     const reponse = new Response(null, { status: 101, webSocket: client, headers: { "sec-websocket-protocol": "yam1" } });
     if (!id) { w.close(4002); return reponse; }
     const ban = await this.banni(id);
-    if (ban) { w.send(JSON.stringify({ e: "banni", d: ban })); w.close(4003); return reponse; }
+    if (ban) { w.send(JSON.stringify(await this.avis(id, ban))); w.close(4003); return reponse; }
     this.fermer(id, 4001); // le compte s'ouvre ici : l'autre appareil se referme
     const profil = await this.profil(id);
     // Deux demandes à la fois : la dernière arrivée reste.
     this.fermer(id, 4001);
     await this.charger();
     if (this.prises.has(id)) this.fermer(id, 4001);
+    const depuis = this.bannis.get(id); // banni pendant cette connexion
+    if (depuis && (depuis.fin === 0 || depuis.fin > maintenant())) { w.send(JSON.stringify({ e: "banni", d: { ...depuis, appel: "", reponse: "" } })); w.close(4003); return reponse; }
     this.regles.connect(id, this.gardes.has(id) ? structuredClone(this.gardes.get(id)) : profil);
     this.prises.set(id, w);
     let jetons = 40, quand = Date.now();

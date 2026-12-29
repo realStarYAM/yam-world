@@ -21,7 +21,7 @@ const SHAPES = Object.fromEntries(Object.entries({
   hello: "lang:s?", set_world: "lang:s", create_profile: "name:s look:d", set_look: "look:d", buy: "item:s", shop_buy: "item:s cur:s price:i order:s", shop_gift: "", travel: "room:s",
   move: "x:i y:i", run: "x:i y:i", interact: "uid:i", collect: "uid:i", emote: "id:s", shake: "id:s", chat: "text:s", quick: "index:i",
   home_place: "item:s x:i y:i rot:i", home_move: "uid:i x:i y:i rot:i", home_store: "uid:i", home_style: "floor:i wall:i", home_open: "open:b",
-  block: "id:s", unblock: "id:s", report: "id:s reason:s", set_guided: "on:b", game_start: "game:s", game_finish: "token:s score:i", fusion_finish: "token:s moves:t",
+  block: "id:s", unblock: "id:s", report: "id:s reason:s msg:s?", set_guided: "on:b", game_start: "game:s", game_finish: "token:s score:i", fusion_finish: "token:s moves:t",
   car_enter: "", car_lights: "beam:i blink:i", car_exit: "", car_home: "", car_try: "car:s", car_buy: "car:s", car_pick: "car:s paint:i", car_move: "x:f y:f a:f v:f",
   car_style: "car:s light:i glow:i cloth:i", car_hit: "zone:i force:f", car_repair: "car:s", bus_door: "open:b", bus_board: "id:s", bus_leave: "",
   ...FORMES,
@@ -382,10 +382,11 @@ export class Monde {
   }
   say(s, text, safe) {
     const room = this.room(s.room), role = this.roleOf(s.pid);
-    room.log.push({ t: Math.trunc(this.now()), id: s.pid, name: s.name, text });
+    const n = (this.spoken = (this.spoken ?? 0) + 1); // numéro du message, pour le signaler lui et pas un autre
+    room.log.push({ n, t: Math.trunc(this.now()), id: s.pid, name: s.name, text });
     if (room.log.length > 40) room.log.shift();
     // En chat guidé, on ne reçoit pas non plus de texte libre.
-    for (const pid of [...room.members]) if (!this.blocked(pid, s.pid) && (safe || !this.sessions.get(pid).profile.guided)) this.emit(pid, "chat", { id: s.pid, name: s.name, text, role });
+    for (const pid of [...room.members]) if (!this.blocked(pid, s.pid) && (safe || !this.sessions.get(pid).profile.guided)) this.emit(pid, "chat", { id: s.pid, name: s.name, text, role, n });
   }
   /** `name` est donné par YAMIN, pour une personne absente du jeu. */
   block(s, { id }, name = "") {
@@ -412,10 +413,12 @@ export class Monde {
       for (const [to, who] of [[s, o], [o, s]]) { this.emit(to.pid, "joined", this.publicView(who)); if (who.car?.out) this.emit(to.pid, "car", this.carView(who)); }
     return ok();
   }
-  report(s, { id, reason }) {
-    if (id === s.pid || !has(D.REPORT_REASONS, reason) || !this.sessions.has(id)) return err("bad_request");
-    const context = this.room(s.room).log.filter((m) => m.id === id || m.id === s.pid).slice(-15);
-    this.reporter({ t: Math.trunc(this.now()), by: s.pid, target: id, target_name: this.sessions.get(id).name, reason, room: s.room, context, status: "open" });
+  /** msg : numéro du message visé. Son auteur peut déjà être parti : le message suffit. */
+  report(s, { id, reason, msg = "" }) {
+    const l = s.room === "" ? [] : this.room(s.room).log, seen = msg === "" ? null : l.find((m) => String(m.n) === msg && m.id === id);
+    if (id === s.pid || !has(D.REPORT_REASONS, reason) || (msg === "" ? !this.sessions.has(id) : !seen)) return err("bad_request");
+    const near = l.filter((m) => m.id === id || m.id === s.pid).slice(-15), context = (seen && !near.includes(seen) ? [seen, ...near] : near).map((m) => (m === seen ? { ...m, seen: true } : m));
+    this.reporter({ t: Math.trunc(this.now()), by: s.pid, target: id, target_name: seen?.name ?? this.sessions.get(id).name, reason, room: s.room, context, status: "open" });
     return ok();
   }
   blocked(a, b) { return has(this.sessions.get(a).profile.blocked, b) || has(this.sessions.get(b).profile.blocked, a); }

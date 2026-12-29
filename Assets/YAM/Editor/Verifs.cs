@@ -731,6 +731,8 @@ namespace Yam.EditorTools
             // Signalement et blocage
             Is(Act(m, "bruno", "report", "id", "alice", "reason", "insultes"), "", "signalement");
             Check(File.ReadAllText(Path.Combine(dir, "reports.jsonl")).Contains("bonjour"), "contexte du signalement");
+            Is(Act(m, "bruno", "report", "id", "alice", "reason", "insultes", "msg", "999999"), "bad_request", "message inconnu");
+            Check(m.Execute("bruno", "report", new Obj { ["id"] = "alice", ["reason"] = "insultes", ["msg"] = 1 }).S("error") == "bad_request", "numéro de message : du texte seulement");
             Act(m, "bruno", "block", "id", "alice");
             Sent.Clear();
             Act(m, "alice", "quick", "index", 0);

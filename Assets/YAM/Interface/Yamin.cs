@@ -616,6 +616,7 @@ namespace Yam
                 else if (d.S("demande") == "envoyee") acts.Put(Ui.Button("Annuler ma demande", () => Then("retirer", ("id", id))));
                 else acts.Put(Ui.Button("Ajouter en ami", () => Then("demander", ("id", id)), true));
                 acts.Put(Ui.Button("Signaler", () => Report("profil", id, Langue.Brut(d.S("nom")), () => Go("profil", id))), Twice("Bloquer", async () => { if (await Ask("bloquer", ("id", id)) != null) { Partie.Say(Langue.Brut(d.S("nom")) + " est bloqué. Vous ne vous voyez plus."); Go("amis"); } }));
+                if (Roles.Admin) acts.Put(Hud.Danger("Bannir", () => Jeu.Ecran.BanPlayerWindow(id, d.S("nom"))));
             }
             VisualElement body;
             var path = Reglages.S("model");

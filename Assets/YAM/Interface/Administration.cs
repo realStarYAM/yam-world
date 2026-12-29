@@ -36,17 +36,26 @@ namespace Yam
             return b;
         }
 
+        /// Bouton rouge, pour bannir.
+        public static Button Danger(string text, Action action, bool sure = false)
+        {
+            var b = sure ? Sure(text, action) : Ui.Button(text, action);
+            return b.Class("danger");
+        }
+
         static int Number(TextField f) => int.TryParse(f.value.Replace(" ", "").Replace("\u00a0", ""), out int n) && n >= 0 ? n : 0;
 
         public void AdminWindow(string tab = "joueurs")
         {
             if (!Roles.Admin) { Toast(Catalogue.Texts.O("errors").S("admin_only"), "error"); return; }
-            var w = ShowWindow("Administration", 780);
-            w.Body.Put(Ui.Segments(new[] { ("joueurs", "Joueurs"), ("dossiers", "Dossiers"), ("evenements", "Événements"), ("journal", "Journal") }, tab, t => AdminWindow(t), 42));
+            var w = ShowWindow("YAM Administration", 780);
+            w.Body.Put(Ui.Segments(new[] { ("joueurs", "Joueurs"), ("dossiers", _files > 0 ? $"Signalements ({_files})" : "Signalements"), ("bannis", "Bannis"), ("historique", "Historique"), ("evenements", "Événements"), ("journal", "Journal") }, tab, t => AdminWindow(t), 42));
             var page = Ui.Col(8);
             page.name = "page admin";
             w.Body.Put(page);
             if (tab == "dossiers") Files(page);
+            else if (tab == "bannis") Banned(page);
+            else if (tab == "historique") Past(page, "sanctions");
             else if (tab == "evenements") Stage(page);
             else if (tab == "journal") Journal(page);
             else Players(page);
@@ -91,7 +100,7 @@ namespace Yam
                 Ui.Para((p.B("present") ? "En ligne" : "Hors ligne") + " · " + id, 13)).Grow(),
                 chief ? Ui.Row(12, Roles.Purse("", 16, " YAMS"), Roles.Purse("iams", 16, " IAMS")) : Ui.Row(8, Ui.Price(p.I("coins")), Ui.Price(p.I("iams"), "iams"))).Class("fond"));
             if (p.I("muet") > 0) w.Body.Put(Ui.Label("Tchat coupé encore " + Yvip.Wait(p.I("muet")), 15, 700, "mal"));
-            if (out_) w.Body.Put(Ui.Label($"Compte suspendu : {Langue.Brut(ban.S("raison"))}. " + (ban.I("fin") > 0 ? "Jusqu'au " + When(ban.I("fin")) + "." : "Sans date de fin."), 15, 700, "mal"));
+            if (out_) w.Body.Put(Ui.Col(2, Ui.Label("Banni : " + Until(ban.I("fin")), 15, 700, "mal"), Ui.Para(Langue.Brut(ban.S("raison")), 15, "")));
 
             // Récompenses : une même demande n'est jamais payée deux fois.
             var order = Guid.NewGuid().ToString("N");
@@ -121,25 +130,25 @@ namespace Yam
             if (!chief)
             {
                 var reason = Ui.Field("Raison, montrée à la personne", 300, null).Grow();
-                async void Do(string kind, int time, string source = "", int piece = 0)
+                async void Do(string kind, int time)
                 {
-                    if (await Admin("sanction", ("id", id), ("genre", kind), ("duree", time), ("raison", reason.value.Trim()), ("source", source), ("preuve", piece)) == null) return;
+                    if (await Admin("sanction", ("id", id), ("genre", kind), ("duree", time), ("raison", reason.value.Trim()), ("source", ""), ("preuve", 0)) == null) return;
                     Toast("C'est fait, et inscrit au journal.");
                     if (Window == w) PlayerWindow(id);
                 }
                 w.Body.Put(Ui.Label("Sanctions", 17, 700), reason, Ui.Flow(8, Ui.Button("Avertir", () => Do("avertir", 0)), Sure("Tchat coupé 10 min", () => Do("muet", 10)), Sure("Tchat coupé 1 h", () => Do("muet", 60)), Sure("Tchat coupé 24 h", () => Do("muet", 1440)),
                     p.B("present") ? Ui.Button("Renvoyer sur la place", () => Do("place", 0)) : null,
-                    p.I("muet") > 0 || out_ ? Ui.Button("Lever les sanctions", async () => { if (await Admin("lever", ("id", id), ("raison", reason.value.Trim())) != null && Window == w) PlayerWindow(id); }, true) : null));
-                w.Body.Put(Ui.Label("Suspendre, avec une preuve", 17, 700));
-                if (d.L("pieces").Count == 0) w.Body.Put(Ui.Para("Aucun signalement ni aucune trace pour ce compte : une suspension n'est pas possible."));
+                    p.I("muet") > 0 ? Ui.Button("Lever les sanctions", async () => { if (await Admin("lever", ("id", id), ("raison", reason.value.Trim())) != null && Window == w) PlayerWindow(id); }, true) : null,
+                    out_ ? Unban(id, () => PlayerWindow(id)) : Danger("Bannir", () => BanPlayerWindow(id, p.S("nom")))));
+                w.Body.Put(Ui.Label($"Signalements et preuves ({d.L("pieces").Count})", 17, 700));
+                if (d.L("pieces").Count == 0) w.Body.Put(Ui.Para("Aucun signalement ni aucune trace pour ce compte.", 14));
                 foreach (Obj x in d.L("pieces"))
                 {
                     var (source, piece) = (x.S("source"), x.I("id"));
                     var row = Ui.Col(6, Ui.Label($"{(source == "preuve" ? "Trace" : "Signalement")} {piece} · {(source == "preuve" ? Trace(x.S("detail")) : x.S("detail"))} · {When(x.I("t"))}", 14, 700), x.S("texte") != "" ? Ui.Para("« " + Langue.Brut(x.S("texte")) + " »", 14) : null,
-                        Ui.Flow(8, Sure("1 jour", () => Do("suspendre", 1, source, piece)), Sure("7 jours", () => Do("suspendre", 7, source, piece)), Sure("30 jours", () => Do("suspendre", 30, source, piece)), Sure("Définitif", () => Do("suspendre", 0, source, piece))));
+                        Ui.Flow(8, source == "signalement" ? Ui.Button("Voir les preuves", () => CaseWindow(piece)) : null, out_ ? null : Danger("Bannir pour ce motif", () => BanPlayerWindow(id, p.S("nom"), source, piece))));
                     w.Body.Put(row.Class("fond"));
                 }
-                w.Body.Put(Ui.Para("La personne lit la raison et peut toujours contester.", 14));
             }
             w.Body.Put(Ui.Label("Journal de ce compte", 17, 700));
             Lines(w.Body, d.L("journal"));
@@ -152,21 +161,21 @@ namespace Yam
         {
             var d = await Admin("dossiers");
             if (d == null) return;
+            Pending(d.L("signalements").Count + d.L("appels").Count);
             string Who(Obj x) => x.S("nom") != "" ? Langue.Brut(x.S("nom")) : x.S("compte");
-            page.Put(Ui.Label($"Recours ({d.L("appels").Count})", 17, 700));
+            page.Put(Ui.Para("Aucun signalement ne bannit tout seul : la décision vous revient.", 14), Ui.Label($"Contestations ({d.L("appels").Count})", 17, 700));
             foreach (Obj x in d.L("appels"))
             {
                 int id = x.I("id");
                 var say = Ui.Field("Réponse", 300, null).Grow();
                 async void Answer(bool yes) { if (await Admin("appel", ("id", id), ("accepter", yes), ("reponse", say.value.Trim())) != null) AdminWindow("dossiers"); }
-                page.Put(Ui.Col(6, Ui.Label($"{Who(x)} · {When(x.I("t"))}", 15, 700), Ui.Para("« " + Langue.Brut(x.S("texte")) + " »", 14), Ui.Row(8, say, Sure("Accepter", () => Answer(true)), Sure("Refuser", () => Answer(false)))).Class("fond"));
+                page.Put(Ui.Col(6, Ui.Label($"{Who(x)} · {When(x.I("t"))}", 15, 700), Ui.Para("« " + Langue.Brut(x.S("texte")) + " »", 14), Ui.Row(8, say, Sure("Débannir", () => Answer(true)), Sure("Refuser", () => Answer(false)))).Class("fond"));
             }
             page.Put(Ui.Label($"Signalements à lire ({d.L("signalements").Count})", 17, 700));
             foreach (Obj x in d.L("signalements"))
             {
                 int id = x.I("id");
-                var who = x.S("compte");
-                page.Put(Ui.Row(8, Ui.Col(0, Ui.Label($"{Who(x)} : {x.S("detail")}", 15, 700), Ui.Para(When(x.I("t")), 13)).Grow(), Ui.Button("Ouvrir", () => PlayerWindow(who)), Ui.Button("Lu", async () => { if (await Admin("vu", ("id", id)) != null) AdminWindow("dossiers"); })).Class("fond"));
+                page.Put(Ui.Row(8, Ui.Col(0, Ui.Label($"{Who(x)} : {x.S("detail")}", 15, 700), x.S("texte") != "" ? Ui.Para("« " + Langue.Brut(x.S("texte")) + " »", 14) : null, Ui.Para(When(x.I("t")), 13)).Grow(), Ui.Button("Examiner", () => CaseWindow(id), true)).Class("fond"));
             }
             page.Put(Ui.Label($"Traces techniques ({d.L("preuves").Count})", 17, 700));
             foreach (Obj x in d.L("preuves"))
@@ -222,11 +231,157 @@ namespace Yam
                 var d = x.O("detail") ?? new Obj();
                 var bits = new List<string>();
                 foreach (var (k, unit) in new[] { ("coins", "YAMS"), ("iams", "IAMS"), ("vip", "jours YVIP"), ("minutes", "min"), ("jours", "jours") }) if (d.I(k) > 0) bits.Add(Ui.Count(d.I(k)) + " " + unit);
+                int hours = d.I("heures");
+                if (hours > 0) bits.Add(hours % 24 == 0 ? Yvip.Many(hours / 24, "jour") : hours + " h");
+                if (x.S("action") == "bannissement" && d.ContainsKey("heures") && d.I("heures") == 0) bits.Add("à vie");
                 if (d.S("item") != "") bits.Add(Catalogue.Article(d.S("item"))?.S("name") ?? d.S("item"));
                 if (d.S("evenement") != "") bits.Add(Catalogue.Events.Cast<Obj>().FirstOrDefault(e => e.S("id") == d.S("evenement"))?.S("name") ?? "");
                 if (d.S("raison") + d.S("texte") != "") bits.Add(Langue.Brut(d.S("raison")) + Langue.Brut(d.S("texte")));
                 var name = d.S("nom") != "" ? Langue.Brut(d.S("nom")) : x.S("cible");
                 body.Put(Ui.Col(0, Ui.Label($"{When(x.I("t"))} · {x.S("action")}{(name != "" ? " · " + name : "")}", 14, 700), bits.Count > 0 ? Ui.Para(string.Join(", ", bits), 13) : null).Class("fond"));
+            }
+        }
+
+        // --- Modération ------------------------------------------------------------------------------------------
+
+        int _files;
+        Label _alarm;
+        /// Dossiers qui attendent une décision : nombre affiché sur le bouton YAM Menu.
+        void Pending(int n)
+        {
+            _files = Roles.Admin ? n : 0;
+            if (_alarm == null) return;
+            _alarm.Words(_files > 99 ? "99+" : _files.ToString());
+            _alarm.Show(_files > 0);
+        }
+        async Task CountFiles()
+        {
+            if (!Roles.Admin) { Pending(0); return; }
+            var r = await Partie.Act("admin_nombre", null, true);
+            if (r.B("ok")) Pending(r.O("data").I("signalements") + r.O("data").I("recours"));
+        }
+
+        static string Until(int end) => end > 0 ? "jusqu'au " + When(end) : "à vie";
+
+        Button Unban(string id, Action then) => Sure("Débannir", async () => { if (await Admin("debannir", ("id", id), ("raison", "")) == null) return; Toast("La personne peut revenir en ligne."); then(); });
+
+        /// Bannir : motif et durée. Le serveur vérifie tout, puis déconnecte la personne.
+        public void BanPlayerWindow(string id, string name, string source = "", int piece = 0, string motive = "")
+        {
+            var w = ShowWindow("Bannir " + Langue.Brut(name), 560);
+            var why = Ui.Field("Motif, montré à la personne", 300, null);
+            why.value = motive;
+            var many = Ui.Field("Durée", 5, null).Size(110);
+            many.textEdition.keyboardType = TouchScreenKeyboardType.NumberPad;
+            many.value = "1";
+            string unit = "j";
+            var end = Ui.Para("", 15, "");
+            int Hours() => unit == "v" ? 0 : Mathf.Min(Number(many), 87600) * (unit == "j" ? 24 : 1);
+            void Tell()
+            {
+                many.Show(unit != "v");
+                end.Words(unit == "v" ? "Ce bannissement est à vie." : Hours() < 1 ? "Choisissez une durée." : "Fin : " + When((int)Partie.Now + Hours() * 3600));
+            }
+            many.RegisterValueChangedCallback(_ => Tell());
+            void Set(int n, string u) { many.value = n.ToString(); unit = u; BuildUnits(); Tell(); }
+            var units = Ui.Row(0);
+            void BuildUnits() { units.Clear(); units.Put(Ui.Segments(new[] { ("h", "Heures"), ("j", "Jours"), ("v", "À vie") }, unit, u => { unit = u; Tell(); }, 42)); }
+            BuildUnits();
+            Button go = null;
+            go = Danger("Bannir", async () =>
+            {
+                if (why.value.Trim() == "") { Toast("Le motif est obligatoire.", "error"); why.Focus(); return; }
+                if (unit != "v" && Hours() < 1) { Toast("Choisissez une durée.", "error"); return; }
+                go.SetEnabled(false);
+                var r = await Admin("bannir", ("id", id), ("heures", Hours()), ("raison", why.value.Trim()), ("source", source), ("preuve", piece));
+                go.SetEnabled(true);
+                if (r == null) return;
+                Toast("La personne est bannie et déconnectée.");
+                await CountFiles();
+                if (Window == w) AdminWindow("bannis");
+            }, true);
+            w.Body.Put(Ui.Label("Motif du bannissement", 15, 700), why, Ui.Label("Durée", 15, 700), Ui.Flow(8, many, units),
+                Ui.Flow(8, Ui.Button("1 heure", () => Set(1, "h")), Ui.Button("24 heures", () => Set(24, "h")), Ui.Button("7 jours", () => Set(7, "j")), Ui.Button("30 jours", () => Set(30, "j"))), end,
+                Ui.Para(piece > 0 ? "La preuve est jointe à la décision." : "Aucune preuve n'est jointe à la décision.", 14),
+                Ui.Para("La personne est déconnectée tout de suite, dans toutes les villes et sur tous ses appareils. Elle lit le motif et peut contester.", 14),
+                Ui.Row(10, go, Ui.Button("Annuler", () => PlayerWindow(id))));
+            Tell();
+        }
+
+        /// Un signalement : motif, preuves, puis la décision.
+        async void CaseWindow(int id)
+        {
+            var d = await Admin("signalement", ("id", id));
+            if (d == null) return;
+            var (who, name) = (d.S("compte"), d.S("nom"));
+            string Named(string n, string other) => n != "" ? Langue.Brut(n) : other;
+            var w = ShowWindow($"Signalement {id}", 640);
+            var place = d.S("lieu") == "" ? "" : Catalogue.Rooms.O(d.S("lieu"))?.S("name") ?? "dans une maison";
+            var kind = d.S("genre") switch { "tchat" => "Tchat", "profil" => "Profil YAMIN", "publication" => "Publication", "commentaire" => "Commentaire", _ => "Message privé" };
+            w.Body.Put(Ui.Col(4, Ui.Label(Named(name, who), 18, 700), Ui.Label(d.S("motif"), 16, 700, "mal"), Ui.Para(kind + " · " + (place != "" ? place + " · " : "") + When(d.I("t")), 14),
+                Ui.Para("Signalé par " + Named(d.S("auteur"), d.S("par")), 14), Ui.Para($"Signalements reçus par ce compte : {d.I("total")}. Personnes différentes : {d.I("personnes")}.", 14)).Class("fond"));
+            w.Body.Put(Ui.Label("Preuves", 17, 700));
+            if (d.S("texte") != "") w.Body.Put(Ui.Para("« " + Langue.Brut(d.S("texte")) + " »", 16, "").Class("fond"));
+            if (d.S("photo") != "") w.Body.Put(new Photo(d.S("photo"), Fenetre.Low ? 240 : 400, Fenetre.Low ? 135 : 225) { name = "photo signalée" });
+            var talk = Ui.Col(4);
+            foreach (Obj m in d.L("contexte"))
+            {
+                var line = Ui.Label($"{Langue.Brut(m.S("nom"))} : {Langue.Brut(m.S("texte"))}", 15, m.B("vise") ? 700 : 500, m.B("vise") ? "mal" : m.B("lui") ? "" : "doux");
+                if (m.B("vise")) line.name = "message signalé";
+                talk.Put(line);
+            }
+            if (talk.childCount > 0) w.Body.Put(talk.Class("fond"));
+            if (talk.childCount == 0 && d.S("texte") == "" && d.S("photo") == "") w.Body.Put(Ui.Para("Aucun message n'accompagne ce signalement.", 14));
+            if (d.B("vu")) w.Body.Put(Ui.Label("Décision : " + Outcome(d), 15, 700, "prune"));
+            var motive = d.S("motif");
+            w.Body.Put(Ui.Flow(8, d.B("banni") ? Unban(who, () => CaseWindow(id)) : Danger("Bannir", () => BanPlayerWindow(who, name, "signalement", id, Langue.T(motive))),
+                Ui.Button("Avertir", async () => { if (await Admin("sanction", ("id", who), ("genre", "avertir"), ("duree", 0), ("raison", Langue.T(motive)), ("source", "signalement"), ("preuve", id)) == null) return; Toast("C'est fait, et inscrit au journal."); AdminWindow("dossiers"); }),
+                Ui.Button("Fiche du joueur", () => PlayerWindow(who)),
+                d.B("vu") ? null : Ui.Button("Classer sans suite", async () => { if (await Admin("vu", ("id", id)) != null) AdminWindow("dossiers"); })),
+                Ui.Button("Retour aux signalements", () => AdminWindow("dossiers")));
+        }
+
+        static string Outcome(Obj x) => !x.B("vu") ? "à lire" : x.S("suite") switch { "banni" => "banni", "averti" => "averti", _ => "sans suite" };
+
+        async void Banned(Pile page)
+        {
+            var d = await Admin("bannis");
+            if (d == null) return;
+            page.Put(Ui.Label($"Personnes bannies ({d.L("bannis").Count})", 17, 700));
+            foreach (Obj x in d.L("bannis"))
+            {
+                var id = x.S("compte");
+                page.Put(Ui.Row(8, Ui.Col(2, Ui.Label(x.S("nom") != "" ? Langue.Brut(x.S("nom")) : id, 16, 700), Ui.Para(Langue.Brut(x.S("raison")), 15, ""), Ui.Para($"Depuis le {When(x.I("debut"))}, {Until(x.I("fin"))}", 13),
+                    x.I("recours") > 0 ? Ui.Label("Contestation à lire", 13, 700, "prune") : null).Grow(), Ui.Button("Ouvrir", () => PlayerWindow(id)), Unban(id, () => AdminWindow("bannis"))).Class("fond"));
+            }
+            if (d.L("bannis").Count == 0) page.Put(Ui.Para("Personne n'est banni.", 14));
+        }
+
+        void Past(Pile page, string kind)
+        {
+            page.Clear();
+            var list = Ui.Col(6);
+            page.Put(Ui.Segments(new[] { ("sanctions", "Sanctions"), ("signalements", "Signalements") }, kind, k => Past(page, k), 40), list);
+            More(0);
+            async void More(int before)
+            {
+                var d = await Admin("historique", ("genre", kind), ("avant", before));
+                if (d == null) return;
+                var l = d.L("lignes");
+                if (kind == "sanctions") { if (l.Count > 0 || before == 0) Lines(list, l); }
+                else
+                {
+                    foreach (Obj x in l)
+                    {
+                        int id = x.I("id");
+                        list.Put(Ui.Row(8, Ui.Col(0, Ui.Label($"{(x.S("nom") != "" ? Langue.Brut(x.S("nom")) : x.S("compte"))} : {x.S("detail")}", 15, 700), Ui.Para(When(x.I("t")) + " · " + Outcome(x), 13)).Grow(), Ui.Button("Voir", () => CaseWindow(id))).Class("fond"));
+                    }
+                    if (l.Count == 0 && before == 0) list.Put(Ui.Para("Rien pour l'instant.", 14));
+                }
+                if (l.Count < 30) return;
+                Button more = null;
+                more = Ui.Button("Plus ancien", () => { more.RemoveFromHierarchy(); More(((Obj)l[l.Count - 1]).I("id")); });
+                list.Put(more);
             }
         }
 
@@ -243,6 +398,12 @@ namespace Yam
             {
                 var w = ShowWindow("Message de l'administration", 480);
                 w.Body.Put(Ui.Para(Langue.Brut(d.S("raison")), 16, ""), d.I("minutes") > 0 ? Ui.Para($"Votre tchat est coupé pendant {Yvip.Wait(d.I("minutes") * 60)}.") : null, Ui.Button("J'ai compris", CloseWindow, true));
+            }
+            else if (ev == "signalement" || ev == "recours")
+            {
+                Pending(d.I("signalements") + d.I("recours"));
+                Toast(ev == "recours" ? "Nouvelle contestation dans YAM Administration" : d.S("nom") != "" ? $"Nouveau signalement : {Langue.Brut(d.S("nom"))}" : "Nouveau signalement dans YAM Administration");
+                Sons.Play("tap");
             }
             else if (ev == "annonce")
             {

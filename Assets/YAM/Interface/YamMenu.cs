@@ -49,7 +49,7 @@ namespace Yam
                     E("profil", "person", "Mon profil", () => YaminWindow("profil"), "yamin bannière biographie"), E("notifications", "bell", "Notifications", () => YaminWindow("avis")), E("aide", "help", "Aide et assistance", HelpWindow, "comment jouer"),
                     E("confidentialite", "shield", "Confidentialité", () => SettingsWindow(0), "sécurité bloquer chat guidé"), E("langue", "chat", "Langue", () => SettingsWindow(7), "monde langue ville pays"), E("accessibilite", "access", "Accessibilité", () => SettingsWindow(2), "taille animations sons"), E("themes", "palette", "Thèmes", () => SettingsWindow(4), "interface rgb couleurs liquid glass sombre clair or yvip"),
                     E("musique", "note", "Lecteur musical", () => Open("music"), "radio sons"), E("reglages", "gear", "Réglages", () => SettingsWindow(1), "affichage qualité caméra"), E("deconnexion", "exit", "Déconnexion", LeaveWindow, "quitter compte"),
-                }.Concat(Roles.Admin ? new[] { E("admin", "admin", "Administration", () => AdminWindow(), "joueurs sanctions événements récompenses journal modération") } : new Entry[0]).ToArray()),
+                }.Concat(Roles.Admin ? new[] { E("admin", "admin", "YAM Administration", () => AdminWindow(), "administration signalements bannir joueurs sanctions événements récompenses journal modération") } : new Entry[0]).ToArray()),
             };
         }
 

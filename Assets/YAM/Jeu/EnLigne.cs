@@ -41,6 +41,7 @@ namespace Yam
             {
                 var s = Options.Get("serveur");
                 if (s == "" && Fond.Web) return Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var u) ? u.GetLeftPart(UriPartial.Authority) : "";
+                if (s == "" && Options.Has("essai")) return ""; // un essai ne touche jamais au site public
                 if (s == "") s = Resources.Load<TextAsset>("Serveur")?.text.Trim() ?? "";
                 return s.TrimEnd('/');
             }

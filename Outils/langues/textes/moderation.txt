@@ -1,0 +1,72 @@
+YAM Administration|YAM Administration|YAM Administration|YAM Administration|YAM Administration|YAM Administration
+Signalements|Reports|Denuncias|Segnalazioni|البلاغات|通報
+Signalements ({0})|Reports ({0})|Denuncias ({0})|Segnalazioni ({0})|البلاغات ({0})|通報（{0}）
+Bannis|Banned|Expulsados|Bannati|المحظورون|利用停止中
+Bannir|Ban|Expulsar|Banna|حظر|利用停止にする
+Débannir|Unban|Readmitir|Riammetti|رفع الحظر|利用停止を解除
+Bannir {0!}|Ban {0!}|Expulsar a {0!}|Banna {0!}|حظر {0!}|{0!}を利用停止にする
+Banni : à vie|Banned: for life|Expulsión: de por vida|Ban: a vita|محظور: مدى الحياة|利用停止：無期限
+Banni : jusqu'au {0!}|Banned: until {0!}|Expulsión: hasta el {0!}|Ban: fino al {0!}|محظور: حتى {0!}|利用停止：{0!}まで
+Motif, montré à la personne|Reason, shown to the person|Motivo, que verá la persona|Motivo, mostrato alla persona|السبب، ويظهر للشخص|理由（本人に表示されます）
+Durée|Length|Duración|Durata|المدة|期間
+Heures|Hours|Horas|Ore|ساعات|時間
+À vie|For life|De por vida|A vita|مدى الحياة|無期限
+à vie|for life|de por vida|a vita|مدى الحياة|無期限
+Ce bannissement est à vie.|This ban is for life.|Esta expulsión es de por vida.|Questo ban è a vita.|هذا الحظر مدى الحياة.|この利用停止は無期限です。
+Choisissez une durée.|Choose a length.|Elige una duración.|Scegli una durata.|اختر مدة.|期間を選んでください。
+Fin : {0!}|Ends: {0!}|Fin: {0!}|Fine: {0!}|النهاية: {0!}|終了：{0!}
+Le motif est obligatoire.|A reason is required.|El motivo es obligatorio.|Il motivo è obbligatorio.|السبب إلزامي.|理由は必須です。
+La personne est bannie et déconnectée.|The person is banned and disconnected.|La persona está expulsada y desconectada.|La persona è stata bannata e disconnessa.|تم حظر الشخص وقطع اتصاله.|利用停止にし、接続を切りました。
+La personne peut revenir en ligne.|The person can come back online.|La persona puede volver a conectarse.|La persona può tornare online.|يمكن للشخص العودة إلى اللعب عبر الإنترنت.|この人はまたオンラインで遊べます。
+La preuve est jointe à la décision.|The evidence is attached to the decision.|La prueba se adjunta a la decisión.|La prova è allegata alla decisione.|الدليل مرفق بالقرار.|証拠はこの決定に添付されます。
+Aucune preuve n'est jointe à la décision.|No evidence is attached to the decision.|No se adjunta ninguna prueba a la decisión.|Nessuna prova è allegata alla decisione.|لا يوجد دليل مرفق بالقرار.|この決定に証拠は添付されません。
+La personne est déconnectée tout de suite, dans toutes les villes et sur tous ses appareils. Elle lit le motif et peut contester.|The person is disconnected right away, in every city and on all their devices. They see the reason and can appeal.|La persona se desconecta de inmediato, en todas las ciudades y en todos sus dispositivos. Ve el motivo y puede apelar.|La persona viene disconnessa subito, in tutte le città e su tutti i suoi dispositivi. Legge il motivo e può fare ricorso.|يُقطع اتصال الشخص فورًا في كل المدن وعلى جميع أجهزته. يرى السبب ويمكنه الاعتراض.|すべての街とすべての端末ですぐに接続が切れます。本人は理由を読み、異議を申し立てられます。
+Signalement {0}|Report {0}|Denuncia {0}|Segnalazione {0}|البلاغ {0}|通報 {0}
+Signalé par {0!}|Reported by {0!}|Denunciado por {0!}|Segnalato da {0!}|أبلغ عنه {0!}|通報した人：{0!}
+Signalements reçus par ce compte : {0}. Personnes différentes : {1}.|Reports against this account: {0}. Different people: {1}.|Denuncias contra esta cuenta: {0}. Personas distintas: {1}.|Segnalazioni contro questo account: {0}. Persone diverse: {1}.|البلاغات ضد هذا الحساب: {0}. أشخاص مختلفون: {1}.|このアカウントへの通報：{0}件。通報した人数：{1}人。
+Tchat|Chat|Chat|Chat|الدردشة|チャット
+Publication|Post|Publicación|Post|منشور|投稿
+Commentaire|Comment|Comentario|Commento|تعليق|コメント
+Message privé|Private message|Mensaje privado|Messaggio privato|رسالة خاصة|個人メッセージ
+Preuves|Evidence|Pruebas|Prove|الأدلة|証拠
+Voir les preuves|See the evidence|Ver las pruebas|Vedi le prove|عرض الأدلة|証拠を見る
+Signalements et preuves ({0})|Reports and evidence ({0})|Denuncias y pruebas ({0})|Segnalazioni e prove ({0})|البلاغات والأدلة ({0})|通報と証拠（{0}）
+Aucun signalement ni aucune trace pour ce compte.|No reports or records for this account.|No hay denuncias ni registros de esta cuenta.|Nessuna segnalazione né traccia per questo account.|لا توجد بلاغات أو سجلات لهذا الحساب.|このアカウントへの通報や記録はありません。
+Aucun message n'accompagne ce signalement.|No message came with this report.|Esta denuncia no incluye mensajes.|Nessun messaggio accompagna questa segnalazione.|لا توجد رسائل مع هذا البلاغ.|この通報にメッセージは付いていません。
+Bannir pour ce motif|Ban for this reason|Expulsar por este motivo|Banna per questo motivo|حظر لهذا السبب|この理由で利用停止にする
+Décision : à lire|Decision: to review|Decisión: por revisar|Decisione: da esaminare|القرار: بانتظار المراجعة|判断：未確認
+Décision : banni|Decision: banned|Decisión: expulsión|Decisione: ban|القرار: حظر|判断：利用停止
+Décision : averti|Decision: warned|Decisión: advertencia|Decisione: avviso|القرار: تحذير|判断：警告
+Décision : sans suite|Decision: no action|Decisión: sin medidas|Decisione: nessun provvedimento|القرار: دون إجراء|判断：対応なし
+à lire|to review|por revisar|da esaminare|بانتظار المراجعة|未確認
+banni|banned|expulsión|ban|حظر|利用停止
+averti|warned|advertencia|avviso|تحذير|警告
+sans suite|no action|sin medidas|nessun provvedimento|دون إجراء|対応なし
+Fiche du joueur|Player details|Ficha del jugador|Scheda del giocatore|بطاقة اللاعب|プレイヤー情報
+Classer sans suite|Close without action|Archivar sin medidas|Archivia senza provvedimenti|إغلاق دون إجراء|対応なしで終了
+Retour aux signalements|Back to reports|Volver a las denuncias|Torna alle segnalazioni|العودة إلى البلاغات|通報一覧へ戻る
+Examiner|Review|Examinar|Esamina|مراجعة|確認する
+Personnes bannies ({0})|Banned people ({0})|Personas expulsadas ({0})|Persone bannate ({0})|الأشخاص المحظورون ({0})|利用停止中の人（{0}）
+Personne n'est banni.|Nobody is banned.|No hay nadie expulsado.|Nessuno è bannato.|لا أحد محظور.|利用停止中の人はいません。
+Depuis le {0!}, à vie|Since {0!}, for life|Desde el {0!}, de por vida|Dal {0!}, a vita|منذ {0!}، مدى الحياة|{0!}から無期限
+Depuis le {0!}, jusqu'au {1!}|Since {0!}, until {1!}|Desde el {0!} hasta el {1!}|Dal {0!} fino al {1!}|منذ {0!} حتى {1!}|{0!}から{1!}まで
+Contestation à lire|Appeal to review|Apelación por revisar|Ricorso da esaminare|اعتراض بانتظار المراجعة|未確認の異議申し立て
+Contestations ({0})|Appeals ({0})|Apelaciones ({0})|Ricorsi ({0})|الاعتراضات ({0})|異議申し立て（{0}）
+Aucun signalement ne bannit tout seul : la décision vous revient.|No report bans anyone by itself: the decision is yours.|Ninguna denuncia expulsa por sí sola: la decisión es tuya.|Nessuna segnalazione banna da sola: la decisione spetta a te.|لا يؤدي أي بلاغ إلى الحظر تلقائيًا: القرار لك.|通報だけで利用停止にはなりません。判断するのはあなたです。
+Nouveau signalement : {0!}|New report: {0!}|Nueva denuncia: {0!}|Nuova segnalazione: {0!}|بلاغ جديد: {0!}|新しい通報：{0!}
+Nouveau signalement dans YAM Administration|New report in YAM Administration|Nueva denuncia en YAM Administration|Nuova segnalazione in YAM Administration|بلاغ جديد في YAM Administration|YAM Administrationに新しい通報があります
+Nouvelle contestation dans YAM Administration|New appeal in YAM Administration|Nueva apelación en YAM Administration|Nuovo ricorso in YAM Administration|اعتراض جديد في YAM Administration|YAM Administrationに新しい異議申し立てがあります
+Désolé, tu es banni de YAM World|Sorry, you are banned from YAM World|Lo sentimos, has sido expulsado de YAM World|Ci dispiace, sei stato bannato da YAM World|عذرًا، أنت محظور من YAM World|申し訳ありませんが、YAM Worldの利用が停止されています
+Fin du bannissement|End of the ban|Fin de la expulsión|Fine del ban|نهاية الحظر|利用停止の終了日時
+Aucune : ce bannissement est à vie.|None: this ban is for life.|Ninguna: esta expulsión es de por vida.|Nessuna: questo ban è a vita.|لا توجد: هذا الحظر مدى الحياة.|なし：この利用停止は無期限です。
+Il vaut pour toutes les villes et tous vos appareils. Cette décision a été prise par une personne.|It applies to every city and all your devices. A person made this decision.|Se aplica a todas las ciudades y a todos tus dispositivos. Esta decisión la tomó una persona.|Vale per tutte le città e tutti i tuoi dispositivi. Questa decisione è stata presa da una persona.|يسري على كل المدن وجميع أجهزتك. اتخذ هذا القرار شخص.|すべての街とすべての端末で有効です。この決定は人が行いました。
+Votre contestation est envoyée. Une personne va la lire.|Your appeal has been sent. A person will read it.|Tu apelación se ha enviado. Una persona la leerá.|Il tuo ricorso è stato inviato. Una persona lo leggerà.|تم إرسال اعتراضك. سيقرؤه شخص.|異議申し立てを送信しました。担当者が確認します。
+Contestation refusée|Appeal refused|Apelación rechazada|Ricorso respinto|رُفض الاعتراض|異議申し立ては認められませんでした
+Contester cette décision|Appeal this decision|Apelar esta decisión|Contesta questa decisione|الاعتراض على هذا القرار|この決定に異議を申し立てる
+YAM Administration l'a reçu. Une personne va le lire : personne n'est banni automatiquement.|YAM Administration has received it. A person will read it: nobody is banned automatically.|YAM Administration lo ha recibido. Una persona lo leerá: nadie es expulsado automáticamente.|YAM Administration l'ha ricevuta. Una persona la leggerà: nessuno viene bannato automaticamente.|استلمه YAM Administration. سيقرؤه شخص: لا يُحظر أحد تلقائيًا.|YAM Administrationが受け取りました。担当者が確認します。自動で利用停止になることはありません。
+bannissement|ban|expulsión|ban|حظر|利用停止
+débannissement|unban|readmisión|riammissione|رفع الحظر|利用停止の解除
+signalement lu|report closed|denuncia archivada|segnalazione archiviata|إغلاق البلاغ|通報を終了
+« {0!} »|“{0!}”|«{0!}»|«{0!}»|«{0!}»|「{0!}」
+Motif du bannissement|Reason for the ban|Motivo de la expulsión|Motivo del ban|سبب الحظر|利用停止の理由
+Jours|Days|Días|Giorni|أيام|日

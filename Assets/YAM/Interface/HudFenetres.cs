@@ -315,7 +315,8 @@ namespace Yam
                     if (!(await Partie.Act("block", new Obj { ["id"] = pid })).B("ok")) return;
                     CloseWindow();
                     Toast(who + " est bloqué. Vous ne vous voyez plus.");
-                })).Grow();
+                }),
+                Roles.Admin && !p.Bot ? Danger("Bannir", () => BanPlayerWindow(pid, p.Name)) : null).Grow();
             var stage = new VisualElement().Class("fond");
             stage.style.paddingLeft = stage.style.paddingRight = stage.style.paddingTop = stage.style.paddingBottom = 4;
             var s = new Scene(170, 210);
@@ -334,18 +335,20 @@ namespace Yam
             w.Body.Put(Ui.Row(10, Ui.Button("Serrer la main", () => { CloseWindow(); World.ShakeHands(pid); }, true), Ui.Button("Non merci", CloseWindow)));
         }
 
-        void ReportWindow(string pid, string who)
+        /// msg : numéro du message visé, ou zéro pour la personne.
+        void ReportWindow(string pid, string who, int msg = 0, string said = "")
         {
             var w = ShowWindow("Signaler " + who, 460);
+            if (msg > 0) w.Body.Put(Ui.Para("« " + said + " »", 15, "").Class("fond"));
             w.Body.Put(Ui.Para("Les derniers messages de la salle sont joints au signalement. La personne n'est pas prévenue."));
             foreach (var r in Catalogue.Reasons)
-                w.Body.Put(Ui.Button((string)r.Value, async () => { if ((await Partie.Act("report", new Obj { ["id"] = pid, ["reason"] = r.Key })).B("ok")) AfterReport(pid, who); }));
+                w.Body.Put(Ui.Button((string)r.Value, async () => { if ((await Partie.Act("report", msg > 0 ? new Obj { ["id"] = pid, ["reason"] = r.Key, ["msg"] = msg.ToString() } : new Obj { ["id"] = pid, ["reason"] = r.Key })).B("ok")) AfterReport(pid, who); }));
         }
 
         void AfterReport(string pid, string who)
         {
             var w = ShowWindow("Signalement enregistré", 440);
-            w.Body.Put(Ui.Para(Partie.Offline ? "Hors ligne, il est seulement conservé sur cet appareil." : "Il est dans la file de l'équipe de modération."),
+            w.Body.Put(Ui.Para(Partie.Offline ? "Hors ligne, il est seulement conservé sur cet appareil." : "YAM Administration l'a reçu. Une personne va le lire : personne n'est banni automatiquement."),
                 Ui.Para($"Voulez-vous aussi bloquer {who} ?", 16, ""),
                 Ui.Row(10, Ui.Button("Bloquer", async () => { await Partie.Act("block", new Obj { ["id"] = pid }); CloseWindow(); }, true), Ui.Button("Non merci", CloseWindow)));
         }

@@ -111,13 +111,20 @@ namespace Yam
 
         void BanWindow(Obj ban)
         {
-            var w = ShowWindow("Compte suspendu", 520, false);
+            var w = ShowWindow("Désolé, tu es banni de YAM World", 680, false);
             var say = Ui.Para("", 15, "mal");
-            string until = ban.I("fin") > 0 ? "Jusqu'au " + DateTimeOffset.FromUnixTimeSeconds(ban.I("fin")).ToLocalTime().DateTime.Day() + "." : "Sans date de fin.";
             TextField text = null;
-            async void Send() { if (await Wait(w, say, () => Compte.Ask("appel", new Obj { ["texte"] = text.value })) != null) say.Words("Demande envoyée. Une personne va la lire."); }
+            async void Send() { if (await Wait(w, say, () => Compte.Ask("appel", new Obj { ["texte"] = text.value })) == null || Window != w) return; ban["appel"] = "attente"; BanWindow(ban); }
             text = Ui.Field("Expliquez votre situation", 1000, Send).Grow();
-            w.Body.Put(Ui.Para("Raison : " + ban.S("raison", "non précisée") + ". " + until, 16, ""), Ui.Para("Cette décision a été prise par une personne. Vous pouvez la contester."), Ui.Row(6, text, Ui.Button("Envoyer", Send, true)), say, Offline());
+            w.Body.Put(Ui.Col(6, Ui.Label("Motif du bannissement", 14, 700), Ui.Para(Langue.Brut(ban.S("raison")), 17, ""), Ui.Label("Fin du bannissement", 14, 700), Ui.Para(ban.I("fin") > 0 ? When(ban.I("fin")) : "Aucune : ce bannissement est à vie.", 17, "")).Class("fond"),
+                Ui.Para("Il vaut pour toutes les villes et tous vos appareils. Cette décision a été prise par une personne."));
+            if (ban.S("appel") == "attente") w.Body.Put(Ui.Label("Votre contestation est envoyée. Une personne va la lire.", 15, 700, "prune"));
+            else
+            {
+                if (ban.S("appel") == "refus") w.Body.Put(Ui.Label("Contestation refusée", 15, 700, "mal"), ban.S("reponse") != "refusé" ? Ui.Para(Langue.Brut(ban.S("reponse")), 15, "") : null);
+                w.Body.Put(Ui.Label("Contester cette décision", 15, 700), Ui.Row(6, text, Ui.Button("Envoyer", Send, true)), say);
+            }
+            w.Body.Put(Offline());
         }
 
         void AccountTab(Pile body)

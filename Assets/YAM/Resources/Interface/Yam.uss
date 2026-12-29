@@ -82,6 +82,10 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .principal { background-color: var(--accent); border-color: rgba(255, 255, 255, 0.65); }
 .principal:hover { background-color: var(--accent-vif); }
 .principal:active { background-color: var(--accent-bas); }
+.danger, .danger:hover, .danger:active { color: rgb(255, 255, 255); border-color: rgba(255, 255, 255, 0.65); }
+.danger { background-color: rgb(184, 32, 32); }
+.danger:hover { background-color: rgb(201, 44, 44); }
+.danger:active { background-color: rgb(150, 22, 22); }
 .theme-or-verre .bouton { border-color: rgb(201, 152, 58); border-top-color: rgb(255, 244, 205); border-bottom-color: rgb(154, 106, 28); }
 .theme-or-verre .principal { border-color: rgb(154, 106, 28); border-top-color: rgb(255, 246, 214); }
 .theme-rgb-or .bouton { border-color: rgba(245, 197, 66, 0.38); border-top-color: rgba(249, 232, 200, 0.5); }

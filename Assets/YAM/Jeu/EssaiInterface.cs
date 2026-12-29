@@ -41,6 +41,7 @@ namespace Yam
             if (what == "creation") yield return Creation();
             else if (what == "maison") yield return Home();
             else if (what == "langue") yield return Tongue();
+            else if (what == "moderation") yield return Moderation();
             else if (what == "mondes") yield return Worldwide();
             else if (what == "langues") yield return Switching();
             else if (what == "enligne") yield return OnServer();
@@ -131,6 +132,7 @@ namespace Yam
 
         static bool Visible(VisualElement e)
         {
+            if (e == null) return false;
             for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None) return false;
             return e.worldBound.width > 1;
         }

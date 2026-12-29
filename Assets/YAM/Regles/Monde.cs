@@ -97,7 +97,7 @@ namespace Yam
             Act("home_open", "open:b", (s, p) => { HomeOf(s)["open"] = p.B("open"); Touch(s); Placed(s, Mine(s)); return Ok(); });
             Act("block", "id:s", Block);
             Act("unblock", "id:s", Unblock);
-            Act("report", "id:s reason:s", Report);
+            Act("report", "id:s reason:s msg:?", Report);
             Act("set_guided", "on:b", (s, p) => { s.Profile["guided"] = p.B("on"); Touch(s); return Ok(); });
             Act("game_start", "game:s", GameStart);
             Act("game_finish", "token:s score:i", GameFinish);
@@ -508,15 +508,17 @@ namespace Yam
             return Ok();
         }
 
+        int _spoken;
         void Say(Seance s, string text, bool safe)
         {
             var room = Room(s.Room);
-            room.Log.Add(new Obj { ["t"] = (int)Now(), ["id"] = s.Pid, ["name"] = s.Name, ["text"] = text });
+            int n = ++_spoken; // numéro du message, pour le signaler lui et pas un autre
+            room.Log.Add(new Obj { ["n"] = n, ["t"] = (int)Now(), ["id"] = s.Pid, ["name"] = s.Name, ["text"] = text });
             if (room.Log.Count > 40) room.Log.RemoveAt(0);
             foreach (var pid in room.Members.ToList())
                 // En chat guidé, on ne reçoit pas non plus de texte libre.
                 if (!Blocked(pid, s.Pid) && (safe || !Sessions[pid].Profile.B("guided")))
-                    Emit(pid, "chat", new Obj { ["id"] = s.Pid, ["name"] = s.Name, ["text"] = text, ["role"] = RoleOf(s) });
+                    Emit(pid, "chat", new Obj { ["id"] = s.Pid, ["name"] = s.Name, ["text"] = text, ["role"] = RoleOf(s), ["n"] = n });
         }
 
         Obj Block(Seance s, Obj p)
@@ -559,12 +561,18 @@ namespace Yam
         Obj Report(Seance s, Obj p)
         {
             var id = p.S("id");
-            if (id == s.Pid || !Catalogue.Reasons.ContainsKey(p.S("reason")) || !Sessions.ContainsKey(id)) return Err("bad_request");
-            var log = Room(s.Room).Log.Where(m => m.S("id") == id || m.S("id") == s.Pid).ToList();
+            var all = s.Room == "" ? new List<Obj>() : Room(s.Room).Log;
+            // msg : numéro du message visé. Son auteur peut déjà être parti : le message suffit.
+            var seen = p.S("msg") == "" ? null : all.FirstOrDefault(m => m.I("n").ToString() == p.S("msg") && m.S("id") == id);
+            if (id == s.Pid || !Catalogue.Reasons.ContainsKey(p.S("reason")) || (p.S("msg") == "" ? !Sessions.ContainsKey(id) : seen == null)) return Err("bad_request");
+            var log = all.Where(m => m.S("id") == id || m.S("id") == s.Pid).ToList();
+            log = log.Skip(Math.Max(0, log.Count - 15)).ToList();
+            if (seen != null && !log.Contains(seen)) log.Insert(0, seen);
+            log = log.Select(m => { if (m != seen) return m; var c = m.Copy(); c["seen"] = true; return c; }).ToList();
             Store.Report(new Obj
             {
-                ["t"] = (int)Now(), ["by"] = s.Pid, ["target"] = id, ["target_name"] = Sessions[id].Name, ["reason"] = p.S("reason"),
-                ["room"] = s.Room, ["context"] = log.Skip(Math.Max(0, log.Count - 15)).Cast<object>().ToList(), ["status"] = "open",
+                ["t"] = (int)Now(), ["by"] = s.Pid, ["target"] = id, ["target_name"] = seen?.S("name") ?? Sessions[id].Name, ["reason"] = p.S("reason"),
+                ["room"] = s.Room, ["context"] = log.Cast<object>().ToList(), ["status"] = "open",
             });
             return Ok();
         }

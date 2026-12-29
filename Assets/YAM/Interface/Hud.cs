@@ -57,6 +57,7 @@ namespace Yam
             var doc = gameObject.AddComponent<UIDocument>();
             doc.panelSettings = _settings;
             Root = new VisualElement().Stretch().Ghost().Class("yam");
+            Polices.Arrived += Redraw;
             Root.Weight(500);
             Root.EnableInClassList("rtl", Langue.Rtl);
             if (Langue.Rtl)
@@ -93,8 +94,11 @@ namespace Yam
             world.EditDone += FillEdit;
         }
 
+        void Redraw() => Polices.Redraw(Root);
+
         void OnDestroy()
         {
+            Polices.Arrived -= Redraw;
             Partie.Toast -= Toast;
             Partie.ProfileChanged -= OnProfile;
             Partie.RoomChanged -= OnRoom;
@@ -269,6 +273,13 @@ namespace Yam
             menu.AddToClassList("principal");
             menu.style.width = 46;
             menu.style.minHeight = 46;
+            _alarm = Yamin.Badge(0);
+            _alarm.name = "dossiers à lire";
+            _alarm.style.position = Position.Absolute;
+            _alarm.style.top = -4;
+            _alarm.End(-4);
+            _alarm.Show(false);
+            menu.Add(_alarm);
             _wallet = Pin(new Verre(Ui.Row(Appareil.Mobile ? 8 : 12, menu, _face, _name, _vip, wallet), 34, 10), 16, top: 16);
             _wallet.name = "joueur";
             var mid = _mid = Pin(new VisualElement().Ghost(), 0, 0, 16);
@@ -510,6 +521,7 @@ namespace Yam
             _place.Words(RoomTitle);
             Been(id);
             _ = Yamin.Count();
+            _ = CountFiles();
             _editBar.Show(false);
             _chatBar.Show(true);
             ShowBars();
@@ -517,6 +529,21 @@ namespace Yam
             _logPanel.Show(false);
             if (_goOn && Partie.AtHome) StartEdit();
             _goOn = false;
+        }
+
+        /// Une ligne du tchat. Celle d'une autre personne porte le bouton Signaler.
+        VisualElement ChatLine(Obj d, string said)
+        {
+            var line = Roles.Say(d.S("role"), d.S("name"), said, 14);
+            var (id, who, n) = (d.S("id"), d.S("name"), d.I("n"));
+            if (id == Partie.Me || n == 0) return line;
+            var flag = Ui.IconButton("shield", "Signaler ce message", () => ReportWindow(id, Langue.Brut(who), n, said), "", 15);
+            flag.name = "Signaler le message de " + who;
+            flag.style.width = flag.style.minWidth = flag.style.height = flag.style.minHeight = Appareil.Mobile ? 36 : 28;
+            flag.style.paddingLeft = flag.style.paddingRight = flag.style.paddingTop = flag.style.paddingBottom = 0;
+            var row = Ui.Row(4, line.Grow(), flag);
+            row.style.alignItems = Align.FlexStart;
+            return row;
         }
 
         void OnEvent(string ev, Obj d)
@@ -529,7 +556,7 @@ namespace Yam
             if (ev != "chat") return;
             var said = World.People.TryGetValue(d.S("id"), out var from) && from.Bot ? d.S("text") : Langue.Dit(d.S("text"));
             Bubble(d.S("id"), said);
-            _log.Put(Roles.Say(d.S("role"), d.S("name"), said, 14));
+            _log.Put(ChatLine(d, said));
             _said.Add((DateTime.Now, d.S("name"), said, d.S("role")));
             if (_said.Count > 100) _said.RemoveAt(0);
             while (_log.childCount > 6) _log.RemoveAt(0);
@@ -538,7 +565,7 @@ namespace Yam
 
         public void Toast(string text, string kind = "info")
         {
-            var row = Ui.Row(8, kind == "coin" || kind == "iams" ? new Icone(kind, 22) : kind == "error" ? new Icone("shield", 20, "mal") : null, Ui.Label(text, 16, 600));
+            var row = Ui.Row(8, kind == "coin" || kind == "iams" ? new Icone(kind, 22) : kind == "error" ? new Icone("shield", 20, "mal") : null, Ui.Label(text, 16, 600).OneLine());
             var g = new Verre(row, 22, 12, 0.8f).Ghost();
             row.Ghost();
             g.style.marginBottom = 4;
