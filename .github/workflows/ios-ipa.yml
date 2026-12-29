@@ -45,7 +45,7 @@ concurrency:
 jobs:
   ipa:
     name: Compiler l'IPA
-    runs-on: xcode-27
+    runs-on: macos-26 # « xcode-27 » restait sans machine disponible
     timeout-minutes: 45
     outputs:
       nom: ${{ steps.ipa.outputs.nom }}
