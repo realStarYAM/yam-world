@@ -22,7 +22,7 @@ namespace Yam.EditorTools
                 var path = $"Assets/YAM/Icones/{name}.png";
                 if (AssetImporter.GetAtPath(path) is TextureImporter i && (i.textureCompression != TextureImporterCompression.Uncompressed || i.npotScale != TextureImporterNPOTScale.None || i.mipmapEnabled))
                 {
-                    (i.textureCompression, i.npotScale, i.mipmapEnabled, i.alphaIsTransparency) = (TextureImporterCompression.Uncompressed, TextureImporterNPOTScale.None, false, name == "IconeRonde");
+                    (i.textureCompression, i.npotScale, i.mipmapEnabled, i.alphaIsTransparency) = (TextureImporterCompression.Uncompressed, TextureImporterNPOTScale.None, false, name == "IconeRonde" || name == "IconeMono");
                     i.SaveAndReimport();
                 }
                 return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -32,7 +32,7 @@ namespace Yam.EditorTools
                 {
                     var all = PlayerSettings.GetPlatformIcons(t, kind);
                     foreach (var i in all)
-                        if (i.minLayerCount > 1) i.SetTextures(T("IconeFond"), T("IconeAdaptative"));
+                        if (i.minLayerCount > 1) i.SetTextures(new[] { T("IconeFond"), T("IconeAdaptative"), T("IconeMono") }.Take(i.maxLayerCount).ToArray()); // fond, dessin, silhouette
                         else i.SetTextures(T(t == NamedBuildTarget.Android && kind.ToString().Contains("Round") ? "IconeRonde" : i.width <= (t == NamedBuildTarget.iOS ? 87 : 36) ? "IconePetite" : "Icone"));
                     PlayerSettings.SetPlatformIcons(t, kind, all);
                 }

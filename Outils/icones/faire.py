@@ -20,10 +20,12 @@ def marge(cote, part):
     flou = fond.filter(ImageFilter.GaussianBlur(cote * .02))
     return Image.composite(fond, flou, doux)
 
+Y = [(331, 716), (338, 709), (538, 709), (628, 848), (718, 709), (914, 709), (921, 716), (822, 897), (733, 972), (733, 1144), (725, 1153), (529, 1153), (521, 1144), (524, 974), (432, 897)]
+
 def y_seul(cote, rond=.22):
     """Le Y violet, détouré, pour les très petites tailles."""
     k = 4; c = 640; ox, oy = 627 - c // 2, 931 - c // 2
-    pts = [(331, 716), (338, 709), (538, 709), (628, 848), (718, 709), (914, 709), (921, 716), (822, 897), (733, 972), (733, 1144), (725, 1153), (529, 1153), (521, 1144), (524, 974), (432, 897)]
+    pts = Y
     m = Image.new("L", (c * k, c * k)); ImageDraw.Draw(m).polygon([((x - ox) * k, (y - oy) * k) for x, y in pts], fill=255)
     fond = Image.new("RGB", (c, c), (24, 8, 66))
     fond.paste(src.crop((ox, oy, ox + c, oy + c)), (0, 0), m.resize((c, c), L))
@@ -40,5 +42,8 @@ src.resize((1024, 1024), L).save(unity / "Icone.png", optimize=True)
 y_seul(256, 0).save(unity / "IconePetite.png", optimize=True)
 marge(432, .64).save(unity / "IconeAdaptative.png", optimize=True)
 Image.new("RGB", (432, 432), src.getpixel((4, 4))).save(unity / "IconeFond.png", optimize=True)
+# Icônes à thème d'Android 13 : une silhouette, colorée par le téléphone.
+k = 4; e = .38; m = Image.new("L", (432 * k, 432 * k)); ImageDraw.Draw(m).polygon([((216 + (x - 627) * e) * k, (216 + (y - 931) * e) * k) for x, y in Y], fill=255)
+mono = Image.new("RGBA", (432, 432), (255, 255, 255, 0)); mono.putalpha(m.resize((432, 432), L)); mono.save(unity / "IconeMono.png", optimize=True)
 rond = marge(432, .86).convert("RGBA"); m = Image.new("L", (1728, 1728)); ImageDraw.Draw(m).ellipse([0, 0, 1727, 1727], fill=255)
 rond.putalpha(m.resize((432, 432), L)); rond.save(unity / "IconeRonde.png", optimize=True)
