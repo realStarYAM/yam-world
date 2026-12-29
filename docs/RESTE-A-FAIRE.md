@@ -1,6 +1,6 @@
 # Bilan et reste à faire
 
-État au 29 décembre 2026. La v0.7.1 corrigée est en ligne : <https://yam-world.yam-world.workers.dev>. La v0.7.2 est prête et n'est pas publiée.
+État au 29 décembre 2026. La v0.7.2 est en ligne : <https://yam-world.yam-world.workers.dev>.
 
 ## Fait et vérifié dans la v0.7.2
 
@@ -9,7 +9,7 @@
 - Serveur : 81 essais sur 81. Règles du jeu hors ligne : 1137 vérifications, 0 échec.
 - Anciens écrans rejoués sous Windows : création, tenue, maison, boutique, jeux, cadeaux, YAMIN, liens, menu, missions, YVIP, explorer, thèmes, voitures, gestes, rôles, VRoid Hub (avec un faux serveur pixiv), 0 échec.
 - Edge : modération, rôles, mondes, langues, en ligne, YAMIN, création, boutique, maison, jeux, liens, menu, mobile, 0 échec.
-- Site prêt : 74 fichiers, 71 Mio, dans les limites de Cloudflare Free.
+- Site public : 74 fichiers, 71 Mio, dans les limites de Cloudflare Free. 35 contrôles sur 35 avec deux comptes provisoires, effacés ensuite.
 
 ## Limites connues
 

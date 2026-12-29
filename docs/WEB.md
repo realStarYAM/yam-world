@@ -79,6 +79,10 @@ node --test --test-force-exit web/serveur/essais/*.test.mjs  # essais du serveur
 
 Ce serveur local imite Cloudflare. Il ne remplace pas un essai de l'adresse publiée.
 
+## Après une publication
+
+La page change tout de suite, mais Cloudflare garde l'ancien programme du serveur jusqu'à 5 minutes quand quelqu'un joue. Pendant ce temps, les nouveautés du serveur sont refusées, puis les liaisons sont coupées une fois et le jeu se reconnecte. Attendre 5 minutes avant de contrôler le site.
+
 ## Limites de l'offre gratuite
 
 | Limite | Valeur | YAM World |
