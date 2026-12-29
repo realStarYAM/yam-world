@@ -183,6 +183,7 @@ namespace Yam
         [DllImport("__Internal")] static extern string YamResultat();
         [DllImport("__Internal")] static extern void YamOuvrir(string url);
         [DllImport("__Internal")] static extern void YamCopier(string text);
+        [DllImport("__Internal")] static extern string YamHub();
 
         [DllImport("__Internal")] static extern void YamTelecharger(string name, byte[] data, int size);
 
@@ -212,6 +213,8 @@ namespace Yam
         public static string Chosen => YamResultat();
         public static void Open(string url) => YamOuvrir(url);
         public static void Copy(string text) => YamCopier(text);
+        /// Réponse remise par la page de retour de VRoid Hub, "" sinon. Le premier appel commence l'écoute.
+        public static string HubAnswer() => YamHub();
 #else
         public static bool Enter => true;
         public static void Ready() { }
@@ -221,8 +224,11 @@ namespace Yam
         public static void Keep() { }
         public static void KeepNow() { }
         public static void Watch() { }
-        public static void Open(string url) => Application.OpenURL(url);
+        /// Essais : reçoit l'adresse à la place du navigateur.
+        public static Action<string> Opening;
+        public static void Open(string url) { if (Opening != null) Opening(url); else Application.OpenURL(url); }
         public static void Copy(string text) => GUIUtility.systemCopyBuffer = text;
+        public static string HubAnswer() => "";
 #endif
     }
 

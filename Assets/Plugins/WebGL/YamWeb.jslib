@@ -20,6 +20,24 @@ mergeInto(LibraryManager.library, {
   YamOuvrir__deps: ["$YamWeb"],
   YamOuvrir: function (url) { window.open(UTF8ToString(url), "_blank", "noopener"); },
 
+  // --- Retour de VRoid Hub : la page de retour, ouverte dans un autre onglet du même site, remet sa réponse ici ---
+  YamHub__deps: ["$YamWeb"],
+  YamHub: function () {
+    if (!YamWeb.hub && window.BroadcastChannel) {
+      YamWeb.hub = new BroadcastChannel("yam-vroid");
+      YamWeb.hubDit = "";
+      YamWeb.hub.onmessage = function (m) {
+        var d = m.data;
+        if (!d || typeof d.code !== "string" || typeof d.etat !== "string") return;
+        YamWeb.hubDit = d.etat + "." + d.code;
+        YamWeb.hub.postMessage("recu:" + d.etat);
+      };
+    }
+    var r = YamWeb.hubDit || "";
+    YamWeb.hubDit = "";
+    return YamWeb.texte(r);
+  },
+
   YamCopier: function (t) { if (navigator.clipboard) navigator.clipboard.writeText(UTF8ToString(t)).catch(function () {}); },
 
   YamTelecharger: function (nom, p, n) {

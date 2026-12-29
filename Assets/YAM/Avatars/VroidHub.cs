@@ -15,6 +15,11 @@ namespace Yam
         public string AsAvatar = "";
         /// Adult : modèle limité par l'âge. Shared : l'auteur le laisse aux applications. Credit : son nom doit être affiché.
         public bool Mine, Adult, Shared, Credit;
+        /// Taille annoncée du fichier et nombre de triangles, 0 si inconnus.
+        public long Weight;
+        public int Triangles;
+        /// Lourd pour un téléphone ou un navigateur.
+        public bool Heavy => Appareil.Leger && (Weight > 40L << 20 || Triangles > 100000);
         public List<(string, string)> Terms = new List<(string, string)>();
         public object Raw; // objet du SDK
 
@@ -33,7 +38,7 @@ namespace Yam
         public HubErreur(string text, bool expired = false, bool local = false) : base(text) { Expired = expired; Local = local; }
     }
 
-    /// Ce que YAM World attend de VRoid Hub. Le SDK de pixiv n'est pas dans le dépôt public : voir VroidSdkPont.
+    /// Ce que YAM World attend de VRoid Hub. HubServeur passe par notre serveur (versions publiques), VroidSdkPont par le SDK de pixiv (version privée sur ordinateur).
     public interface IHub
     {
         /// Les identifiants de l'application sont présents.
@@ -55,6 +60,21 @@ namespace Yam
         Task<byte[]> Bytes(ModeleHub m, Action<float> progress);
         /// Vide le cache chiffré du SDK.
         void Clear();
+
+        /// Attend que la source sache si elle est ouverte et si un compte est relié.
+        Task Prepare() => Task.CompletedTask;
+        /// Des copies chiffrées restent sur l'appareil.
+        bool Keeps => true;
+        /// Nom du compte déjà relié, "" sinon.
+        string Name => "";
+        /// Avatar choisi sur un autre appareil. null : cette source ne le retient pas.
+        string Choice => null;
+        Task Choose(string id) => Task.CompletedTask;
+        /// Pourquoi VRoid Hub n'est pas disponible maintenant, "" si cette version ne le propose pas.
+        string Missing => "";
+        /// Rouvre la page de connexion.
+        void Reopen() { }
+        UnityWebRequest Picture(string url) => url.StartsWith("https://", StringComparison.Ordinal) ? UnityWebRequestTexture.GetTexture(url, true) : null;
     }
 
     /// Avatars portés directement depuis VRoid Hub. Leur chemin est « vroidhub:identifiant » : ce n'est pas un fichier.
@@ -113,12 +133,39 @@ namespace Yam
                 var name = await (_opening != null && !_opening.IsCompleted && Source.Saved ? _opening : _opening = Source.Login());
                 if (mine != _try) return "";
                 Account = name != "" ? name : "Compte pixiv";
+                Worn(Reglages.S("model")); // reconnexion : l'avatar encore porté ici reste le choix du compte
             }
             catch (Exception e) { bad = Text(e); }
             if (mine != _try) return "";
             Waiting = false;
             Changed?.Invoke();
             return bad;
+        }
+
+        /// La liaison avec le serveur vient de s'ouvrir : retrouve le compte VRoid Hub et l'avatar choisi sur un autre appareil.
+        public static async void Wake()
+        {
+            if (Source == null) return;
+            var s = Source;
+            await s.Prepare();
+            if (s != Source) return;
+            Account = s.Configured && s.Name != "" ? s.Name : Connected && s.Choice == null ? Account : "";
+            if (s.Choice != null && s.Configured && Connected)
+            {
+                // Un fichier importé n'existe que sur cet appareil : il reste porté ici.
+                var worn = Reglages.S("model");
+                var want = s.Choice != "" ? Prefix + s.Choice : "";
+                if ((worn == "" || Is(worn)) && worn != want) Reglages.Put("model", want);
+            }
+            Changed?.Invoke();
+        }
+
+        /// Avatar porté : le serveur retient son numéro pour les autres appareils. Un fichier importé reste propre à cet appareil.
+        public static void Worn(string path)
+        {
+            if (Source?.Choice == null || !Connected || path != "" && !Is(path)) return;
+            var id = path == "" ? "" : path.Substring(Prefix.Length);
+            if (id != Source.Choice) _ = Source.Choose(id);
         }
 
         /// N'attend plus le navigateur.
@@ -195,7 +242,9 @@ namespace Yam
         /// Contenu d'un avatar. Les droits sont relus à chaque lancement : un auteur peut les avoir changés.
         public static async Task<(byte[] Data, string Error)> Bytes(string path)
         {
-            if (Source == null || !Source.Configured) return (null, "Cet avatar vient de VRoid Hub, absent de cette version de YAM World.");
+            if (Source != null) await Source.Prepare();
+            if (Source == null || !Source.Configured) return (null, Source != null && Source.Missing != "" ? "Cet avatar vient de VRoid Hub. Il revient quand vous jouez en ligne." : "Cet avatar vient de VRoid Hub, absent de cette version de YAM World.");
+            if (!Connected && Source.Name != "") Account = Source.Name;
             if (!Connected)
             {
                 if (!Source.Saved) return (null, "Connectez-vous à VRoid Hub pour retrouver votre avatar.");
@@ -233,8 +282,8 @@ namespace Yam
         {
             if (Thumbs.TryGetValue(url, out var t) && t != null) return t;
             if (Source is IVignettes own) return own.Thumb(url);
-            if (!url.StartsWith("https://", StringComparison.Ordinal)) return null;
-            using var web = UnityWebRequestTexture.GetTexture(url, true);
+            using var web = Source?.Picture(url);
+            if (web == null) return null;
             web.timeout = 20;
             await web.SendWebRequest();
             if (web.result != UnityWebRequest.Result.Success) return null;

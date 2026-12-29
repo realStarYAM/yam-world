@@ -26,7 +26,7 @@ namespace Yam.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "YAM World";
             PlayerSettings.companyName = "YAMWORLD";
-            PlayerSettings.bundleVersion = "0.7.0";
+            PlayerSettings.bundleVersion = "0.7.1";
             Police();
             Themes();
             PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 70);

@@ -21,7 +21,7 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url), scope = new URL(self.registration.scope);
   if (e.request.method !== "GET" || u.origin !== scope.origin || e.request.headers.has("range")) return;
   const p = u.pathname.slice(scope.pathname.length);
-  if (p.startsWith("api/") || p.startsWith("donnees/musique/")) return;
+  if (p.startsWith("api/") || p.startsWith("donnees/musique/") || p === "vroid") return; // le retour de VRoid Hub (api/vroid/callback) n'est jamais gardé
   // Nom avec empreinte : le contenu ne change jamais.
   if (/^(jeu|donnees)\/.*\.[0-9a-f]{10}\.\w+$/.test(p)) {
     e.respondWith(caches.open(FICHIERS).then(async (c) => {

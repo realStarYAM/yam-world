@@ -148,6 +148,10 @@ namespace Yam.EditorTools
             Debug.LogError("YAM VRoid Hub : adresse de retour absente ou invalide dans les identifiants, par exemple yamworld://vroidhub.");
             return null;
         }
+#else
+        /// Versions publiques : la page de retour de notre site rouvre l'application avec ce lien.
+        static Uri Back(bool ios) => new Uri("yamworld://vroidhub");
+#endif
 
 #if UNITY_ANDROID
         /// Android : le lien de retour rouvre YAM World.
@@ -168,11 +172,13 @@ namespace Yam.EditorTools
         static void Ios(BuildTarget target, string path)
         {
             if (target != BuildTarget.iOS) return;
+#if YAM_VROID
             var file = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path);
             var p = new UnityEditor.iOS.Xcode.PBXProject();
             p.ReadFromFile(file);
             foreach (var f in new[] { "SafariServices.framework", "AuthenticationServices.framework" }) p.AddFrameworkToProject(p.GetUnityFrameworkTargetGuid(), f, false);
             p.WriteToFile(file);
+#endif
             var back = Back(true);
             if (back == null) return;
             var info = Path.Combine(path, "Info.plist");
@@ -182,7 +188,6 @@ namespace Yam.EditorTools
             types.AddDict().CreateArray("CFBundleURLSchemes").AddString(back.Scheme);
             d.WriteToFile(info);
         }
-#endif
 #endif
 
         /// Ajoute le lien de retour à l'activité de lancement.

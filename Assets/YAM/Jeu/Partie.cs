@@ -105,7 +105,7 @@ namespace Yam
                 bool ok = (await Act("hello", null, true)).B("ok");
                 if (known && ok) Say("Connexion rétablie.");
                 known |= ok;
-                if (ok) done.TrySetResult(true);
+                if (ok) { VroidHub.Wake(); done.TrySetResult(true); }
             };
             return await done.Task;
         }
@@ -117,6 +117,7 @@ namespace Yam
             Compte.Away = true;
             StartLocal();
             await Act("hello");
+            VroidHub.Wake();
         }
 
         static void Stop() => (Link as LienEnLigne)?.Stop();

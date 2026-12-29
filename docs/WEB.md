@@ -122,4 +122,4 @@ Fonctionnement de YAMIN et de YAM Camera : [YAMIN.md](YAMIN.md).
 
 ## VRoid Hub
 
-La connexion directe n'est pas ouverte sur le Web. Elle demanderait que le serveur garde le secret et interroge VRoid Hub, ce que pixiv soumet à son accord. En attendant, un avatar exporté en VRM 0.0 ou 1.0 s'importe depuis YAM Avatar Studio.
+Le serveur garde le secret et interroge VRoid Hub ; le navigateur télécharge le modèle chez pixiv. La connexion reste réservée au compte fondateur jusqu'à l'accord de pixiv : voir [VROID_HUB.md](VROID_HUB.md). L'importation d'un fichier VRM 0.x ou 1.0 est ouverte à tous.

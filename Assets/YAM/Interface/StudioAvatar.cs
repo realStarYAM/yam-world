@@ -204,6 +204,7 @@ namespace Yam
             if (Chosen.File_ != "")
             {
                 Reglages.Put("model", Chosen.File_);
+                VroidHub.Worn(Chosen.File_);
                 Finished?.Invoke(Chosen.Name + " est votre avatar");
                 return;
             }
@@ -213,6 +214,7 @@ namespace Yam
                 return;
             }
             Reglages.Put("model", "");
+            VroidHub.Worn("");
             Finished?.Invoke("Personnage YAM porté");
         }
 
@@ -298,14 +300,15 @@ namespace Yam
         List<ModeleHub> _found;
         object _next;
         int _hidden, _ask;
-        bool _loading;
+        bool _loading, _woken;
 
         void HubChanged() { if (!_gone && _tab == 4 && !Busy) Refresh(); }
 
         void HubTab()
         {
+            if (!_woken && VroidHub.Source != null && !VroidHub.Source.Configured) { _woken = true; schedule.Execute(VroidHub.Wake); } // le serveur n'avait peut-être pas répondu
             if (VroidHub.Source == null || !VroidHub.Source.Configured)
-                _body.Put(Ui.Para("La connexion directe à VRoid Hub n'est pas active dans cette version de YAM World.", 15, ""),
+                _body.Put(Ui.Para(VroidHub.Source != null && VroidHub.Source.Missing != "" ? VroidHub.Source.Missing : "La connexion directe à VRoid Hub n'est pas encore ouverte.", 15, ""),
                     Ui.Para("Vous pouvez ouvrir VRoid Hub, télécharger un avatar au format VRM quand son auteur l'autorise, puis importer le fichier dans la bibliothèque. Un avatar créé avec VRoid Studio s'exporte aussi en VRM.", 15),
                     OpenHub(), Ui.Button("Importer le fichier VRM", Browse, true));
             else if (VroidHub.Waiting) HubWaiting();
@@ -340,15 +343,15 @@ namespace Yam
             {
                 TextField code = null;
                 void Send() { if (code.value.Trim() != "") VroidHub.Source.Code(code.value); }
-                code = Ui.Field("Code affiché par pixiv", 200, Send).Grow();
+                code = Ui.Field("Code affiché par la page", 700, Send).Grow();
                 _body.Put(Ui.Row(6, code, Ui.Button("Valider", Send, true)));
             }
-            _body.Put(Ui.Button("Ne plus attendre", VroidHub.StopWaiting));
+            _body.Put(Ui.Flow(8, Ui.Button("Rouvrir la page de connexion", () => VroidHub.Source.Reopen()), Ui.Button("Ne plus attendre", VroidHub.StopWaiting)));
         }
 
         void HubList()
         {
-            var bye = Ui.Button("Se déconnecter", () => { VroidHub.Logout(); _found = null; _look = null; if (VroidHub.Is(Chosen.File_)) Select(Mine()); Say("Compte déconnecté. Les avatars gardés sur cet appareil sont effacés."); Refresh(); });
+            var bye = Ui.Button("Se déconnecter", () => { VroidHub.Logout(); _found = null; _look = null; if (VroidHub.Is(Chosen.File_)) Select(Mine()); Say(VroidHub.Source.Keeps ? "Compte déconnecté. Les avatars gardés sur cet appareil sont effacés." : "Compte déconnecté. L'autorisation donnée à YAM World est retirée."); Refresh(); });
             _body.Put(Ui.Row(8, Ui.Label("Compte : " + Dossier.Left(VroidHub.Account, 30), 15, 700).Class("une-ligne").Grow(), bye),
                 Ui.Segments(new[] { ("miens", "Mes avatars"), ("aimes", "Avatars aimés") }, _list, id => { _list = id; _found = null; Refresh(); }, 42));
             if (_found == null) { _found = new List<ModeleHub>(); _next = null; _hidden = 0; HubMore(); }
@@ -363,7 +366,8 @@ namespace Yam
                 if (_next != null) _body.Put(Ui.Button("Voir plus", () => { HubMore(); Refresh(); }));
             }
             if (_hidden > 0) _body.Put(Ui.Para($"{_hidden} avatar{(_hidden > 1 ? "s" : "")} non proposé{(_hidden > 1 ? "s" : "")} : les conditions de l'auteur ou la limite d'âge ne permettent pas de les porter ici.", 14));
-            _body.Put(Ui.Para($"Un avatar n'est téléchargé que si vous le chargez. L'appareil garde les {VroidHub.Kept} derniers, sous forme chiffrée.", 14),
+            if (!VroidHub.Source.Keeps) _body.Put(Ui.Para("Un avatar n'est téléchargé que si vous le chargez. Il n'est pas enregistré sur cet appareil. Votre choix vous suit sur vos autres appareils.", 14), OpenHub());
+            else _body.Put(Ui.Para($"Un avatar n'est téléchargé que si vous le chargez. L'appareil garde les {VroidHub.Kept} derniers, sous forme chiffrée.", 14),
                 Ui.Flow(8, Ui.Button("Libérer l'espace", () => { VroidHub.Clear(); Say("Avatars VRoid Hub effacés de cet appareil. Ils seront téléchargés de nouveau au besoin."); }), OpenHub()));
         }
 
@@ -404,7 +408,8 @@ namespace Yam
             bool shown = Chosen.File_ == VroidHub.PathOf(m);
             var pic = Ui.Picture(null, 84, 84);
             Fill(pic, m.Thumb);
-            _body.Put(Ui.Row(12, pic, Ui.Col(3, Ui.Label(m.Name, 18, 700), Ui.Label("Auteur : " + (m.Author != "" ? m.Author : "non précisé"), 14, 600), Ui.Label(m.Format, 13, 500, "doux")).Grow()));
+            _body.Put(Ui.Row(12, pic, Ui.Col(3, Ui.Label(m.Name, 18, 700), Ui.Label("Auteur : " + (m.Author != "" ? m.Author : "non précisé"), 14, 600), Ui.Label(m.Format + (m.Weight > 0 ? $", {m.Weight / 1048576f:0.0} Mo" : "") + (m.Triangles > 0 ? $", {Ui.Count(m.Triangles)} triangles" : ""), 13, 500, "doux")).Grow()));
+            if (m.Heavy) _body.Put(Ui.Para("Cet avatar est lourd pour cet appareil : le jeu peut ralentir.", 14, "mal"));
             Terms(m);
             var load = Ui.Button(shown ? "Avatar chargé" : "J'accepte, charger l'avatar", () => { _look = null; Select(Bibliotheque.Hub(VroidHub.PathOf(m))); }, true);
             load.SetEnabled(!shown && !Busy);
@@ -415,7 +420,7 @@ namespace Yam
         {
             _body.Put(Ui.Label(VroidHub.Terms, 16, 700));
             foreach (var (a, b) in m.Terms) _body.Put(Line(a, b));
-            _body.Put(Ui.Para("YAM World porte cet avatar sans le modifier, le partager ni l'exporter, et sans violence ni contenu sexuel.", 14));
+            _body.Put(Ui.Para("YAM World porte cet avatar sans le modifier, le partager ni l'exporter, et sans violence ni contenu sexuel. Il n'est visible que par vous : les autres joueurs voient votre avatar YAM.", 14));
         }
     }
 }

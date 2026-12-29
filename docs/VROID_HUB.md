@@ -1,7 +1,37 @@
 # VRoid Hub dans YAM World
 
-YAM World peut porter un avatar directement depuis VRoid Hub, avec le SDK officiel de pixiv (0.5.2, vérifié avec Unity 6000.7.1f1).
-Sans le SDK, tout le reste du jeu fonctionne, et l'onglet VRoid Hub propose l'importation d'un fichier VRM.
+Depuis la v0.7.1, YAM World porte un avatar directement depuis VRoid Hub sur le Web, Android, iPhone et iPad, par l'[API officielle](https://developer.vroid.com/en/api/). Sans connexion, l'onglet VRoid Hub propose l'importation d'un fichier VRM.
+
+## Comment ça marche
+
+1. Le jeu demande une connexion au serveur, qui prépare un état et un vérificateur PKCE liés au compte YAM World, valables dix minutes et une seule fois.
+2. La personne se connecte chez pixiv, dans son navigateur. pixiv renvoie vers `/api/vroid/callback`, qui remet le code au jeu (onglet voisin sur le Web, lien `yamworld://vroidhub` sur téléphone, code à copier en secours).
+3. Le serveur échange le code contre des jetons. Ils sont chiffrés (AES-GCM, clé tirée du secret, liée au compte) et ne quittent jamais le serveur.
+4. Pour chaque avatar, le serveur relit les droits, demande une licence de téléchargement et donne au jeu l'adresse temporaire de pixiv. **Le modèle 3D ne passe jamais par notre serveur** et n'est pas enregistré sur l'appareil.
+
+Se déconnecter, ou supprimer son compte YAM World, révoque le jeton chez pixiv et efface tout.
+
+## Ouvrir la connexion
+
+1. Fiche de l'application chez VRoid Hub, adresse de retour : `https://yam-world.yam-world.workers.dev/api/vroid/callback`.
+2. Cloudflare, Workers et Pages, yam-world, Paramètres, Variables et secrets : ajouter `VROID_CLIENT_ID` et `VROID_CLIENT_SECRET`, tous deux de type **Secret**. Ne jamais les écrire ailleurs.
+3. Seul le compte désigné par `COMPTE_ADMIN` voit alors la connexion, pour les essais.
+4. **Accord de pixiv.** Ses conditions (article 10) et ses règles interdisent de proposer sans accord une application dont le serveur utilise l'API. Demande : <https://developer.vroid.com/en/api/recognize.html>.
+5. Après cet accord écrit seulement : ajouter `VROID_OUVERT` = `oui`, de type Secret aussi (une variable simple serait effacée à la publication suivante). La connexion s'ouvre à tous les comptes.
+
+Changer le secret déconnecte tout le monde de VRoid Hub, sans autre effet.
+
+## Multijoueur
+
+Les autres joueurs voient l'avatar YAM. Montrer un avatar VRoid Hub à d'autres personnes demande un accord séparé de pixiv (licences « multiplay »). Rien n'est envoyé aux autres joueurs en attendant.
+
+## Essayer sans compte pixiv
+
+`Outils/web/fauxhub.mjs` imite VRoid Hub sur cet ordinateur. `node --test web/serveur/essais/vroid.test.mjs` vérifie la connexion, les licences et l'isolement des comptes.
+
+# Version privée avec le SDK
+
+Le SDK officiel de pixiv (0.5.2, vérifié avec Unity 6000.7.1f1) reste utilisable pour des essais privés. Les versions publiques ne le contiennent pas.
 
 ## Ce qui n'est jamais dans ce dépôt
 
@@ -29,7 +59,7 @@ Inscription : <https://hub.vroid.com/en/developer/registration>, puis <https://h
 | Rubrique | Valeur pour YAM World |
 |---|---|
 | Nom | YAM World |
-| Adresses de retour | `http://127.0.0.1` (Windows, macOS), `yamworld://vroidhub` (Android, iOS), `urn:ietf:wg:oauth:2.0:oob` (Linux, code à recopier) |
+| Adresses de retour | `https://yam-world.yam-world.workers.dev/api/vroid/callback` (versions publiques). Version privée avec le SDK : `http://127.0.0.1` (Windows, macOS), `yamworld://vroidhub` (Android, iOS), `urn:ietf:wg:oauth:2.0:oob` (Linux, code à recopier) |
 | Accès (scope) | `default` seulement |
 | Adresse du service | <https://github.com/realStarYAM/yam-world> |
 | Systèmes | Windows, Linux, Android, iOS |
@@ -48,9 +78,9 @@ Le SDK ajoute lui-même un port libre à `http://127.0.0.1`.
 
 - Les conditions de l'auteur sont affichées avant tout téléchargement.
 - Un avatar d'une autre personne n'est proposé que si elle permet son utilisation comme avatar et le partage aux applications. Les modèles limités par l'âge sont écartés.
-- Aucun avatar du Hub n'est modifié, copié dans la bibliothèque ni envoyé ailleurs. Le jeu ne l'écrit jamais : seul le cache chiffré du SDK le garde, 6 avatars sur ordinateur et 3 sur téléphone.
+- Aucun avatar du Hub n'est modifié, copié dans la bibliothèque ni envoyé ailleurs. Le jeu ne l'écrit jamais. Avec le SDK seulement, son cache chiffré garde 6 avatars sur ordinateur et 3 sur téléphone.
 - Les droits sont relus à chaque lancement. Se déconnecter efface le cache.
 
-## Limite à connaître
+## Limite de la version avec le SDK
 
-Un secret placé dans une application distribuée peut en être extrait. Le garder hors de GitHub évite sa publication, pas son extraction d'un jeu diffusé. La solution complète est un petit serveur qui garde le secret, et pixiv demande son accord avant tout usage de l'API par un serveur.
+Un secret placé dans une application distribuée peut en être extrait. C'est pourquoi les versions publiques passent par le serveur, qui garde le secret.

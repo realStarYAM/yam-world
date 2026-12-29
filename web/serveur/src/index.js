@@ -7,6 +7,7 @@ import { readPlace, sansExclusifs } from "./modules.js";
 import { Yamin } from "./yamin.js";
 import { Admin } from "./admin.js";
 import { POIDS } from "./jpeg.js";
+import { Vroid, Refus, RETOUR } from "./vroid.js";
 
 const TYPES = { js: "text/javascript; charset=utf-8", wasm: "application/wasm", data: "application/octet-stream", lot: "application/octet-stream", vrm: "model/gltf-binary", glb: "model/gltf-binary" };
 const SUR = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
@@ -22,6 +23,13 @@ const net = (t) => (typeof t === "string" ? t.slice(0, 100).toUpperCase().replac
 export default {
   async fetch(q, env) {
     const u = new URL(q.url);
+    // Retour de VRoid Hub : une page du site, qui remet le code au jeu. Rien n'est lu ici.
+    if (u.pathname === RETOUR && q.method === "GET") {
+      const p = await env.ASSETS.fetch(new Request(new URL("/vroid", u), { headers: { accept: "text/html" } })), e = new Headers(p.headers);
+      e.set("cache-control", "no-store");
+      e.set("referrer-policy", "no-referrer");
+      return new Response(p.body, { status: p.status, headers: e });
+    }
     if (u.pathname.startsWith("/api/")) return env.MONDE.get(env.MONDE.idFromName("monde")).fetch(q);
     if (q.method !== "GET" && q.method !== "HEAD") return new Response("Méthode refusée", { status: 405 });
     // Fichiers du jeu : une seule forme publiée, déjà compressée.
@@ -37,6 +45,7 @@ export default {
     const t = maintenant(), vieux = t - 90 * 86400;
     await env.DB.batch([
       env.DB.prepare("DELETE FROM codes WHERE fin < ?").bind(t),
+      env.DB.prepare("DELETE FROM vroid_attentes WHERE fin < ?").bind(t),
       env.DB.prepare("DELETE FROM signalements WHERE t < ?").bind(vieux),
       env.DB.prepare("DELETE FROM yamin_avis WHERE t < ?").bind(t - 30 * 86400),
       env.DB.prepare("DELETE FROM yamin_messages WHERE t < ?").bind(t - 180 * 86400),
@@ -46,7 +55,7 @@ export default {
 };
 
 const IMPORT = { coins: 1000, iams: 10000 }; // solde repris au plus depuis une partie hors ligne, que personne n'a pu vérifier
-const PAR_MINUTE = { compte: 3, lier: 6, retrouver: 6, importer: 4, code: 4, appel: 3, photo: 240, "": 60 };
+const PAR_MINUTE = { compte: 3, lier: 6, retrouver: 6, importer: 4, code: 4, appel: 3, photo: 240, depart: 8, retour: 8, image: 120, "": 60 };
 const COMPTES_PAR_JOUR = 30; // comptes créés au plus chaque jour depuis une même adresse
 const PLACE = 800 * 1024 * 1024; // images gardées au plus : l'offre gratuite s'arrête à 1 Go par objet
 
@@ -93,6 +102,7 @@ export class Monde extends DurableObject {
       signaler: (par, compte, detail) => this.noter(this.db.prepare("INSERT INTO signalements (par, compte, detail, t) VALUES (?, ?, ?, ?)").bind(par, compte, JSON.stringify(detail), maintenant())),
     });
     this.admin = new Admin(this);
+    this.vroid = new Vroid({ db: this.db, env, fondateur: (id) => this.regles.isAdmin(id) });
   }
 
   /** Lieux déjà connus et événement en cours, relus une fois quand l'objet se réveille. */
@@ -191,6 +201,7 @@ export class Monde extends DurableObject {
     if (this.tropVite(q, genre)) return non("Trop de demandes. Attendez une minute.", 429);
     if (chemin === "lien") return this.lier(q);
     if (genre === "photo") return this.photo(q, chemin.slice(6));
+    if (chemin === "vroid/image") return this.vignette(q);
     if (q.method !== "POST") return non("Demande inconnue.", 404);
     const texte = await q.text();
     if (texte.length > 200000) return non("Demande trop longue.", 413);
@@ -210,6 +221,7 @@ export class Monde extends DurableObject {
     }
     const id = await this.qui(/^Bearer (.+)$/.exec(q.headers.get("authorization") ?? "")?.[1]);
     if (!id) return non("Appareil inconnu.", 401);
+    if (chemin.startsWith("vroid/")) return this.relier(q, id, genre, p);
     switch (chemin) {
       case "code": {
         const code = lisible(8);
@@ -226,7 +238,7 @@ export class Monde extends DurableObject {
         await this.db.prepare("DELETE FROM appareils WHERE compte = ? AND jeton <> ?").bind(id, await empreinte(q.headers.get("authorization").slice(7))).run();
         this.fermer(id, 4001);
         return json({ ok: true });
-      case "donnees": return json({ ok: true, profil: this.regles.sessions.get(id)?.profile ?? (await this.profil(id)), yamin: await this.yamin.donnees(id) });
+      case "donnees": return json({ ok: true, profil: this.regles.sessions.get(id)?.profile ?? (await this.profil(id)), yamin: await this.yamin.donnees(id), vroid: await this.vroid.donnees(id) });
       case "appel": {
         if (!(await this.banni(id))) return non("Ce compte n'est pas suspendu.");
         const t = typeof p.texte === "string" ? p.texte.trim().slice(0, 2000) : "";
@@ -239,6 +251,19 @@ export class Monde extends DurableObject {
       case "supprimer": return this.supprimer(id, p);
       default: return non("Demande inconnue.", 404);
     }
+  }
+
+  // --- VRoid Hub ---
+  async relier(q, id, quoi, p) {
+    if (quoi !== "quitter" && (await this.banni(id))) return non("Ce compte est suspendu.", 403);
+    try { return json({ ok: true, ...(await this.vroid.execute(id, quoi, p, new URL(q.url).origin)) }); }
+    catch (e) { if (e instanceof Refus) return non(e.message, e.status, { expire: e.expire }); throw e; }
+  }
+  async vignette(q) {
+    const id = q.method === "GET" ? await this.qui(/^Bearer (.+)$/.exec(q.headers.get("authorization") ?? "")?.[1]) : "";
+    if (!id) return non("Image introuvable.", 404);
+    try { const i = await this.vroid.image(id, new URL(q.url).searchParams.get("u") ?? ""); return new Response(i.corps, { headers: { "content-type": i.type, "cache-control": "private, max-age=86400", ...SUR } }); }
+    catch (e) { if (e instanceof Refus) return non(e.message, e.status); throw e; }
   }
 
   /** POST /api/photo dépose une capture, GET /api/photo/<numéro> la montre à qui en a le droit. */
@@ -295,6 +320,7 @@ export class Monde extends DurableObject {
     this.gardes.delete(id);
     for (const [k, e] of this.regles.places) if (e.owner === id) { this.regles.places.delete(k); this.lieux.delete(k); }
     await this.yamin.oublier(id);
+    await this.vroid.oublier(id);
     await this.db.batch([..."appareils codes profils commandes preuves appels lieux".split(" ").map((t) => this.db.prepare(`DELETE FROM ${t} WHERE compte = ?`).bind(id)), this.db.prepare("DELETE FROM comptes WHERE id = ?").bind(id)]);
     return json({ ok: true });
   }

@@ -1,5 +1,24 @@
 # Journal des versions
 
+## v0.7.1 — VRoid Hub
+
+### Ajouté
+
+- **VRoid Hub sur le Web, Android, iPhone et iPad**, par l'API officielle de pixiv : connexion OAuth 2.0 avec PKCE, avatars personnels et aimés, conditions de l'auteur, aperçu 3D et choix du personnage. Voir `docs/VROID_HUB.md`.
+- **Avatar synchronisé** : le numéro de l'avatar porté suit le compte YAM World sur les autres appareils. Le modèle est redemandé à pixiv, et les droits sont relus à chaque téléchargement.
+- Taille et nombre de triangles affichés avant le chargement, avec un avertissement pour les avatars lourds.
+
+### Sécurité
+
+- Le secret de l'application et les jetons restent sur le serveur, les jetons sont chiffrés. L'appareil télécharge le modèle directement chez pixiv.
+- La connexion reste réservée au compte fondateur tant que pixiv n'a pas donné son accord.
+- Les adresses demandées au serveur ne sont plus notées dans les journaux de Cloudflare.
+
+### Inchangé
+
+- L'importation manuelle d'un fichier VRM, avec ou sans connexion.
+- Les autres joueurs voient l'avatar YAM : pixiv demande un accord séparé pour montrer un avatar VRoid Hub à d'autres personnes.
+
 ## v0.7.0 — En ligne (29 décembre 2026)
 
 Version Web et serveur en ligne. Les applications Android et iOS ne sont pas dans les boutiques.

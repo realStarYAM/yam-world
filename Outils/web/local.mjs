@@ -20,6 +20,7 @@ function fichiers(site) {
       const u = new URL(q.url ?? q);
       let p = decodeURIComponent(u.pathname);
       if (p.endsWith("/")) p += "index.html";
+      else if (!path.extname(p) && fs.existsSync(path.join(site, p + ".html"))) p += ".html"; // comme chez Cloudflare : /vroid rend vroid.html
       const f = path.join(site, p);
       if (!f.startsWith(site) || !fs.existsSync(f) || !fs.statSync(f).isFile() || p === "/_headers") return new Response("Introuvable", { status: 404 });
       const e = new Headers({ "content-type": TYPES[path.extname(f)] ?? "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate", "accept-ranges": "bytes" });

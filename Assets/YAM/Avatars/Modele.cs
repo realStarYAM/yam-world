@@ -54,7 +54,7 @@ namespace Yam
     /// Modèle humanoïde GLB, glTF ou VRM lu en mémoire. La lecture se fait hors du fil principal.
     public class Modele
     {
-        const long MaxBytes = 150L * 1024 * 1024;
+        public const long MaxBytes = 150L * 1024 * 1024;
         static int Keep => Appareil.Leger ? 2 : 6; // modèles importés ; ceux du jeu restent en mémoire
 
         public string Error = "", Path_;

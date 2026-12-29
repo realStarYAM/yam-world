@@ -47,6 +47,7 @@ namespace Yam
             else if (what == "vignettes") yield return Stills();
             else if (what == "studio") yield return Studio();
             else if (what == "hub") yield return Hub_();
+            else if (what == "hubligne") yield return HubOnline();
             else if (what == "tailles") yield return Sizes();
             else if (what == "mobile") yield return Phone();
             else if (what == "musique") yield return Music();

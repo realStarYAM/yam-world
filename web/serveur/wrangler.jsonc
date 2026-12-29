@@ -18,5 +18,6 @@
   // Le numéro de la base est ajouté au déploiement par Outils/web/deployer.mjs, qui la crée la première fois.
   "d1_databases": [{ "binding": "DB", "database_name": "yam-world", "migrations_dir": "migrations" }],
   "triggers": { "crons": ["17 3 * * *"] },
-  "observability": { "enabled": true }
+  // Les adresses demandées ne sont pas notées : celle du retour de VRoid Hub contient un code. Les erreurs du programme le restent.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

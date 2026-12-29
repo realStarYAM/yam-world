@@ -24,7 +24,7 @@ Les dossiers `…BackUpThisFolder_ButDontShipItWithYourGame` servent au diagnost
 
 ### VRoid Hub
 
-La connexion à VRoid Hub demande le SDK de pixiv et des identifiants, absents de ce dépôt. Installation, inscription et règles : [docs/VROID_HUB.md](docs/VROID_HUB.md).
+La connexion à VRoid Hub passe par le serveur, qui garde le secret de l'application. Elle attend l'accord de pixiv pour s'ouvrir à tous. Fonctionnement, mise en service et règles : [docs/VROID_HUB.md](docs/VROID_HUB.md).
 
 ### Publier sur Android
 
