@@ -956,7 +956,8 @@ namespace Yam
             for (int i = 0; i < 24 && !v.Sounds.Skip(first).Any(b => b.Id == "Boom"); i++)
             {
                 var to = Grazing();
-                Partie.Act("move", new Obj { ["x"] = to.x, ["y"] = to.y }, true);
+                if (i % 2 == 0) W.Me.Walk(new List<Vector2Int> { to }, Pas.Walk); // exactement le trajet prévu, au ras du meuble
+                else Partie.Act("move", new Obj { ["x"] = to.x, ["y"] = to.y }, true);
                 yield return new Pause(0.3f);
                 for (float t = 0; t < 7 && W.Me.Walking && !v.Sounds.Skip(first).Any(b => b.Id == "Boom"); t += Time.deltaTime) yield return null;
             }

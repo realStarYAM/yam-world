@@ -9,6 +9,11 @@
 
 ## v0.7.1 — VRoid Hub
 
+### Retiré le 29 décembre 2026
+
+- **Toutes les voix** : les six fichiers audio, leur code et leurs réglages. Il n'y avait pas de synthèse vocale.
+- **Toutes les réactions automatiques de collision** : plus aucune phrase ni bulle quand un personnage ou un fauteuil roulant touche quelqu'un ou un obstacle. Musiques, effets sonores, tchat, fauteuils roulants et autres options d'accessibilité ne changent pas.
+
 ### Ajouté
 
 - **VRoid Hub sur le Web, Android, iPhone et iPad**, par l'API officielle de pixiv : connexion OAuth 2.0 avec PKCE, avatars personnels et aimés, conditions de l'auteur, aperçu 3D et choix du personnage. Voir `docs/VROID_HUB.md`.
