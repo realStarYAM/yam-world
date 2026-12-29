@@ -1,6 +1,8 @@
 #if !YAM_VROID
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -179,7 +181,23 @@ namespace Yam
                 Debug.LogWarning("VRoid Hub : téléchargement, réponse " + web.responseCode); // jamais l'adresse : elle donne accès au fichier
                 throw new HubErreur(Application.internetReachability == NetworkReachability.NotReachable ? "Pas de connexion Internet." : "Le téléchargement de l'avatar a échoué. Réessayez.");
             }
-            return web.downloadHandler.data;
+            return Open(web.downloadHandler.data);
+        }
+
+        /// Le fichier peut arriver compressé (gzip) sans que la réponse le dise.
+        static byte[] Open(byte[] b)
+        {
+            if (b == null || b.Length < 2 || b[0] != 0x1f || b[1] != 0x8b) return b;
+            try
+            {
+                using var from = new GZipStream(new MemoryStream(b), CompressionMode.Decompress);
+                using var to = new MemoryStream(b.Length * 2);
+                var part = new byte[1 << 16];
+                for (int n; (n = from.Read(part, 0, part.Length)) > 0; to.Write(part, 0, n))
+                    if (to.Length > Modele.MaxBytes) throw new HubErreur("Cet avatar est trop lourd (150 Mo maximum).");
+                return to.ToArray();
+            }
+            catch (InvalidDataException) { throw new HubErreur("Le téléchargement de l'avatar a échoué. Réessayez."); }
         }
 
         public Task Choose(string id) { Choice = id; return Compte.Ask("vroid/choisir", new Obj { ["id"] = id }); }

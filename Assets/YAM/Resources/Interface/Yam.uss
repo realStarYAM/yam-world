@@ -76,6 +76,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .bouton:active { background-color: var(--choisi); border-color: var(--bord-vif); scale: 0.96; color: var(--encre); }
 .bouton:focus { border-color: var(--prune); border-width: 2px; }
 .bouton:disabled { background-color: var(--voile-18); border-color: var(--bord-doux); scale: 1; opacity: 0.55; }
+.bouton.principal:disabled { color: var(--encre); }
 .choisi, .choisi:hover { background-color: var(--choisi); border-color: var(--bord-vif); }
 .principal, .principal:hover, .principal:active { color: var(--sur-accent); }
 .principal { background-color: var(--accent); border-color: rgba(255, 255, 255, 0.65); }

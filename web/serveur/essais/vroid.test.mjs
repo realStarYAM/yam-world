@@ -63,6 +63,21 @@ test("téléchargement : droits relus, le fichier ne passe jamais par notre serv
   h.ailleurs = "https://ailleurs.example/x.vrm";
   try { assert.equal((await api("vroid/telecharger", { id: "100" }, c.jeton)).status, 502); } finally { delete h.ailleurs; }
 });
+test("téléchargement : en-têtes de l'exemple officiel, détour suivi, cause montrée au fondateur seulement", async () => {
+  const c = await relie(), t = () => api("vroid/telecharger", { id: "100" }, c.jeton);
+  h.exige = true;
+  try { assert.ok((await t()).ok); } finally { h.exige = false; }
+  h.licences.set("9999", "100");
+  h.ailleurs = "/api/download_licenses/9999/download"; // tourne en rond : arrêté
+  try { assert.equal((await t()).status, 502); } finally { delete h.ailleurs; }
+  h.ailleurs = "https://ailleurs.example/x.vrm?signature=privee";
+  try {
+    assert.ok(!(await t()).erreur.includes("ailleurs"));
+    l.env.COMPTE_ADMIN = c.id;
+    const e = (await t()).erreur;
+    assert.ok(e.includes("ailleurs.example") && !e.includes("privee"), e);
+  } finally { delete h.ailleurs; delete l.env.COMPTE_ADMIN; }
+});
 test("un auteur retire son accord : l'avatar est refusé tout de suite", async () => {
   const c = await relie(), m = h.aimes[0];
   assert.ok((await api("vroid/telecharger", { id: "200" }, c.jeton)).ok);

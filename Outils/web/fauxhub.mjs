@@ -4,6 +4,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const avatars = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../Assets/StreamingAssets/yam/avatars");
@@ -33,7 +34,8 @@ export async function fauxhub({ port = 0, duree = 7200, auto = true } = {}) {
     if (m === "GET" && p.startsWith("/stockage/")) { // comme S3 : une adresse signée, sans jeton, lisible par une page
       if (q.headers.authorization) return mal(400, "InvalidArgument");
       const id = h.licences.get(u.searchParams.get("s")); if (!id) return mal(403, "AccessDenied");
-      const b = fs.readFileSync(path.join(avatars, id % 2 ? "sol.vrm" : "naya.vrm"));
+      let b = fs.readFileSync(path.join(avatars, id % 2 ? "sol.vrm" : "naya.vrm"));
+      if (id % 2) b = zlib.gzipSync(b, { level: 1 }); // un fichier sur deux est compressé, sans le dire
       s.writeHead(200, { "content-type": "application/octet-stream", "content-length": b.length, "access-control-allow-origin": "*" }); return s.end(b);
     }
     if (p === "/oauth/authorize") {
@@ -66,7 +68,7 @@ export async function fauxhub({ port = 0, duree = 7200, auto = true } = {}) {
     if (x) { const c = [...h.miens, ...h.aimes].find((c) => c.id === x[1]); return c ? dire(200, env({ character_model: c })) : mal(404, "COMMON_NOT_FOUND"); }
     if (m === "POST" && p === "/api/download_licenses") { const id = JSON.parse(corps).character_model_id, n = String(500 + ++h.licencesFaites); h.licences.set(n, id); return dire(200, env({ id: n, character_model_id: id })); }
     x = /^\/api\/download_licenses\/(\d+)\/download$/.exec(p);
-    if (x && h.licences.has(x[1])) { const sign = al(); h.licences.set(sign, h.licences.get(x[1])); s.writeHead(302, { location: h.ailleurs ?? `${h.adresse}/stockage/modele.vrm?s=${sign}` }); return s.end(); }
+    if (x && h.licences.has(x[1])) { const sign = al(); h.licences.set(sign, h.licences.get(x[1])); if (h.exige && q.headers.accept !== "*/*") return mal(406, "NOT_ACCEPTABLE"); s.writeHead(302, { location: h.ailleurs ?? `${h.adresse}/stockage/modele.vrm?s=${sign}` }); return s.end(); }
     mal(404, "COMMON_NOT_FOUND");
   });
   await new Promise((r) => serveur.listen(port, "127.0.0.1", r));

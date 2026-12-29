@@ -15,8 +15,12 @@ export const numero = (v) => typeof v === "string" && /^[0-9]{1,24}$/.test(v);
 
 /** Erreur à montrer. `expire` : il faut se reconnecter à VRoid Hub. */
 export class Refus extends Error {
-  constructor(message, status = 400, expire = false) { super(message); this.status = status; this.expire = expire; }
+  constructor(message, status = 400, expire = false, detail = "") { super(message); Object.assign(this, { status, expire, detail }); }
 }
+
+const panne = (detail) => new Refus("VRoid Hub ne répond pas. Réessayez plus tard.", 502, false, detail);
+/** Chemin sans numéro ni paramètre, pour le journal. */
+const quoi = (chemin) => chemin.split("?")[0].replace(/\d+/g, "…");
 
 // --- Conditions de l'auteur ---
 const OUI = "Autorisé", NON = "Interdit", RIEN = "Non précisé";
@@ -112,7 +116,7 @@ export class Vroid {
   async appel(chemin, o = {}) {
     let r;
     try { r = await fetch(this.hub + chemin, { redirect: "manual", signal: AbortSignal.timeout(12000), ...o, headers: { "X-Api-Version": VERSION, accept: "application/json", ...o.headers } }); }
-    catch { throw new Refus("VRoid Hub ne répond pas. Réessayez plus tard.", 502); }
+    catch (e) { throw panne(`${quoi(chemin)} : ${e?.name === "TimeoutError" ? "trop long" : "injoignable"}`); }
     return r;
   }
   async oauth(chemin, champs) {
@@ -163,18 +167,26 @@ export class Vroid {
       if (r.status === 403) throw new Refus("VRoid Hub n'autorise pas cet avatar dans YAM World.", 403);
       if (r.status === 404) throw new Refus("Cet avatar n'est plus disponible sur VRoid Hub.", 404);
       if (r.status === 429) throw new Refus("VRoid Hub reçoit trop de demandes. Réessayez dans quelques minutes.", 429);
-      if (r.status >= 400) throw new Refus("VRoid Hub ne répond pas. Réessayez plus tard.", 502);
+      if (r.status >= 400) throw panne(`${quoi(chemin)} : réponse ${r.status} ${/^[A-Z_]{3,60}$/.exec((await r.json().catch(() => null))?.error?.code ?? "")?.[0] ?? ""}`);
       return r;
     }
   }
   async lire(id, chemin, o) {
     const j = await (await this.api(id, chemin, o)).json().catch(() => null);
-    if (!j || typeof j !== "object") throw new Refus("VRoid Hub ne répond pas. Réessayez plus tard.", 502);
+    if (!j || typeof j !== "object") throw panne(`${quoi(chemin)} : réponse illisible`);
     return j;
   }
 
   // --- Ce que le jeu demande ---
   async execute(id, quoi, p, origine) {
+    try { return await this.faire(id, quoi, p, origine); }
+    catch (e) {
+      // La cause technique, sans adresse ni jeton : au journal, et au compte fondateur seulement.
+      if (e instanceof Refus && e.detail) { console.error("VRoid Hub :", e.detail); if (this.fondateur(id)) e.message += ` (${e.detail.trim()})`; }
+      throw e;
+    }
+  }
+  async faire(id, quoi, p, origine) {
     if (quoi === "etat") {
       const l = this.ouvert(id) ? await this.ligne(id) : null;
       return { ouvert: this.ouvert(id), lie: !!l, nom: l?.nom ?? "", choix: l?.choix ?? "" };
@@ -239,20 +251,23 @@ export class Vroid {
     if (non) throw new Refus(non, 403);
     const d = (await this.lire(id, "/api/download_licenses", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ character_model_id: n }) })).data;
     if (!numero(String(d?.id ?? "")) && !/^[\w-]{1,64}$/.test(String(d?.id ?? ""))) throw new Refus("VRoid Hub n'autorise pas cet avatar dans YAM World.", 403);
-    const r = await this.api(id, `/api/download_licenses/${d.id}/download`);
-    const lieu = r.status >= 300 && r.status < 400 ? r.headers.get("location") ?? "" : "";
-    if (!this.sure(lieu)) throw new Refus("VRoid Hub ne répond pas. Réessayez plus tard.", 502);
-    return { modele: f, url: lieu };
+    // Mêmes en-têtes que l'exemple officiel de pixiv. Un détour par VRoid Hub lui-même est suivi, trois fois au plus.
+    let chemin = `/api/download_licenses/${d.id}/download`;
+    for (let k = 0; k < 3; k++) {
+      const r = await this.api(id, chemin, { headers: { accept: "*/*", "accept-encoding": "gzip" } }), lieu = r.headers.get("location");
+      if (r.status < 300 || !lieu) throw panne(`téléchargement : réponse ${r.status} sans adresse`);
+      let x;
+      try { x = new URL(lieu, this.hub); } catch { throw panne("téléchargement : adresse illisible"); }
+      if (this.sure(x)) return { modele: f, url: x.href };
+      if (x.origin !== new URL(this.hub).origin) throw panne(`téléchargement : hôte inattendu ${x.host}`);
+      chemin = x.pathname + x.search;
+    }
+    throw panne("téléchargement : trop de détours");
   }
   /** Seule une adresse de stockage de pixiv (AWS S3, d'après sa documentation) est donnée au jeu. */
-  sure(u) {
-    try {
-      const x = new URL(u);
-      if (this.env.VROID_HUB && x.origin === new URL(this.env.VROID_HUB).origin) return true;
-      if (x.protocol === "https:" && x.hostname.endsWith(".amazonaws.com") && !x.username) return true;
-      console.error("VRoid Hub : stockage inattendu", x.hostname);
-    } catch { /* adresse illisible */ }
-    return false;
+  sure(x) {
+    if (this.env.VROID_HUB && x.origin === new URL(this.env.VROID_HUB).origin) return x.pathname.startsWith("/stockage/");
+    return x.protocol === "https:" && x.hostname.endsWith(".amazonaws.com") && !x.username;
   }
   async choisir(id, n) {
     if (n !== "") { const non = interdit(await this.modele(id, n)); if (non) throw new Refus(non, 403); }
