@@ -1,6 +1,6 @@
 # Bilan et reste à faire
 
-État au 29 décembre 2026. Rien n'a été publié sur GitHub ni sur Cloudflare depuis la v0.6.0.
+État au 29 décembre 2026. Code de la v0.7.0 publié sur GitHub ; mise en ligne du serveur : voir [WEB.md](WEB.md).
 
 ## Fait et vérifié
 
@@ -16,11 +16,10 @@
 ## Limites connues
 
 - L'essai `voix` dépend du trajet au hasard d'un habitant : un échec, puis deux passages sans échec, sans changement du code.
-- L'essai `yamin` dans Edge est resté bloqué une fois sans laisser de journal, puis a réussi en 28 secondes.
+- L'essai `yamin` attendait dans Edge quand le navigateur perdait le focus : défaut de l'outil d'essai, corrigé.
 - Dans le navigateur, la musique ne joue pas sans réseau si elle n'a jamais été téléchargée.
 - Unity ne compile que si Unity Hub est ouvert et connecté : il fournit la licence.
 - Les applications Android et iOS compilées ne jouent que hors ligne : l'adresse du serveur y sera inscrite après la mise en ligne, puis il faudra les recompiler. Les rôles et YAMIN en ligne n'y sont donc pas encore utilisables.
-- Les versions compilées portent encore le numéro 0.6.0 : à augmenter avant toute publication.
 
 ## Jamais essayé
 
@@ -29,7 +28,7 @@ Vrais téléphones et tablettes, Chrome, Firefox, Safari, le vrai Cloudflare et 
 ## Décisions et actions du propriétaire
 
 - Essayer l'APK sur un vrai téléphone Android.
-- Autoriser l'envoi sur GitHub, puis le déploiement sur Cloudflare (étapes dans [WEB.md](WEB.md)).
+- Créer le compte Cloudflare et les deux secrets GitHub (étapes dans [WEB.md](WEB.md)).
 - Après la création du compte en ligne, placer son identifiant dans le secret Cloudflare `COMPTE_ADMIN` (voir [ROLES.md](ROLES.md)).
 - Choisir un moyen de vérifier l'âge : le lien « couple virtuel » reste fermé d'ici là.
 - Relire les prix, les récompenses et les chances de la roue, proposés par défaut.
