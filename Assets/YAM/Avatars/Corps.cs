@@ -86,6 +86,22 @@ namespace Yam
         readonly Vector3?[] _fore = new Vector3?[2]; // direction des avant-bras, lissée
         /// Hauteur de l'épaule et longueur du bras, au repos.
         public (float shoulder, float arm) Span => (RestSpot(_of[Poses.LArm]).y, Limb(Poses.LArm) + Limb(Poses.LArm + 1));
+        public float Palm => _palm;
+        public float ArmRadius => _armR;
+        public bool HasArms => _arms;
+        public float Segment(int poseBone) => _of[poseBone] >= 0 && _of[poseBone + 1] >= 0 ? Limb(poseBone) : 0.25f;
+        public Vector3 RestBone(int poseBone) => _of[poseBone] >= 0 ? RestSpot(_of[poseBone]) : Vector3.zero;
+        public Vector3 PoseBone(int poseBone) => _of[poseBone] >= 0 ? At(_of[poseBone]) : Vector3.zero;
+        public string BoneName(int i) => i >= 0 && i < M.Names.Length ? M.Names[i] : Worn != null && i >= M.Names.Length && i - M.Names.Length < Worn.Grafts.Count ? Worn.Grafts[i - M.Names.Length].Name : "";
+        /// Orientation d'une main dans nos axes (s = +1 gauche, -1 droite) : direction des doigts et face de la paume.
+        public (Vector3 wrist, Vector3 fingers, Vector3 palm) HandPose(int s)
+        {
+            int idx = _of[s > 0 ? Poses.LArm + 2 : Poses.RArm + 2];
+            if (idx < 0) return (Vector3.zero, Vector3.forward, Vector3.down);
+            var g = Global(idx);
+            var rot = _frame * g.q * Quaternion.Inverse(_restG[idx].q) * _inv;
+            return (_place.At(g.p), (rot * new Vector3(s, 0, 0)).normalized, (rot * Vector3.down).normalized);
+        }
         public Vector3? GazeAt; // point regardé, dans nos axes et le repère du monde
 
         readonly Transform[] _t;
@@ -99,6 +115,7 @@ namespace Yam
         readonly Quaternion[] _src = new Quaternion[Poses.Count];
         readonly List<UnityEngine.Object> _mine = new List<UnityEngine.Object>();
         readonly List<GameObject> _hung = new List<GameObject>();
+        readonly List<int> _legSkirt = new List<int>(); // pans de jupe/manteau avant rattachés aux cuisses (ex. VRoid) : amortis en position assise
         readonly Quaternion _frame, _inv;
         readonly bool _legs, _arms;
         readonly float[] _arm = new float[2];
@@ -106,7 +123,7 @@ namespace Yam
         Ressorts _springs;
         Pos _place;
         bool _solid, _folded;
-        float _palm = 0.075f, _thigh, _size, _footRest, _sitK, _ground, _pushT, _gazeWait = 1;
+        float _palm = 0.075f, _thigh, _backLow = 0.12f, _backHigh = 0.11f, _armR = 0.045f, _size, _footRest, _sitK, _ground, _pushT, _gazeWait = 1;
         Assise _last;
         Vector2 _gaze, _gazeGoal;
 
@@ -191,6 +208,14 @@ namespace Yam
             foreach (var p in Own.Concat(Parts)) p.R.sharedMaterial = p.Base;
             Fit();
             Measure();
+            if (_legs)
+                foreach (int leg in new[] { _of[Poses.LLeg], _of[Poses.RLeg] })
+                    foreach (int b in Kids[leg])
+                    {
+                        var nm = BoneName(b).ToLowerInvariant();
+                        bool cloth = nm.Contains("skirt") || nm.Contains("coat") || nm.Contains("dress") || nm.Contains("cloak") || nm.Contains("robe");
+                        if (cloth && RestSpot(b).z > RestSpot(leg).z + 0.02f) _legSkirt.Add(b);
+                    }
             Fingers();
             Supple(hidden);
             FaceUp();
@@ -292,7 +317,10 @@ namespace Yam
             Root.transform.localPosition = Rep.V(_place.p);
             Root.transform.localRotation = Rep.Q(_place.q);
             Root.transform.localScale = Vector3.one * _place.s;
-            _thigh = Mathf.Clamp(M.Thigh * Unit, 0.045f, 0.13f);
+            _thigh = Mathf.Clamp(M.Thigh * Unit, 0.055f, 0.13f);
+            _backLow = Mathf.Clamp(M.BackLow * Unit, 0.10f, 0.22f);
+            _backHigh = Mathf.Clamp(M.BackHigh * Unit, 0.095f, 0.22f);
+            _armR = Mathf.Clamp(M.ArmRadius * Unit, 0.032f, 0.075f);
         }
 
         public Vector3 RestSpot(int i, Vector3 local = default) => _place.At(_restG[i].At(local));
@@ -302,6 +330,18 @@ namespace Yam
             float hip = RestSpot(_bones["Hips"]).y;
             _footRest = _legs ? Mathf.Min(RestSpot(_of[Poses.LLeg + 2]).y, RestSpot(_of[Poses.RLeg + 2]).y) : 0;
             _size = (hip - _footRest) / 0.42f;
+            if (Worn != null)
+            {
+                float wornBack = Worn.Back * Unit;
+                float hipZ = _legs ? (RestSpot(_of[Poses.LLeg]).z + RestSpot(_of[Poses.RLeg]).z) * 0.5f : RestSpot(_bones["Hips"]).z;
+                float shZ = _arms ? (RestSpot(_of[Poses.LArm]).z + RestSpot(_of[Poses.RArm]).z) * 0.5f : hipZ;
+                _backLow = Mathf.Max(_backLow, Mathf.Clamp(hipZ - wornBack, 0.10f, 0.22f));
+                _backHigh = Mathf.Max(_backHigh, Mathf.Clamp(shZ - wornBack, 0.095f, 0.22f));
+                if (Worn.M != null && Worn.M.Size.TryGetValue("LeftLowerArm", out var armS))
+                    _armR = Mathf.Max(_armR, Mathf.Clamp(armS.R * Unit * 1.15f, 0.04f, 0.075f));
+                if (Worn.Parts.Any(p => p.Slot == "jacket" || p.Slot == "top"))
+                    _armR = Mathf.Max(_armR, 0.052f);
+            }
             // Un modèle au repos en A plutôt qu'en T garderait les bras trop bas dans tous les gestes.
             foreach (var (a, dir) in new[] { (Poses.LArm, Vector3.right), (Poses.RArm, Vector3.left), (Poses.LLeg, Vector3.down), (Poses.RLeg, Vector3.down) })
                 for (int i = a; i < a + 2; i++)
@@ -333,21 +373,22 @@ namespace Yam
                 }
         }
 
-        /// Referme les doigts sur ce que la main tient.
+        /// Referme les doigts sur ce que la main tient (> 0) ou les étend doucement à plat (< 0, ex. main posée sur un accoudoir).
         void Curl(int k, float shut_, float delta)
         {
             float was = _curl[k];
             _curl[k] = Mathf.MoveTowards(was, shut_, delta * 4);
             if (_curl[k] == was && was == 0) return;
             var side = k == 0 ? "Left" : "Right";
-            // Le pouce descend de l'autre côté de l'objet.
+            float grip = Mathf.Max(_curl[k], 0), flat = Mathf.Max(-_curl[k], 0);
+            // Le pouce descend de l'autre côté de l'objet ; à plat, il reste au niveau de la paume.
             var up = Quaternion.identity;
             float fold = 0;
             foreach (var part in new[] { "ThumbMetacarpal", "ThumbProximal", "ThumbIntermediate", "ThumbDistal" })
             {
                 if (!_bones.TryGetValue(side + part, out int i) || Up[i] < 0) continue;
                 fold = Mathf.Min(fold + 24, 58);
-                var now = _inv * Rot(fold * _curl[k], (k == 0 ? 0.55f : -0.55f) * fold * _curl[k]) * _frame;
+                var now = _inv * Rot(fold * grip, (k == 0 ? 0.55f : -0.55f) * fold * grip) * _frame;
                 _l[i] = Quaternion.Inverse(up * _restG[Up[i]].q) * now * _restG[i].q;
                 up = now;
             }
@@ -358,7 +399,8 @@ namespace Yam
                 foreach (var (part, open, shut) in new[] { ("Proximal", 9f, 62f), ("Intermediate", 13f, 78f), ("Distal", 9f, 45f) })
                 {
                     if (!_bones.TryGetValue(side + finger + part, out int i) || Up[i] < 0) continue;
-                    angle += Mathf.Lerp(open + (finger == "Little" ? 3 : 0), shut, _curl[k]);
+                    float rest = open + (finger == "Little" ? 3 : 0);
+                    angle += flat > 0 ? Mathf.Lerp(rest, 2f, flat) : Mathf.Lerp(rest, shut, grip);
                     var now = _inv * Rot(0, 0, k == 0 ? -angle : angle) * _frame;
                     _l[i] = Quaternion.Inverse(before * _restG[Up[i]].q) * now * _restG[i].q;
                     before = now;
@@ -622,6 +664,20 @@ namespace Yam
             if (Seat != null) _last = Seat;
             PlaceHips(pose.Hip, pose.Free, delta);
             if (_sitK > 0 && _legs) PlaceLegs();
+            if (_legSkirt.Count > 0)
+            {
+                float sw = Calc.Step(0, 1, _sitK), keep = 1 - 0.80f * sw;
+                foreach (int b in _legSkirt)
+                {
+                    int leg = Up[b];
+                    if (sw <= 0.001f) { _p[b] = _rest[b].p; _l[b] = _rest[b].q; continue; }
+                    var legDelta = _l[leg] * Quaternion.Inverse(_rest[leg].q);
+                    var wantLeg = new Pos(_p[leg], Quaternion.Slerp(Quaternion.identity, legDelta, keep) * _rest[leg].q, _rest[leg].s);
+                    var inLeg = new Pos(_p[leg], _l[leg], _rest[leg].s).Inverse * (wantLeg * _rest[b]);
+                    _p[b] = inLeg.p;
+                    _l[b] = inLeg.q;
+                }
+            }
             Fold();
             if (_grip > 0) Embrace();
             if (_arms) PlaceHands(delta);
@@ -632,6 +688,7 @@ namespace Yam
             if (!Hush) _springs?.Step(delta, world, false);
             for (int i = 0; i < _t.Length; i++) _t[i].localRotation = Rep.Q(_l[i]);
             _t[_bones["Hips"]].localPosition = Rep.V(_p[_bones["Hips"]]);
+            foreach (int b in _legSkirt) _t[b].localPosition = Rep.V(_p[b]);
             Face.Step(delta, _gaze);
         }
 
@@ -642,24 +699,45 @@ namespace Yam
             _l[i] = weight >= 1 ? q : Quaternion.Slerp(_l[i], q, weight);
         }
 
-        /// Au-dessus de l'horizontale, l'épaule accompagne le bras. Sans cela, le vêtement se pince.
+        /// Au-dessus de l'horizontale, l'épaule accompagne le bras. En propulsion basse, la clavicule s'abaisse légèrement.
         void Shoulder(float s, Vector3 dir)
         {
             if (!_bones.TryGetValue(s > 0 ? "LeftShoulder" : "RightShoulder", out int i) || Up[i] < 0) return;
             float up = Mathf.Asin(Mathf.Clamp(dir.y, -1, 1));
-            var r = _inv * Quaternion.AngleAxis(s * Mathf.Clamp(up * 0.35f + 0.05f, -0.06f, 0.4f) * Mathf.Rad2Deg, Vector3.forward) * _frame;
+            float low = Pushing ? -0.14f : -0.06f;
+            float angle = Pushing ? Mathf.Clamp(up * 0.35f - 0.04f, low, 0.4f) : Mathf.Clamp(up * 0.35f + 0.05f, low, 0.4f);
+            var r = _inv * Quaternion.AngleAxis(s * angle * Mathf.Rad2Deg, Vector3.forward) * _frame;
             _l[i] = Quaternion.Inverse(_restG[Up[i]].q) * r * _restG[i].q;
         }
 
         /// Déplacement qui pose sur une assise le milieu des hanches `at`.
         Vector3 Sat(Assise seat, Vector3 at)
         {
-            // Assez en avant pour que les genoux dépassent le bord, sans traverser le dossier.
+            // Assez en avant pour que les genoux dépassent le bord, sans que le dos ni les épaules ne traversent le dossier.
             float thigh = _of[Poses.LLeg + 1] >= 0 ? Limb(Poses.LLeg) : 0.35f;
-            // Un manteau épais éloigne un peu le dos du dossier.
-            float back = seat.Back + 0.13f + (Worn == null ? 0 : Mathf.Clamp((RestSpot(_of[Poses.LLeg]).z + RestSpot(_of[Poses.RLeg]).z) * 0.5f - Worn.Back - 0.12f, 0, 0.07f));
-            float z = Mathf.Clamp(seat.Front + 0.05f - thigh, back, Mathf.Max(seat.Front - 0.06f, back));
-            return new Vector3(-at.x, seat.Top + _thigh - at.y, z - at.z);
+            float y0 = seat.Top + _thigh;
+            float minZ = seat.Back + Mathf.Max(0.13f, _backLow + 0.02f);
+            if (seat.Wall != null)
+            {
+                var hipRest = _legs ? (RestSpot(_of[Poses.LLeg]) + RestSpot(_of[Poses.RLeg])) * 0.5f : RestSpot(_bones["Hips"]);
+                var shRest = _arms ? (RestSpot(_of[Poses.LArm]) + RestSpot(_of[Poses.RArm])) * 0.5f : hipRest + Vector3.up * 0.44f;
+                float dyAll = Mathf.Max(shRest.y - hipRest.y, 0.25f), dzAll = shRest.z - hipRest.z;
+                float rad = seat.Lean * Mathf.Deg2Rad, cos = Mathf.Cos(rad), sin = Mathf.Sin(rad);
+                for (int k = 0; k <= 6; k++)
+                {
+                    float t = k / 6f;
+                    float dy = dyAll * t, dz = dzAll * t;
+                    float y = y0 + dy * cos + dz * sin;
+                    if (y > seat.Wall.Top + 0.03f) continue;
+                    float zOff = dz * cos - dy * sin;
+                    float depth = Mathf.Lerp(_backLow, _backHigh, t);
+                    float clear = Mathf.Lerp(0.012f, 0.020f, t);
+                    float need = seat.Wall.At(y).front + depth + clear - zOff;
+                    if (need > minZ) minZ = need;
+                }
+            }
+            float z = Mathf.Clamp(seat.Front + 0.05f - thigh, minZ, Mathf.Max(seat.Front - 0.04f, minZ));
+            return new Vector3(-at.x, y0 - at.y, z - at.z);
         }
 
         /// Debout, le pied d'appui reste au sol. Assis, les cuisses reposent sur l'assise.
@@ -812,13 +890,58 @@ namespace Yam
                     goal = Between(goal, Hand(s), Calc.Step(0, 1, _let));
                 }
                 if (goal != null) _hold[k] = goal;
-                Curl(k, goal != null && goal == Carry[k] && goal.Close == 0 ? 1 : Mathf.Max(goal?.Close ?? 0, 0), delta);
+                Curl(k, goal != null && goal == Carry[k] && goal.Close == 0 ? 1 : (goal?.Close ?? 0), delta);
                 _arm[k] = Mathf.MoveTowards(_arm[k], goal == null ? 0 : 1, delta * 4.5f);
                 if (goal == null) Clear(arm, 1 - Calc.Step(0, 1, _arm[k]));
                 if (_arm[k] <= 0 || _hold[k] == null) { _fore[k] = null; continue; }
                 goal = _hold[k];
                 float w = Calc.Step(0, 1, _arm[k]);
-                Reach(arm, goal.At, At(_of[arm]) + goal.Elbow, w);
+                var sh = At(_of[arm]);
+                var pole = goal.Elbow;
+                Reach(arm, goal.At, sh + pole, w);
+                // Assis en fauteuil : garde toujours le coude devant le dossier et les bras à l'écart des accoudoirs.
+                if (Seat?.Wall != null && _sitK > 0.5f && !Dancing && Gesture == "")
+                {
+                    var safe = V(s * 0.85f, -0.35f, 0.65f);
+                    for (int pass = 0; pass < 4; pass++)
+                    {
+                        var el = At(_of[arm + 1]);
+                        if (el.y > Seat.Wall.Top + 0.05f || Mathf.Abs(el.x) > Seat.Wall.Half + 0.18f) break;
+                        float front = Seat.Wall.At(Mathf.Clamp(el.y, 0.45f, Seat.Wall.Top)).front;
+                        if (el.z >= front + 0.03f) break;
+                        pole = Vector3.Lerp(pole, safe, 0.45f);
+                        Reach(arm, goal.At, sh + pole, w);
+                    }
+                }
+                if (Seat?.Arm is Vector3 armRest && _sitK > 0.5f && !Dancing && Gesture == "")
+                {
+                    if (Pushing)
+                    {
+                        // Propulsion avec accoudoirs : le coude passe au-dessus et à l'extérieur de l'accoudoir, jamais au travers.
+                        var clearArm = V(s * 0.96f, 0.55f, 0.18f);
+                        for (int pass = 0; pass < 5; pass++)
+                        {
+                            var el = At(_of[arm + 1]);
+                            var midFore = Vector3.Lerp(el, At(_of[arm + 2]), 0.45f);
+                            bool Hit(Vector3 pt) => Mathf.Abs(pt.x) < armRest.x + 0.065f && pt.y < armRest.y + 0.045f && pt.z > Seat.Back - 0.08f && pt.z < armRest.z + 0.16f;
+                            if (!Hit(el) && !Hit(midFore)) break;
+                            pole = Vector3.Lerp(pole, clearArm, 0.45f);
+                            Reach(arm, goal.At, sh + pole, w);
+                        }
+                    }
+                    else if (Seat.Stick == null || s != (Seat.Stick.Value.x > 0 ? 1 : -1))
+                    {
+                        // Repos sur accoudoir : évite que le coude ou l'avant-bras ne descende dans le rebord de l'accoudoir.
+                        var liftArm = V(s * 0.12f, -0.40f, 0.25f);
+                        for (int pass = 0; pass < 3; pass++)
+                        {
+                            var el = At(_of[arm + 1]);
+                            if (Mathf.Abs(el.x) < armRest.x - 0.06f || el.y >= armRest.y + 0.028f) break;
+                            pole = Vector3.Lerp(pole, liftArm, 0.45f);
+                            Reach(arm, goal.At, sh + pole, w);
+                        }
+                    }
+                }
                 if (w >= 1) _fore[k] = Vector3.Slerp(_fore[k] ?? goal.Fingers.normalized, (At(_of[arm + 2]) - At(_of[arm + 1])).normalized, 1 - Mathf.Exp(-delta * 10));
                 HandMiss = Mathf.Max(HandMiss, (At(_of[arm + 2]) - goal.At).magnitude);
                 // Doigts vers `Fingers`, paume vers `Palm`.
@@ -896,23 +1019,29 @@ namespace Yam
             if (Carry[s > 0 ? 0 : 1] is Main_ carried) return carried;
             if (Seat == null && Grip == null || Gesture == "jump") return null;
             var lever = _lever ? Seat?.Stick : null;
-            int side = lever is Vector3 q && q.x > 0 ? 1 : -1; // main qui tient le joystick
+            int side = Seat?.Stick is Vector3 qs && qs.x > 0 ? 1 : -1; // côté équipé d'un joystick
             if (Gesture == "" && lever is Vector3 stick && s == side)
             {
                 // La poignée se loge au creux des doigts : le poignet reste derrière elle, un peu plus haut.
                 // La main suit l'avant-bras : le poignet ne se plie jamais de plus de 25 degrés.
                 var ahead = V(-s * 0.08f, -0.12f, 1).normalized;
                 if (_fore[s > 0 ? 0 : 1] is Vector3 fore) ahead = Vector3.RotateTowards(fore, ahead, 25 * Mathf.Deg2Rad, 0);
-                var held = To_(stick - ahead * (_palm - 0.008f) + V(0, 0.028f, 0), Seat.Lean != 0 ? V(s * 0.9f, -0.6f, 0.1f) : V(s * 0.5f, -0.5f, -0.4f), ahead, V(-s * 0.12f, -1, 0));
+                var held = To_(stick - ahead * (_palm - 0.008f) + V(0, 0.028f, 0), Seat.Lean != 0 ? V(s * 0.65f, -0.75f, 0.25f) : V(s * 0.5f, -0.5f, -0.2f), ahead, V(-s * 0.12f, -1, 0));
                 held.Close = 0.58f;
                 return held;
             }
-            if (Gesture == "" && !Dancing && !Pushing && Seat.Arm is Vector3 rest && (lever == null || s == -side)) return To_(V(rest.x * s, rest.y, rest.z), V(s * 0.9f, -0.75f, -0.1f), V(-s * 0.05f, 0, 1), V(0, -1, 0));
+            if (Gesture == "" && !Dancing && !Pushing && Seat.Arm is Vector3 rest && (Seat.Stick == null || s == -side))
+            {
+                // Paume et doigts détendus posés juste sur le dessus de l'accoudoir, sans flotter ni le traverser.
+                var onArm = To_(V(rest.x * s, rest.y + 0.024f, rest.z - _palm * 0.55f), V(s * 0.16f, -0.96f, 0.22f), V(-s * 0.04f, 0.06f, 1), V(0, -1, 0));
+                onArm.Close = -0.92f;
+                return onArm;
+            }
             if (Gesture == "" && Seat.Hold is Vector3 hold)
             {
                 float t = Mathf.Clamp(Seat.Turn, -0.6f, 0.6f) * Mathf.Rad2Deg;
                 // Guidon : une main sur chaque poignée ; elles suivent le braquage.
-                if (Seat.Bar) return To_(hold + Quaternion.AngleAxis(t, Vector3.up) * V(s * Seat.HoldR, 0, 0) + V(0, 0.012f, -0.075f), V(s * 0.6f, -0.45f, -0.2f), V(-s * 0.15f, 0, 1), V(0, -1, 0.1f));
+                if (Seat.Bar) return To_(hold + Quaternion.AngleAxis(t, Vector3.up) * V(s * Seat.HoldR, 0, 0) + V(0, 0.012f, -0.075f), V(s * 0.6f, -0.45f, 0.15f), V(-s * 0.15f, 0, 1), V(0, -1, 0.1f));
                 // Mains à dix heures dix sur le volant ; elles accompagnent un peu le braquage.
                 const float a = 24 * Mathf.Deg2Rad;
                 var rim = Rot(24) * (Quaternion.AngleAxis(t, Vector3.forward) * V(Mathf.Cos(a) * s * Seat.HoldR, Mathf.Sin(a) * Seat.HoldR, 0));
@@ -920,27 +1049,40 @@ namespace Yam
             }
             if (Pushing)
             {
-                // La main suit la main courante de cette roue, d'un peu derrière la hanche au milieu de la cuisse.
+                // La main suit la main courante sur l'arc supérieur atteignable, les coudes gardés devant le dossier.
                 var c = Seat.Wheel;
-                float r = Seat.WheelR, back = Mathf.Asin(Mathf.Clamp((Seat.Stroke.x - c.z) / r, -0.8f, 0.8f)), front = Mathf.Asin(Mathf.Clamp((Seat.Stroke.y - c.z) / r, -0.8f, 0.8f));
-                // Jamais plus loin que le bras : la course se resserre vers le point le plus proche de l'épaule.
+                float r = Seat.WheelR;
                 var up = At(_of[s > 0 ? Poses.LArm : Poses.RArm]);
+                float strokeBack = Seat.Stroke.x;
+                if (Seat.Wall != null && c.x <= Seat.Wall.Half + 0.02f)
+                {
+                    float rimTopY = c.y + r * 0.85f;
+                    strokeBack = Mathf.Max(strokeBack, Seat.Wall.At(Mathf.Min(rimTopY, Seat.Wall.Top)).front + 0.03f);
+                }
+                float strokeFront = Mathf.Max(Seat.Stroke.y, Mathf.Min(c.z + r * 0.72f, strokeBack + 0.26f));
+                float back = Mathf.Asin(Mathf.Clamp((strokeBack - c.z) / r, -0.55f, 0.65f));
+                float front = Mathf.Asin(Mathf.Clamp((strokeFront - c.z) / r, -0.20f, 0.88f));
+                if (front < back + 0.35f) front = Mathf.Min(0.88f, back + 0.45f);
+                // Jamais plus loin que le bras : la course se resserre vers le point le plus proche de l'épaule.
                 float near = Mathf.Atan2(up.z - c.z, up.y - c.y);
                 float Held(float g)
                 {
-                    for (int i = 0; i < 12 && (V(s * c.x, c.y + Mathf.Cos(g) * r, c.z + Mathf.Sin(g) * r) - up).magnitude > arm * 0.985f; i++) g = Mathf.Lerp(g, near, 0.15f);
+                    for (int i = 0; i < 14 && (V(s * (c.x + 0.012f), c.y + Mathf.Cos(g) * r, c.z + Mathf.Sin(g) * r) - up).magnitude > arm * 0.992f; i++) g = Mathf.Lerp(g, near, 0.15f);
                     return g;
                 }
                 (back, front) = (Held(back), Held(front));
                 float a = Mathf.Lerp(back, front, 0.5f - 0.5f * Mathf.Cos(_pushT / 0.9f * tau));
-                var rim = To_(V(s * c.x, c.y + Mathf.Cos(a) * r, c.z + Mathf.Sin(a) * r), V(s * 0.4f, -0.2f, -0.8f), V(0, -0.8f, 0.75f), V(-s * 0.35f, -0.8f, -0.6f));
-                rim.Close = 0.4f;
+                var tangent = V(0, -Mathf.Sin(a), Mathf.Cos(a));
+                var radial = V(0, Mathf.Cos(a), Mathf.Sin(a));
+                var pushPole = Seat.Arm != null ? V(s * 0.95f, 0.14f, 0.20f) : V(s * 0.85f, -0.45f, 0.22f);
+                var rim = To_(V(s * (c.x + 0.012f), c.y + radial.y * r, c.z + radial.z * r), pushPole, (tangent * 0.65f - radial * 0.65f + V(-s * 0.30f, 0, 0)).normalized, (-radial * 0.65f + V(-s * 0.75f, 0, 0)).normalized);
+                rim.Close = 0.68f;
                 return rim;
             }
             if (Gesture != "" && (Grip == null || _grip < 0.05f || Seat == null && Grip.Drop < 0.04f) || Dancing || !_legs) return null;
             int leg = s > 0 ? Poses.LLeg : Poses.RLeg;
             Vector3 hip = At(_of[leg]), knee = At(_of[leg + 1]);
-            return To_(Vector3.Lerp(hip, knee, Seat == null ? 0.72f : 0.52f) + V(s * 0.01f, _thigh + 0.022f, 0), Seat != null && Seat.Lean != 0 ? V(s * 0.75f, -0.45f, -0.3f) : V(s * 0.55f, -0.4f, -0.55f), (knee - hip).normalized + V(-s * 0.25f, -0.05f, 0), V(0, -1, 0));
+            return To_(Vector3.Lerp(hip, knee, Seat == null ? 0.72f : 0.54f) + V(s * 0.015f, _thigh + 0.024f, 0), Seat != null && Seat.Lean != 0 ? V(s * 0.65f, -0.65f, 0.18f) : V(s * 0.55f, -0.55f, -0.15f), (knee - hip).normalized + V(-s * 0.2f, -0.05f, 0), V(0, -1, 0));
         }
 
         /// Mains pendant une interaction : dans le dos, sur l'épaule, sur le cœur, ou dans celles de l'autre.

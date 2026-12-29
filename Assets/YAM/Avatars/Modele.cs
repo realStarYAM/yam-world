@@ -70,7 +70,7 @@ namespace Yam
         public Pos To = Pos.Id; // du modèle vers nos axes
         public Mesure Frame;
         public Boite Box; // encombrement au repos, dans nos axes
-        public float Thigh;
+        public float Thigh, BackLow, BackHigh, ArmRadius;
         public readonly object Lock = new object();
         List<(int[] joints, Matrix4x4[] bind)> _skins = new List<(int[], Matrix4x4[])>();
         Image2D[] _images;
@@ -314,27 +314,97 @@ namespace Yam
             Measure();
         }
 
-        /// Encombrement, et épaisseur de la cuisse vers l'arrière : c'est elle qui repose sur l'assise.
+        /// Encombrement, épaisseur de la cuisse, profondeur du dos et rayon de l'avant-bras : servent à l'assise et aux aides techniques.
         void Measure()
         {
-            var hip = To.At(RestG[Bones["LeftUpperLeg"]].p);
-            var axis = Bones.TryGetValue("LeftLowerLeg", out int knee) ? To.At(RestG[knee].p) - hip : Vector3.down * 0.4f;
+            var hipL = To.At(RestG[Bones["LeftUpperLeg"]].p);
+            var hipR = To.At(RestG[Bones["RightUpperLeg"]].p);
+            var hipMid = (hipL + hipR) * 0.5f;
+            var shL = To.At(RestG[Bones["LeftUpperArm"]].p);
+            var shR = To.At(RestG[Bones["RightUpperArm"]].p);
+            var shMid = (shL + shR) * 0.5f;
+            float shHalf = Mathf.Max(Mathf.Abs(shL.x - shR.x) * 0.5f, 0.1f);
+            float torsoH = Mathf.Max(shMid.y - hipMid.y, 0.15f);
+            var axis = Bones.TryGetValue("LeftLowerLeg", out int knee) ? To.At(RestG[knee].p) - hipL : Vector3.down * 0.4f;
+            var axisR = Bones.TryGetValue("RightLowerLeg", out int kneeR) ? To.At(RestG[kneeR].p) - hipR : Vector3.down * 0.4f;
+            int lElb = -1, lHand = -1, rElb = -1, rHand = -1;
+            bool hasLArm = Bones.TryGetValue("LeftLowerArm", out lElb) && Bones.TryGetValue("LeftHand", out lHand);
+            bool hasRArm = Bones.TryGetValue("RightLowerArm", out rElb) && Bones.TryGetValue("RightHand", out rHand);
+            Vector3 lElbP = hasLArm ? To.At(RestG[lElb].p) : Vector3.zero, lFore = hasLArm ? To.At(RestG[lHand].p) - lElbP : Vector3.right * 0.25f;
+            Vector3 rElbP = hasRArm ? To.At(RestG[rElb].p) : Vector3.zero, rFore = hasRArm ? To.At(RestG[rHand].p) - rElbP : Vector3.left * 0.25f;
+            var trunk = new HashSet<int>();
+            foreach (var b in new[] { "Hips", "Spine", "Chest", "UpperChest", "LeftShoulder", "RightShoulder", "LeftUpperLeg", "RightUpperLeg" })
+                if (Bones.TryGetValue(b, out int id)) trunk.Add(id);
+            int legL = Bones["LeftUpperLeg"], legR = Bones["RightUpperLeg"];
             var found = new List<float>();
+            var lowBack = new List<float>();
+            var highBack = new List<float>();
+            var armRad = new List<float>();
             foreach (var s in Surfs)
             {
                 var a = Points(s);
                 foreach (var p in a.V) Box.Add(p);
+                bool hair = s.Role == "hair";
                 for (int i = 0; s.Skin >= 0 && i < a.V.Length; i += 2)
+                {
+                    float wLegL = 0, wLegR = 0, wTrunk = 0, wLArm = 0, wRArm = 0;
                     for (int q = i * 4; q < i * 4 + 4; q++)
                     {
-                        if (a.B[q] != Bones["LeftUpperLeg"] || a.W[q] <= 0.6f) continue;
-                        var p = a.V[i] - hip;
-                        float t = Vector3.Dot(p, axis) / axis.sqrMagnitude, back = -(p - axis * t).z;
-                        if (t > 0.25f && t < 0.6f && back > 0) found.Add(back);
+                        int b = a.B[q];
+                        float w = a.W[q];
+                        if (w <= 0) continue;
+                        if (b == legL) wLegL += w;
+                        if (b == legR) wLegR += w;
+                        if (trunk.Contains(b)) wTrunk += w;
+                        if (hasLArm && b == lElb) wLArm += w;
+                        if (hasRArm && b == rElb) wRArm += w;
                     }
+                    var v = a.V[i];
+                    if (wLegL > 0.45f)
+                    {
+                        var p = v - hipL;
+                        float t = Vector3.Dot(p, axis) / Mathf.Max(axis.sqrMagnitude, 1e-5f), back = -(p - axis * t).z;
+                        if (t > 0.22f && t < 0.62f && back > 0 && back < 0.25f) found.Add(back);
+                    }
+                    else if (wLegR > 0.45f)
+                    {
+                        var p = v - hipR;
+                        float t = Vector3.Dot(p, axisR) / Mathf.Max(axisR.sqrMagnitude, 1e-5f), back = -(p - axisR * t).z;
+                        if (t > 0.22f && t < 0.62f && back > 0 && back < 0.25f) found.Add(back);
+                    }
+                    if (!hair && wTrunk > 0.35f && Mathf.Abs(v.x - hipMid.x) <= shHalf + 0.08f)
+                    {
+                        float u = Mathf.Clamp01((v.y - hipMid.y) / torsoH);
+                        float depth = Mathf.Lerp(hipMid.z, shMid.z, u) - v.z;
+                        if (depth > 0.02f && depth < 0.30f)
+                        {
+                            if (v.y >= hipMid.y - 0.04f && v.y < hipMid.y + torsoH * 0.55f) lowBack.Add(depth);
+                            if (v.y >= hipMid.y + torsoH * 0.45f && v.y <= shMid.y + 0.05f) highBack.Add(depth);
+                        }
+                    }
+                    if (!hair && wLArm > 0.5f && lFore.sqrMagnitude > 1e-5f)
+                    {
+                        var p = v - lElbP;
+                        float t = Vector3.Dot(p, lFore) / lFore.sqrMagnitude;
+                        if (t > 0.2f && t < 0.8f) { float r = (p - lFore * t).magnitude; if (r > 0.01f && r < 0.14f) armRad.Add(r); }
+                    }
+                    if (!hair && wRArm > 0.5f && rFore.sqrMagnitude > 1e-5f)
+                    {
+                        var p = v - rElbP;
+                        float t = Vector3.Dot(p, rFore) / rFore.sqrMagnitude;
+                        if (t > 0.2f && t < 0.8f) { float r = (p - rFore * t).magnitude; if (r > 0.01f && r < 0.14f) armRad.Add(r); }
+                    }
+                }
             }
+            float k = axis.magnitude / 0.4f;
             found.Sort();
-            Thigh = found.Count > 20 ? found[(int)(found.Count * 0.8f)] : 0.08f * axis.magnitude / 0.4f;
+            lowBack.Sort();
+            highBack.Sort();
+            armRad.Sort();
+            Thigh = found.Count > 20 ? found[(int)(found.Count * 0.8f)] : 0.08f * k;
+            BackLow = lowBack.Count > 15 ? lowBack[(int)(lowBack.Count * 0.9f)] : 0.11f * k;
+            BackHigh = highBack.Count > 15 ? highBack[(int)(highBack.Count * 0.9f)] : 0.10f * k;
+            ArmRadius = armRad.Count > 10 ? armRad[(int)(armRad.Count * 0.85f)] : 0.042f * k;
         }
 
         void Global(int i, bool[] done, int depth)

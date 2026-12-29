@@ -54,7 +54,7 @@ namespace Yam
 
         void Awake()
         {
-            _rig = new GameObject("Repère").transform;
+            _rig = new GameObject("Repère") { layer = gameObject.layer }.transform;
             _rig.SetParent(transform, false);
             _t = UnityEngine.Random.value * 5;
         }
@@ -327,6 +327,7 @@ namespace Yam
             _skipped = 0;
             _posed = Body;
             Body.Step(_move.Now, delta, new Pos(Rep.V(_rig.position), Rep.Q(_rig.rotation), _rig.lossyScale.x));
+            if (Aid != null && Aid.Root.activeSelf) Aid.Align(Body, Seat?.Floor ?? 0);
         }
 
         const float Short = 0.65f; // pas plus courts avec une aide à la marche
@@ -350,8 +351,8 @@ namespace Yam
                 bool riding = Pose == "drive" || _stowed;
                 if (Aid.Root.activeSelf == riding) Aid.Root.SetActive(!riding);
                 bool busy = Handles != null;
-                if (!riding) Aid.Step(delta, _move.Phase, Mathf.Clamp01(_move.Speed / Short), left && !busy, right && !busy, FullHeight, Seat?.Floor ?? 0, Body.Carry);
-                if (upright && !busy && (Aid.Kind == "aid_deambulateur" || Aid.Kind == "aid_bequilles")) bend = 4;
+                if (!riding) Aid.Step(delta, _move.Phase, Mathf.Clamp01(_move.Speed / Short), left && !busy, right && !busy, Body, Seat?.Floor ?? 0);
+                if (upright && !busy && (Aid.Kind == "aid_deambulateur" || Aid.Kind == "aid_bequilles")) bend = Aid.Kind == "aid_deambulateur" ? 5 : 4;
             }
             Body.Bend = Mathf.Lerp(Body.Bend, bend, 1 - Mathf.Exp(-delta * 6));
         }

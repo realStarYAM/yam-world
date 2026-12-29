@@ -131,7 +131,9 @@ namespace Yam
             var o = imported ? Catalogue.DefaultLook() : look.Copy();
             if (imported) foreach (var slot in Catalogue.Slots) if (slot != "base") o[slot] = "";
             foreach (var e in style?.O("look") ?? new Obj()) o[e.Key] = e.Value;
-            if (imported) o["chair"] = look.S("chair");
+            if (imported)
+                foreach (var k in look.Keys)
+                    if (k == "chair" || k == "aid" || k == "ear" || k.StartsWith("chair_")) o[k] = look[k];
             return o;
         }
 

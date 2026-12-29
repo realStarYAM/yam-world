@@ -120,7 +120,7 @@ namespace Yam
                 Stage.Avatar.SetLook(Look);
                 _ = Stage.Avatar.Use("");
                 Stage.Avatar.SetStyle(Style);
-                ShowSection("Avatar");
+                ShowSection(Section == "Accessibilité" ? "Accessibilité" : "Avatar");
                 return;
             }
             _busy = true;
@@ -137,7 +137,7 @@ namespace Yam
                 return;
             }
             _survey = Penderie.Survey(Stage.Avatar.Body.M, Style);
-            ShowSection("Matériaux");
+            ShowSection(Section == "Accessibilité" ? "Accessibilité" : "Matériaux");
         }
 
         void Refused(string text)
@@ -150,14 +150,17 @@ namespace Yam
 
         // --- Rubriques --------------------------------------------------------------------------------
 
+        /// Clés d'accessibilité : toujours enregistrées dans Look, visibles sur l'avatar YAM comme sur un avatar VRoid / importé.
+        static bool IsAccessKey(string key) => key == "chair" || key == "aid" || key == "ear" || key.StartsWith("chair_");
+
         /// Emplacements proposés dans une rubrique, selon l'avatar habillé.
         string[] Slots(string name)
         {
             var all = Sections.First(s => s.name == name).slots;
-            return Target == "" ? all : all.Where(s => _survey?.Slots.Contains(s) == true).ToArray();
+            return Target == "" || name == "Accessibilité" ? all : all.Where(s => _survey?.Slots.Contains(s) == true).ToArray();
         }
 
-        bool Offered(string n) => n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Accessibilité" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
+        bool Offered(string n) => n == "Accessibilité" ? true : n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
 
         public void ShowSection(string name, string slot = "")
         {
@@ -180,7 +183,7 @@ namespace Yam
         {
             Say("");
             bool piece = value is string v && v.StartsWith("p:");
-            if (Target == "")
+            if (Target == "" || IsAccessKey(key))
             {
                 if (Catalogue.Slots.Contains(key))
                 {
@@ -347,20 +350,21 @@ namespace Yam
         {
             var grid = Ui.Flow(7);
             var worn = Now;
+            string filter = Section == "Accessibilité" ? "all" : _filter;
             bool optional = Catalogue.OptionalSlots.Contains(_slot);
-            if ((optional || Target != "") && _filter != "shop" && string.IsNullOrEmpty(power)) grid.Put(Card("", optional ? "Aucun" : "D'origine", worn.S(_slot) == "", 0));
+            if ((optional || Target != "") && filter != "shop" && string.IsNullOrEmpty(power)) grid.Put(Card("", optional ? "Aucun" : "D'origine", worn.S(_slot) == "", 0));
             foreach (var e in Catalogue.Wear)
             {
                 var w = (Obj)e.Value;
                 int price = w.I("price");
                 bool mine = price == 0 || Mine(e.Key);
-                if (w.S("slot") != _slot || _creating && price > 0 || _filter == "mine" && !mine || _filter == "shop" && mine) continue;
+                if (w.S("slot") != _slot || _creating && price > 0 || filter == "mine" && !mine || filter == "shop" && mine) continue;
                 if (power != null && w.S("power") != power) continue;
                 // Ces volumes demandent la base rasée des avatars YAM.
                 if (Target != "" && Accessoires.Volumes.Contains(e.Key)) continue;
                 grid.Put(Card(e.Key, w.S("name"), worn.S(_slot) == e.Key, mine ? 0 : price));
             }
-            if (!_creating && _filter != "shop")
+            if (!_creating && filter != "shop")
                 foreach (var p in Penderie.Pieces())
                     if (p.S("slot") == _slot && power == null) grid.Put(Card(p.S("id"), p.S("name"), worn.S(_slot) == p.S("id"), 0));
             return grid.childCount == 0 && power == null ? (VisualElement)Ui.Para("Vous avez déjà tout ce rayon.", 15) : grid;

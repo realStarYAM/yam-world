@@ -553,6 +553,10 @@ namespace Yam
             yield return Until(() => s.Section == "Matériaux", "studio de mode avec un avatar du Hub");
             yield return new Pause(0.5f);
             _check(s.Query<Bascule>().First() == null && s.Query<Label>().Where(l => l.text.StartsWith("Un avatar VRoid Hub se porte")).First() != null, "avatar du Hub non modifiable");
+            _check(Find("Accessibilité", H.Window) != null, "onglet Accessibilité disponible sur un avatar VRoid Hub");
+            yield return Click("Accessibilité");
+            yield return new Pause(0.5f);
+            _check(s.Section == "Accessibilité" && VroidHub.Is(s.Target), "accès direct à Accessibilité depuis un avatar VRoid Hub");
             yield return _shot("tenue");
             yield return Click("Fermer");
             // Rien n'a été écrit par YAM World.

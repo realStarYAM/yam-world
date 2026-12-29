@@ -108,6 +108,7 @@ namespace Yam
             {
                 if (!(await Partie.Act("set_look", new Obj { ["look"] = look })).B("ok")) return;
                 if (form.Access != Partie.Profile.I("access")) await Partie.Act("set_access", new Obj { ["mode"] = form.Access }, true);
+                World.Me?.Dress((Partie.Profile.O("look") ?? look).Copy());
                 World.Me?.Mine();
                 CloseWindow();
                 Toast("Tenue enregistrée");

@@ -54,6 +54,8 @@ namespace Yam
 
         static readonly Dictionary<string, string> Models = new Dictionary<string, string> { ["chair_rouge"] = "fauteuil_rouge", ["chair_epilot"] = "epilot", ["chair_royal"] = "royal_comfort", ["chair_cloud"] = "cloud_comfort", ["chair_ichair"] = "ichair_pro", ["chair_q4"] = "q4_etron" };
         readonly Carrosserie _look;
+        readonly System.Action _fit;
+        bool _freed;
         float _path;
 
         /// Modèles importés : leurs roues ne se choisissent pas.
@@ -83,15 +85,15 @@ namespace Yam
             bool left = look.I("chair_side") == 1;
             if (_stick != null) _stick.Left = left;
             // Un modèle importé n'est mesurable et réglable qu'une fois chargé.
-            void Fit()
+            _fit = () =>
             {
-                if (Root == null) return;
+                if (_freed || Root == null) return;
                 _look.Left = left;
                 if (!Powered && _bar == null && _look.M.Seat?.Push == null) Unfold(Catalogue.Col("5a4a58"), 0.19f, 0.66f, -0.3f);
                 Measure();
-            }
-            if (_look != null && !_look.Ready) _look.Dressed += Fit;
-            else if (_look != null) Fit();
+            };
+            if (_look != null && !_look.Ready) _look.Dressed += _fit;
+            else if (_look != null) _fit();
             Shine();
             Measure();
         }
@@ -147,9 +149,15 @@ namespace Yam
 
         public void Free()
         {
+            _freed = true;
+            if (_look != null && _fit != null) _look.Dressed -= _fit;
             foreach (var o in _mine) Object.Destroy(o);
             _stick?.Free();
-            Object.Destroy(Root);
+            if (Root != null)
+            {
+                Root.SetActive(false);
+                Object.Destroy(Root);
+            }
         }
 
         public Assise Seat
@@ -172,7 +180,7 @@ namespace Yam
 
         static readonly Appui Tall = new Appui(0.21f, 0.5f, -0.14f, -0.195f, 0.95f, -0.203f, -0.259f), Short = new Appui(0.21f, 0.5f, -0.153f, -0.208f, 0.77f, -0.192f, -0.247f);
 
-        Assise Drawn => new Assise { Wall = _kind == "chair_sport" ? Short : Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Stick = Knob, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.285f, 0.31f, -0.08f) };
+        Assise Drawn => new Assise { Wall = _kind == "chair_sport" ? Short : Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Arm = _kind == "chair_sport" ? (Vector3?)null : new Vector3(0.225f, Height + 0.188f, 0.085f), Stick = Knob, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.312f, 0.31f, -0.08f) };
 
         public void Roll(float distance)
         {

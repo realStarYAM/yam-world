@@ -59,9 +59,11 @@ namespace Yam
 
         static void Stand(Personne p, Vector2Int t, int dir) => p.Settle(new Obj { ["x"] = t.x, ["y"] = t.y, ["dir"] = dir, ["state"] = "", ["jump"] = true }, null);
 
-        /// `part` : _objets, _fauteuils ou _jeu ; vide pour tout.
+        /// `part` : _objets, _fauteuils, _vroid, _grosplan ou _jeu ; vide pour tout.
         IEnumerator Aids(string part)
         {
+            if (part == "_vroid") { yield return AidsVroid(); yield break; }
+            if (part == "_grosplan") { yield return AidsCloseUp(); yield break; }
             Personne a = Extra("essai a"), b = Extra("essai b");
             foreach (var q in W.People.Values) q.gameObject.SetActive(false);
             var g = W.Grid;
@@ -423,6 +425,185 @@ namespace Yam
             var again = b.Do("aide", new Obj { ["id"] = Partie.Me });
             yield return Done(again, "nouvelle demande");
             _check(again.Result.S("error") == "duo_closed", "refus respecté");
+        }
+
+        /// Aides à la marche sur avatars VRoid autonomes, onglet Accessibilité sur avatar importé, et changement chair_royal -> chair_ichair en jeu.
+        IEnumerator AidsVroid()
+        {
+            Personne a = Extra("essai vroid");
+            foreach (var q in W.People.Values) q.gameObject.SetActive(false);
+            var g = W.Grid;
+            int L = 6, H_ = 4;
+            Vector2Int? Room() => Enumerable.Range(1, g.Size.x - L - 1).SelectMany(x => Enumerable.Range(1, g.Size.y - H_ - 1).Select(y => new Vector2Int(x, y))).Cast<Vector2Int?>()
+                .FirstOrDefault(p => p is Vector2Int t && Enumerable.Range(0, L).All(x => Enumerable.Range(0, H_).All(y => g.Free(t + new Vector2Int(x, y)))));
+            while (Room() == null && L > 4) L--;
+            var at = Room().Value;
+            var vrms = new[] { Path.Combine(Catalogue.Root, "avatars", "naya.vrm"), Path.Combine(Catalogue.Root, "avatars", "ombre.vrm") };
+            foreach (var vrm in vrms)
+            {
+                var tag = Path.GetFileNameWithoutExtension(vrm);
+                var load = a.Avatar.Use(vrm);
+                while (!load.IsCompleted) yield return null;
+                _check(load.Result == "", $"vroid {tag} chargé");
+                int n = 0;
+                foreach (var aid in new[] { "aid_bequilles", "aid_deambulateur", "aid_canne", "aid_canne_blanche" })
+                {
+                    a.Dress(Catalogue.DefaultLook().With("aid", aid).With("chair_color", 2 + n++ * 2));
+                    Stand(a, at, 0);
+                    yield return new Pause(0.8f);
+                    var mid = (Func<Vector3>)(() => a.transform.position + Vector3.up * 0.8f);
+                    _check(a.Avatar.Body.HandMiss < 0.035f, $"vroid {tag} {aid} : mains à {a.Avatar.Body.HandMiss * 100:0.0} cm");
+                    yield return Views($"vroid_{tag}_{aid}_arret", mid, Rep.V(4.4f, 0.5f, 0), Rep.V(1.6f, 0.4f, 4.2f), Rep.V(0.3f, 0.6f, -4.4f));
+                    a.Walk(Personne.Tiles(new List<object>()).Append(at).Append(at + Vector2Int.right * (L - 1)).ToList(), Pas.Walk);
+                    float miss = 0;
+                    for (float t = 0; t < 0.45f; t += Time.deltaTime) yield return null;
+                    for (float t = 0; t < 0.55f; t += Time.deltaTime) { miss = Mathf.Max(miss, a.Avatar.Body.HandMiss); yield return null; }
+                    _check(miss < 0.045f, $"vroid {tag} {aid} : en marchant, mains à {miss * 100:0.0} cm");
+                    yield return Views($"vroid_{tag}_{aid}_marche", mid, Rep.V(1, 0.4f, 4.4f), Rep.V(1.5f, 0.4f, 4.2f), Rep.V(4.4f, 0.5f, 0.5f));
+                    yield return Until(() => !a.Walking, "arrivé", 5);
+                }
+            }
+            a.gameObject.SetActive(false);
+            foreach (var q in W.People.Values) q.gameObject.SetActive(true);
+
+            // Porte un avatar VRoid importé + fauteuil YAM Royal Comfort, puis ouvre Fashion Studio et passe au YAM iChair Pro Max + nouvelles couleurs.
+            var model = Path.Combine(Catalogue.Root, "avatars", "naya.vrm");
+            Reglages.Put("model", model);
+            yield return Partie.Act("set_look", new Obj { ["look"] = Catalogue.DefaultLook().With("chair", "chair_royal").With("chair_color", 2).With("chair_seat", 3) }, true);
+            yield return Until(() => W.Me.Avatar.OwnFile == model && W.Me.Avatar.Rolling && W.Me.Look.S("chair") == "chair_royal", "vroid en chair_royal", 15);
+            yield return new Pause(1.2f);
+            H.WardrobeWindow();
+            var studio = H.Window.Q<StudioMode>();
+            yield return Until(() => !studio.Busy && studio.Target == model, "studio ouvert sur l'avatar importé", 15);
+            yield return Press("Accessibilité");
+            yield return new Pause(0.5f);
+            _check(studio.Section == "Accessibilité" && studio.Target == model, "onglet Accessibilité accessible directement depuis l'avatar importé");
+            yield return Press("Avec handicap");
+            yield return new Pause(0.4f);
+            yield return Click(H.Window.Query<Button>().Where(q => q.userData as string == "chair_ichair").First(), "chair_ichair");
+            yield return new Pause(0.5f);
+            studio.Put("chair_color", 7);
+            studio.Put("chair_seat", 9);
+            yield return new Pause(1.2f);
+            _check(studio.Look.S("chair") == "chair_ichair" && studio.Stage.Avatar.Look.S("chair") == "chair_ichair", "aperçu chair_ichair mis à jour sur l'avatar importé");
+            yield return _shot("studio_vroid_accessibilite");
+            yield return Press("Porter cette tenue");
+            yield return Until(() => H.Window == null && P.O("look").S("chair") == "chair_ichair" && W.Me.Look.S("chair") == "chair_ichair", "chair_ichair appliqué en jeu", 10);
+            yield return new Pause(1.4f);
+            var car = W.Me.Avatar.Chair.Root.GetComponentInChildren<Carrosserie>();
+            _check(car != null && car.M.Id == "ichair_pro" && car.Ready, "mesh ichair_pro actif en jeu");
+            var mr = car?.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.HasProperty("_Paint"));
+            Color wantPaint = Catalogue.Col("CLOTH_COLORS", 7).linear, wantCloth = Catalogue.Col("CLOTH_COLORS", 9).linear;
+            bool colOk = mr != null && Vector4.Distance(mr.sharedMaterial.GetVector("_Paint"), wantPaint) < 0.02f && Vector4.Distance(mr.sharedMaterial.GetVector("_Cloth"), wantCloth) < 0.02f;
+            _check(colOk, "matériaux et couleurs ichair_pro mis à jour en jeu");
+            yield return _shot("jeu_vroid_ichair");
+            Reglages.Put("model", "");
+        }
+
+        /// Gros plans des mains, accoudoirs et mains courantes à l'arrêt et pendant la propulsion (YAM + VRoid).
+        IEnumerator AidsCloseUp()
+        {
+            _ = Partie.Act("travel", new Obj { ["room"] = "garden" }, true);
+            H.enabled = false;
+            H.Root.Show(false);
+            foreach (var q in W.People.Values) q.gameObject.SetActive(false);
+            W.enabled = false;
+            foreach (var f in W.Place.Furniture.Values) f.gameObject.SetActive(false);
+            var mid = Rep.Tile(new Vector2Int(8, 8));
+            var cam = W.Rig.Cam;
+            cam.fieldOfView = 22;
+            cam.nearClipPlane = 0.05f;
+            const int w = 440, h = 440;
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            var o = new GameObject("GrosPlan") { layer = Couche.Person };
+            o.transform.position = mid;
+            var a = o.AddComponent<Avatar3D>();
+
+            var armChairs = new[] { "chair_ville", "chair_electrique", "chair_rouge", "chair_q4", "chair_cloud", "chair_ichair" };
+            var manChairs = new[] { "chair_ville", "chair_sport", "chair_royal", "chair_cloud", "chair_ichair" };
+            foreach (var (tag, file) in new[] { ("yam", ""), ("naya", Path.Combine(Catalogue.Root, "avatars", "naya.vrm")) })
+            {
+                if (file != "")
+                {
+                    var load = a.Use(file);
+                    while (!load.IsCompleted) yield return null;
+                    _check(load.Result == "", $"grosplan {tag} chargé");
+                }
+                var sheet = new Texture2D(w * armChairs.Length, h * 3, TextureFormat.RGB24, false);
+                for (int i = 0; i < armChairs.Length; i++)
+                {
+                    a.Speed = 0;
+                    a.SetLook(Catalogue.DefaultLook().With("chair", armChairs[i]).With("chair_color", 2 + i));
+                    for (float t = 0; t < 20 && !a.Ready; t += Time.unscaledDeltaTime) yield return null;
+                    yield return new Pause(1.2f);
+                    var seat = a.Body.Seat;
+                    var focusL = mid + Rep.V(seat.Arm is Vector3 r ? new Vector3(r.x, r.y + 0.02f, r.z) : new Vector3(0.24f, 0.72f, 0.08f));
+                    var focusC = mid + Rep.V(0, seat.Arm is Vector3 r2 ? r2.y + 0.03f : 0.72f, 0.08f);
+                    // 3 gros plans : profil exact à hauteur de l'accoudoir (main gauche), 3/4 face serré sur les deux mains, plongée dessus/avant.
+                    var views = new[]
+                    {
+                        (focusL + Rep.V(0.95f, 0.03f, 0.06f), focusL),
+                        (focusC + Rep.V(0.45f, 0.22f, 1.35f), focusC),
+                        (focusL + Rep.V(0.55f, 0.55f, 0.75f), focusL),
+                    };
+                    for (int v = 0; v < 3; v++)
+                    {
+                        yield return new WaitForEndOfFrame();
+                        cam.transform.position = views[v].Item1;
+                        cam.transform.LookAt(views[v].Item2);
+                        cam.targetTexture = rt;
+                        cam.Render();
+                        cam.targetTexture = null;
+                        RenderTexture.active = rt;
+                        sheet.ReadPixels(new Rect(0, 0, w, h), i * w, (2 - v) * h);
+                        RenderTexture.active = null;
+                    }
+                    // Vérifie que la main posée sur l'accoudoir reste au-dessus du dessus de l'accoudoir.
+                    if (seat.Arm is Vector3 ar)
+                    {
+                        var lHand = Rep.V(a.transform.InverseTransformPoint(a.Body.Bone("LeftHand").position));
+                        _check(lHand.y >= ar.y + 0.018f, $"grosplan {tag} {armChairs[i]} : main gauche au-dessus accoudoir ({(lHand.y - ar.y) * 100:0.1} cm)");
+                    }
+                }
+                sheet.Apply();
+                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_accoudoirs_{tag}.jpg"), sheet.EncodeToJPG(92));
+                UnityEngine.Object.Destroy(sheet);
+
+                // Gros plans de propulsion sur les 5 fauteuils manuels (YAM et VRoid).
+                var pSheet = new Texture2D(w * manChairs.Length, h * 3, TextureFormat.RGB24, false);
+                for (int i = 0; i < manChairs.Length; i++)
+                {
+                    a.Speed = 0;
+                    a.SetLook(Catalogue.DefaultLook().With("chair", manChairs[i]).With("chair_color", 1 + i));
+                    for (float t = 0; t < 20 && !a.Ready; t += Time.unscaledDeltaTime) yield return null;
+                    a.Speed = 1;
+                    yield return new Pause(0.85f);
+                    var seat = a.Body.Seat;
+                    var rimFocus = mid + Rep.V(seat.Wheel.x, seat.Wheel.y + seat.WheelR * 0.72f, seat.Wheel.z + 0.08f);
+                    var views = new[]
+                    {
+                        (rimFocus + Rep.V(1.05f, 0.08f, 0.15f), rimFocus),
+                        (rimFocus + Rep.V(0.65f, 0.32f, 1.15f), rimFocus),
+                        (rimFocus + Rep.V(0.65f, 0.25f, -1.05f), rimFocus),
+                    };
+                    for (int v = 0; v < 3; v++)
+                    {
+                        yield return new WaitForEndOfFrame();
+                        cam.transform.position = views[v].Item1;
+                        cam.transform.LookAt(views[v].Item2);
+                        cam.targetTexture = rt;
+                        cam.Render();
+                        cam.targetTexture = null;
+                        RenderTexture.active = rt;
+                        pSheet.ReadPixels(new Rect(0, 0, w, h), i * w, (2 - v) * h);
+                        RenderTexture.active = null;
+                    }
+                }
+                pSheet.Apply();
+                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_propulsion_{tag}.jpg"), pSheet.EncodeToJPG(92));
+                UnityEngine.Object.Destroy(pSheet);
+            }
+            UnityEngine.Object.Destroy(rt);
         }
     }
 }

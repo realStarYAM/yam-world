@@ -476,6 +476,7 @@ namespace Yam
             var dir = new Vector3(Mathf.Sin(_yaw) * Mathf.Cos(_tilt), Mathf.Sin(_tilt), Mathf.Cos(_yaw) * Mathf.Cos(_tilt));
             _c.Look(new Vector3(0, focus, 0) + dir * dist, new Vector3(0, focus, 0));
             Avatar.GazeAt = Rep.V(_c.Cam.transform.position);
+            if (_stool != null) _stool.gameObject.SetActive(Avatar.Pose == "sit" && !Avatar.Rolling);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Yam
         static readonly int[] None = new int[0];
 
         class Os { public int Bone, Up; public Vector3 Axis, Tail, Before; public float Len, Radius, Stiff, Gravity, Drag; public Vector3 Dir; }
-        class Corde { public List<Os> List = new List<Os>(); public int[] Hits; public bool Back, Loose, Queue; } // Loose : mèche dont l'attache flotte plus bas que la tête
+        class Corde { public List<Os> List = new List<Os>(); public int[] Hits; public bool Back, Loose, Queue, Skirt; } // Loose : mèche dont l'attache flotte plus bas que la tête
 
         readonly Corps _body;
         readonly List<Corde> _ropes = new List<Corde>();
@@ -90,6 +90,8 @@ namespace Yam
                 c.List.Add(new Os { Bone = bones[i], Up = _body.Up[bones[i]], Axis = to.normalized, Len = to.magnitude, Radius = j.Radius, Stiff = j.Stiffness, Gravity = j.Gravity, Drag = j.Drag, Dir = j.Dir.sqrMagnitude > 1e-6f ? _body.Turn * j.Dir.normalized : Vector3.down });
             }
             if (c.List.Count == 0) return;
+            var rootName = _body.BoneName(bones[0]).ToLowerInvariant();
+            c.Skirt = rootName.Contains("skirt") || rootName.Contains("coat") || rootName.Contains("dress") || rootName.Contains("cloak") || rootName.Contains("robe");
             _ropes.Add(c);
             // Cheveux de l'arrière de la tête : les seuls à rencontrer le dossier d'un fauteuil.
             int hips = _body.Index("Hips");
@@ -229,7 +231,10 @@ namespace Yam
                     if (_fresh) o.Tail = o.Before = head + q * o.Axis * len;
                     else
                     {
-                        var next = o.Tail + (o.Tail - o.Before) * (Mathf.Pow(1 - o.Drag, h * 60) * keep) + q * o.Axis * (o.Stiff * push) + o.Dir * (o.Gravity * push);
+                        float drag = _back != null && c.Skirt ? Mathf.Max(o.Drag, 0.25f) : o.Drag;
+                        float grav = _back != null && c.Skirt ? Mathf.Max(o.Gravity, 0.45f) : o.Gravity;
+                        var gdir = o.Gravity > 0.01f ? o.Dir : Vector3.down;
+                        var next = o.Tail + (o.Tail - o.Before) * (Mathf.Pow(1 - drag, h * 60) * keep) + q * o.Axis * (o.Stiff * push) + gdir * (grav * push);
                         next = head + (next - head).normalized * len;
                         float r = o.Radius * unit;
                         foreach (int n0 in squeezed ? None : c.Hits)
@@ -241,6 +246,13 @@ namespace Yam
                             var d = next - near;
                             float gap = w.r + r;
                             if (d.sqrMagnitude < gap * gap && d.sqrMagnitude > 1e-12f) next = head + (near + d.normalized * gap - head).normalized * len;
+                        }
+                        // Assis, un pan de jupe/manteau ne se retourne jamais vers les épaules.
+                        if (_back != null && c.Skirt && next.y > head.y + len * 0.12f)
+                        {
+                            var flat = next - head;
+                            flat.y = len * 0.12f;
+                            if (flat.sqrMagnitude > 1e-8f) next = head + flat.normalized * len;
                         }
                         bool held = false;
                         if (_back != null && c.Back)
