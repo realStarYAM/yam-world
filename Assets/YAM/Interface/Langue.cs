@@ -274,14 +274,29 @@ namespace Yam
         public static Task Load(string id)
         {
             if (Coming.TryGetValue(id, out var t) && !(t.IsCompleted && !Ready.Contains(id))) return t;
-            return Coming[id] = Bring(id);
+            return Coming[id] = Try(id);
         }
+
+        /// Une police qui manque ne doit pas échouer sans un mot.
+        static async Task Try(string id)
+        {
+            try { await Bring(id); }
+            catch (Exception e) { Debug.LogException(e); }
+        }
+
+        /// Le moteur de texte d'Unity 6000.7 ne lit les polices de secours qu'une fois, à la création de la police principale.
+        /// Sa fonction de mise à jour n'est pas publique ; link.xml la garde dans les versions compilées.
+        static readonly System.Reflection.MethodInfo Relink = typeof(FontAsset).GetMethod("UpdateFallbacks", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+        public static bool Linked => Relink != null;
+        /// Faux si une police reçue ne peut pas être dessinée : le texte serait vide ou en losanges.
+        public static bool Drawable => Linked && Ui.Font()?.fallbackFontAssetTable is List<FontAsset> l && l.Count == Ready.Count && l.All(f => f != null && f.sourceFontFile != null);
 
         static async Task Bring(string id)
         {
             var path = Path.Combine(Catalogue.Root, "polices", id == "ar" ? "NotoSansArabic.ttf" : "NotoSansJP.otf");
             if (!await Fichiers.Need(path) || !File.Exists(path)) return;
-            var f = FontAsset.CreateFontAsset(path, 0, id == "ja" ? 48 : 56, 6, GlyphRenderMode.SDFAA, 1024, 1024);
+            // Le moteur de texte demande un objet Font, pas seulement un chemin.
+            var f = FontAsset.CreateFontAsset(new Font(path), id == "ja" ? 48 : 56, 6, GlyphRenderMode.SDFAA, 1024, 1024);
             if (f == null) { Debug.LogWarning("YAM police illisible : " + id); return; }
             f.name = "Police " + id;
             f.isMultiAtlasTexturesEnabled = true;
@@ -292,6 +307,8 @@ namespace Yam
             {
                 main.fallbackFontAssetTable ??= new List<FontAsset>();
                 main.fallbackFontAssetTable.Add(f);
+                if (Linked) Relink.Invoke(main, null);
+                else Debug.LogWarning("YAM polices : mise à jour impossible");
             }
             Ready.Add(id);
             // Les textes déjà à l'écran sont redessinés avec elle.

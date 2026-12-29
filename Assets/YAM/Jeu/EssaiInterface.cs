@@ -221,7 +221,7 @@ namespace Yam
             _check(P.S("name") == "", "pseudo vide refusé");
             yield return Click("Cheveux");
             yield return Click(H.Window.Query<Button>().Where(b => b.userData is string s && s.StartsWith("hair_")).ToList()[3], "coiffure");
-            yield return Click("Fauteuil");
+            yield return Click("Fauteuil roulant");
             yield return Click(H.Window.Query<Button>().Where(b => b.userData as string == "chair_ville").First(), "fauteuil");
             yield return Click("Tenue au hasard");
             yield return Write(H.Window.Q<TextField>(), "Zouk");

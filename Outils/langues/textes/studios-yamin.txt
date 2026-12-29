@@ -438,3 +438,4 @@ RGB personnalisé|Custom RGB|RGB personalizado|RGB personalizzato|RGB مخصص|R
 Coupe les mouvements du décor et des thèmes, et les transitions.|Turns off scenery and theme movement, and transitions.|Quita los movimientos del decorado y de los temas, y las transiciones.|Disattiva i movimenti di scenario e temi, e le transizioni.|يوقف حركة المشاهد والمظاهر والانتقالات.|背景とテーマの動き、切り替えを止めます。
 Arc-en-ciel|Rainbow|Arcoíris|Arcobaleno|قوس قزح|虹色
 Les contours changent lentement de couleur. Désactivé, vous choisissez la vôtre.|The outlines slowly change colour. When off, you choose your own.|Los contornos cambian de color lentamente. Si se desactiva, eliges el tuyo.|I contorni cambiano colore lentamente. Se disattivato, scegli il tuo.|تغيّر الحواف لونها ببطء. عند الإيقاف تختار لونك.|ふちの色がゆっくり変わります。オフにすると好きな色を選べます。
+Fauteuil roulant|Wheelchair|Silla de ruedas|Carrozzina|كرسي متحرك|車いす

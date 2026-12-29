@@ -16,6 +16,8 @@
 ### Corrigé
 
 - Après un changement de langue, des textes arabes ou japonais pouvaient rester vides.
+- Dans le navigateur, l'arabe et le japonais s'affichaient en losanges. Corrigé le jour de la mise en ligne.
+- L'onglet du fauteuil roulant était traduit comme un meuble.
 
 ### Retiré
 

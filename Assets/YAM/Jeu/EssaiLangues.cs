@@ -55,6 +55,7 @@ namespace Yam
                 File.WriteAllLines(Path.Combine(Options.Get("essai"), "restes.txt"), Langue.Missing.OrderBy(t => t).Select(t => t.Replace("\n", "\\n")));
                 Debug.Log($"YAM langue {id} : {seen} pages, {Langue.Missing.Count} texte(s) sans traduction");
                 _check(Ui.Font().HasCharacter(id == "ar" ? 'م' : id == "ja" ? '友' : 'é', true, true), "caractères de la langue " + id);
+                _check(Polices.Drawable && (id != "ar" && id != "ja" || Polices.Ready.Contains(id)), "polices de secours reliées au moteur de texte");
             }
             // Un pseudonyme ou un message garde sa forme, même s'il ressemble à un mot du jeu.
             _check(Langue.T("Bienvenue, " + Langue.Brut("Boutique")).Contains("Boutique") && Langue.T(Langue.Brut("Fermer")) == "Fermer", "texte d'une personne jamais traduit");

@@ -17,7 +17,7 @@ namespace Yam
         static readonly string[] Nick = { "Mangue", "Colibri", "Papaye", "Lagon", "Tamarin", "Gingembre", "Luciole", "Pirogue", "Cannelle", "Corail", "Baobab", "Mousson" };
         static readonly (string name, string[] slots)[] Sections = {
             ("Avatar", new[] { "base" }), ("Matériaux", new string[0]), ("Cheveux", new[] { "hair" }), ("Vêtements", new[] { "top", "jacket", "bottom", "legs", "shoes" }),
-            ("Accessoires", new[] { "head", "face", "neck", "back" }), ("Fauteuil", new[] { "chair" }), ("Mes tenues", new string[0]), ("Importer", new string[0]) };
+            ("Accessoires", new[] { "head", "face", "neck", "back" }), ("Fauteuil roulant", new[] { "chair" }), ("Mes tenues", new string[0]), ("Importer", new string[0]) };
         static readonly Dictionary<string, string> SlotNames = new Dictionary<string, string> { ["top"] = "Haut", ["jacket"] = "Veste", ["bottom"] = "Bas", ["legs"] = "Jambes", ["shoes"] = "Chaussures", ["head"] = "Tête", ["face"] = "Visage", ["neck"] = "Cou", ["back"] = "Dos" };
         static readonly (string key, string name)[] ChairParts = { ("chair_color", "Cadre"), ("chair_seat", "Assise"), ("chair_wheels", "Roues"), ("chair_light", "Lumières"), ("chair_glow", "Animation des lumières") };
         static readonly (string key, string name, float low, float high)[] Gear = { ("s", "Taille", 0.1f, 5), ("x", "Gauche, droite", -0.6f, 0.6f), ("y", "Hauteur", -0.6f, 0.6f), ("z", "Avant, arrière", -0.6f, 0.6f), ("ry", "Rotation", -180, 180), ("rx", "Inclinaison", -180, 180) };
@@ -152,7 +152,7 @@ namespace Yam
             return Target == "" ? all : all.Where(s => _survey?.Slots.Contains(s) == true).ToArray();
         }
 
-        bool Offered(string n) => n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Fauteuil" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
+        bool Offered(string n) => n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Fauteuil roulant" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
 
         public void ShowSection(string name, string slot = "")
         {

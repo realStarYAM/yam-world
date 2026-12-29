@@ -1,0 +1,8 @@
+<linker>
+  <!-- Polices de secours reçues pendant le jeu : voir Polices.Relink dans Langue.cs. -->
+  <assembly fullname="UnityEngine.TextCoreTextEngineModule">
+    <type fullname="UnityEngine.TextCore.Text.FontAsset">
+      <method name="UpdateFallbacks" />
+    </type>
+  </assembly>
+</linker>
