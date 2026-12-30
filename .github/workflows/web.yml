@@ -1,0 +1,39 @@
+name: YAM World Web
+
+on:
+  push:
+    branches: [web-site] # le site compilé ; main ne contient que le code
+  workflow_dispatch: # republie le dernier site envoyé
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    name: Vérifier et publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: web-site
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Vérifier les tailles et le contenu
+        run: node Outils/web/controler.mjs
+      - name: Essayer le serveur
+        run: node --test --test-timeout=15000 --test-force-exit web/serveur/essais/*.test.mjs
+      - name: Vérifier la configuration de Wrangler
+        run: node Outils/web/deployer.mjs --essai
+      - name: Publier chez Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADRESSE: ${{ vars.ADRESSE_WEB }}
+        run: node Outils/web/deployer.mjs

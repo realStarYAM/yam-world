@@ -1,0 +1,674 @@
+{
+ "YVIP": {
+  "plans": [
+   {
+    "days": 1,
+    "price": 40
+   },
+   {
+    "days": 7,
+    "price": 200
+   },
+   {
+    "days": 30,
+    "price": 600
+   },
+   {
+    "days": 90,
+    "price": 1500
+   },
+   {
+    "days": 365,
+    "price": 4800
+   }
+  ],
+  "max_days": 1100,
+  "themes": [
+   {
+    "id": "or_verre",
+    "name": "Liquid Glass Or"
+   },
+   {
+    "id": "rgb_or",
+    "name": "RGB Or"
+   }
+  ],
+  "bubbles": [
+   {
+    "id": "or",
+    "name": "Or",
+    "a": "f6d67c",
+    "b": "c98f2a",
+    "ink": "3a2405"
+   },
+   {
+    "id": "nuit",
+    "name": "Nuit",
+    "a": "33406f",
+    "b": "1c1f47",
+    "ink": "ffffff"
+   },
+   {
+    "id": "corail",
+    "name": "Corail",
+    "a": "ffb59a",
+    "b": "f07f63",
+    "ink": "40140a"
+   },
+   {
+    "id": "menthe",
+    "name": "Menthe",
+    "a": "c6f2e2",
+    "b": "7fd0b4",
+    "ink": "0c3a2d"
+   },
+   {
+    "id": "galaxie",
+    "name": "Galaxie",
+    "a": "6a3fa8",
+    "b": "3a1f6e",
+    "ink": "ffffff"
+   }
+  ],
+  "cards": [
+   {
+    "id": "or",
+    "name": "Or",
+    "a": "fff2cc",
+    "b": "e2b95a",
+    "ink": "3a2405"
+   },
+   {
+    "id": "aurore",
+    "name": "Aurore",
+    "a": "ffd9c7",
+    "b": "e7a3c4",
+    "ink": "3d1430"
+   },
+   {
+    "id": "jardin",
+    "name": "Jardin",
+    "a": "e4f5c8",
+    "b": "9dcc7e",
+    "ink": "16330d"
+   },
+   {
+    "id": "lagon",
+    "name": "Lagon",
+    "a": "d2f4f5",
+    "b": "7cc7d6",
+    "ink": "08323c"
+   },
+   {
+    "id": "nuit",
+    "name": "Nuit",
+    "a": "33406f",
+    "b": "1c1f47",
+    "ink": "ffffff"
+   }
+  ]
+ },
+ "CALENDAR": {
+  "month": "Calendrier du mois",
+  "paths": [
+   {
+    "id": "yams",
+    "name": "Parcours YAMS",
+    "about": "Surtout des YAMS.",
+    "gifts": [
+     {
+      "coins": 5
+     },
+     {
+      "coins": 5
+     },
+     {
+      "coins": 10
+     },
+     {
+      "coins": 5
+     },
+     {
+      "coins": 10
+     },
+     {
+      "coins": 5
+     },
+     {
+      "coins": 20
+     }
+    ]
+   },
+   {
+    "id": "iams",
+    "name": "Parcours IAMS",
+    "about": "Surtout des IAMS.",
+    "gifts": [
+     {
+      "iams": 50
+     },
+     {
+      "iams": 50
+     },
+     {
+      "iams": 80
+     },
+     {
+      "iams": 50
+     },
+     {
+      "iams": 80
+     },
+     {
+      "iams": 50
+     },
+     {
+      "iams": 150
+     }
+    ]
+   },
+   {
+    "id": "style",
+    "name": "Parcours Déco et style",
+    "about": "Meubles, accessoires et quelques IAMS.",
+    "gifts": [
+     {
+      "iams": 40
+     },
+     {
+      "item": "barriere"
+     },
+     {
+      "iams": 40
+     },
+     {
+      "item": "chaise"
+     },
+     {
+      "coins": 5
+     },
+     {
+      "item": "legs_bas"
+     },
+     {
+      "item": "plante"
+     }
+    ]
+   }
+  ],
+  "vip": [
+   {
+    "coins": 10
+   },
+   {
+    "iams": 100
+   },
+   {
+    "coins": 10
+   },
+   {
+    "iams": 100
+   },
+   {
+    "coins": 15
+   },
+   {
+    "iams": 150
+   },
+   {
+    "item": "table"
+   }
+  ],
+  "seasons": [
+   {
+    "id": "hiver",
+    "name": "Calendrier d’hiver",
+    "about": "Lanternes, givre et chocolat chaud au potager.",
+    "color": "8fc6e8",
+    "days": 14,
+    "dates": [
+     "2026-12-21",
+     "2027-12-21",
+     "2028-12-21",
+     "2029-12-21",
+     "2030-12-21",
+     "2031-12-21"
+    ],
+    "gift": {
+     "item": "fete_lanterne"
+    },
+    "vip": {
+     "item": "fete_givre"
+    }
+   },
+   {
+    "id": "printemps",
+    "name": "Calendrier de printemps",
+    "about": "Les ignames fleurissent.",
+    "color": "9dcc7e",
+    "days": 14,
+    "dates": [
+     "2026-03-20",
+     "2027-03-20",
+     "2028-03-20",
+     "2029-03-20",
+     "2030-03-20",
+     "2031-03-20"
+    ],
+    "gift": {
+     "item": "fete_arche"
+    },
+    "vip": {
+     "item": "head_fleurs"
+    }
+   },
+   {
+    "id": "ete",
+    "name": "Calendrier d’été",
+    "about": "Soleil, ombre et grandes récoltes.",
+    "color": "f3c13f",
+    "days": 14,
+    "dates": [
+     "2026-06-21",
+     "2027-06-21",
+     "2028-06-21",
+     "2029-06-21",
+     "2030-06-21",
+     "2031-06-21"
+    ],
+    "gift": {
+     "item": "fete_parasol"
+    },
+    "vip": {
+     "item": "palmier"
+    }
+   },
+   {
+    "id": "halloween",
+    "name": "Calendrier d’Halloween",
+    "about": "Des courges qui sourient, rien qui fait peur.",
+    "color": "e88a3a",
+    "days": 12,
+    "dates": [
+     "2026-10-20",
+     "2027-10-20",
+     "2028-10-20",
+     "2029-10-20",
+     "2030-10-20",
+     "2031-10-20"
+    ],
+    "gift": {
+     "item": "fete_courge"
+    },
+    "vip": {
+     "item": "nuit_sweat"
+    }
+   },
+   {
+    "id": "ramadan",
+    "name": "Calendrier de Ramadan",
+    "about": "Trente soirs de lanternes et d’étoiles.",
+    "color": "4f7fb8",
+    "days": 30,
+    "dates": [
+     "2026-02-18",
+     "2027-02-08",
+     "2028-01-28",
+     "2029-01-16",
+     "2030-01-06"
+    ],
+    "gift": {
+     "item": "fete_etoiles"
+    },
+    "vip": {
+     "item": "tapis_rond"
+    }
+   },
+   {
+    "id": "aid",
+    "name": "Calendrier de l’Aïd",
+    "about": "Douceurs à partager entre amis.",
+    "color": "3fae9a",
+    "days": 4,
+    "dates": [
+     "2026-03-20",
+     "2027-03-10",
+     "2028-02-27",
+     "2029-02-15",
+     "2030-02-05"
+    ],
+    "gift": {
+     "item": "fete_douceurs"
+    },
+    "vip": {
+     "item": "table_fete"
+    }
+   },
+   {
+    "id": "anniversaire",
+    "name": "Anniversaire de YAM World",
+    "about": "Le potager souffle ses bougies.",
+    "color": "d98ab8",
+    "days": 7,
+    "dates": [
+     "2027-12-26",
+     "2028-12-26",
+     "2029-12-26",
+     "2030-12-26",
+     "2031-12-26"
+    ],
+    "gift": {
+     "item": "fete_gateau"
+    },
+    "vip": {
+     "item": "fete_chapeau"
+    }
+   }
+  ]
+ },
+ "WHEEL": {
+  "name": "YAM Wheel",
+  "prizes": [
+   {
+    "coins": 5,
+    "weight": 22
+   },
+   {
+    "iams": 50,
+    "weight": 22
+   },
+   {
+    "coins": 10,
+    "weight": 15
+   },
+   {
+    "iams": 100,
+    "weight": 14
+   },
+   {
+    "coins": 20,
+    "weight": 9
+   },
+   {
+    "iams": 200,
+    "weight": 7
+   },
+   {
+    "item": "plante",
+    "weight": 5
+   },
+   {
+    "item": "head_beret",
+    "else": 30,
+    "weight": 3
+   },
+   {
+    "coins": 50,
+    "weight": 2
+   },
+   {
+    "vip": 1,
+    "weight": 1
+   }
+  ],
+  "bonus": {
+   "name": "Week-end doré",
+   "about": "Le samedi et le dimanche, les YAMS et les IAMS de la roue sont doublés.",
+   "days": [
+    6,
+    0
+   ],
+   "times": 2
+  }
+ },
+ "MISSIONS": {
+  "promenade": {
+   "name": "Promenade de Yamou",
+   "about": "Promenez Yamou, la petite boule de feuilles du potager : 60 cases à pied ou en fauteuil.",
+   "kind": "walk",
+   "need": 60,
+   "time": 300,
+   "icon": "paw",
+   "pet": true,
+   "coins": 8,
+   "iams": 60
+  },
+  "photo": {
+   "name": "Reporter du potager",
+   "about": "Prenez une photo avec YAM Camera dans un lieu où un événement est en cours.",
+   "kind": "photo",
+   "need": 1,
+   "time": 300,
+   "icon": "photo",
+   "coins": 10
+  },
+  "jeux": {
+   "name": "Tournée des mini-jeux",
+   "about": "Terminez trois mini-jeux avec au moins un point.",
+   "kind": "game",
+   "need": 3,
+   "time": 600,
+   "icon": "games",
+   "coins": 5,
+   "iams": 100
+  },
+  "recolte": {
+   "name": "Grande récolte",
+   "about": "Récoltez 60 ignames en jouant à Récolte express.",
+   "kind": "harvest",
+   "need": 60,
+   "time": 900,
+   "icon": "yam",
+   "iams": 150
+  },
+  "fete": {
+   "name": "Fête à la maison",
+   "about": "Posez un juke-box ou un piano chez vous, ouvrez votre maison et dansez-y trois minutes.",
+   "kind": "party",
+   "need": 180,
+   "time": 900,
+   "icon": "music",
+   "coins": 10,
+   "iams": 80
+  },
+  "tenue": {
+   "name": "Styliste du jour",
+   "about": "Créez une tenue : changez au moins quatre éléments de votre apparence.",
+   "kind": "look",
+   "need": 4,
+   "time": 300,
+   "icon": "shirt",
+   "iams": 80
+  },
+  "aide": {
+   "name": "Bonjour, voisins !",
+   "about": "Saluez les habitants sur la place, au café, au jardin et en ville.",
+   "kind": "greet",
+   "need": 4,
+   "rooms": [
+    "plaza",
+    "cafe",
+    "garden",
+    "city"
+   ],
+   "time": 600,
+   "icon": "friends",
+   "coins": 10
+  },
+  "expedition": {
+   "name": "Tour du monde des ignames",
+   "about": "Visitez quatre lieux différents. La récompense arrive au bout de quatre heures.",
+   "kind": "visit",
+   "need": 4,
+   "time": 14400,
+   "icon": "map",
+   "coins": 15,
+   "iams": 150
+  },
+  "veille": {
+   "name": "Veille du potager",
+   "about": "Récoltez 30 ignames, puis laissez pousser pendant huit heures.",
+   "kind": "harvest",
+   "need": 30,
+   "time": 28800,
+   "icon": "yam",
+   "coins": 20
+  },
+  "gala": {
+   "name": "Soirée de gala",
+   "about": "Dansez cinq minutes, où vous voulez.",
+   "kind": "dance",
+   "need": 300,
+   "time": 3600,
+   "icon": "star",
+   "coins": 20,
+   "vip": true
+  },
+  "tresor": {
+   "name": "Sentier doré",
+   "about": "Parcourez 150 cases avec Yamou.",
+   "kind": "walk",
+   "need": 150,
+   "time": 14400,
+   "icon": "paw",
+   "pet": true,
+   "coins": 25,
+   "iams": 200,
+   "vip": true
+  }
+ },
+ "MISSIONS_AT_ONCE": 3,
+ "LANDS": {
+  "extension": {
+   "name": "Agrandissement de la maison",
+   "about": "Votre maison peut aller jusqu’à 12 cases sur 12.",
+   "price": 300,
+   "max": 12
+  },
+  "terrain_studio": {
+   "name": "Terrain Studio",
+   "about": "Un petit lieu de 8 cases sur 8.",
+   "price": 200,
+   "max": 8,
+   "start": [
+    7,
+    7
+   ]
+  },
+  "terrain_jardin": {
+   "name": "Terrain Jardin",
+   "about": "Un lieu en plein air, jusqu’à 12 cases sur 12.",
+   "price": 350,
+   "max": 12,
+   "start": [
+    10,
+    10
+   ],
+   "outdoor": true
+  },
+  "terrain_villa": {
+   "name": "Terrain Villa",
+   "about": "Une grande maison, jusqu’à 14 cases sur 14.",
+   "price": 600,
+   "max": 14,
+   "start": [
+    11,
+    11
+   ]
+  },
+  "terrain_domaine": {
+   "name": "Domaine en plein air",
+   "about": "Un grand parc, jusqu’à 16 cases sur 16.",
+   "price": 900,
+   "max": 16,
+   "start": [
+    14,
+    14
+   ],
+   "outdoor": true
+  }
+ },
+ "LOTS_MAX": 6,
+ "HOME_MIN": 6,
+ "PLACE_KINDS": {
+  "maison": "Maison",
+  "jardin": "Jardin",
+  "fete": "Fête",
+  "jeu": "Jeux",
+  "galerie": "Galerie",
+  "cafe": "Café"
+ },
+ "PLACE_NAMES": [
+  "Mon petit coin",
+  "Le potager",
+  "Chez les amis",
+  "La grande salle",
+  "Le salon des ignames",
+  "Le jardin secret",
+  "La piste de danse",
+  "Le café du coin"
+ ],
+ "EVENT_ROOMS": {
+  "gold": [
+   "plaza",
+   "garden",
+   "city"
+  ],
+  "dance": [
+   "cafe"
+  ],
+  "double": [
+   "plaza",
+   "garden",
+   "city",
+   "cafe"
+  ]
+ },
+ "CONTEST": {
+  "name": "Concours de lieux",
+  "themes": [
+   "Le plus beau jardin",
+   "Une fête réussie",
+   "Un salon douillet",
+   "Une galerie étonnante",
+   "Un café accueillant",
+   "Couleurs du potager"
+  ],
+  "min_items": 8,
+  "reward": 30,
+  "votes": 3
+ },
+ "LINKS": {
+  "meilleur": {
+   "name": "Meilleur ami ou meilleure amie",
+   "icon": "star",
+   "max": 3
+  },
+  "vie": {
+   "name": "Amitié pour la vie",
+   "icon": "heart",
+   "max": 5
+  },
+  "coeur": {
+   "name": "Frère ou sœur de cœur",
+   "icon": "support",
+   "max": 8
+  },
+  "jumeau": {
+   "name": "Jumeau ou jumelle",
+   "icon": "friends",
+   "max": 1
+  },
+  "famille": {
+   "name": "Famille virtuelle",
+   "icon": "home",
+   "max": 12
+  },
+  "couple": {
+   "name": "Couple virtuel",
+   "icon": "heart",
+   "max": 1,
+   "adult": true
+  }
+ }
+}

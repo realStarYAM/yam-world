@@ -1,0 +1,22 @@
+-- YAMIN, le réseau social de YAM World. Les images sont dans un objet durable à part : elles ne peuvent pas remplir cette base.
+CREATE TABLE IF NOT EXISTS yamin (compte TEXT PRIMARY KEY, nom TEXT NOT NULL, cherche TEXT NOT NULL, visage TEXT NOT NULL, points INTEGER NOT NULL DEFAULT 0, guide INTEGER NOT NULL DEFAULT 1, bio TEXT NOT NULL DEFAULT '', banniere INTEGER NOT NULL DEFAULT 0, statut TEXT NOT NULL DEFAULT 'en_ligne', trouvable INTEGER NOT NULL DEFAULT 1, demandes INTEGER NOT NULL DEFAULT 1, rejoindre INTEGER NOT NULL DEFAULT 1, profil TEXT NOT NULL DEFAULT 'tous') WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS yamin_cherche ON yamin (cherche);
+CREATE TABLE IF NOT EXISTS yamin_amis (compte TEXT NOT NULL, ami TEXT NOT NULL, proche INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL, PRIMARY KEY (compte, ami)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS yamin_demandes (de TEXT NOT NULL, vers TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (vers, de)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS yamin_demandes_de ON yamin_demandes (de);
+CREATE TABLE IF NOT EXISTS yamin_blocages (compte TEXT NOT NULL, autre TEXT NOT NULL, PRIMARY KEY (compte, autre)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS yamin_photos (id TEXT PRIMARY KEY, compte TEXT NOT NULL, album TEXT NOT NULL DEFAULT '', lieu TEXT NOT NULL, gens TEXT NOT NULL, large INTEGER NOT NULL, haut INTEGER NOT NULL, taille INTEGER NOT NULL, empreinte TEXT NOT NULL, t INTEGER NOT NULL) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS yamin_photos_compte ON yamin_photos (compte, t);
+CREATE TABLE IF NOT EXISTS yamin_publications (id INTEGER PRIMARY KEY AUTOINCREMENT, compte TEXT NOT NULL, texte TEXT NOT NULL, photo TEXT NOT NULL DEFAULT '', partage INTEGER NOT NULL DEFAULT 0, visible TEXT NOT NULL DEFAULT 'tous', officiel INTEGER NOT NULL DEFAULT 0, cache INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS yamin_publications_compte ON yamin_publications (compte, id);
+CREATE INDEX IF NOT EXISTS yamin_publications_photo ON yamin_publications (photo) WHERE photo <> '';
+CREATE INDEX IF NOT EXISTS yamin_publications_partage ON yamin_publications (partage) WHERE partage > 0;
+CREATE TABLE IF NOT EXISTS yamin_commentaires (id INTEGER PRIMARY KEY AUTOINCREMENT, publication INTEGER NOT NULL, compte TEXT NOT NULL, texte TEXT NOT NULL, cache INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS yamin_commentaires_publication ON yamin_commentaires (publication, id);
+CREATE TABLE IF NOT EXISTS yamin_reactions (publication INTEGER NOT NULL, compte TEXT NOT NULL, genre TEXT NOT NULL, PRIMARY KEY (publication, compte)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS yamin_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, paire TEXT NOT NULL, de TEXT NOT NULL, vers TEXT NOT NULL, texte TEXT NOT NULL, lu INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS yamin_messages_paire ON yamin_messages (paire, id);
+CREATE INDEX IF NOT EXISTS yamin_messages_vers ON yamin_messages (vers, lu);
+CREATE TABLE IF NOT EXISTS yamin_avis (id INTEGER PRIMARY KEY AUTOINCREMENT, compte TEXT NOT NULL, genre TEXT NOT NULL, de TEXT NOT NULL, cible INTEGER NOT NULL DEFAULT 0, lu INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS yamin_avis_compte ON yamin_avis (compte, id);
+CREATE TABLE IF NOT EXISTS yamin_alertes (genre TEXT NOT NULL, cible TEXT NOT NULL, par TEXT NOT NULL, PRIMARY KEY (genre, cible, par)) WITHOUT ROWID;

@@ -1,0 +1,9 @@
+{
+  "name": "yam-world-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-timeout=15000 essais/",
+    "local": "node ../../Outils/web/local.mjs"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  // YAM World sur Cloudflare Workers, offre gratuite. Aucun secret ici : ils se saisissent dans Cloudflare.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "yam-world",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../Builds/Web/site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Seuls ces chemins comptent dans les 100 000 demandes par jour. Page, icônes et musiques sont servies sans compter.
+    "run_worker_first": ["/api/*", "/jeu/*", "/donnees/*", "!/donnees/musique/*", "!/donnees/liste.json"]
+  },
+  "durable_objects": { "bindings": [{ "name": "MONDE", "class_name": "Monde" }, { "name": "PHOTOS", "class_name": "Photos" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Monde", "Photos"] }],
+  // Le numéro de la base est ajouté au déploiement par Outils/web/deployer.mjs, qui la crée la première fois.
+  "d1_databases": [{ "binding": "DB", "database_name": "yam-world", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Les adresses demandées ne sont pas notées : celle du retour de VRoid Hub contient un code. Les erreurs du programme le restent.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
