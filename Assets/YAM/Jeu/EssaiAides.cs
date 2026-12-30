@@ -62,6 +62,7 @@ namespace Yam
         /// `part` : _objets, _fauteuils, _vroid, _grosplan ou _jeu ; vide pour tout.
         IEnumerator Aids(string part)
         {
+            yield return Until(() => W != null && W.Me != null && W.Me.Avatar.Ready, "ville chargée", 40);
             if (part == "_vroid") { yield return AidsVroid(); yield break; }
             if (part == "_grosplan") { yield return AidsCloseUp(); yield break; }
             Personne a = Extra("essai a"), b = Extra("essai b");
@@ -500,7 +501,31 @@ namespace Yam
             Reglages.Put("model", "");
         }
 
-        /// Gros plans des mains, accoudoirs et mains courantes à l'arrêt et pendant la propulsion (YAM + VRoid).
+        /// Distance entre un point et la première surface du modèle juste en dessous (99 : rien dessous).
+        static float Below(GameObject root, Vector3 at)
+        {
+            float best = 99;
+            foreach (var f in root.GetComponentsInChildren<MeshFilter>())
+            {
+                var m = f.sharedMesh;
+                if (m == null || !m.isReadable || !f.GetComponent<Renderer>().bounds.Contains(new Vector3(at.x, f.GetComponent<Renderer>().bounds.center.y, at.z))) continue;
+                var v = m.vertices.Select(p => f.transform.TransformPoint(p)).ToArray();
+                var t = m.triangles;
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                    float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+                    if (Mathf.Abs(d) < 1e-10f) continue;
+                    float u = ((b.z - c.z) * (at.x - c.x) + (c.x - b.x) * (at.z - c.z)) / d, w = ((c.z - a.z) * (at.x - c.x) + (a.x - c.x) * (at.z - c.z)) / d;
+                    if (u < 0 || w < 0 || u + w > 1) continue;
+                    float gap = at.y - (u * a.y + w * b.y + (1 - u - w) * c.y);
+                    if (gap > -0.02f) best = Mathf.Min(best, gap);
+                }
+            }
+            return best;
+        }
+
+        /// Gros plans des 9 fauteuils, mains/accoudoirs/mains courantes/joysticks, aides à la marche, appareils auditifs et assistance (YAM, naya.vrm VRM 1.0, sol.vrm VRM 0.x).
         IEnumerator AidsCloseUp()
         {
             _ = Partie.Act("travel", new Obj { ["room"] = "garden" }, true);
@@ -511,17 +536,43 @@ namespace Yam
             foreach (var f in W.Place.Furniture.Values) f.gameObject.SetActive(false);
             var mid = Rep.Tile(new Vector2Int(8, 8));
             var cam = W.Rig.Cam;
-            cam.fieldOfView = 22;
+            cam.fieldOfView = 24;
             cam.nearClipPlane = 0.05f;
-            const int w = 440, h = 440;
+            const int w = 420, h = 420;
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             var o = new GameObject("GrosPlan") { layer = Couche.Person };
             o.transform.position = mid;
             var a = o.AddComponent<Avatar3D>();
+            var helperO = new GameObject("Accompagnateur") { layer = Couche.Person };
+            helperO.transform.position = mid + Rep.V(0, 0, -0.7f);
+            var helper = helperO.AddComponent<Avatar3D>();
+            helper.SetLook(Catalogue.DefaultLook().With("base", "base_ren"));
+            helperO.SetActive(false);
 
-            var armChairs = new[] { "chair_ville", "chair_electrique", "chair_rouge", "chair_q4", "chair_cloud", "chair_ichair" };
+            var allChairs = new[] { "chair_ville", "chair_sport", "chair_royal", "chair_cloud", "chair_ichair", "chair_electrique", "chair_rouge", "chair_q4", "chair_epilot" };
             var manChairs = new[] { "chair_ville", "chair_sport", "chair_royal", "chair_cloud", "chair_ichair" };
-            foreach (var (tag, file) in new[] { ("yam", ""), ("naya", Path.Combine(Catalogue.Root, "avatars", "naya.vrm")) })
+            var aids = new[] { "aid_bequilles", "aid_deambulateur", "aid_canne", "aid_canne_blanche" };
+            var models = new[]
+            {
+                ("yam", ""),
+                ("naya", Path.Combine(Catalogue.Root, "avatars", "naya.vrm")),
+                ("sol", Path.Combine(Catalogue.Root, "avatars", "sol.vrm")),
+            };
+
+            IEnumerator Capture(Texture2D sheet, int col, int row, int rows, Vector3 eye, Vector3 lookAt)
+            {
+                yield return new WaitForEndOfFrame();
+                cam.transform.position = eye;
+                cam.transform.LookAt(lookAt);
+                cam.targetTexture = rt;
+                cam.Render();
+                cam.targetTexture = null;
+                RenderTexture.active = rt;
+                sheet.ReadPixels(new Rect(0, 0, w, h), col * w, (rows - 1 - row) * h);
+                RenderTexture.active = null;
+            }
+
+            foreach (var (tag, file) in models)
             {
                 if (file != "")
                 {
@@ -529,48 +580,43 @@ namespace Yam
                     while (!load.IsCompleted) yield return null;
                     _check(load.Result == "", $"grosplan {tag} chargé");
                 }
-                var sheet = new Texture2D(w * armChairs.Length, h * 3, TextureFormat.RGB24, false);
-                for (int i = 0; i < armChairs.Length; i++)
+
+                // 1) Les 9 fauteuils à l'arrêt : gros plan accoudoir/commande, face, profil, dos.
+                var sheet = new Texture2D(w * allChairs.Length, h * 4, TextureFormat.RGB24, false);
+                for (int i = 0; i < allChairs.Length; i++)
                 {
                     a.Speed = 0;
-                    a.SetLook(Catalogue.DefaultLook().With("chair", armChairs[i]).With("chair_color", 2 + i));
+                    a.Face(0, true);
+                    a.SetLook(Catalogue.DefaultLook().With("chair", allChairs[i]).With("chair_color", 2 + i % 10));
                     for (float t = 0; t < 20 && !a.Ready; t += Time.unscaledDeltaTime) yield return null;
                     yield return new Pause(1.2f);
                     var seat = a.Body.Seat;
+                    var center = mid + Rep.V(0, 0.72f, 0.02f);
                     var focusL = mid + Rep.V(seat.Arm is Vector3 r ? new Vector3(r.x, r.y + 0.02f, r.z) : new Vector3(0.24f, 0.72f, 0.08f));
-                    var focusC = mid + Rep.V(0, seat.Arm is Vector3 r2 ? r2.y + 0.03f : 0.72f, 0.08f);
-                    // 3 gros plans : profil exact à hauteur de l'accoudoir (main gauche), 3/4 face serré sur les deux mains, plongée dessus/avant.
                     var views = new[]
                     {
-                        (focusL + Rep.V(0.95f, 0.03f, 0.06f), focusL),
-                        (focusC + Rep.V(0.45f, 0.22f, 1.35f), focusC),
-                        (focusL + Rep.V(0.55f, 0.55f, 0.75f), focusL),
+                        (focusL + Rep.V(0.95f, 0.08f, 0.14f), focusL),
+                        (center + Rep.V(0.35f, 0.28f, 2.55f), center),
+                        (center + Rep.V(2.65f, 0.18f, 0.08f), center),
+                        (center + Rep.V(-0.45f, 0.35f, -2.55f), center),
                     };
-                    for (int v = 0; v < 3; v++)
-                    {
-                        yield return new WaitForEndOfFrame();
-                        cam.transform.position = views[v].Item1;
-                        cam.transform.LookAt(views[v].Item2);
-                        cam.targetTexture = rt;
-                        cam.Render();
-                        cam.targetTexture = null;
-                        RenderTexture.active = rt;
-                        sheet.ReadPixels(new Rect(0, 0, w, h), i * w, (2 - v) * h);
-                        RenderTexture.active = null;
-                    }
-                    // Vérifie que la main posée sur l'accoudoir reste au-dessus du dessus de l'accoudoir.
+                    for (int v = 0; v < 4; v++) yield return Capture(sheet, i, v, 4, views[v].Item1, views[v].Item2);
                     if (seat.Arm is Vector3 ar)
                     {
                         var lHand = Rep.V(a.transform.InverseTransformPoint(a.Body.Bone("LeftHand").position));
-                        _check(lHand.y >= ar.y + 0.018f, $"grosplan {tag} {armChairs[i]} : main gauche au-dessus accoudoir ({(lHand.y - ar.y) * 100:0.1} cm)");
+                        _check(lHand.y >= ar.y + 0.015f, $"grosplan {tag} {allChairs[i]} : main gauche au-dessus accoudoir ({(lHand.y - ar.y) * 100:0.1} cm)");
+                        // La paume repose sur la vraie surface du modèle : une main au-delà du bout de l'accoudoir flotterait dans le vide.
+                        var palm = Vector3.Lerp(a.Body.Bone("LeftHand").position, a.Body.Bone("LeftMiddleProximal").position, 0.75f);
+                        float gap = Below(a.Chair.Root, palm);
+                        _check(gap < 0.075f, $"grosplan {tag} {allChairs[i]} : paume soutenue ({gap * 100:0.0} cm au-dessus du modèle)");
                     }
                 }
                 sheet.Apply();
-                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_accoudoirs_{tag}.jpg"), sheet.EncodeToJPG(92));
+                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_fauteuils_{tag}.jpg"), sheet.EncodeToJPG(90));
                 UnityEngine.Object.Destroy(sheet);
 
-                // Gros plans de propulsion sur les 5 fauteuils manuels (YAM et VRoid).
-                var pSheet = new Texture2D(w * manChairs.Length, h * 3, TextureFormat.RGB24, false);
+                // 2) Propulsion des 5 fauteuils manuels : gros plan main courante, face, profil, dos.
+                var pSheet = new Texture2D(w * manChairs.Length, h * 4, TextureFormat.RGB24, false);
                 for (int i = 0; i < manChairs.Length; i++)
                 {
                     a.Speed = 0;
@@ -579,30 +625,104 @@ namespace Yam
                     a.Speed = 1;
                     yield return new Pause(0.85f);
                     var seat = a.Body.Seat;
+                    var center = mid + Rep.V(0, 0.72f, 0.02f);
                     var rimFocus = mid + Rep.V(seat.Wheel.x, seat.Wheel.y + seat.WheelR * 0.72f, seat.Wheel.z + 0.08f);
                     var views = new[]
                     {
                         (rimFocus + Rep.V(1.05f, 0.08f, 0.15f), rimFocus),
-                        (rimFocus + Rep.V(0.65f, 0.32f, 1.15f), rimFocus),
-                        (rimFocus + Rep.V(0.65f, 0.25f, -1.05f), rimFocus),
+                        (center + Rep.V(0.45f, 0.28f, 2.55f), center),
+                        (center + Rep.V(2.65f, 0.18f, 0.08f), center),
+                        (center + Rep.V(-0.45f, 0.35f, -2.55f), center),
                     };
-                    for (int v = 0; v < 3; v++)
-                    {
-                        yield return new WaitForEndOfFrame();
-                        cam.transform.position = views[v].Item1;
-                        cam.transform.LookAt(views[v].Item2);
-                        cam.targetTexture = rt;
-                        cam.Render();
-                        cam.targetTexture = null;
-                        RenderTexture.active = rt;
-                        pSheet.ReadPixels(new Rect(0, 0, w, h), i * w, (2 - v) * h);
-                        RenderTexture.active = null;
-                    }
+                    for (int v = 0; v < 4; v++) yield return Capture(pSheet, i, v, 4, views[v].Item1, views[v].Item2);
                 }
                 pSheet.Apply();
-                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_propulsion_{tag}.jpg"), pSheet.EncodeToJPG(92));
+                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_propulsion_{tag}.jpg"), pSheet.EncodeToJPG(90));
                 UnityEngine.Object.Destroy(pSheet);
+
+                // 3) Les 4 aides à la marche : gros plan poignée/brassard/embout, face, profil, dos (arrêt + marche).
+                foreach (var moving in new[] { false, true })
+                {
+                    var aSheet = new Texture2D(w * aids.Length, h * 4, TextureFormat.RGB24, false);
+                    for (int i = 0; i < aids.Length; i++)
+                    {
+                        a.Speed = moving ? 1 : 0;
+                        a.Face(0, true);
+                        a.SetLook(Catalogue.DefaultLook().With("aid", aids[i]).With("chair_color", 2 + i * 2));
+                        for (float t = 0; t < 20 && !a.Ready; t += Time.unscaledDeltaTime) yield return null;
+                        yield return new Pause(0.8f);
+                        var center = mid + Rep.V(0, 0.80f, 0.08f);
+                        var gripFocus = mid + Rep.V(aids[i] == "aid_canne" || aids[i] == "aid_canne_blanche" ? -0.22f : 0.25f, 0.85f, 0.18f);
+                        var views = new[]
+                        {
+                            (gripFocus + Rep.V(aids[i] == "aid_canne" || aids[i] == "aid_canne_blanche" ? -0.95f : 0.95f, 0.12f, 0.45f), gripFocus),
+                            (center + Rep.V(0.25f, 0.18f, 2.85f), center),
+                            (center + Rep.V(aids[i] == "aid_canne" ? -2.85f : 2.85f, 0.15f, 0.12f), center),
+                            (center + Rep.V(-0.35f, 0.28f, -2.85f), center),
+                        };
+                        for (int v = 0; v < 4; v++) yield return Capture(aSheet, i, v, 4, views[v].Item1, views[v].Item2);
+                    }
+                    aSheet.Apply();
+                    File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_aides_{(moving ? "marche" : "arret")}_{tag}.jpg"), aSheet.EncodeToJPG(90));
+                    UnityEngine.Object.Destroy(aSheet);
+                }
+
+                // 4) Appareils auditifs (ear_appareils) : vérification d'attache et gros plans gauche/droite/face.
+                a.Speed = 0;
+                a.Face(0, true);
+                a.SetLook(Catalogue.DefaultLook().With("ear", "ear_appareils").With("chair_color", 4));
+                for (float t = 0; t < 20 && !a.Ready; t += Time.unscaledDeltaTime) yield return null;
+                yield return new Pause(0.5f);
+                var earMeshes = a.Body.Root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Accessoire").ToList();
+                _check(earMeshes.Count > 0, $"grosplan {tag} ear_appareils : accessoire attaché ({earMeshes.Count})");
+                var eSheet = new Texture2D(w * 3, h, TextureFormat.RGB24, false);
+                var headP = a.Body.Bone("Head").position + Vector3.up * 0.10f;
+                yield return Capture(eSheet, 0, 0, 1, headP + Rep.V(0.55f, 0.04f, 0.15f), headP);
+                yield return Capture(eSheet, 1, 0, 1, headP + Rep.V(-0.55f, 0.04f, 0.15f), headP);
+                yield return Capture(eSheet, 2, 0, 1, headP + Rep.V(0.08f, 0.05f, 0.65f), headP);
+                eSheet.Apply();
+                File.WriteAllBytes(Path.Combine(Options.Get("essai"), $"grosplan_audition_{tag}.jpg"), eSheet.EncodeToJPG(92));
+                UnityEngine.Object.Destroy(eSheet);
             }
+
+            // 5) Assistance entre joueurs : gros plan poignées arrière sur manuel, hybride (epilot) et électriques à poignées (q4, electrique).
+            helperO.SetActive(true);
+            var hLoad = a.Use("");
+            while (!hLoad.IsCompleted) yield return null;
+            var pushChairs = new[] { "chair_ville", "chair_epilot", "chair_q4", "chair_electrique" };
+            var hSheet = new Texture2D(w * pushChairs.Length, h * 3, TextureFormat.RGB24, false);
+            for (int i = 0; i < pushChairs.Length; i++)
+            {
+                a.Speed = 0;
+                a.Face(0, true);
+                a.SetLook(Catalogue.DefaultLook().With("chair", pushChairs[i]).With("chair_color", 3 + i));
+                for (float t = 0; t < 20 && !a.Ready && !helper.Ready; t += Time.unscaledDeltaTime) yield return null;
+                yield return new Pause(1.2f);
+                var chair = a.Chair;
+                chair.Towed = pushChairs[i] == "chair_epilot";
+                float gap = helper.PushGap(chair);
+                helperO.transform.position = mid + Rep.V(0, 0, -gap);
+                helper.Face(0, true);
+                helper.Flat = chair.Flat;
+                var hp = chair.Handles;
+                helper.SetHandles(chair.Root.transform, hp);
+                yield return new Pause(0.8f);
+                var gripMid = mid + Rep.V(0, hp.y, hp.z - 0.05f);
+                var views = new[]
+                {
+                    (gripMid + Rep.V(0.95f, 0.25f, -0.35f), gripMid),
+                    (mid + Rep.V(2.45f, 0.95f, -0.25f), mid + Rep.V(0, 0.72f, -0.25f)),
+                    (mid + Rep.V(-0.65f, 1.05f, -2.55f), mid + Rep.V(0, 0.78f, -0.35f)),
+                };
+                for (int v = 0; v < 3; v++) yield return Capture(hSheet, i, v, 3, views[v].Item1, views[v].Item2);
+                helper.ClearHandles();
+                chair.Towed = false;
+            }
+            hSheet.Apply();
+            File.WriteAllBytes(Path.Combine(Options.Get("essai"), "grosplan_assistance.jpg"), hSheet.EncodeToJPG(90));
+            UnityEngine.Object.Destroy(hSheet);
+            UnityEngine.Object.Destroy(helperO);
+            UnityEngine.Object.Destroy(o);
             UnityEngine.Object.Destroy(rt);
         }
     }

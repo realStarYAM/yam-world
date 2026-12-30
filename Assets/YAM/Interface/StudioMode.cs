@@ -16,8 +16,9 @@ namespace Yam
         const float Wide = 540;
         static readonly string[] Nick = { "Mangue", "Colibri", "Papaye", "Lagon", "Tamarin", "Gingembre", "Luciole", "Pirogue", "Cannelle", "Corail", "Baobab", "Mousson" };
         static readonly (string name, string[] slots)[] Sections = {
-            ("Avatar", new[] { "base" }), ("Matériaux", new string[0]), ("Cheveux", new[] { "hair" }), ("Vêtements", new[] { "top", "jacket", "bottom", "legs", "shoes" }),
+            ("Avatar", new[] { "base" }), ("Éditeur", new string[0]), ("Matériaux", new string[0]), ("Cheveux", new[] { "hair" }), ("Vêtements", new[] { "top", "jacket", "bottom", "legs", "shoes" }),
             ("Accessoires", new[] { "head", "face", "neck", "back" }), ("Accessibilité", new[] { "chair", "aid", "ear" }), ("Mes tenues", new string[0]), ("Importer", new string[0]) };
+        static readonly (string id, string label)[] EditorTabs = { ("visage", "Visage"), ("yeux", "Yeux & Sourcils"), ("bouche", "Nez & Bouche"), ("corps", "Corps"), ("teints", "Peau & Cheveux") };
         static readonly Dictionary<string, string> SlotNames = new Dictionary<string, string> { ["top"] = "Haut", ["jacket"] = "Veste", ["bottom"] = "Bas", ["legs"] = "Jambes", ["shoes"] = "Chaussures", ["head"] = "Tête", ["face"] = "Visage", ["neck"] = "Cou", ["back"] = "Dos", ["chair"] = "Fauteuil roulant", ["aid"] = "Aide à la marche", ["ear"] = "Audition" };
         static readonly (string key, string name)[] ChairParts = { ("chair_color", "Cadre"), ("chair_seat", "Assise"), ("chair_wheels", "Roues"), ("chair_light", "Lumières"), ("chair_glow", "Animation des lumières"), ("chair_side", "Commande du fauteuil") };
         static readonly (string key, string name, float low, float high)[] Gear = { ("s", "Taille", 0.1f, 5), ("x", "Gauche, droite", -0.6f, 0.6f), ("y", "Hauteur", -0.6f, 0.6f), ("z", "Avant, arrière", -0.6f, 0.6f), ("ry", "Rotation", -180, 180), ("rx", "Inclinaison", -180, 180) };
@@ -41,7 +42,8 @@ namespace Yam
         readonly Label _status = Ui.Para("", 14);
         readonly Button _confirm;
         readonly TextField _name;
-        string _slot = "base", _filter = "all", _material = "", _asked = "";
+        string _slot = "base", _filter = "all", _material = "", _asked = "", _edTab = "visage", _camMode = "body";
+        readonly Dictionary<string, Button> _focusBtns = new Dictionary<string, Button>();
         Penderie.Examen _survey;
         Obj _before; // retouches avant le dernier choix, si l'avatar le refuse
         int _gear;
@@ -54,11 +56,19 @@ namespace Yam
             Look = (Partie.Profile.O("look") ?? Catalogue.DefaultLook()).Copy();
             Access = creating ? 0 : Partie.Profile.I("access");
             style.flexDirection = Ui.Across;
-            Stage = new Scene(Fenetre.Low ? 340 : 360, Fenetre.Low ? Hud.View.y - (creating ? 216 : 210) : Mathf.Clamp(Hud.View.y - (creating ? 400 : 330), 200, 440));
+            Stage = new Scene(Fenetre.Low ? 340 : 360, Fenetre.Low ? Hud.View.y - (creating ? 246 : 240) : Mathf.Clamp(Hud.View.y - (creating ? 430 : 364), 196, 408));
             var frame = new VisualElement().Class("fond");
             frame.style.paddingLeft = frame.style.paddingRight = frame.style.paddingTop = frame.style.paddingBottom = 6;
             frame.Add(Stage);
-            var left = Ui.Col(8, _who, frame, Tools(Stage, true, Shuffle));
+            var focus = Ui.Flow(6);
+            foreach (var (id, lbl) in new[] { ("face", "Visage"), ("bust", "Buste"), ("body", "Corps") })
+            {
+                var b = Choice(lbl, id == _camMode, () => SetCamMode(id), 32);
+                _focusBtns[id] = b;
+                focus.Put(b);
+            }
+            focus.style.justifyContent = Justify.Center;
+            var left = Ui.Col(6, _who, frame, Tools(Stage, true, Shuffle), focus);
             if (Langue.Rtl) left.style.marginLeft = 20; else left.style.marginRight = 20;
             if (creating)
             {
@@ -160,7 +170,14 @@ namespace Yam
             return Target == "" || name == "Accessibilité" ? all : all.Where(s => _survey?.Slots.Contains(s) == true).ToArray();
         }
 
-        bool Offered(string n) => n == "Accessibilité" ? true : n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
+        bool Offered(string n) => n == "Accessibilité" || n == "Éditeur" ? true : n == "Matériaux" ? Target != "" : n == "Avatar" || n == "Mes tenues" ? Target == "" && !(_creating && n == "Mes tenues") : n == "Importer" ? !_creating : Slots(n).Length > 0;
+
+        public void SetCamMode(string mode)
+        {
+            _camMode = mode;
+            foreach (var kv in _focusBtns) kv.Value.Pressed(kv.Key == mode);
+            Stage.Focus(mode);
+        }
 
         public void ShowSection(string name, string slot = "")
         {
@@ -170,6 +187,8 @@ namespace Yam
             if (list.Contains(slot)) _slot = slot;
             else if (!list.Contains(_slot)) _slot = list.FirstOrDefault() ?? "";
             _asked = "";
+            if (name == "Éditeur" && !VroidHub.Is(Target) && _survey?.Locked != true)
+                SetCamMode(_edTab == "corps" ? "body" : _edTab == "teints" ? "bust" : "face");
             Refresh();
             _scroll.scrollOffset = Vector2.zero;
         }
@@ -253,6 +272,7 @@ namespace Yam
                 if (Offered(n)) _tabs.Put(Choice(n, n == Section, () => ShowSection(n), 40));
             _body.Clear();
             if (_busy) _body.Put(Ui.Para("Préparation…", 16, ""));
+            else if (Section == "Éditeur") Editor();
             else if (Section == "Matériaux") Materials();
             else if (Section == "Mes tenues") Outfits();
             else if (Section == "Importer") Import();
@@ -310,7 +330,7 @@ namespace Yam
             }
             if (id == "" || id == "face_rousseur" || id == "legs_combinaison") return;
             if (_slot == "chair") { Chair(); return; }
-            if (_slot == "aid" || _slot == "ear")
+            if ((_slot == "aid" && id != "aid_canne_blanche") || _slot == "ear")
             {
                 Title("Couleur");
                 _body.Put(Ui.Swatches(Colors("CLOTH_COLORS"), Look.I("chair_color"), i => Put("chair_color", i)));
@@ -440,6 +460,291 @@ namespace Yam
             Show();
         }
 
+        // --- Éditeur d'avatars temps réel (BlendShapes, os humanoïdes, teintes) -----------------------------
+
+        Obj EditorData()
+        {
+            if (!(Style.O("editor") is Obj ed)) Style["editor"] = ed = EditeurAvatar.EmptyEditor();
+            foreach (var k in new[] { "bones", "shapes", "tones" })
+                if (!(ed.O(k) is Obj)) ed[k] = new Obj();
+            return ed;
+        }
+
+        public void ShowEditorTab(string tab)
+        {
+            _edTab = tab;
+            if (tab == "visage" || tab == "yeux" || tab == "bouche") SetCamMode("face");
+            else if (tab == "teints") SetCamMode("bust");
+            else SetCamMode("body");
+            Refresh();
+            _scroll.scrollOffset = Vector2.zero;
+        }
+
+        void ApplyEditorNow() => Stage.Avatar.ApplyEditorLive(Style);
+
+        public void SetEditorBone(string key, float value)
+        {
+            var spec = EditeurAvatar.Spec(key);
+            if (spec == null) return;
+            var bones = EditorData().O("bones");
+            float v = Mathf.Clamp(value, spec.Value.Low, spec.Value.High);
+            if (Mathf.Abs(v - spec.Value.Default) <= 0.0005f) bones.Remove(key);
+            else bones[key] = (double)v;
+            ApplyEditorNow();
+        }
+
+        public void SetEditorShape(string key, float value)
+        {
+            var shapes = EditorData().O("shapes");
+            float v = Mathf.Clamp01(value);
+            if (v <= 0.001f) shapes.Remove(key);
+            else shapes[key] = (double)v;
+            ApplyEditorNow();
+        }
+
+        public void SetEditorToneFloat(string key, float value)
+        {
+            var tones = EditorData().O("tones");
+            if (Mathf.Abs(value) <= 0.001f) tones.Remove(key);
+            else tones[key] = (double)value;
+            ApplyEditorNow();
+        }
+
+        void SetEditorToneInt(string key, int value)
+        {
+            var tones = EditorData().O("tones");
+            if (value < 0) tones.Remove(key);
+            else tones[key] = value;
+            ApplyEditorNow();
+            Refresh();
+        }
+
+        VisualElement EditorSlider(string label, float low, float high, float value, Func<float, string> fmt, Action<float> changed)
+        {
+            var valLbl = Ui.Label(fmt(value), 13, 700, "doux").Size(52);
+            valLbl.style.unityTextAlign = TextAnchor.MiddleRight;
+            var s = new Slider(low, high) { value = value }.Class("glissiere").Grow();
+            s.name = label;
+            s.RegisterValueChangedCallback(e =>
+            {
+                valLbl.text = fmt(e.newValue);
+                changed(e.newValue);
+            });
+            var row = Ui.Row(8, Ui.Label(label, 14, 600).Size(142), s, valLbl);
+            row.style.minHeight = 30;
+            return row;
+        }
+
+        void BoneSlider(string key, bool requireBone = false, params string[] anyBone)
+        {
+            var spec = EditeurAvatar.Spec(key);
+            if (spec == null) return;
+            var body = Stage.Avatar.Body;
+            if (requireBone && (body == null || !anyBone.Any(b => body.Bones.ContainsKey(b)))) return;
+            float cur = EditeurAvatar.BoneValue(EditorData(), key);
+            _body.Put(EditorSlider(spec.Value.Label, spec.Value.Low, spec.Value.High, cur, v => EditeurAvatar.FormatBone(spec.Value, v), v => SetEditorBone(key, v)));
+        }
+
+        void ToneSlider(string key, string label, float low, float high, bool signed = true)
+        {
+            float cur = (float)EditorData().O("tones").F(key);
+            string Fmt(float v)
+            {
+                int pct = Mathf.RoundToInt(v * 100f);
+                return signed && pct > 0 ? $"+{pct} %" : $"{pct} %";
+            }
+            _body.Put(EditorSlider(label, low, high, cur, Fmt, v => SetEditorToneFloat(key, v)));
+        }
+
+        void ShapeSliders(List<EditeurAvatar.FormeItem> items, EditeurAvatar.Region region, string emptyText = "")
+        {
+            var list = items.Where(x => x.Region == region).ToList();
+            if (list.Count == 0)
+            {
+                if (emptyText != "") _body.Put(Ui.Para(emptyText, 13));
+                return;
+            }
+            var shapes = EditorData().O("shapes");
+            foreach (var item in list)
+            {
+                float cur = shapes.ContainsKey(item.Key) ? Mathf.Clamp01((float)shapes.F(item.Key)) : 0f;
+                var key = item.Key;
+                _body.Put(EditorSlider(item.Label, 0f, 1f, cur, v => $"{Mathf.RoundToInt(v * 100f)} %", v => SetEditorShape(key, v)));
+            }
+        }
+
+        void ResetEditorSection()
+        {
+            var ed = EditorData();
+            var bones = ed.O("bones");
+            var shapes = ed.O("shapes");
+            var tones = ed.O("tones");
+            var discovered = EditeurAvatar.DiscoverShapes(Stage.Avatar.Body);
+            void DropRegion(EditeurAvatar.Region r) { foreach (var s in discovered) if (s.Region == r) shapes.Remove(s.Key); }
+            if (_edTab == "visage")
+            {
+                bones.Remove("head");
+                bones.Remove("neck");
+                DropRegion(EditeurAvatar.Region.Visage);
+            }
+            else if (_edTab == "yeux")
+            {
+                foreach (var k in new[] { "eyes", "eye_gap", "eye_y" }) bones.Remove(k);
+                foreach (var k in new[] { "eye_hue", "eye_light", "brow_hue" }) tones.Remove(k);
+                DropRegion(EditeurAvatar.Region.Yeux);
+                DropRegion(EditeurAvatar.Region.Sourcils);
+            }
+            else if (_edTab == "bouche")
+            {
+                bones.Remove("jaw");
+                foreach (var k in new[] { "lip_hue", "lip_strength" }) tones.Remove(k);
+                DropRegion(EditeurAvatar.Region.Nez);
+                DropRegion(EditeurAvatar.Region.Bouche);
+            }
+            else if (_edTab == "corps")
+            {
+                foreach (var k in new[] { "height", "head", "neck", "shoulders", "chest", "waist", "arms", "legs" }) bones.Remove(k);
+            }
+            else if (_edTab == "teints")
+            {
+                foreach (var k in new[] { "skin_hue", "skin_light", "skin_warm", "hair_light" }) tones.Remove(k);
+            }
+            ApplyEditorNow();
+            Say("Section réinitialisée.");
+            Refresh();
+        }
+
+        public void ResetEditorAll()
+        {
+            Style["editor"] = EditeurAvatar.EmptyEditor();
+            ApplyEditorNow();
+            Say("Personnalisation réinitialisée.");
+            Refresh();
+        }
+
+        void Editor()
+        {
+            if (VroidHub.Is(Target))
+            {
+                _body.Put(
+                    Ui.Para("Un avatar VRoid Hub se porte tel que son auteur l'a créé : YAM World ne le modifie pas. Les équipements d'accessibilité restent disponibles.", 15, ""),
+                    Ui.Flow(8, Ui.Button("Accessibilité", () => ShowSection("Accessibilité"), true), Ui.Button("Choisir un autre avatar", Hud.Me.StudioWindow)));
+                return;
+            }
+            if (Target != "" && _survey?.Locked == true)
+            {
+                _body.Put(
+                    Ui.Para("L'auteur de cet avatar interdit les modifications. Vous pouvez le porter tel quel ou ouvrir l'onglet Matériaux si vous avez son accord.", 15, ""),
+                    Ui.Flow(8, Ui.Button("Ouvrir Matériaux", () => ShowSection("Matériaux"), true), Ui.Button("Remplacer l'avatar", Hud.Me.StudioWindow)));
+                return;
+            }
+            var body = Stage.Avatar.Body;
+            var model = body?.M;
+            var shapes = EditeurAvatar.DiscoverShapes(body);
+            string kind = model?.Data.Kind != "" ? model?.Data.Kind : "VRM";
+            int boneCount = model?.Bones.Count ?? 0;
+            _body.Put(Ui.Segments(EditorTabs, _edTab, ShowEditorTab, 34));
+            _body.Put(Ui.Para($"{kind} · {boneCount} os humanoïdes · {shapes.Count} BlendShapes. Les fichiers VRM originaux ne sont jamais modifiés.", 12));
+            _body.Put(Ui.Para("Ces réglages sont enregistrés sur cet appareil : les autres joueurs voient votre avatar sans ces retouches.", 12));
+
+            var tones = EditorData().O("tones");
+            if (_edTab == "visage")
+            {
+                Title("Proportions du visage");
+                BoneSlider("head", true, "Head");
+                BoneSlider("neck", true, "Neck");
+                Title("BlendShapes du visage");
+                ShapeSliders(shapes, EditeurAvatar.Region.Visage, "Aucun BlendShape général de visage sur ce modèle.");
+            }
+            else if (_edTab == "yeux")
+            {
+                Title("Couleur des yeux");
+                if (Target == "") _body.Put(Ui.Swatches(Colors("EYE_COLORS"), Look.I("eye_color"), i => Put("eye_color", i)));
+                else
+                {
+                    int eh = tones.ContainsKey("eye_hue") ? tones.I("eye_hue", -1) : -1;
+                    _body.Put(Ui.Row(6, Choice("D'origine", eh < 0, () => SetEditorToneInt("eye_hue", -1), 32)));
+                    _body.Put(Ui.Swatches(Colors("EYE_COLORS"), eh, i => SetEditorToneInt("eye_hue", i)));
+                }
+                ToneSlider("eye_light", "Luminosité des yeux", -0.30f, 0.30f);
+                if (body != null && body.Bones.ContainsKey("LeftEye") && body.Bones.ContainsKey("RightEye"))
+                {
+                    Title("Forme et position des yeux");
+                    BoneSlider("eyes", true, "LeftEye");
+                    BoneSlider("eye_gap", true, "LeftEye");
+                    BoneSlider("eye_y", true, "LeftEye");
+                }
+                Title("Couleur des sourcils");
+                int bh = tones.ContainsKey("brow_hue") ? tones.I("brow_hue", -1) : -1;
+                _body.Put(Ui.Row(6, Choice("D'origine", bh < 0, () => SetEditorToneInt("brow_hue", -1), 32)));
+                _body.Put(Ui.Swatches(Colors("HAIR_COLORS"), bh, i => SetEditorToneInt("brow_hue", i)));
+                Title("BlendShapes des yeux");
+                ShapeSliders(shapes, EditeurAvatar.Region.Yeux, "Aucun BlendShape d'yeux sur ce modèle.");
+                var browCount = shapes.Count(x => x.Region == EditeurAvatar.Region.Sourcils);
+                if (browCount > 0)
+                {
+                    Title("BlendShapes des sourcils");
+                    ShapeSliders(shapes, EditeurAvatar.Region.Sourcils);
+                }
+            }
+            else if (_edTab == "bouche")
+            {
+                Title("Nez");
+                ShapeSliders(shapes, EditeurAvatar.Region.Nez, "Ce modèle VRM ne contient pas de BlendShape dédié au nez. Les modèles importés qui en possèdent affichent leurs curseurs ici automatiquement.");
+                Title("Teinte des lèvres");
+                int lh = tones.ContainsKey("lip_hue") ? tones.I("lip_hue", -1) : -1;
+                _body.Put(Ui.Row(6, Choice("Naturel", lh < 0, () => SetEditorToneInt("lip_hue", -1), 32)));
+                _body.Put(Ui.Swatches(EditeurAvatar.LipColors, lh, i =>
+                {
+                    var t = EditorData().O("tones");
+                    t["lip_hue"] = i;
+                    if (!t.ContainsKey("lip_strength")) t["lip_strength"] = 0.55;
+                    ApplyEditorNow();
+                    Refresh();
+                }, i => EditeurAvatar.LipNames[i]));
+                if (lh >= 0) ToneSlider("lip_strength", "Intensité des lèvres", 0f, 1f, false);
+                BoneSlider("jaw", true, "Jaw");
+                Title("BlendShapes de la bouche");
+                ShapeSliders(shapes, EditeurAvatar.Region.Bouche, "Aucun BlendShape de bouche sur ce modèle.");
+            }
+            else if (_edTab == "corps")
+            {
+                Title("Taille et proportions");
+                BoneSlider("height");
+                BoneSlider("head", true, "Head");
+                BoneSlider("neck", true, "Neck");
+                BoneSlider("shoulders", true, "LeftUpperArm", "RightUpperArm");
+                BoneSlider("chest", true, "Chest", "UpperChest", "Spine");
+                BoneSlider("waist", true, "Hips", "Spine");
+                BoneSlider("arms", true, "LeftLowerArm", "RightLowerArm");
+                BoneSlider("legs", true, "LeftLowerLeg", "RightLowerLeg");
+            }
+            else if (_edTab == "teints")
+            {
+                Title("Couleur de peau");
+                if (Target == "") _body.Put(Ui.Swatches(Colors("SKINS"), Look.I("skin"), i => Put("skin", i)));
+                else
+                {
+                    bool hasSkin = model != null && model.Surfs.Any(s => s.Role == "skin" || (s.Role == "face" && s.Material.ToLowerInvariant().Contains("face")));
+                    if (hasSkin)
+                    {
+                        int sh = tones.ContainsKey("skin_hue") ? tones.I("skin_hue", -1) : -1;
+                        _body.Put(Ui.Row(6, Choice("D'origine", sh < 0, () => SetEditorToneInt("skin_hue", -1), 32)));
+                        _body.Put(Ui.Swatches(Colors("SKINS"), sh, i => SetEditorToneInt("skin_hue", i)));
+                    }
+                    else _body.Put(Ui.Para("Peau fusionnée avec le modèle : seule la luminosité/chaleur est réglable sans altérer le reste.", 13));
+                }
+                ToneSlider("skin_light", "Luminosité de la peau", -0.35f, 0.35f);
+                ToneSlider("skin_warm", "Chaleur de la peau", -0.30f, 0.30f);
+                Title("Cheveux");
+                ToneSlider("hair_light", "Luminosité des cheveux", -0.30f, 0.30f);
+                if (Offered("Cheveux")) _body.Put(Ui.Button("Choisir une coiffure", () => ShowSection("Cheveux")));
+            }
+            _body.Put(Ui.Flow(8,
+                Ui.Button("Réinitialiser cette section", ResetEditorSection),
+                Ui.Button("Tout réinitialiser", ResetEditorAll)));
+        }
+
         // --- Avatar importé --------------------------------------------------------------------------------------
 
         void Materials()
@@ -531,8 +836,10 @@ namespace Yam
             foreach (var e in saved)
                 _body.Put(Removable(Ui.Row(8, Ui.Picture(Apercu.Saved(Bibliotheque.ThumbPath(e)), 56, 64), Ui.Label(Langue.Brut(e.Name), 15, 700).Class("une-ligne").Grow()), e.Id, "Essayer", () =>
                 {
+                    var keepEd = Style.O("editor")?.Copy();
                     Look = e.Look.Copy();
                     Style = Penderie.Empty();
+                    if (keepEd != null) Style["editor"] = keepEd;
                     Show();
                 }, () => { Bibliotheque.Remove(e); Refresh(); }));
         }
@@ -630,6 +937,7 @@ namespace Yam
                     Say("Dernière étape : choisissez pour votre avatar, puis entrez.");
                     return;
                 }
+                if (!EditeurAvatar.IsDefault(Style.O("editor"))) Penderie.SaveStyle("", Style);
                 Done?.Invoke(Look, _name.value);
                 return;
             }

@@ -124,11 +124,28 @@ namespace Yam
             p.R.sharedMaterial = now;
         }
 
-        /// Peint l'avatar du jeu : carnation, yeux, sourcils, bas et collants, puis chaque pièce.
+        static Color AdjustLight(Color c, float light)
+        {
+            if (Mathf.Abs(light) < 0.001f) return c;
+            return light >= 0 ? Calc.Light(c, light * 0.85f) : Calc.Dark(c, -light * 0.85f);
+        }
+
+        static Obj Tones(Corps m, Obj style) => EditeurAvatar.CanEdit(m.M, style) ? style?.O("editor")?.O("tones") : null;
+
+        /// Peint l'avatar du jeu : carnation, yeux, sourcils, lèvres, bas et collants, puis chaque pièce.
         public static void Paint(Corps m, Obj look, Obj style)
         {
-            var skin = new Facon { Tone = SkinTone(look, false) };
-            var tone = SkinTone(look, true);
+            var tones = Tones(m, style);
+            float skinLight = (float)(tones?.F("skin_light") ?? 0);
+            float skinWarm = (float)(tones?.F("skin_warm") ?? 0);
+            float eyeLight = (float)(tones?.F("eye_light") ?? 0);
+            float hairLight = (float)(tones?.F("hair_light") ?? 0);
+            int browHue = tones != null && tones.ContainsKey("brow_hue") ? tones.I("brow_hue", -1) : -1;
+            int lipHue = tones != null && tones.ContainsKey("lip_hue") ? tones.I("lip_hue", -1) : -1;
+            float lipStr = Mathf.Clamp01((float)(tones?.F("lip_strength", lipHue >= 0 ? 0.55 : 0) ?? 0));
+            var skinTone = EditeurAvatar.AdjustTone(SkinTone(look, false), skinLight, skinWarm);
+            var faceTone = EditeurAvatar.AdjustTone(SkinTone(look, true), skinLight, skinWarm);
+            var skin = new Facon { Tone = skinTone };
             var over = Piece(look.S("legs")).S("skin");
             if (over != "")
             {
@@ -144,12 +161,36 @@ namespace Yam
             {
                 var n = p.Own.Material;
                 if (n.Contains("Body")) Put(m, p, skin);
-                else if (n.Contains("Face_00_SKIN")) Put(m, p, new Facon { Tone = tone, Layer = look.S("face") == "face_rousseur" ? Matiere.Drawing("visage_rousseur") : null });
-                else if (n.Contains("FaceMouth")) Put(m, p, new Facon { Tone = Vector3.Lerp(tone, Vector3.one, 0.6f) });
-                else if (n.Contains("FaceBrow")) Put(m, p, new Facon { Color = Calc.Dark(Catalogue.Col("HAIR_COLORS", look.I("hair_color")), 0.3f), Ref = Ref(file, n) });
-                else if (n.Contains("EyeIris")) Put(m, p, new Facon { Color = Calc.Light(Catalogue.Col("EYE_COLORS", look.I("eye_color")), 0.18f), Ref = Ref(file, n) });
+                else if (n.Contains("Face_00_SKIN")) Put(m, p, new Facon { Tone = faceTone, Layer = look.S("face") == "face_rousseur" ? Matiere.Drawing("visage_rousseur") : null });
+                else if (n.Contains("FaceMouth"))
+                {
+                    var mouthTone = Vector3.Lerp(faceTone, Vector3.one, 0.6f);
+                    if (lipHue >= 0 && lipHue < EditeurAvatar.LipColors.Length && lipStr > 0.01f)
+                    {
+                        var lc = EditeurAvatar.LipColors[lipHue].linear;
+                        var lt = new Vector3(Mathf.Clamp(lc.r * 1.15f, 0.15f, 1.35f), Mathf.Clamp(lc.g * 1.15f, 0.15f, 1.35f), Mathf.Clamp(lc.b * 1.15f, 0.15f, 1.35f));
+                        mouthTone = Vector3.Lerp(mouthTone, lt, lipStr * 0.85f);
+                    }
+                    Put(m, p, new Facon { Tone = mouthTone });
+                }
+                else if (n.Contains("FaceBrow"))
+                {
+                    int idx = browHue >= 0 && browHue < Catalogue.Data.L("HAIR_COLORS").Count ? browHue : look.I("hair_color");
+                    Put(m, p, new Facon { Color = AdjustLight(Calc.Dark(Catalogue.Col("HAIR_COLORS", idx), 0.3f), hairLight), Ref = Ref(file, n) });
+                }
+                else if (n.Contains("EyeIris")) Put(m, p, new Facon { Color = AdjustLight(Calc.Light(Catalogue.Col("EYE_COLORS", look.I("eye_color")), 0.18f), eyeLight), Ref = Ref(file, n) });
             }
-            foreach (var p in m.Parts) Put(m, p, p.Part.Slot == "skin" ? skin : Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), style?.O("paint")?.O(p.Part.Slot), p.Part.Id));
+            foreach (var p in m.Parts)
+            {
+                if (p.Part.Slot == "skin") { Put(m, p, skin); continue; }
+                var how = Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), style?.O("paint")?.O(p.Part.Slot), p.Part.Id);
+                if (p.Part.Slot == "hair" && Mathf.Abs(hairLight) > 0.001f)
+                {
+                    if (how.Color is Color hc) how.Color = AdjustLight(hc, hairLight);
+                    else how.Tone = EditeurAvatar.AdjustTone(Vector3.one, hairLight, 0f);
+                }
+                Put(m, p, how);
+            }
             Finish(m, look, style);
         }
 
@@ -157,15 +198,180 @@ namespace Yam
         public static void PaintOwn(Corps m, Obj look, Obj style)
         {
             var paint = style.O("paint") ?? None;
+            var tones = Tones(m, style);
             foreach (var p in m.Own)
             {
-                if (!(paint.O(p.Own.Material) is Obj t)) continue;
-                var how = Touch(t);
-                if (how.Color != null) how.Ref = Penderie.Clarity(m.M, p.Own);
-                Put(m, p, how);
+                if (paint.O(p.Own.Material) is Obj t)
+                {
+                    var how = Touch(t);
+                    if (how.Color != null) how.Ref = Penderie.Clarity(m.M, p.Own);
+                    Put(m, p, how);
+                    continue;
+                }
+                if (tones != null && OwnTone(m.M, p.Own, tones) is Facon ed && !ed.Plain) Put(m, p, ed);
             }
             foreach (var p in m.Parts) if (p.Part.Slot != "skin") Put(m, p, Printed(Fabric(look, p.Part.Slot, p.Part.Id, p.Part.File, p.Part.Material), paint.O(p.Part.Slot), p.Part.Id));
             Finish(m, look, style);
+        }
+
+        /// Calcule une retouche de teinte non destructive sur un matériau d'origine d'avatar VRM importé.
+        static Facon OwnTone(Modele model, Nappe s, Obj tones)
+        {
+            if (tones == null || tones.Count == 0) return null;
+            var low = (s.Material + " " + s.MeshName).ToLowerInvariant();
+            bool isSkin = s.Role == "skin" || (s.Role == "face" && (low.Contains("face") || low.Contains("skin") || low.Contains("peau")) && !low.Contains("brow") && !low.Contains("mouth") && !low.Contains("lip") && !low.Contains("eye") && !low.Contains("lash") && !low.Contains("teeth"));
+            bool isEye = s.Role == "eye";
+            bool isBrow = low.Contains("brow") || low.Contains("sourcil");
+            bool isMouth = low.Contains("mouth") || low.Contains("lip");
+            bool isHair = s.Role == "hair";
+            var how = new Facon { Finish = 1 };
+            if (isSkin)
+            {
+                float sl = (float)tones.F("skin_light"), sw = (float)tones.F("skin_warm");
+                int sh = tones.ContainsKey("skin_hue") ? tones.I("skin_hue", -1) : -1;
+                if (sh >= 0 && sh < Catalogue.Data.L("SKINS").Count)
+                {
+                    var from = new Color(0.9535f, 0.8037f, 0.7182f).linear;
+                    var to = Catalogue.Col("SKINS", sh).linear;
+                    var baseT = new Vector3(to.r / Mathf.Max(from.r, 0.05f), to.g / Mathf.Max(from.g, 0.05f), to.b / Mathf.Max(from.b, 0.05f));
+                    baseT /= Mathf.Max(1f, baseT.x, baseT.y, baseT.z);
+                    how.Tone = EditeurAvatar.AdjustTone(baseT, sl, sw);
+                }
+                else if (Mathf.Abs(sl) > 0.001f || Mathf.Abs(sw) > 0.001f) how.Tone = EditeurAvatar.AdjustTone(Vector3.one, sl, sw);
+                else return null;
+                return how;
+            }
+            if (isEye)
+            {
+                int eh = tones.ContainsKey("eye_hue") ? tones.I("eye_hue", -1) : -1;
+                float el = (float)tones.F("eye_light");
+                if (eh >= 0 && eh < Catalogue.Data.L("EYE_COLORS").Count)
+                {
+                    how.Color = AdjustLight(Calc.Light(Catalogue.Col("EYE_COLORS", eh), 0.12f), el);
+                    how.Ref = Penderie.Clarity(model, s);
+                    return how;
+                }
+                if (Mathf.Abs(el) > 0.001f) { how.Tone = EditeurAvatar.AdjustTone(Vector3.one, el, 0f); return how; }
+                return null;
+            }
+            if (isBrow)
+            {
+                int bh = tones.ContainsKey("brow_hue") ? tones.I("brow_hue", -1) : -1;
+                if (bh >= 0 && bh < Catalogue.Data.L("HAIR_COLORS").Count)
+                {
+                    how.Color = Calc.Dark(Catalogue.Col("HAIR_COLORS", bh), 0.25f);
+                    how.Ref = Penderie.Clarity(model, s);
+                    return how;
+                }
+                return null;
+            }
+            if (isMouth)
+            {
+                int lh = tones.ContainsKey("lip_hue") ? tones.I("lip_hue", -1) : -1;
+                float ls = Mathf.Clamp01((float)tones.F("lip_strength", lh >= 0 ? 0.55 : 0));
+                if (lh >= 0 && lh < EditeurAvatar.LipColors.Length && ls > 0.01f)
+                {
+                    var lc = EditeurAvatar.LipColors[lh].linear;
+                    how.Tone = Vector3.Lerp(Vector3.one, new Vector3(Mathf.Clamp(lc.r * 1.15f, 0.2f, 1.3f), Mathf.Clamp(lc.g * 1.15f, 0.2f, 1.3f), Mathf.Clamp(lc.b * 1.15f, 0.2f, 1.3f)), ls * 0.85f);
+                    return how;
+                }
+                return null;
+            }
+            if (isHair)
+            {
+                float hl = (float)tones.F("hair_light");
+                if (Mathf.Abs(hl) > 0.001f) { how.Tone = EditeurAvatar.AdjustTone(Vector3.one, hl, 0f); return how; }
+                return null;
+            }
+            return null;
+        }
+
+        /// Mise à jour fluide en direct des teintes d'éditeur (sans reconstruire de maillage ni fuir de matériau).
+        public static void UpdateEditorTones(Corps m, Obj look, Obj style, bool imported)
+        {
+            if (m == null) return;
+            var tones = Tones(m, style);
+            if (!imported)
+            {
+                float skinLight = (float)(tones?.F("skin_light") ?? 0);
+                float skinWarm = (float)(tones?.F("skin_warm") ?? 0);
+                float eyeLight = (float)(tones?.F("eye_light") ?? 0);
+                float hairLight = (float)(tones?.F("hair_light") ?? 0);
+                int browHue = tones != null && tones.ContainsKey("brow_hue") ? tones.I("brow_hue", -1) : -1;
+                int lipHue = tones != null && tones.ContainsKey("lip_hue") ? tones.I("lip_hue", -1) : -1;
+                float lipStr = Mathf.Clamp01((float)(tones?.F("lip_strength", lipHue >= 0 ? 0.55 : 0) ?? 0));
+                var skinTone = EditeurAvatar.AdjustTone(SkinTone(look, false), skinLight, skinWarm);
+                var faceTone = EditeurAvatar.AdjustTone(SkinTone(look, true), skinLight, skinWarm);
+                void SetVec(Corps.Porte p, string prop, Vector3 v)
+                {
+                    if (p.R.sharedMaterial == p.Base) p.R.sharedMaterial = m.Keep(Matiere.Dress(p.Base, new Facon { Finish = 1 }));
+                    p.R.sharedMaterial.SetFloat("_Dressed", 1);
+                    p.R.sharedMaterial.SetVector(prop, new Vector4(v.x, v.y, v.z, 1));
+                }
+                void SetDye(Corps.Porte p, Color c)
+                {
+                    if (p.R.sharedMaterial == p.Base) p.R.sharedMaterial = m.Keep(Matiere.Dress(p.Base, new Facon { Finish = 1, Color = c }));
+                    p.R.sharedMaterial.SetFloat("_Dressed", 1);
+                    p.R.sharedMaterial.SetFloat("_DyeOn", 1);
+                    p.R.sharedMaterial.SetColor("_Dye", c);
+                }
+                foreach (var p in m.Own)
+                {
+                    var n = p.Own.Material;
+                    if (n.Contains("Body")) SetVec(p, "_Tone", skinTone);
+                    else if (n.Contains("Face_00_SKIN")) SetVec(p, "_Tone", faceTone);
+                    else if (n.Contains("FaceMouth"))
+                    {
+                        var mt = Vector3.Lerp(faceTone, Vector3.one, 0.6f);
+                        if (lipHue >= 0 && lipHue < EditeurAvatar.LipColors.Length && lipStr > 0.01f)
+                        {
+                            var lc = EditeurAvatar.LipColors[lipHue].linear;
+                            mt = Vector3.Lerp(mt, new Vector3(Mathf.Clamp(lc.r * 1.15f, 0.15f, 1.35f), Mathf.Clamp(lc.g * 1.15f, 0.15f, 1.35f), Mathf.Clamp(lc.b * 1.15f, 0.15f, 1.35f)), lipStr * 0.85f);
+                        }
+                        SetVec(p, "_Tone", mt);
+                    }
+                    else if (n.Contains("FaceBrow"))
+                    {
+                        int idx = browHue >= 0 && browHue < Catalogue.Data.L("HAIR_COLORS").Count ? browHue : look.I("hair_color");
+                        SetDye(p, AdjustLight(Calc.Dark(Catalogue.Col("HAIR_COLORS", idx), 0.3f), hairLight));
+                    }
+                    else if (n.Contains("EyeIris")) SetDye(p, AdjustLight(Calc.Light(Catalogue.Col("EYE_COLORS", look.I("eye_color")), 0.18f), eyeLight));
+                }
+                foreach (var p in m.Parts)
+                {
+                    if (p.Part.Slot == "skin") SetVec(p, "_Tone", skinTone);
+                    else if (p.Part.Slot == "hair")
+                    {
+                        var baseCol = Catalogue.Col("HAIR_COLORS", look.I("hair_color"));
+                        if (look.I("hair_mat", 1) == 0) SetVec(p, "_Tone", EditeurAvatar.AdjustTone(Vector3.one, hairLight, 0f));
+                        else SetDye(p, AdjustLight(baseCol, hairLight));
+                    }
+                }
+                return;
+            }
+            var paint = style?.O("paint") ?? None;
+            foreach (var p in m.Own)
+            {
+                if (paint.O(p.Own.Material) != null) continue;
+                var ed = tones != null ? OwnTone(m.M, p.Own, tones) : null;
+                if (ed == null || ed.Plain)
+                {
+                    if (p.R.sharedMaterial != p.Base) p.R.sharedMaterial = p.Base;
+                    continue;
+                }
+                if (p.R.sharedMaterial == p.Base)
+                {
+                    if (ed.Color != null) ed.Ref = Penderie.Clarity(m.M, p.Own);
+                    p.R.sharedMaterial = m.Keep(Matiere.Dress(p.Base, ed));
+                }
+                else
+                {
+                    var mat = p.R.sharedMaterial;
+                    mat.SetFloat("_Dressed", 1);
+                    if (ed.Tone is Vector3 tv) { mat.SetFloat("_DyeOn", 0); mat.SetVector("_Tone", new Vector4(tv.x, tv.y, tv.z, 1)); }
+                    if (ed.Color is Color cv) { mat.SetVector("_Tone", Vector4.one); mat.SetFloat("_DyeOn", 1); mat.SetColor("_Dye", cv); mat.SetFloat("_DyeRef", Penderie.Clarity(m.M, p.Own)); }
+                }
+            }
         }
 
         static void Finish(Corps m, Obj look, Obj style)

@@ -53,7 +53,7 @@ namespace Yam
             Mate = null;
             Joined = Pushes = Helper = Drives = _rear = false;
             if (Avatar == null) return;
-            Avatar.Handles = null;
+            Avatar.ClearHandles();
             Avatar.Travel = null;
             Avatar.Towed = Avatar.Guided = false;
             if (Avatar.Chair != null) Avatar.Chair.Towed = false;
@@ -124,7 +124,7 @@ namespace Yam
             {
                 (_rear, _head) = (false, Avatar.Yaw);
                 _angle = Mathf.Repeat(_angle - _head, 360);
-                Mate.Avatar.Handles = null;
+                Mate.Avatar.ClearHandles();
             }
             var route = _walker.Route;
             float want = Pushes || _rear ? Avatar.Yaw : _head;
@@ -157,7 +157,8 @@ namespace Yam
                 bool ready = Mathf.Abs(Mathf.DeltaAngle(Avatar.Yaw, _angle + 180)) < 14 && Mathf.Abs(_far - gap) < 0.08f;
                 var h = Avatar.Chair.Handles;
                 Mate.Avatar.Flat = Avatar.Chair.Flat;
-                Mate.Avatar.Handles = ready ? new Vector3(h.x, h.y, h.z + _far) : (Vector3?)null;
+                if (ready) Mate.Avatar.SetHandles(Avatar.Chair.Root.transform, h);
+                else Mate.Avatar.ClearHandles();
             }
             else
             {

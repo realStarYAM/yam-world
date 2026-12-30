@@ -33,6 +33,23 @@ namespace Yam
         public float OtherTall = 1.6f;
         /// Fauteuil que l'on pousse : ses poignées, dans le repère de cet avatar. Null sinon.
         public Vector3? Handles;
+        Transform _chairTr;
+        Vector3 _handleLocal;
+        /// Lie directement les deux mains aux poignées réelles du fauteuil (recalculées à chaque image sans latence).
+        public void SetHandles(Transform chairRoot, Vector3 localHandle)
+        {
+            _chairTr = chairRoot;
+            _handleLocal = localHandle;
+            UpdateHandles();
+        }
+        void UpdateHandles()
+        {
+            if (_chairTr == null) { Handles = null; return; }
+            var l = Rep.V(_rig.InverseTransformPoint(_chairTr.TransformPoint(Rep.V(_handleLocal.x, _handleLocal.y, _handleLocal.z))));
+            var r = Rep.V(_rig.InverseTransformPoint(_chairTr.TransformPoint(Rep.V(-_handleLocal.x, _handleLocal.y, _handleLocal.z))));
+            Handles = (l + r) * 0.5f;
+        }
+        public void ClearHandles() { _chairTr = null; Handles = null; }
         public bool Flat; // dossier sans poignées : mains à plat
         public bool Guided; // fauteuil électrique conduit par l'accompagnateur : la main quitte le joystick
         public bool Towed; // assis dans un fauteuil que quelqu'un pousse : les mains restent sur les genoux
@@ -74,6 +91,7 @@ namespace Yam
             _built = id;
             Look = look.Copy();
             if (OwnFile == "") Dress();
+            else SyncOwnEar();
             Chair?.Free();
             Chair = look.S("chair") == "" ? null : new Fauteuil(look, _rig);
             if (Chair != null) Chair.Root.SetActive(!_stowed);
@@ -97,6 +115,16 @@ namespace Yam
             else TouchUp();
         }
 
+        /// Mise à jour instantanée de l'éditeur d'avatars (BlendShapes, proportions d'os, teintes) sans recharger le modèle.
+        public void ApplyEditorLive(Obj style)
+        {
+            Style = style?.Copy();
+            if (Body == null) return;
+            bool allowed = EditeurAvatar.CanEdit(Body.M, Style);
+            Body.ApplyEditor(Style?.O("editor"), allowed);
+            Tenues.UpdateEditorTones(Body, Penderie.Mix(Look ?? Catalogue.DefaultLook(), Style, OwnFile != ""), Style, OwnFile != "");
+        }
+
         /// L'avatar est-il habillé comme demandé ?
         public bool Ready => Body != null && _fit == _asked;
 
@@ -110,6 +138,7 @@ namespace Yam
             if (k == _fit && Body != null)
             {
                 Tenues.Paint(Body, shown, Style);
+                Body.ApplyEditor(Style?.O("editor"), EditeurAvatar.CanEdit(Body.M, Style));
                 Dressed?.Invoke();
                 return;
             }
@@ -133,6 +162,7 @@ namespace Yam
             }
             Body = b;
             _fit = key;
+            Body.ApplyEditor(Style?.O("editor"), EditeurAvatar.CanEdit(Body.M, Style));
             foreach (var r in b.Root.GetComponentsInChildren<Renderer>()) r.gameObject.layer = gameObject.layer;
             Dressed?.Invoke();
         }
@@ -160,6 +190,7 @@ namespace Yam
             OwnFile = path;
             _asked = "";
             Swap(new Corps(m, _rig, null, new string[0]), "");
+            SyncOwnEar();
             TouchUp();
             return "";
         }
@@ -176,9 +207,12 @@ namespace Yam
             var k = _asked = bare ? "" : Tailleur.Key(path, wanted, gone);
             if (k == _fit && Body != null)
             {
-                if (Style.O("paint").Count == 0 && bare && Body.Own.All(p => p.R.sharedMaterial == p.Base)) return;
+                bool hasTones = EditeurAvatar.CanEdit(Body.M, Style) && EditeurAvatar.HasTones(Style?.O("editor"));
+                Body.ApplyEditor(Style?.O("editor"), EditeurAvatar.CanEdit(Body.M, Style));
+                if (Style.O("paint").Count == 0 && !hasTones && bare && Body.Own.All(p => p.R.sharedMaterial == p.Base)) { SyncOwnEar(); return; }
                 foreach (var p in Body.Own.Concat(Body.Parts)) p.R.sharedMaterial = p.Base;
                 Tenues.PaintOwn(Body, shown, Style);
+                SyncOwnEar();
                 Dressed?.Invoke();
                 return;
             }
@@ -199,6 +233,22 @@ namespace Yam
             var b = new Corps(m, _rig, outfit, hidden);
             Tenues.PaintOwn(b, shown, Style);
             Swap(b, k);
+            SyncOwnEar();
+        }
+
+        /// Accroche ou retire les appareils auditifs sur un avatar importé / VRoid Hub sans modifier ni le VRM ni ses matériaux.
+        void SyncOwnEar()
+        {
+            if (OwnFile == "" || Body == null || Look == null) return;
+            if (Body.Worn != null)
+            {
+                Body.Unhang();
+                Accessoires.PutOn(Body, Penderie.Mix(Look, Style, true));
+                Accessoires.Gear(Body, Style?.L("gear"));
+                return;
+            }
+            Body.Unhang();
+            if (Look.S("ear") == "ear_appareils") Accessoires.PutOn(Body, Look);
         }
 
         // --- Gestes ---------------------------------------------------------------------------------
@@ -340,11 +390,31 @@ namespace Yam
             // Pour saluer, la main droite se libère ; pour les autres gestes, les deux.
             bool right = upright && Pose != "dance" && Emote == "", left = upright && Pose != "dance" && (Emote == "" || greet);
             float bend = 0;
-            if (Handles is Vector3 h && upright)
+            if (_chairTr != null && upright)
             {
-                if (left) Body.Carry[0] = Flat ? Equipement.Against(1, h) : Equipement.Behind(1, h);
-                if (right) Body.Carry[1] = Flat ? Equipement.Against(-1, new Vector3(-h.x, h.y, h.z)) : Equipement.Behind(-1, new Vector3(-h.x, h.y, h.z));
+                float palm = Body.Palm;
+                var leftH = Rep.V(_rig.InverseTransformPoint(_chairTr.TransformPoint(Rep.V(_handleLocal.x, _handleLocal.y, _handleLocal.z))));
+                var rightH = Rep.V(_rig.InverseTransformPoint(_chairTr.TransformPoint(Rep.V(-_handleLocal.x, _handleLocal.y, _handleLocal.z))));
+                Handles = (leftH + rightH) * 0.5f;
+                if (left) Body.Carry[0] = Flat ? Equipement.Against(1, leftH, palm) : Equipement.Behind(1, leftH, palm);
+                if (right) Body.Carry[1] = Flat ? Equipement.Against(-1, rightH, palm) : Equipement.Behind(-1, rightH, palm);
                 bend = 5 + 5 * Mathf.Clamp01(_move.Speed);
+            }
+            else if (Handles is Vector3 h && upright)
+            {
+                float palm = Body.Palm;
+                if (left) Body.Carry[0] = Flat ? Equipement.Against(1, h, palm) : Equipement.Behind(1, h, palm);
+                if (right) Body.Carry[1] = Flat ? Equipement.Against(-1, new Vector3(-h.x, h.y, h.z), palm) : Equipement.Behind(-1, new Vector3(-h.x, h.y, h.z), palm);
+                bend = 5 + 5 * Mathf.Clamp01(_move.Speed);
+            }
+            else if (Body.Pushing)
+            {
+                // En propulsion manuelle, on se penche légèrement en avant pour atteindre confortablement les mains courantes.
+                var s = Body.Seat;
+                float drop = s != null ? Mathf.Max(0, s.Top - (s.Wheel.y + s.WheelR * 0.85f)) : 0;
+                // Roues placées en arrière du corps : se pencher éloignerait les épaules, on reste contre le dossier.
+                float ahead = s != null ? Mathf.Clamp01(2 + s.Wheel.z * 10) : 1;
+                bend = Mathf.Clamp(6 * ahead + drop * 85, 0, 18);
             }
             if (Aid != null)
             {

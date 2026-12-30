@@ -227,11 +227,33 @@ namespace Yam
             float top = Height(rolling);
             float k = Mathf.Clamp(rolling ? (c.Roof - 0.03f - c.Floor) / (top + 0.03f) : (c.Roof - 0.03f - c.Cushion) / (top - Native), 0.5f, 1);
             var root = new Vector3(c.At.x, rolling ? c.Floor : c.Cushion - Native * k, c.At.y);
-            var s = new Assise { Top = Native, Front = c.Front / k, Back = (m.Kind == "bike" || m.Kind == "chair" ? c.Back : -0.2f) / k, Floor = (c.Floor - root.y) / k, Ride = c.Ride };
+            var s = new Assise
+            {
+                Top = Native,
+                Front = c.Front / k,
+                Back = (m.Kind == "bike" || m.Kind == "chair" ? c.Back : -0.2f) / k,
+                Floor = (c.Floor - root.y) / k,
+                Ride = c.Ride,
+                Lean = c.Lean,
+                Wall = c.Wall,
+                Camber = c.Camber,
+                KneeSpread = c.KneeSpread,
+                ArmElbow = c.ArmElbow,
+                ArmOff = c.ArmOff is Vector3 ao ? ao / k : (Vector3?)null,
+                ArmClose = c.ArmClose,
+                PushElbow = c.PushElbow,
+                PushOff = c.PushOff is Vector3 po ? po / k : (Vector3?)null,
+                PushClose = c.PushClose,
+                StickElbow = c.StickElbow,
+                StickOff = c.StickOff is Vector3 so ? so / k : (Vector3?)null,
+                StickClose = c.StickClose,
+                HelmElbow = c.HelmElbow,
+                HelmClose = c.HelmClose,
+            };
             if (c.Helm is Vector3 h) (s.Hold, s.HoldR, s.Turn, s.Bar) = ((h - root) / k, c.HelmR / k, turn, m.Kind == "bike" || m.Kind == "chair");
             var stick = body?.Stick;
             if (stick != null) body.Left = Look.I("chair_side") == 1;
-            if (c.Rim is Vector4 rim) (s.Wheel, s.WheelR, s.Stroke, s.ByHand, s.Self) = (((Vector3)rim - root) / k, (rim.w + 0.04f) / k, new Vector2(c.Stroke.x - root.z, c.Stroke.y - root.z) / k, true, speed);
+            if (c.Rim is Vector4 rim) (s.Wheel, s.WheelR, s.Stroke, s.ByHand, s.Self) = (((Vector3)rim - root) / k, (rim.w + 0.032f) / k, new Vector2(c.Stroke.x - root.z, c.Stroke.y - root.z) / k, true, speed);
             if (c.Arm is Vector3 rest) s.Arm = (rest - root) / k;
             if (c.Stick is Vector3 q) s.Stick = ((stick != null ? Rep.V(frame.InverseTransformPoint(stick.Knob)) : q) - root) / k;
             if (c.Foot is Vector3 f) s.Foot = new Vector3(f.x, f.y - root.y, f.z - root.z) / k;

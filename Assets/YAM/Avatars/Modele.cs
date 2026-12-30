@@ -19,6 +19,7 @@ namespace Yam
         public int[] I, B; // B : os, quatre par sommet
         public float[] W;
         public List<(int index, Vector3[] dp, Vector3[] dn)> Morphs = new List<(int, Vector3[], Vector3[])>();
+        public Dictionary<int, string> MorphNames = new Dictionary<int, string>();
         public Mesh Mesh; // créé à la première utilisation
         public int[] MeshBones;
         public int Local(int morph) => Morphs.FindIndex(m => m.index == morph);
@@ -294,14 +295,25 @@ namespace Yam
                 int id = nodes[i].I("mesh"), skin = nodes[i].I("skin", -1);
                 var mesh = File_.Item("meshes", id);
                 if (skin >= _skins.Count) skin = -1;
+                int firstSurf = Surfs.Count;
                 foreach (var p in (mesh.L("primitives") ?? new List<object>()).OfType<Obj>())
                     if (p.I("mode", 4) == 4) Surfs.Add(Surface(p, i, id, skin, mesh, mats));
                 var names = mesh.O("extras")?.L("targetNames") ?? (mesh.L("primitives")?.FirstOrDefault() as Obj)?.O("extras")?.L("targetNames");
-                for (int k = 0; names != null && k < names.Count; k++) shapes.Add((names[k] + "", id, k));
+                for (int k = 0; names != null && k < names.Count; k++)
+                {
+                    var nm = names[k] + "";
+                    shapes.Add((nm, id, k));
+                    for (int si = firstSurf; si < Surfs.Count; si++) Surfs[si].MorphNames[k] = nm;
+                }
             }
             if (Surfs.Count == 0) throw new FormatException("Ce modèle est vide.");
             if (!Prop && _skins.Count == 0 && Data.Kind == "") throw new FormatException("Ce modèle n'a pas de squelette.");
             if (Data.Expressions.Count == 0) Data.Guess(shapes);
+            foreach (var expr in Data.Expressions)
+                foreach (var b in expr.Value.Binds)
+                    foreach (var s in Surfs)
+                        if ((b.Node >= 0 && b.Node == s.Node || b.Mesh >= 0 && b.Mesh == s.MeshId) && b.Index >= 0 && (!s.MorphNames.TryGetValue(b.Index, out var cur) || cur == ""))
+                            s.MorphNames[b.Index] = expr.Key;
             var images = File_.List("images");
             _texImage = File_.List("textures").Select(t => t.I("source", -1)).ToArray();
             _images = new Image2D[images.Count];

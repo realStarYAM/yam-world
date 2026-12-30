@@ -17,11 +17,13 @@ namespace Yam
         public Transform[] Leaves { get; private set; } = new Transform[0]; // portes du bus
         public Manette Stick { get; private set; } // fauteuils électriques
         Transform _pod, _cap;
+        bool _wantLeft;
         /// Commande à gauche : le boîtier du modèle passe de l'autre côté, en miroir.
         public bool Left
         {
             set
             {
+                _wantLeft = value;
                 if (Stick == null) return;
                 Stick.Left = value;
                 _pod.localScale = new Vector3(value ? -1 : 1, 1, 1);
@@ -40,12 +42,13 @@ namespace Yam
         float _veil, _piece;
         bool _gone;
 
-        public static Carrosserie Make(Transform parent, ModeleAuto m, int layer)
+        public static Carrosserie Make(Transform parent, ModeleAuto m, int layer, bool left = false)
         {
             var go = new GameObject("Carrosserie") { layer = layer };
             go.transform.SetParent(parent, false);
             var c = go.AddComponent<Carrosserie>();
             c.M = m;
+            c._wantLeft = left;
             c.Hull = new GameObject("Caisse") { layer = layer }.transform;
             c.Hull.SetParent(go.transform, false);
             c.Paint(0);
@@ -85,7 +88,7 @@ namespace Yam
                     Stick.Show(_cap, g);
                 }
                 _seen.AddRange(Stick.Seen);
-                Left = false;
+                Left = _wantLeft;
             }
             await M.Load();
             if (_gone) return;

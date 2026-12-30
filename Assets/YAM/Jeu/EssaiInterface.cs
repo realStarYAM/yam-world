@@ -55,6 +55,7 @@ namespace Yam
             else if (what == "boutique") yield return Shop();
             else if (what == "vignettes") yield return Stills();
             else if (what == "studio") yield return Studio();
+            else if (what == "editeur") yield return EditorTest();
             else if (what == "hub") yield return Hub_();
             else if (what == "hubligne") yield return HubOnline();
             else if (what == "tailles") yield return Sizes();

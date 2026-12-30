@@ -66,9 +66,9 @@ namespace Yam
         StickPart WhiteCane(int s, Color dark, Color pale)
         {
             var root = Node("Canne blanche", Root.transform);
-            // Le manche s'arrête au talon de la paume (+0,048 m) et file vers l'avant dans les doigts : jamais derrière le poignet.
+            // Le manche s'arrête au talon de la paume (+0,036 m) et file vers l'avant dans les doigts : jamais derrière le poignet.
             var hg = new Forme();
-            hg.Tube("plastic", new[] { new Vector3(0, 0.048f, 0), new Vector3(0, -0.135f, 0) }, new[] { 0.0135f, 0.0135f }, dark, 10);
+            hg.Tube("plastic", new[] { new Vector3(0, 0.036f, 0), new Vector3(0, -0.135f, 0) }, new[] { 0.0135f, 0.0135f }, dark, 10);
             Show(root, hg);
             // Tige blanche et bande rouge inférieure, longueur unitaire de 0 à -1.
             var shaftRoot = Node("Tige", root);
@@ -77,10 +77,10 @@ namespace Yam
             sg.Tube("metal", new[] { Vector3.zero, new Vector3(0, -0.78f, 0) }, new[] { 0.009f, 0.0085f }, Color.white, 8);
             sg.Tube("metal", new[] { new Vector3(0, -0.78f, 0), new Vector3(0, -1f, 0) }, new[] { 0.0085f, 0.0085f }, Catalogue.Col("d6342f"), 8);
             Show(shaftRoot, sg);
-            // Boule roulante à l'extrémité, posée au ras du sol.
+            // Boule roulante centrée en (0,0,0) : avec tip.y = 0,020 m, elle effleure exactement le sol quelle que soit l'inclinaison.
             var tipRoot = Node("Boule", root);
             var tg = new Forme();
-            tg.Ball("plastic", new Vector3(0, 0.020f, 0), Vector3.one * 0.020f, pale, null, 10);
+            tg.Ball("plastic", Vector3.zero, Vector3.one * 0.020f, pale, null, 10);
             Show(tipRoot, tg);
             return new StickPart { Side = s, Root = root, Shaft = shaftRoot, Tip = tipRoot };
         }
@@ -88,9 +88,9 @@ namespace Yam
         StickPart Crutch(int s, Color frame, Color dark, Color pale)
         {
             var root = Node("Béquille", Root.transform);
-            // Poignée horizontale centrée dans la paume (0,0,0), reliée au tube à l'arrière (-0,046).
+            // Poignée horizontale centrée dans la paume (0,0,0), reliée au tube à l'arrière (-0,056) loin du poignet.
             var hg = new Forme();
-            hg.Tube("plastic", new[] { new Vector3(0, 0, -0.046f), new Vector3(0, 0, 0.046f) }, new[] { 0.0155f, 0.016f }, dark, 10);
+            hg.Tube("plastic", new[] { new Vector3(0, 0, -0.056f), new Vector3(0, 0, 0.046f) }, new[] { 0.0155f, 0.016f }, dark, 10);
             Show(root, hg);
             // Tige basse du raccord arrière de la poignée jusqu'au sol (longueur unitaire le long de -Y).
             var shaftRoot = Node("Tige", root);
@@ -254,11 +254,11 @@ namespace Yam
                     float gz = shZ + arm * 0.52f;
                     var grip = new Vector3(gx, gy, gz);
                     float far = Mathf.Clamp(gy * 0.92f, 0.72f, 1.08f);
-                    var tip = new Vector3(gx + Mathf.Sin(turn) * far, 0, gz + Mathf.Cos(turn) * far);
+                    var tip = new Vector3(gx + Mathf.Sin(turn) * far, 0.020f, gz + Mathf.Cos(turn) * far);
                     p.WantGrip = grip;
                     p.WantTip = tip;
                     p.ParkGrip = new Vector3(0.43f * s * k, Long * k, -0.03f);
-                    p.ParkTip = new Vector3(0.43f * s * k, 0, -0.03f);
+                    p.ParkTip = new Vector3(0.43f * s * k, 0.020f, -0.03f);
                     if (hands != null && (s > 0 ? left : right) && w >= 0.9f)
                     {
                         var caneDown = (tip - grip).normalized;
@@ -278,7 +278,7 @@ namespace Yam
                     p.ParkGrip = new Vector3(-0.43f * k, gy, -0.03f);
                     p.ParkTip = new Vector3(-0.43f * k, 0, -0.03f);
                     if (hands != null && right && w >= 0.9f)
-                        hands[i] = Grasp(grip + Vector3.up * floor, new Vector3(-0.48f, -0.58f, -0.66f), new Vector3(0.08f, -0.34f, 0.93f), new Vector3(0.32f, -0.94f, -0.10f), palm, 0.016f);
+                        hands[i] = Grasp(grip + Vector3.up * floor, new Vector3(-0.48f, -0.58f, -0.66f), new Vector3(0.08f, -0.18f, 0.98f), new Vector3(0.28f, -0.95f, -0.10f), palm, 0.016f);
                 }
                 else
                 {
@@ -399,11 +399,11 @@ namespace Yam
                 p.Root.localRotation = Rep.Q(qGrip);
 
                 // Point d'attache arrière de la poignée, sous et derrière le poignet.
-                var jointW = grip + qGrip * new Vector3(0, 0, -0.046f);
+                var jointW = grip + qGrip * new Vector3(0, 0, -0.056f);
                 var lowVec = tip - jointW;
                 float lowLen = Mathf.Max(lowVec.magnitude, 0.15f);
                 var lowLocalDir = (invGrip * lowVec).normalized;
-                p.Shaft.localPosition = Rep.V(0, 0, -0.046f);
+                p.Shaft.localPosition = Rep.V(0, 0, -0.056f);
                 p.Shaft.localRotation = Rep.Q(Quaternion.FromToRotation(Vector3.down, lowLocalDir));
                 p.Shaft.localScale = new Vector3(1, Mathf.Max(lowLen - 0.03f, 0.1f), 1);
                 p.Tip.localPosition = Rep.V(invGrip * (tip - grip));
@@ -425,7 +425,7 @@ namespace Yam
                 var upVec = cuffBackW - jointW;
                 float upLen = Mathf.Max(upVec.magnitude, 0.08f);
                 var upLocalDir = (invGrip * upVec).normalized;
-                p.Upper.localPosition = Rep.V(0, 0, -0.046f);
+                p.Upper.localPosition = Rep.V(0, 0, -0.056f);
                 p.Upper.localRotation = Rep.Q(Quaternion.FromToRotation(Vector3.up, upLocalDir));
                 p.Upper.localScale = new Vector3(1, upLen, 1);
             }
@@ -435,9 +435,9 @@ namespace Yam
         public static Corps.Main_ Along(int s, Vector3 grip) => Grasp(grip, new Vector3(s * 0.45f, -0.65f, -0.6f), new Vector3(-s * 0.1f, -0.35f, 0.93f), new Vector3(-s * 0.35f, -0.92f, -0.14f), 0.075f, 0.018f);
 
         /// Main à plat contre le dossier d'un fauteuil sans poignées.
-        public static Corps.Main_ Against(int s, Vector3 back) => new Corps.Main_ { At = back + new Vector3(0, -0.045f, -0.03f), Elbow = new Vector3(s * 0.6f, -0.7f, -0.45f), Fingers = new Vector3(-s * 0.15f, 1, 0.12f), Palm = new Vector3(0, -0.12f, 1), Close = -1 };
+        public static Corps.Main_ Against(int s, Vector3 back, float palm = 0.075f) => new Corps.Main_ { At = back + new Vector3(0, -palm * 0.6f, -0.03f), Elbow = new Vector3(s * 0.6f, -0.7f, -0.45f), Fingers = new Vector3(-s * 0.15f, 1, 0.12f), Palm = new Vector3(0, -0.12f, 1), Close = -1 };
 
         /// Main posée sur une poignée de poussée, le poignet en arrière.
-        public static Corps.Main_ Behind(int s, Vector3 grip) => new Corps.Main_ { At = grip + new Vector3(s * 0.012f, 0.045f, -0.05f), Elbow = new Vector3(s * 0.6f, -0.7f, -0.45f), Fingers = new Vector3(-s * 0.25f, -0.55f, 0.85f), Palm = new Vector3(-s * 0.45f, -0.85f, -0.2f) };
+        public static Corps.Main_ Behind(int s, Vector3 grip, float palm = 0.075f) => new Corps.Main_ { At = grip + new Vector3(s * 0.012f, palm * 0.6f, -palm * 0.66f), Elbow = new Vector3(s * 0.6f, -0.7f, -0.45f), Fingers = new Vector3(-s * 0.25f, -0.55f, 0.85f), Palm = new Vector3(-s * 0.45f, -0.85f, -0.2f) };
     }
 }

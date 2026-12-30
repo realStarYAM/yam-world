@@ -18,9 +18,11 @@ namespace Yam
         public class Siege
         {
             public Vector2 At;
-            public float Floor, Cushion, Roof, Front = 0.2f, Back = -0.2f, HelmR, Lean;
+            public float Floor, Cushion, Roof, Front = 0.2f, Back = -0.2f, HelmR, Lean, Camber, KneeSpread = 0.05f;
+            public float ArmClose = -0.92f, PushClose = 0.68f, StickClose = 0.58f, HelmClose = 0.75f;
             public bool Chair, Ride;
             public Vector3? Helm, Foot, Stick, Arm;
+            public Vector3? ArmElbow, ArmOff, PushElbow, PushOff, StickElbow, StickOff, HelmElbow, PushMount;
             public float[] Pod, Cap; // zone du boîtier sculpté, et embout de l'accoudoir quand il passe à gauche
             public string Stem = ""; // forme du joystick de ce modèle
             public Vector4? Rim; // fauteuil manuel : grande roue, place de la main et rayon
@@ -138,8 +140,13 @@ namespace Yam
                 m.Seat = new Siege
                 {
                     At = new Vector2(at[0], at[1]), Floor = (float)s.F("floor"), Cushion = (float)s.F("cushion"), Roof = (float)s.F("roof"),
-                    Front = (float)s.F("front", 0.2), Back = (float)s.F("back", -0.2), HelmR = (float)s.F("helm_r"), Lean = (float)s.F("lean"), Chair = s.B("chair"), Ride = s.B("ride"),
-                    Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"), Arm = Maybe("arm"), Push = Maybe("push"), Stroke = s.ContainsKey("stroke") ? new Vector2(N(s.L("stroke"))[0], N(s.L("stroke"))[1]) : new Vector2(-0.23f, 0.16f), Flat = s.B("flat"), Stem = s.S("manette"), Rim = s.ContainsKey("rim") ? new Vector4(N(s.L("rim"))[0], N(s.L("rim"))[1], N(s.L("rim"))[2], N(s.L("rim"))[3]) : (Vector4?)null, Pod = s.ContainsKey("pod") ? N(s.L("pod")) : null, Cap = s.ContainsKey("cap") ? N(s.L("cap")) : null,
+                    Front = (float)s.F("front", 0.2), Back = (float)s.F("back", -0.2), HelmR = (float)s.F("helm_r"), Lean = (float)s.F("lean"), Camber = (float)s.F("camber"), KneeSpread = (float)s.F("knee_spread", 0.05),
+                    ArmClose = (float)s.F("arm_close", -0.92), PushClose = (float)s.F("push_close", 0.68), StickClose = (float)s.F("stick_close", 0.58), HelmClose = (float)s.F("helm_close", 0.75),
+                    Chair = s.B("chair"), Ride = s.B("ride"),
+                    Helm = Maybe("helm"), Foot = Maybe("foot"), Stick = Maybe("stick"), Arm = Maybe("arm"), Push = Maybe("push"), PushMount = Maybe("push_mount"),
+                    ArmElbow = Maybe("arm_elbow"), ArmOff = Maybe("arm_off"), PushElbow = Maybe("push_elbow"), PushOff = Maybe("push_off"),
+                    StickElbow = Maybe("stick_elbow"), StickOff = Maybe("stick_off"), HelmElbow = Maybe("helm_elbow"),
+                    Stroke = s.ContainsKey("stroke") ? new Vector2(N(s.L("stroke"))[0], N(s.L("stroke"))[1]) : new Vector2(-0.23f, 0.16f), Flat = s.B("flat"), Stem = s.S("manette"), Rim = s.ContainsKey("rim") ? new Vector4(N(s.L("rim"))[0], N(s.L("rim"))[1], N(s.L("rim"))[2], N(s.L("rim"))[3]) : (Vector4?)null, Pod = s.ContainsKey("pod") ? N(s.L("pod")) : null, Cap = s.ContainsKey("cap") ? N(s.L("cap")) : null,
                     Wall = s.L("wall") is List<object> w && w.Count >= 6 ? new Appui((float)s.F("wall_w", 0.2), N(w)) : null,
                 };
             }

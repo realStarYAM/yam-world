@@ -80,7 +80,12 @@ namespace Yam
             if (Broken) throw new HubErreur("copie illisible", local: true);
             Downloads++;
             for (int i = 0; i <= 10; i++) { progress(i / 10f); await Awaitable.WaitForSecondsAsync(Slow ? 0.3f : 0.05f); }
-            return File.ReadAllBytes(Path.Combine(Catalogue.Root, "avatars", m.Thumb + ".vrm"));
+            // Dans un navigateur, le fichier n'est là que le temps de sa lecture.
+            var path = Path.Combine(Catalogue.Root, "avatars", m.Thumb + ".vrm");
+            if (!await Fichiers.Need(path)) throw new HubErreur("Pas de connexion Internet.");
+            var data = File.ReadAllBytes(path);
+            Fichiers.Done(path);
+            return data;
         }
 
         public Texture2D Thumb(string name) => Apercu.Saved(Path.Combine(Catalogue.Root, "avatars", name + ".png"));

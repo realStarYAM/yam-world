@@ -179,6 +179,7 @@ namespace Yam
             }
             Busy = true;
             Refresh();
+            Stage.Avatar.SetLook(Partie.Profile.O("look"));
             var steps = schedule.Execute(() => { if (Busy && VroidHub.Progress > 0) _use.Words($"Téléchargement {VroidHub.Progress * 100:0} %"); }).Every(100);
             var bad = await Stage.Avatar.Use(e.File_);
             steps.Pause();

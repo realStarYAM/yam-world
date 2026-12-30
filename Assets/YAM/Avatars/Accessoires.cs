@@ -21,7 +21,18 @@ namespace Yam
         public static void PutOn(Corps m, Obj look)
         {
             var o = m.Worn;
-            if (o == null || !m.Bones.ContainsKey("Head") || !o.M.Head.Any) return;
+            if (!m.Bones.ContainsKey("Head")) return;
+            if (o == null)
+            {
+                // Avatar importé ou VRoid Hub sans retouches : seuls les appareils auditifs sont accrochés, sans toucher aux maillages ni aux matériaux.
+                if (look.S("ear") == "ear_appareils")
+                {
+                    var fm = m.M.Frame ?? Tailleur.Frame(m.M);
+                    if (fm != null && fm.Head.Any) Hang(m, "Head", Hearing(fm, Catalogue.Col("CLOTH_COLORS", look.I("chair_color")), 0.008f), Matrix4x4.identity);
+                }
+                return;
+            }
+            if (!o.M.Head.Any) return;
             string hair = look.S("hair"), head = look.S("head"), face = look.S("face"), back = look.S("back");
             if (Volumes.Contains(hair) && head != "head_foulard")
             {
@@ -33,17 +44,17 @@ namespace Yam
             if (head != "" && !Tenues.Piece(head).ContainsKey("parts")) Hang(m, "Head", Headwear(head, Cloth(look, "head_color"), Radii[Mathf.Clamp(look.I("face_shape"), 0, 3)]), Hat(o, head, hair));
             if (face == "face_rondes" || face == "face_soleil" || face == "vip_lunettes") Hang(m, "Head", Glasses(o, face != "face_rondes", face == "vip_lunettes" ? Catalogue.Col("f0c95a") : Cloth(look, "face_color"), face == "vip_lunettes" ? "gold" : "gloss"), Matrix4x4.identity);
             else if (face == "face_etoile") Hang(m, "Head", StarGlasses(o, Cloth(look, "face_color")), Matrix4x4.identity);
-            if (look.S("ear") == "ear_appareils") Hang(m, "Head", Hearing(o, Catalogue.Col("CLOTH_COLORS", look.I("chair_color"))), Matrix4x4.identity);
+            if (look.S("ear") == "ear_appareils") Hang(m, "Head", Hearing(o.M, Catalogue.Col("CLOTH_COLORS", look.I("chair_color"))), Matrix4x4.identity);
             if (back == "back_cape") Hang(m, Chest(m), Cape(o, Cloth(look, "back_color")), Matrix4x4.identity);
             else if (back != "") Hang(m, Chest(m), Back(back, Cloth(look, "back_color")), Spine(o));
         }
 
         /// Contours d'oreille colorés, avec leur fil jusqu'à l'oreille.
-        static Forme Hearing(Tenue o, Color col)
+        static Forme Hearing(Mesure fm, Color col, float outExtra = 0)
         {
             var g = new Forme();
-            var box = o.M.Head;
-            float side = box.Size.x * 0.5f, y = o.M.Eye.y, z = box.Center.z - 0.012f;
+            var box = fm.Head;
+            float side = box.Size.x * 0.5f + outExtra, y = fm.Eye.y, z = box.Center.z - 0.012f;
             for (int s = -1; s < 2; s += 2)
             {
                 g.Tube("gloss", new[] { new Vector3((side + 0.004f) * s, y - 0.022f, z - 0.026f), new Vector3((side + 0.006f) * s, y + 0.006f, z - 0.026f), new Vector3((side + 0.006f) * s, y + 0.026f, z - 0.014f) }, new[] { 0.0085f, 0.0085f, 0.006f }, col, 10);

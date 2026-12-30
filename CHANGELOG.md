@@ -1,5 +1,20 @@
 # Journal des versions
 
+## En préparation (numéro à choisir)
+
+### Ajouté
+
+- **Onglet « Éditeur » dans YAM Fashion Studio** : visage, yeux et sourcils, nez et bouche, corps, peau et cheveux, avec un aperçu immédiat. Chaque section se réinitialise. Un avatar VRoid Hub, ou dont l'auteur interdit les modifications, n'est jamais modifié ; le fichier VRM d'origine non plus.
+- Les réglages de l'éditeur restent sur l'appareil : les autres joueurs voient l'avatar sans ces retouches. L'écran le dit.
+- Cadrages « Visage », « Buste » et « Corps » dans l'aperçu.
+- Appareils auditifs visibles aussi sur un avatar importé ou VRoid Hub.
+- Poignées de poussée rabattables sur l'e-Pilot.
+
+### Corrigé
+
+- Fauteuils : coudes, mains et genoux réglés pour chaque modèle. Les mains au repos se posent sur le vrai accoudoir, et le corps ne s'enfonce presque plus dans le coussin du YAM Royal et du YAM Cloud.
+- Une jupe ou un manteau long ne traverse plus le dossier ni l'assise.
+
 ## v0.7.3 — Accessibilité et protection des joueurs
 
 ### Ajouté

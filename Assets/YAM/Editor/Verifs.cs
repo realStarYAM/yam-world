@@ -37,6 +37,7 @@ namespace Yam.EditorTools
                 FilterCases();
                 Fashion();
                 Hub();
+                EditorChecks();
                 Grid();
                 Core(Path.Combine(root, "a"));
                 Bots(Path.Combine(root, "b"));
@@ -212,6 +213,25 @@ namespace Yam.EditorTools
             Check(VroidHub.Is("vroidhub:12") && !VroidHub.Is("C:/vroidhub/12.vrm") && !VroidHub.Is("") && !VroidHub.Is(null), "hub : chemins");
             Check(Penderie.LoadStyle("vroidhub:12").O("look").Count == 0 && Penderie.SaveStyle("vroidhub:12", Penderie.Empty()), "hub : jamais retouché");
             Check(SdkVroid.Wanted("Assets/VRoidSDK/Bin/a.dll") && !SdkVroid.Wanted("Assets/VRoidSDK/Bin/../../b.cs") && !SdkVroid.Wanted("Assets/YAM/a.cs") && !SdkVroid.Wanted("Assets/VRoidSDK/Examples/a.cs") && !SdkVroid.Wanted("Assets/VRoidSDK/Plugins/Pixiv/VroidSdk/ModelLoader.cs"), "hub : fichiers du SDK installés");
+        }
+
+        static void EditorChecks()
+        {
+            var raw = (Obj)Json.Parse("{\"bones\":{\"height\":9.9,\"head\":0.2,\"eye_gap\":1.5,\"unknown\":3},\"shapes\":{\"Joy\":1.8,\"MTH_A\":-0.5,\"EYE_Close\":0.65,\"\":0.5},\"tones\":{\"skin_light\":2.0,\"skin_warm\":-9.0,\"lip_hue\":99,\"lip_strength\":0.7,\"brow_hue\":-5,\"eye_hue\":2}}");
+            var clean = EditeurAvatar.CleanEditor(raw);
+            Check(Mathf.Approximately((float)clean.O("bones").F("height"), 1.20f), "éditeur : taille bornée au max");
+            Check(Mathf.Approximately((float)clean.O("bones").F("head"), 0.82f), "éditeur : tête bornée au min");
+            Check(Mathf.Approximately((float)clean.O("bones").F("eye_gap"), 0.012f), "éditeur : écartement borné");
+            Check(!clean.O("bones").ContainsKey("unknown"), "éditeur : os inconnu ignoré");
+            Check(Mathf.Approximately((float)clean.O("shapes").F("Joy"), 1f) && !clean.O("shapes").ContainsKey("MTH_A") && Mathf.Approximately((float)clean.O("shapes").F("EYE_Close"), 0.65f) && !clean.O("shapes").ContainsKey(""), "éditeur : BlendShapes bornés et nettoyés");
+            Check(Mathf.Approximately((float)clean.O("tones").F("skin_light"), 0.35f) && Mathf.Approximately((float)clean.O("tones").F("skin_warm"), -0.30f), "éditeur : teintes bornées");
+            Check(clean.O("tones").I("lip_hue") == EditeurAvatar.LipColors.Length - 1 && !clean.O("tones").ContainsKey("brow_hue") && clean.O("tones").I("eye_hue") == 2, "éditeur : index de teintes bornés");
+            Check(EditeurAvatar.IsDefault(EditeurAvatar.EmptyEditor()) && !EditeurAvatar.IsDefault(clean), "éditeur : détection valeur par défaut");
+            Check(!EditeurAvatar.CanEdit(new Modele { Path_ = "vroidhub:42", Data = new Vrm() }, new Obj { ["author"] = true }), "éditeur : VRoid Hub toujours protégé");
+            Check(!EditeurAvatar.CanEdit(new Modele { Path_ = "local.vrm", Data = new Vrm { Locked = true } }, new Obj { ["author"] = false }), "éditeur : VRM verrouillé protégé");
+            Check(EditeurAvatar.CanEdit(new Modele { Path_ = "local.vrm", Data = new Vrm { Locked = true } }, new Obj { ["author"] = true }), "éditeur : VRM local autorisé par l'auteur");
+            Check(Penderie.Empty().O("editor") != null && EditeurAvatar.IsDefault(Penderie.Empty().O("editor")), "éditeur : présent dans Penderie.Empty()");
+            Check(EditeurAvatar.IsDefault(Penderie.LoadStyle("vroidhub:42").O("editor")), "éditeur : VRoid Hub vide au chargement");
         }
 
         static void Grid()

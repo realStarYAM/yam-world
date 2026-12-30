@@ -82,7 +82,7 @@ namespace Yam
             return Path.Combine(Root, "retouches", string.Concat(id.Split(Path.GetInvalidFileNameChars())) + ".json");
         }
 
-        public static Obj Empty() => new Obj { ["look"] = new Obj(), ["paint"] = new Obj(), ["gear"] = new List<object>(), ["author"] = false };
+        public static Obj Empty() => new Obj { ["look"] = new Obj(), ["paint"] = new Obj(), ["gear"] = new List<object>(), ["author"] = false, ["editor"] = EditeurAvatar.EmptyEditor() };
         static bool Bare(Obj style) => style == null || style.O("look").Count == 0 && style.O("paint").Count == 0 && style.L("gear").Count == 0;
 
         public static Obj LoadStyle(string path)
@@ -91,6 +91,7 @@ namespace Yam
             var raw = Dossier.Read(StyleFile(path)) ?? new Obj();
             var o = Empty();
             o["author"] = raw.B("author");
+            o["editor"] = EditeurAvatar.CleanEditor(raw.O("editor"));
             var by = Catalogue.DefaultLook();
             foreach (var e in raw.O("look") ?? new Obj())
             {

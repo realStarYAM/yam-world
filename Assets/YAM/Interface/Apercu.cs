@@ -446,6 +446,15 @@ namespace Yam
             _sizeGoal = 2;
         }
 
+        /// Cadrage rapide de l'aperçu 3D pour l'éditeur : visage, buste ou corps entier.
+        public void Focus(string mode)
+        {
+            _yaw = Mathf.Repeat(_yaw + Mathf.PI, 2 * Mathf.PI) - Mathf.PI;
+            if (mode == "face") { _sizeGoal = 0.64f; _goal = 0.12f; _tilt = 0.04f; }
+            else if (mode == "bust") { _sizeGoal = 0.95f; _goal = 0.25f; _tilt = 0.08f; }
+            else { _sizeGoal = Mathf.Max(2f, (Avatar.Body?.Height ?? 1.6f) * 1.3f); _goal = 0.3f; _tilt = 0.1f; }
+        }
+
         /// Pose ou expression jouée dans l'aperçu.
         public void Act(string id)
         {
@@ -470,8 +479,10 @@ namespace Yam
             float k = Reglages.Calm ? 1 : 1 - Mathf.Exp(-delta * 10);
             _yaw = Mathf.Lerp(_yaw, _goal, k);
             _size = Mathf.Lerp(_size, _sizeGoal, k);
-            // De près, la caméra monte vers le visage.
-            float top = Avatar.Body?.Height ?? 1.6f, focus = Mathf.Lerp(top * 0.87f, top * 0.5f, Calc.Step(Near, 1.7f, _size));
+            // De près, la caméra monte vers le visage (en tenant compte de la taille modifiée ou de la position assise en fauteuil).
+            float top = Avatar.Rolling ? Avatar.BodyHeight : (Avatar.Body?.Height ?? 1.6f);
+            float faceY = Avatar.Body?.HeadBox().center.y ?? top * 0.87f;
+            float focus = Mathf.Lerp(faceY, top * 0.5f, Calc.Step(Near, 1.7f, _size));
             float dist = _size * 0.5f / Mathf.Tan(_c.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var dir = new Vector3(Mathf.Sin(_yaw) * Mathf.Cos(_tilt), Mathf.Sin(_tilt), Mathf.Cos(_yaw) * Mathf.Cos(_tilt));
             _c.Look(new Vector3(0, focus, 0) + dir * dist, new Vector3(0, focus, 0));

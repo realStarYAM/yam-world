@@ -76,20 +76,25 @@ namespace Yam
                 _mine.Add(_line = Neon.Line());
                 Neon.Floor(Root.transform, _pool, new Vector2(1.3f, 1.5f));
             }
+            bool left = look.I("chair_side") == 1;
             if (Imported(_kind))
             {
-                _look = Carrosserie.Make(Root.transform, ModeleAuto.Get(Models[_kind]), parent.gameObject.layer);
+                _look = Carrosserie.Make(Root.transform, ModeleAuto.Get(Models[_kind]), parent.gameObject.layer, left);
                 _look.Colors(Catalogue.Col("CLOTH_COLORS", look.I("chair_color")), Catalogue.Col("CLOTH_COLORS", look.I("chair_seat")));
             }
             else Draw(look);
-            bool left = look.I("chair_side") == 1;
             if (_stick != null) _stick.Left = left;
             // Un modèle importé n'est mesurable et réglable qu'une fois chargé.
             _fit = () =>
             {
                 if (_freed || Root == null) return;
                 _look.Left = left;
-                if (!Powered && _bar == null && _look.M.Seat?.Push == null) Unfold(Catalogue.Col("5a4a58"), 0.19f, 0.66f, -0.3f);
+                if (!Powered && _bar == null && (_look.M.Seat?.Push == null || _look.M.Seat?.PushMount != null))
+                {
+                    var pm = _look.M.Seat?.PushMount;
+                    if (pm is Vector3 m) Unfold(Catalogue.Col("5a4a58"), m.x, m.y, m.z);
+                    else Unfold(Catalogue.Col("5a4a58"), 0.19f, 0.66f, -0.3f);
+                }
                 Measure();
             };
             if (_look != null && !_look.Ready) _look.Dressed += _fit;
@@ -167,8 +172,28 @@ namespace Yam
                 if (_look?.M.Seat == null) return Drawn;
                 // Les bords de l'assise partent de la place du bassin, le reste du centre du fauteuil.
                 var c = _look.M.Seat;
-                var s = new Assise { Top = c.Cushion + 0.015f, Front = c.At.y + c.Front - 0.04f, Back = c.At.y + c.Back, Lean = c.Lean, Wheel = new Vector3(0.285f, 0.31f, -0.08f) };
-                if (c.Rim is Vector4 rim) (s.Wheel, s.WheelR, s.Stroke) = (rim, rim.w + 0.04f, c.Stroke);
+                var s = new Assise
+                {
+                    Top = c.Cushion + 0.015f,
+                    Front = c.At.y + c.Front - 0.04f,
+                    Back = c.At.y + c.Back,
+                    Lean = c.Lean,
+                    Camber = c.Camber,
+                    KneeSpread = c.KneeSpread,
+                    ArmElbow = c.ArmElbow,
+                    ArmOff = c.ArmOff,
+                    ArmClose = c.ArmClose,
+                    PushElbow = c.PushElbow,
+                    PushOff = c.PushOff,
+                    PushClose = c.PushClose,
+                    StickElbow = c.StickElbow,
+                    StickOff = c.StickOff,
+                    StickClose = c.StickClose,
+                    HelmElbow = c.HelmElbow,
+                    HelmClose = c.HelmClose,
+                    Wheel = new Vector3(0.285f, 0.31f, -0.08f)
+                };
+                if (c.Rim is Vector4 rim) (s.Wheel, s.WheelR, s.Stroke) = (rim, rim.w + 0.032f, c.Stroke);
                 s.Foot = c.Foot;
                 s.Arm = c.Arm;
                 s.Wall = c.Wall;
@@ -180,7 +205,41 @@ namespace Yam
 
         static readonly Appui Tall = new Appui(0.21f, 0.5f, -0.14f, -0.195f, 0.95f, -0.203f, -0.259f), Short = new Appui(0.21f, 0.5f, -0.153f, -0.208f, 0.77f, -0.192f, -0.247f);
 
-        Assise Drawn => new Assise { Wall = _kind == "chair_sport" ? Short : Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8, Rest = new Vector2(0.1f, 0.44f), Arm = _kind == "chair_sport" ? (Vector3?)null : new Vector3(0.225f, Height + 0.188f, 0.085f), Stick = Knob, Wheel = new Vector3(_kind == "chair_sport" ? 0.31f : 0.312f, 0.31f, -0.08f) };
+        Assise Drawn
+        {
+            get
+            {
+                if (_kind == "chair_sport")
+                    return new Assise
+                    {
+                        Wall = Short, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8,
+                        Rest = new Vector2(0.1f, 0.44f), Arm = null, Camber = 14, KneeSpread = 0.04f,
+                        Wheel = new Vector3(0.325f, 0.31f, -0.08f), WheelR = 0.2572f + 0.032f,
+                        Stroke = new Vector2(-0.25f, 0.17f),
+                        PushElbow = new Vector3(0.85f, -0.35f, 0.24f),
+                    };
+                if (Powered)
+                    return new Assise
+                    {
+                        Wall = Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8,
+                        Rest = new Vector2(0.1f, 0.44f), Arm = new Vector3(0.225f, Height + 0.188f, 0.085f),
+                        ArmElbow = new Vector3(0.10f, -0.95f, 0.02f),
+                        Stick = Knob, StickElbow = new Vector3(0.55f, -0.65f, 0.22f),
+                        StickOff = new Vector3(0, 0.026f, 0.006f), StickClose = 0.62f,
+                        KneeSpread = 0.05f, Wheel = new Vector3(0.312f, 0.31f, -0.08f),
+                    };
+                return new Assise
+                {
+                    Wall = Tall, Top = Height + 0.015f, Front = 0.2f, Back = -0.15f, Lean = 8,
+                    Rest = new Vector2(0.1f, 0.44f), Arm = new Vector3(0.225f, Height + 0.188f, 0.085f),
+                    ArmElbow = new Vector3(0.10f, -0.95f, 0.02f),
+                    Wheel = new Vector3(0.300f, 0.31f, -0.08f), WheelR = 0.2572f + 0.032f,
+                    Stroke = new Vector2(-0.23f, 0.14f),
+                    PushElbow = new Vector3(0.95f, 0.22f, 0.22f),
+                    KneeSpread = 0.05f,
+                };
+            }
+        }
 
         public void Roll(float distance)
         {

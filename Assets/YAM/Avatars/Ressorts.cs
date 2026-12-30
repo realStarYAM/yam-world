@@ -114,12 +114,13 @@ namespace Yam
 
         Appui _back;
         bool _behind;
-        float _reach, _again;
+        float _reach, _again, _seatTop;
         public bool Behind => _back != null && _behind;
 
         /// Appui contre lequel on est assis, ou null. Les cheveux très longs passent par-dessus un dossier bas et fin ; les autres restent devant.
         public void Lean(Appui back, float seat)
         {
+            _seatTop = seat;
             if (back == _back) return;
             _back = back;
             _fresh = true;
@@ -247,12 +248,28 @@ namespace Yam
                             float gap = w.r + r;
                             if (d.sqrMagnitude < gap * gap && d.sqrMagnitude > 1e-12f) next = head + (near + d.normalized * gap - head).normalized * len;
                         }
-                        // Assis, un pan de jupe/manteau ne se retourne jamais vers les épaules.
-                        if (_back != null && c.Skirt && next.y > head.y + len * 0.12f)
+                        // Assis, un pan de jupe/manteau ne traverse ni le dossier ni l'assise et ne se retourne jamais vers les épaules.
+                        if (_back != null && c.Skirt)
                         {
-                            var flat = next - head;
-                            flat.y = len * 0.12f;
-                            if (flat.sqrMagnitude > 1e-8f) next = head + flat.normalized * len;
+                            if (next.y > head.y + len * 0.12f)
+                            {
+                                var flat = next - head;
+                                flat.y = len * 0.12f;
+                                if (flat.sqrMagnitude > 1e-8f) next = head + flat.normalized * len;
+                            }
+                            var ps = back.At(next);
+                            bool moved = false;
+                            if (Mathf.Abs(ps.x) <= _back.Half + 0.06f && ps.y < _back.Top + 0.02f)
+                            {
+                                float minZ = _back.At(ps.y).front + 0.02f;
+                                if (ps.z < minZ) { ps.z = minZ; moved = true; }
+                            }
+                            if (Mathf.Abs(ps.x) <= _back.Half + 0.08f && ps.z > _back.At(_seatTop).front - 0.05f && ps.z < 0.28f && ps.y < _seatTop + 0.01f)
+                            {
+                                ps.y = _seatTop + 0.01f;
+                                moved = true;
+                            }
+                            if (moved) next = head + (world.At(ps) - head).normalized * len;
                         }
                         bool held = false;
                         if (_back != null && c.Back)
@@ -285,6 +302,8 @@ namespace Yam
         public bool Closed; // yeux fermés durablement (sommeil)
         public float Talk; // secondes de parole restantes
         readonly Dictionary<string, Etat> _known = new Dictionary<string, Etat>();
+        readonly Dictionary<string, List<(SkinnedMeshRenderer r, int shape)>> _byName = new Dictionary<string, List<(SkinnedMeshRenderer, int)>>();
+        readonly Dictionary<string, float> _base = new Dictionary<string, float>();
         readonly Dictionary<string, float> _now = new Dictionary<string, float>(), _want = new Dictionary<string, float>();
         readonly Dictionary<(SkinnedMeshRenderer, int), float> _set = new Dictionary<(SkinnedMeshRenderer, int), float>(), _sum = new Dictionary<(SkinnedMeshRenderer, int), float>();
         readonly Clignement _blink = new Clignement();
@@ -292,12 +311,34 @@ namespace Yam
 
         public bool Has(string n) => _known.TryGetValue(n, out var e) && (e.Shapes.Count > 0 || e.Colors.Count > 0);
         public float Weight(string n) => _now.TryGetValue(n, out float w) ? w : 0;
+        public IReadOnlyDictionary<string, float> BaseShapes => _base;
+
+        public void SetBaseShapes(Obj shapes)
+        {
+            _base.Clear();
+            if (shapes == null) return;
+            foreach (var kv in shapes)
+            {
+                if (!_byName.ContainsKey(kv.Key)) continue;
+                float v = Mathf.Clamp01((float)Obj.Num(kv.Value));
+                if (v > 0.001f) _base[kv.Key] = v;
+            }
+        }
 
         /// `paint` : les couleurs changées par une expression partent des matériaux portés par cet avatar.
         public void Setup(Vrm data, List<(Nappe s, SkinnedMeshRenderer r)> list)
         {
             _known.Clear();
+            _byName.Clear();
             _set.Clear();
+            foreach (var (s, r) in list)
+                for (int k = 0; k < s.Morphs.Count; k++)
+                {
+                    int idx = s.Morphs[k].index;
+                    var nm = s.MorphNames.TryGetValue(idx, out var got) && got != "" ? got : "f" + idx;
+                    if (!_byName.TryGetValue(nm, out var dst)) _byName[nm] = dst = new List<(SkinnedMeshRenderer, int)>();
+                    dst.Add((r, k));
+                }
             foreach (var x in data.Expressions)
             {
                 var e = new Etat { Exp = x.Value };
@@ -346,6 +387,10 @@ namespace Yam
             _now["lookDown"] = Mathf.Max(gaze.y, 0);
             _now["lookUp"] = Mathf.Max(-gaze.y, 0);
             _sum.Clear();
+            foreach (var kv in _base)
+                if (_byName.TryGetValue(kv.Key, out var targets))
+                    foreach (var (r, sh) in targets)
+                        _sum[(r, sh)] = (_sum.TryGetValue((r, sh), out float cur) ? cur : 0) + kv.Value;
             foreach (var x in _now)
             {
                 if (!_known.TryGetValue(x.Key, out var e)) continue;
@@ -354,6 +399,8 @@ namespace Yam
                 foreach (var b in e.Shapes) _sum[(b.r, b.shape)] = (_sum.TryGetValue((b.r, b.shape), out float s) ? s : 0) + b.w * w;
                 foreach (var c in e.Colors) if (c.m != null) c.m.SetColor(c.p, Color.Lerp(c.from, c.to, w));
             }
+            foreach (var k in _set.Keys.ToArray())
+                if (_set[k] > 0 && !_sum.ContainsKey(k)) _sum[k] = 0;
             foreach (var x in _sum)
             {
                 float v = Mathf.Clamp01(x.Value);
