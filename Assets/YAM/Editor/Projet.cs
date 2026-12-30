@@ -50,11 +50,11 @@ namespace Yam.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "YAM World";
             PlayerSettings.companyName = "YAMWORLD";
-            PlayerSettings.bundleVersion = "0.7.3";
+            PlayerSettings.bundleVersion = "0.7.4";
             Police();
             Themes();
             Icones();
-            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 73);
+            PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 74);
             PlayerSettings.Android.forceInternetPermission = true; // musiques lues sur Internet, à la demande
             // L'introduction du jeu montre déjà le logo Unity : l'écran automatique ferait doublon.
             PlayerSettings.SplashScreen.show = false;

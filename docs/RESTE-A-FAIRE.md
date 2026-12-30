@@ -1,14 +1,14 @@
 # Bilan et reste à faire
 
-État au 29 décembre 2026, v0.7.3 : <https://yam-world.yam-world.workers.dev>.
+État au 30 décembre 2026, v0.7.4 : <https://yam-world.yam-world.workers.dev>.
 
-## En préparation, non publié (30 décembre 2026)
+## Fait et vérifié dans la v0.7.4
 
 - Éditeur d'avatars et réglages des fauteuils commencés avec Gemini, puis relus, corrigés et essayés de nouveau.
 - Serveur : 101 essais sur 101. Règles hors ligne : 1190 vérifications, 0 échec.
 - Sous Windows, 0 échec : éditeur, studio, création, propulsion, gros plans, bras, joystick, conduites, aides, étreintes, aide, interactions à deux, gestes, format téléphone, VRoid Hub (faux serveur), boutique, en ligne, langues, rôles, thèmes.
 - Edge, 0 échec : éditeur, studio, création, interactions à deux, aide, âge, format téléphone, propulsion, aides à la marche, fauteuils et avatars importés.
-- Pas encore fait : essai sur un vrai téléphone, compilations Android et iOS de cette version.
+- Pas encore fait : essai sur un vrai téléphone. Android et iOS restent en v0.7.3, non recompilés.
 - Limite : les retouches de l'éditeur ne sont pas envoyées aux autres joueurs.
 
 ## Fait et vérifié dans la v0.7.3

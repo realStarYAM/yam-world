@@ -1,4 +1,4 @@
-# YAM World v0.7.3 — Unity Edition
+# YAM World v0.7.4 — Unity Edition
 
 Monde social en 3D, en français, anglais, arabe, japonais, italien et espagnol, développé par YAMWORLD. Aucun achat en argent réel, aucune télémétrie. Le jeu fonctionne hors ligne ; le jeu en ligne, avec un compte sans e-mail ni mot de passe, est ouvert à l'adresse officielle **<https://yam-world.yam-world.workers.dev>**. Publication : [docs/WEB.md](docs/WEB.md).
 

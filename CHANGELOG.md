@@ -1,6 +1,6 @@
 # Journal des versions
 
-## En préparation (numéro à choisir)
+## v0.7.4 — Éditeur d'avatars (30 décembre 2026)
 
 ### Ajouté
 
